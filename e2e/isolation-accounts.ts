@@ -12,7 +12,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
      IFAI_ISO_LEDLENSER_EMAIL                   Org User on Ledlenser only
      IFAI_ISO_FENDER_LEAD_EMAIL                 Org Lead on Fender only
      IFAI_ISO_PASSWORD                          shared by the three above (an IFAI_ISO_*_PASSWORD wins)
-     IFAI_STAFF_EMAIL / _PASSWORD               IntoFocus Staff (run locally; not stored in the cloud)
+     IFAI_STAFF_EMAIL / _PASSWORD               IntoFocus Staff (run locally; not stored in the cloud);
+                                                falls back to TEST_LOGIN_EMAIL / _PASSWORD
    Memberships: supabase/migrations/20261130150000_isolation_test_logins.sql. */
 
 loadEnvConfig(process.cwd(), false, { info: () => {}, error: console.error });
@@ -30,6 +31,10 @@ export const ACCOUNT_ENV = {
 
 export function credentials(prefix: string, env: NodeJS.ProcessEnv = process.env): Credentials | null {
   const email = env[`${prefix}_EMAIL`]?.trim();
+  if (prefix === "IFAI_STAFF" && !env.IFAI_STAFF_EMAIL?.trim()) {
+    // A developer's own staff login, already kept in .env.local for local checks.
+    return credentials("TEST_LOGIN", env);
+  }
   const shared = prefix.startsWith("IFAI_ISO_") ? env.IFAI_ISO_PASSWORD : undefined;
   const password = env[`${prefix}_PASSWORD`] || shared;
   return email && password ? { email, password } : null;
@@ -101,12 +106,21 @@ export function forbiddenFor(own: ClientTokens, other: ClientTokens): ClientToke
   return { asins: minus(other.asins, own.asins), prompts: minus(other.prompts, own.prompts), domains: minus(other.domains, own.domains) };
 }
 
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** `token` with no letter, digit or hyphen touching it on either side. */
+export function hasWord(hay: string, token: string): boolean {
+  return new RegExp(`(?<![a-z0-9-])${escape(token)}(?![a-z0-9-])`).test(hay);
+}
+
 /** Every forbidden identifier found in `text`, labeled by kind. Empty means clean. */
 export function leaksIn(text: string, forbidden: ClientTokens): string[] {
   const hay = norm(text);
   const hits: string[] = [];
-  for (const asin of forbidden.asins) if (hay.includes(asin)) hits.push(`ASIN ${asin.toUpperCase()}`);
-  for (const domain of forbidden.domains) if (hay.includes(domain)) hits.push(`domain ${domain}`);
+  for (const asin of forbidden.asins) if (hasWord(hay, asin)) hits.push(`ASIN ${asin.toUpperCase()}`);
+  // A domain counts on its own or as a subdomain (shop.fender.com), not inside another name
+  // (combatdefender.com is not fender.com).
+  for (const domain of forbidden.domains) if (hasWord(hay, domain)) hits.push(`domain ${domain}`);
   for (const prompt of forbidden.prompts) if (hay.includes(prompt)) hits.push(`prompt "${prompt.slice(0, 60)}"`);
   return hits;
 }

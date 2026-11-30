@@ -25,7 +25,8 @@ import {
    3. A Fender Org Lead cannot list Ledlenser's users or invite into Ledlenser, on the page or
       straight against the database (row-level security). */
 
-test.describe.configure({ mode: "serial" });
+// Each test stands alone, so one failure does not hide the others.
+test.describe.configure({ mode: "default" });
 test.setTimeout(600_000);
 
 const BASE = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? 3111}`;
@@ -66,6 +67,17 @@ function captureData(page: Page): string[] {
     }
   });
   return bodies;
+}
+
+/** One download request. A dropped connection is retried; a real answer (any status) is not. */
+async function postExport(page: Page, table: string, client: ClientKey) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await page.request.post(`/dashboard/export/${table}?client=${client}`, { data: { keys: null }, timeout: 90_000 });
+    } catch (error) {
+      if (attempt >= 3) throw new Error(`${table} for ${client}: no answer after 3 tries (${(error as Error).message.split("\n")[0]})`);
+    }
+  }
 }
 
 async function settle(page: Page) {
@@ -120,7 +132,7 @@ async function sweepExports(page: Page, client: ClientKey, bad: ClientTokens) {
   const leaks: string[] = [];
   let read = 0;
   for (const table of EXPORT_TABLE_IDS) {
-    const res = await page.request.post(`/dashboard/export/${table}?client=${client}`, { data: { keys: null } });
+    const res = await postExport(page, table, client);
     if (!res.ok()) continue;
     read += 1;
     for (const hit of leaksIn(await res.text(), bad)) leaks.push(`${table}: ${hit}`);
@@ -154,7 +166,7 @@ for (const client of CLIENTS) {
       expect(page.url()).not.toContain(`client=${OTHER[client]}`);
       expect(leaksIn(await page.locator("body").innerText(), bad)).toEqual([]);
       for (const table of EXPORT_TABLE_IDS) {
-        const res = await page.request.post(`/dashboard/export/${table}?client=${OTHER[client]}`, { data: { keys: null } });
+        const res = await postExport(page, table, OTHER[client]);
         expect(res.status(), `${table} for ${OTHER[client]}`).toBe(403);
       }
     } finally {
@@ -164,6 +176,7 @@ for (const client of CLIENTS) {
 }
 
 test("@isolation IntoFocus Staff switching clients sees only the chosen client", async ({ browser }) => {
+  test.setTimeout(45 * 60_000); // four full sweeps (pages, spokes, downloads)
   const creds = credentials(ACCOUNT_ENV.staff);
   test.skip(!creds || !account("fender") || !account("ledlenser"), missingMessage(ACCOUNT_ENV.staff, ACCOUNT_ENV.fender, ACCOUNT_ENV.ledlenser));
   const page = await signedInPage(browser, creds!);
@@ -226,7 +239,7 @@ test("@isolation a Fender Org Lead cannot list or invite Ledlenser's users", asy
     await expect(page.locator("[data-manage-users]")).not.toContainText(ledlenserUser!.email);
 
     // A forged invite into Ledlenser (the hidden organization field changed) is refused.
-    const form = page.locator("form").filter({ has: page.locator('input[name="organizationId"]') });
+    const form = page.locator("form").filter({ has: page.locator('input[name="email"]') });
     await form.locator('input[name="organizationId"]').evaluate((el, id) => ((el as HTMLInputElement).value = id), ledlenserOrgId!);
     await form.locator('input[name="email"]').fill("x16-forged-invite@intofocus.ai");
     await form.locator('button[type="submit"]').click();
