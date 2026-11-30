@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   awaitingInputsReason,
+  expectedOosDays,
   lostSales,
+  salesRate,
+  withEstimateRates,
   lostSalesPopulationPie,
   sumLostSales,
   type StockLossRow,
@@ -50,13 +53,66 @@ const awaiting = (asin: string, reason: StockLossRow["awaiting_inputs_reason"] =
     awaiting_inputs_reason: reason,
   });
 
-test("lostSales reads each window and is null while awaiting inputs", () => {
+test("lostSales: 12 months as measured, next 30 and 90 days expected (Option A), null while awaiting inputs", () => {
   const r = row({ asin: "A" });
-  assert.equal(lostSales(r, 30), 80);
-  assert.equal(lostSales(r, 90), 400);
+  // In stock today: the period x 50 out-of-stock days of 365 observed x $40 a day.
+  assert.ok(Math.abs(lostSales(r, 30)! - (30 * 50 * 40) / 365) < 1e-9);
+  assert.ok(Math.abs(lostSales(r, 90)! - (90 * 50 * 40) / 365) < 1e-9);
   assert.equal(lostSales(r, 365), 2000);
   assert.equal(lostSales(r), 2000);
   assert.equal(lostSales(awaiting("B"), 365), null);
+  assert.equal(lostSales(awaiting("B"), 30), null);
+});
+
+test("Option A: no $0 for a listing in stock in the last 90 days that ran out earlier in the year", () => {
+  // B0F8J9ZH6F-like: 54 of 365 days out, none in the last 90, $493.88 a day.
+  const r = row({ asin: "A", oos_days_30: 0, oos_days_90: 0, oos_days_365: 54, baseline_daily_revenue: 493.88, est_lost_revenue_oos_30: 0, est_lost_revenue_oos_90: 0 });
+  assert.equal(Math.round(lostSales(r, 30)!), 2192);
+  assert.equal(Math.round(lostSales(r, 90)!), 6576);
+  assert.equal(expectedOosDays(r, 30), (30 * 54) / 365);
+});
+
+test("Option A: a listing out of stock today is priced for the whole period", () => {
+  const r = row({ asin: "A", offline_now: true, oos_days_365: 239, baseline_daily_revenue: 207.36 });
+  assert.equal(expectedOosDays(r, 30), 30);
+  assert.equal(Math.round(lostSales(r, 30)!), 6221);
+  assert.equal(Math.round(lostSales(r, 90)!), 18662);
+});
+
+test("withEstimateRates prices the rows the yearly line prices, on its sales per in-stock day", () => {
+  const rows = [
+    row({ asin: "A" }),
+    // No SmartScout figure: the yearly line's rank-curve estimate prices it.
+    awaiting("B"),
+    // SmartScout tracks it and reports no sales: $0, counted (decision 113).
+    awaiting("C", "smartscout_reports_no_sales"),
+    // Nothing to estimate from: still awaiting inputs.
+    awaiting("D"),
+  ];
+  const curve = { category: "Cat", calibratedOn: "2026-11-30", basis: "test", listings: 10, maxCalibratedRank: 10000, bands: [{ maxRank: Number.POSITIVE_INFINITY, low: 3, mid: 6, high: 9, listings: 10 }] };
+  const priced = withEstimateRates(rows, {
+    inputs: [
+      { asin: "A", smartscoutHasRecord: true, smartscoutTtmRevenue: 12000, baselineDailyRevenue: 40, inStockDays365: 300, observedDays365: 365, oosDays365: 50 },
+      { asin: "B", price: 100, salesRank: 500, rankCategory: "Cat", inStockDays365: 300, observedDays365: 365, oosDays365: 50 },
+      { asin: "C", smartscoutHasRecord: true, inStockDays365: 300, observedDays365: 365, oosDays365: 50 },
+      { asin: "D" },
+    ],
+    ctx: { rankCurves: { Cat: curve as never } },
+  });
+  assert.deepEqual(priced[0]!.rate, { source: "smartscout", perInStockDay: 40, reportedNoSales: false });
+  assert.equal(lostSales(priced[0]!, 365), 2000);
+  assert.equal(priced[1]!.rate?.source, "sales_rank_curve");
+  assert.equal(priced[1]!.rate?.perInStockDay, 20);
+  assert.equal(lostSales(priced[1]!, 365), 1000);
+  assert.equal(salesRate(priced[2]!)?.reportedNoSales, true);
+  assert.equal(lostSales(priced[2]!, 30), 0);
+  assert.equal(lostSales(priced[3]!, 365), null);
+  const sum = sumLostSales(priced, 365);
+  assert.deepEqual(sum.bySource, [
+    { source: "smartscout", total: 2000, count: 2 },
+    { source: "sales_rank_curve", total: 1000, count: 1 },
+  ]);
+  assert.equal(sum.awaitingCount, 1);
 });
 
 test("sumLostSales keeps sources apart and leaves awaiting inputs out of every total", () => {

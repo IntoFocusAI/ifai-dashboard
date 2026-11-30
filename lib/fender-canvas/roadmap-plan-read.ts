@@ -8,6 +8,7 @@ import { apiRunsCoveringBattery, apiRunsInScope, batteryQuestions, type ApiRunSu
 import type { ApiEngineLoad } from "@/lib/ai-search/engine-group-read";
 import { compareRuns, isTrustworthyRun, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
 import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
+import { estimateAiSlices } from "@/lib/estimates/ai-slices";
 import { briefingFindingsLead, BRIEFING_LOADING, type BriefingFinding } from "@/lib/fender-canvas/briefing-retail-lead";
 import { markPartial, type PartialFigure } from "@/lib/fender-canvas/canvas-reads";
 import type { StockLossRead } from "@/lib/fender-canvas/minimal-metric-kit";
@@ -177,6 +178,8 @@ export function assembleRoadmapPlan(input: RoadmapPlanInput): RoadmapPlanRead {
       : focused.held;
   const signals = signalActions({ retail, ai, stock });
   const estimates = bundle?.estimates?.phase === "ready" ? bundle.estimates.estimates : null;
+  // Items 2 and 5: exact pages and outreach by publication, slices of the AI Search gaps.
+  const slices = estimates ? estimateAiSlices(estimates, ai, findability.phase === "ready" ? findability.rows : null) : null;
   const built = buildPlan({
     findings,
     signals,
@@ -186,7 +189,8 @@ export function assembleRoadmapPlan(input: RoadmapPlanInput): RoadmapPlanRead {
     actuation,
     estimates,
     reach: reachTotals(retail, ai),
-    extra: [bulletsFromBundle(bundle)].filter((item) => item != null),
+    slices,
+    extra: [bulletsFromBundle(bundle, estimates)].filter((item) => item != null),
   });
   // The A+ row joins the one ranking here, so Priorities, the map, and the deck see it too.
   const plan = withLatestRunTips(planWithAplus(built, estimates),sources.phase === "ready" ? (sources.snapshots[0] ?? null) : null, signals);
