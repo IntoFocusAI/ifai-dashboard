@@ -1,7 +1,7 @@
 -- D-09: a stored reason for every still-unchecked Findability listing.
 --
--- STATUS: NOT APPLIED. ADDITIVE. Needs Brian Magazu's approval before an agent applies it (AGENTS.md,
--- "Database changes"). The pull request records when and by whom it was applied.
+-- STATUS: NOT APPLIED. ADDITIVE. Brian Watson applies it (Brian Magazu, 30 Nov 2026: additive changes
+-- need no approval from him). The pull request records when and by whom it was applied.
 --
 -- Why: a listing with no Findability attempt has no stored reason. The collectors write nothing for a
 -- listing they skip: fender_findability_recheck (Toolbelt wrench ac814a8b) writes nothing for the whole
@@ -54,16 +54,6 @@
 --   drop table command.fmic_spec_findability_skip;
 --   drop table ledlenser.spec_findability_skip;
 --   commit;
-
-begin;
---   drop view public.canvas_spec_findability;
---   drop view ledlenser.canvas_spec_findability;
---   -- recreate both views from the definitions in this file minus the four appended columns and the
---   -- LEFT JOIN LATERAL, with security_invoker = true and GRANT SELECT ... TO authenticated;
---   drop table command.fmic_spec_findability_skip;
---   drop table ledlenser.spec_findability_skip;
---   commit;
---   (Dropping and recreating views is a change to existing objects: Brian Watson applies the undo.)
 
 begin;
 
