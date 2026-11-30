@@ -9,8 +9,9 @@
    - Match rule: exact landed price (item + shipping) or exact item price. Near misses never show.
    - "Same" matches are price matches; "unsure" ones get their own heading.
    - The next step follows the client's selling model, a per-client setting (seller_type), never
-     the client's name: brand-led prices the Amazon offer; partner-led asks the authorized
-     seller(s) holding the offer to price it.
+     the client's name: brand-led lowers the Amazon offer; partner-led asks the seller(s) holding
+     it to match. When a matched store sells below the stored MAP, the step is to enforce MAP
+     there instead, except at the brand's own store (Brian Magazu, 30 Nov 2026).
    - Wording: "price match", never "cause". Amazon does not name the retailer it used. */
 
 import {
@@ -72,6 +73,10 @@ export type PriceMatchScopeRow = {
   offerSeller: string | null;
   /** How many sellers hold it (tied at the lowest landed price). Absent means one. */
   offerSellerCount?: number;
+  /** Every named seller, for the tooltip when several hold it. */
+  offerSellerAll?: string | null;
+  /** The client's stored MAP in cents, treated as current. Null when none is stored. */
+  mapCents?: number | null;
 };
 
 export type PriceMatchOffer = {
@@ -107,9 +112,22 @@ export function priceMatchScope(rows: readonly FeaturedOfferRow[]): PriceMatchSc
     const benchmark = benchmarkCents(row);
     if (!asin || benchmark == null || featuredOfferState(row) !== "withheld") continue;
     const seller = typeof row.featured_offer_observed_seller === "string" ? row.featured_offer_observed_seller.trim() : "";
-    scope.push({ asin, label: listingLabel(row) || asin, benchmarkCents: benchmark, offerSeller: seller || null });
+    const map = dollarsToCents((row as { map_price?: unknown }).map_price);
+    scope.push({
+      asin,
+      label: listingLabel(row) || asin,
+      benchmarkCents: benchmark,
+      offerSeller: seller || null,
+      mapCents: map != null && map > 0 ? map : null,
+    });
   }
   return scope;
+}
+
+function dollarsToCents(value: unknown): number | null {
+  if (value == null || (typeof value === "string" && value.trim() === "")) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n * 100) : null;
 }
 
 function cents(value: unknown): number | null {
@@ -262,32 +280,78 @@ function dollars(value: number): string {
   return `$${(value / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+/** True when the offer is on the brand's own site (e.g. shop.fender.com for fender.com). */
+export function isBrandStore(offer: Pick<PriceMatchOffer, "domain">, brandDomains: readonly string[]): boolean {
+  const host = (offer.domain ?? "").trim().toLowerCase();
+  return !!host && brandDomains.some((d) => host === d || host.endsWith(`.${d}`));
+}
+
 /** "The price at 3 stores, including fender.com" (the going price) or "Found at 1 store". */
 export function matchSummary(listing: ListingPriceMatches, brandDomains: readonly string[], brandSiteLabel: string): string | null {
   const stores = listing.same;
   if (!stores.length) return null;
-  const brand = stores.some((s) =>
-    brandDomains.some((d) => s.domain === d || (s.domain ?? "").endsWith(`.${d}`)),
-  );
+  const brand = stores.some((s) => isBrandStore(s, brandDomains));
   if (stores.length === 1) return brand ? `Found at ${brandSiteLabel}` : "Found at 1 store";
   return `The price at ${stores.length} stores${brand ? `, including ${brandSiteLabel}` : ""}`;
 }
 
+/** "$1,399" for whole dollars, "$1,399.99" otherwise. */
+export function shortDollars(value: number): string {
+  const whole = value % 100 === 0;
+  return `$${(value / 100).toLocaleString("en-US", {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  })}`;
+}
+
+function nameList(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+export type PriceMatchStep = { text: string; tip: string | null };
+
 /**
- * The next step, by the client's selling model (decision 4).
- * Brand-led: the brand prices its own Amazon offer. Partner-led: the brand cannot reprice; it asks
- * the authorized seller(s) holding the offer to price at the benchmark.
+ * The next step (decision 4, shortened by Brian Magazu on 30 Nov 2026).
+ *
+ * - A same-product match priced below the stored MAP, at a store other than the brand's own:
+ *   "Enforce MAP $1,499 at Guitar Center". Either selling model. The stored MAP is treated as
+ *   current; a client with an out-of-date list sends a new one.
+ * - Otherwise brand-led: "Lower Amazon to $1,399".
+ * - Otherwise partner-led: "Ask Austin Bazaar to match $1,399", or "Ask 3 sellers to match $1,399"
+ *   with the names in the tooltip.
+ * The brand's own store never gets "Enforce MAP"; when it is below MAP the tooltip says so.
  */
 export function priceMatchNextStep(
   model: SellingModel,
-  listing: Pick<ListingPriceMatches, "benchmarkCents" | "offerSeller" | "offerSellerCount">,
-): string {
-  const price = dollars(listing.benchmarkCents);
-  if (model === "Brand-led") return `Price the Amazon offer at the benchmark, ${price}.`;
+  listing: Pick<ListingPriceMatches, "benchmarkCents" | "offerSeller" | "offerSellerCount" | "mapCents"> & {
+    offerSellerAll?: string | null;
+  } & {
+    same?: readonly PriceMatchOffer[];
+  },
+  brandDomains: readonly string[] = [],
+): PriceMatchStep {
+  const map = listing.mapCents ?? null;
+  const below = map != null ? (listing.same ?? []).filter((o) => o.itemCents < map) : [];
+  const stores = below.filter((o) => !isBrandStore(o, brandDomains));
+  if (map != null && stores.length) {
+    const where = stores.length <= 2 ? nameList(stores.map((o) => o.store)) : `${stores.length} stores`;
+    const prices = stores.map((o) => `${o.store} ${shortDollars(o.itemCents)}`).join(", ");
+    return { text: `Enforce MAP ${shortDollars(map)} at ${where}`, tip: `Below MAP: ${prices}.` };
+  }
+  const notes: string[] = [];
+  const brandBelow = below.filter((o) => isBrandStore(o, brandDomains));
+  if (map != null && brandBelow.length) {
+    notes.push(`${brandBelow[0].store} sells at ${shortDollars(brandBelow[0].itemCents)}, below MAP ${shortDollars(map)}.`);
+  }
+  const price = shortDollars(listing.benchmarkCents);
+  if (model === "Brand-led") return { text: `Lower Amazon to ${price}`, tip: notes.join(" ") || null };
   const seller = listing.offerSeller?.trim();
-  if (!seller) return `Ask the authorized seller(s) holding this Amazon offer to price it at the benchmark, ${price}.`;
-  const who = (listing.offerSellerCount ?? 1) > 1 ? "the authorized sellers holding" : "the authorized seller holding";
-  return `Ask ${seller}, ${who} this Amazon offer, to price it at the benchmark, ${price}.`;
+  const count = listing.offerSellerCount ?? 1;
+  if (seller && count > 1) {
+    return { text: `Ask ${count} sellers to match ${price}`, tip: [`${listing.offerSellerAll?.trim() || seller}.`, ...notes].join(" ") };
+  }
+  return { text: `Ask ${seller || "the Amazon seller"} to match ${price}`, tip: notes.join(" ") || null };
 }
 
 /** What the Price match cell says when there is no same-product match to list. */
