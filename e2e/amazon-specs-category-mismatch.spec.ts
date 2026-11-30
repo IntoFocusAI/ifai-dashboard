@@ -34,6 +34,10 @@ const TITLES = [
 ];
 const TYPES = ["GUITARS", "INSTRUMENT_PARTS_AND_ACCESSORIES", "GUITARS", "SHIRT"];
 
+function asinOf(index: number): string {
+  return String((SPEC_ROWS[index] as Record<string, unknown>).asin);
+}
+
 test("Amazon Specs flags listings filed under the wrong type or category and leaves them out of the wrong list (D-12)", async ({
   page,
 }) => {
@@ -46,10 +50,10 @@ test("Amazon Specs flags listings filed under the wrong type or category and lea
     amazon_missing_fields: "back_material;body_material",
     amazon_spec_values: { color: "Black" },
   }));
-  const types = rows.map((row, index) => ({ asin: String(row.asin), product_type: TYPES[index] }));
+  const types = rows.map((_row, index) => ({ asin: asinOf(index), product_type: TYPES[index] }));
   const catalog = [
     {
-      asin: String(rows[0].asin),
+      asin: asinOf(0),
       catalog_category: "Necks",
       catalog_group: "Guitar and Bass Parts",
       catalog_ref: "0990215921",
@@ -63,16 +67,16 @@ test("Amazon Specs flags listings filed under the wrong type or category and lea
 
   const finding = page.locator("[data-amazon-specs-mismatch]");
   await expect(finding.locator("[data-mismatch-count]")).toHaveText("3 of 4 listings");
-  const neck = finding.locator(`[data-mismatch-asin='${rows[0].asin}']`);
+  const neck = finding.locator(`[data-mismatch-asin='${asinOf(0)}']`);
   await expect(neck).toHaveAttribute("data-mismatch-source", "catalog");
   await expect(neck).toContainText("GUITARS");
   await expect(neck).toContainText("INSTRUMENT_PARTS_AND_ACCESSORIES");
   await expect(neck).toContainText("The dealer catalog lists it under Necks (0990215921)");
   await expect(neck.locator("[data-mismatch-evidence='listing']")).toHaveAttribute("href", /amazon\.com\/dp\//);
   await expect(neck.locator("[data-mismatch-judged]")).toHaveAttribute("data-mismatch-judged", "not-available");
-  const guitar = finding.locator(`[data-mismatch-asin='${rows[1].asin}']`);
+  const guitar = finding.locator(`[data-mismatch-asin='${asinOf(1)}']`);
   await expect(guitar.locator("[data-mismatch-judged]")).toHaveAttribute("data-mismatch-judged", "GUITARS");
-  await expect(finding.locator(`[data-mismatch-asin='${rows[3].asin}']`)).toHaveAttribute("data-mismatch-wrong", "category");
+  await expect(finding.locator(`[data-mismatch-asin='${asinOf(3)}']`)).toHaveAttribute("data-mismatch-wrong", "category");
   await expect(page.locator("[data-table-toolbar='amazon-specs-mismatch']")).toContainText("3 of 3 rows");
 
   // Judged by the likely right type: the guitar filed as a part joins the guitars list; the neck
