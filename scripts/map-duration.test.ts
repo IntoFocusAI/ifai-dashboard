@@ -79,7 +79,7 @@ test("the MAP table shows the column only when the duration read answered", () =
 });
 
 test("the R-09 history migration is additive; the R-10 step 4 drops wait for Brian Watson", () => {
-  const additive = read("supabase/migrations/20261130120000_r09_map_violation_runs.sql");
+  const additive = read("supabase/migrations/20261130180000_r09_map_violation_runs.sql");
   assert.match(additive, /ADDITIVE ONLY\. NOT APPLIED\./);
   assert.match(additive, new RegExp(`create view public\\.${MAP_DURATION_VIEW} with \\(security_invoker = true\\)`));
   assert.match(additive, new RegExp(`create view ledlenser\\.${MAP_DURATION_VIEW} with \\(security_invoker = true\\)`));

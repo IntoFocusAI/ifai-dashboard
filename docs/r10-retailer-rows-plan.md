@@ -133,7 +133,7 @@ Brian Magazu set this as the priority on 30 Nov 2026: steps 3 and 4, with MAP hi
 - **Retailers:** the observation rows from 23 Nov on, and the old `wmt_*` / `mf_*` values in the same change history before that.
 - **No new collection is needed.**
 
-### R-09 duration (additive, `20261130120000_r09_map_violation_runs.sql`)
+### R-09 duration (additive, `20261130180000_r09_map_violation_runs.sql`)
 
 - **What it stores:** one row per listing and channel that is below MAP now.
   - `below_since`: when the current unbroken run started.
