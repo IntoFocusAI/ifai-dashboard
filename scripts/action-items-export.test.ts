@@ -10,7 +10,14 @@ import type { AiCallRow, AiCitationRow, AiSearchRead, AiSearchSnapshot } from ".
 import type { HistoryReadOptions } from "../lib/ai-search/history-queries.ts";
 import { parseAiSelectionScope } from "../lib/ai-search/selection.ts";
 import { loadAiSelection } from "../lib/ai-search/selection-load.ts";
-import { actionItemsExportSource, loadActionItemsPlan, RUN_READ, type ActionItemsReads } from "../lib/export/action-items-export.ts";
+import {
+  actionItemsExportSource,
+  loadActionItemsPlan,
+  RUN_READ,
+  runsToPrefetch,
+  SERVER_READ_CONCURRENCY,
+  type ActionItemsReads,
+} from "../lib/export/action-items-export.ts";
 import { AI_EXPORT_TABLE_IDS, loadAiTableSource } from "../lib/export/ai-export.ts";
 import { promptRows, PROMPTS_HEADER } from "../lib/export/prompts-export.ts";
 import { parseShownRequest, shownCsv } from "../lib/export/shown.ts";
@@ -263,9 +270,28 @@ test("the fix-list download reads the focus windows beside the date-pill window,
 test("the fix-list download reads runs without answer text, through the window's shared reads", () => {
   assert.deepEqual(RUN_READ, { withAnswers: false });
   const source = read("lib/export/action-items-export.ts");
-  assert.match(source, /loadHistorySnapshot\(history, runId, \{ \.\.\.RUN_READ, \.\.\.options \}\)/);
-  assert.match(source, /loadApiRunSnapshot\(history, summary, RUN_READ\)/);
+  assert.match(source, /loadHistorySnapshot\(history, runId, \{ \.\.\.RUN_READ, limit: runLimit, \.\.\.options \}\)/);
+  assert.match(source, /loadApiRunSnapshot\(history, summary, \{ \.\.\.RUN_READ, limit: apiLimit \}\)/);
   assert.match(source, /run: \(runId, options\) => run\(\{ runId, options \}\)/);
+  // Each download has its own queues, so one download never waits on another's reads.
+  assert.match(source, /const runLimit = createReadLimit\(SERVER_READ_CONCURRENCY\);/);
+  assert.equal(SERVER_READ_CONCURRENCY, 8);
+  assert.match(source, /runsToPrefetch\(catalog\.runs, row, scope\)\) void run\(\{ runId, options: \{\} \}\)/);
+});
+
+test("the runs started early are the window's and both focus windows', without the published run", () => {
+  const runs = Object.keys(DAYS).map(summary);
+  const month = { mode: { kind: "month" as const }, windowEnd: null, engines: "all" as const, enginesReady: true };
+  const published = { audit_run_id: "r3", published_at: `${DAYS.r3}T12:00:00Z`, completed_at: `${DAYS.r3}T11:00:00Z` };
+  // Every run the plan reads besides the published one, so none waits for the full published read.
+  assert.deepEqual(runsToPrefetch(runs, published, month).sort(), ["r1", "r2"]);
+  // A single run on the pill is read too, unless it is the published run.
+  assert.deepEqual(runsToPrefetch(runs, published, { ...month, mode: { kind: "run", runId: "r1" } }).sort(), ["r1", "r2"]);
+  assert.deepEqual(runsToPrefetch(runs, published, { ...month, mode: { kind: "run", runId: "r3" } }).sort(), ["r1", "r2"]);
+  // An older window end names only the runs up to it.
+  assert.deepEqual(runsToPrefetch(runs, published, { ...month, windowEnd: "2026-10-21" }).includes("r1"), true);
+  // No day on the published row: nothing is guessed.
+  assert.deepEqual(runsToPrefetch(runs, { ...published, published_at: null, completed_at: null }), []);
 });
 
 test("the date-pill selection reads through shared reads when a caller passes them", async () => {

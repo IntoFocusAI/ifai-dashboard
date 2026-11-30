@@ -18,13 +18,14 @@ import {
   type HistoryReadOptions,
   type HistorySnapshotResult,
 } from "@/lib/ai-search/history-queries";
-import { loadAiSearchRead, type AiReadClient } from "@/lib/ai-search/queries";
+import { loadAiSearchRead, loadPublishedRunRow, type AiReadClient } from "@/lib/ai-search/queries";
+import { createReadLimit } from "@/lib/ai-search/read-limit";
 import { ensureSiteTypes } from "@/lib/ai-search/site-types";
 import { windowQuestionSetChange } from "@/lib/ai-search/history-trends";
-import { parseAiSelectionScope, type AiSelectionScope } from "@/lib/ai-search/selection";
+import { parseAiSelectionScope, runsInSelection, type AiSelectionScope } from "@/lib/ai-search/selection";
 import { loadAiSelection } from "@/lib/ai-search/selection-load";
 import { aiSearchStale, aiWindowPartial, questionSetMixed, selectionEndsOnPublishedRun } from "@/lib/ai-search/stale";
-import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
+import type { AiCurrentRun, AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { activeClient } from "@/lib/client/active-client";
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import { loadExceptions } from "@/lib/export/map-export";
@@ -225,6 +226,33 @@ async function focusWindows(
  */
 export const RUN_READ: HistoryReadOptions = { withAnswers: false };
 
+/**
+ * Reads at once per download queue. The browser keeps four because the signed-out role stops a
+ * statement at 3 s; the export always reads signed in (8 s), and eight at once measured faster.
+ */
+export const SERVER_READ_CONCURRENCY = 8;
+
+/**
+ * The earlier runs the plan will ask for, named from the published run's row before the full
+ * published read lands: the date-pill window's runs and both 30-day focus windows. The published
+ * run itself is left out (the focus windows reuse the published read for it). Only a guess to
+ * start reads early: the plan still names its own runs, and any it names that are not here are
+ * read then.
+ */
+export function runsToPrefetch(
+  catalog: readonly HistoryRunSummary[],
+  published: Pick<AiCurrentRun, "audit_run_id" | "published_at" | "completed_at">,
+  scope: AiSelectionScope,
+): string[] {
+  const end = utcDay(published.published_at ?? published.completed_at);
+  if (!end) return [];
+  const focus = focusWindowRuns(catalog, end);
+  const window =
+    scope.mode.kind === "run" ? [{ audit_run_id: scope.mode.runId }] : runsInSelection(catalog, scope.mode, scope.windowEnd ?? end);
+  const ids = [...window, ...focus.current, ...focus.previous].map((run) => run.audit_run_id);
+  return [...new Set(ids)].filter((id) => id !== published.audit_run_id);
+}
+
 /** One promise per key: the second ask for the same read waits for the first. */
 function memo<K, V>(read: (key: K) => Promise<V>, keyOf: (key: K) => string = String): (key: K) => Promise<V> {
   const cache = new Map<string, Promise<V>>();
@@ -255,12 +283,27 @@ export function liveActionItemsReads(scope: AiSelectionScope = DEFAULT_SCOPE): A
   );
   const historyCatalog = memo(() => loadHistoryCatalog(history));
   const apiCatalog = memo(() => loadApiRunCatalog(history));
+  // One download's own queues, wider than the browser's: a signed-in read may run 8 s.
+  const runLimit = createReadLimit(SERVER_READ_CONCURRENCY);
+  const apiLimit = createReadLimit(SERVER_READ_CONCURRENCY);
   const run = memo(
     ({ runId, options }: { runId: string; options: HistoryReadOptions }) =>
-      siteTypes.then(() => loadHistorySnapshot(history, runId, { ...RUN_READ, ...options })),
+      siteTypes.then(() => loadHistorySnapshot(history, runId, { ...RUN_READ, limit: runLimit, ...options })),
     ({ runId, options }) => `${runId}:${options.withCitations !== false}`,
   );
-  const apiRun = memo((summary: ApiRunSummary) => loadApiRunSnapshot(history, summary, RUN_READ), (summary) => summary.audit_run_id);
+  const apiRun = memo(
+    (summary: ApiRunSummary) => loadApiRunSnapshot(history, summary, { ...RUN_READ, limit: apiLimit }),
+    (summary) => summary.audit_run_id,
+  );
+  // The full published read takes seconds (its citations page one after another), and both the
+  // window and the focus windows wait for it before naming their runs. Its row alone names the
+  // same day, so the runs start loading from it; the plan then finds them already read.
+  void Promise.all([loadPublishedRunRow(client as unknown as AiReadClient), historyCatalog(undefined)])
+    .then(([row, catalog]) => {
+      if (!row || catalog.phase !== "ready") return;
+      for (const runId of runsToPrefetch(catalog.runs, row, scope)) void run({ runId, options: {} });
+    })
+    .catch(() => {});
   return {
     retail: async () => {
       try {
