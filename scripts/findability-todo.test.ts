@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FindabilityRow } from "@/lib/findability/outcomes";
 import { mismatchReason, parseTriedPages } from "@/lib/findability/mismatch-reason";
-import { countTodos, findabilityTodo, rowsForTodo, TODO_DEFINITION } from "@/lib/findability/todo-lists";
+import { countTodos, findabilityTodo, rowsForTodo, TODO_DEFINITION, TODO_LABEL } from "@/lib/findability/todo-lists";
 import { loadFindabilityRead, MISMATCH_REASON_COLUMNS, type FindabilityClient } from "@/lib/findability/queries";
 import { findabilityTableValue } from "@/lib/findability/table-columns";
 
@@ -33,7 +33,7 @@ function row(partial: Partial<FindabilityRow> & Pick<FindabilityRow, "asin" | "l
   };
 }
 
-test("each unmatched listing lands on at most one to-do list, discontinued first, then bundle", () => {
+test("each unmatched listing lands on exactly one of four to-do lists, discontinued first, then bundle", () => {
   const rows = [
     row({ asin: "NOPAGE", latest_state: "completed_not_found", dealer_bundle: false }),
     row({ asin: "GONE", latest_state: "completed_not_found", last_success_url: "https://brand.example/products/old", prior_success_latest_completed_not_found: true, dealer_bundle: true }),
@@ -47,10 +47,12 @@ test("each unmatched listing lands on at most one to-do list, discontinued first
   assert.equal(findabilityTodo(rows[1]!), "discontinued");
   assert.equal(findabilityTodo(rows[2]!), "bundle_no_page");
   assert.equal(findabilityTodo(rows[3]!), "bundle_no_page");
-  assert.equal(findabilityTodo(rows[4]!), null);
+  assert.equal(findabilityTodo(rows[4]!), "page_lacks_sku");
   assert.equal(findabilityTodo(rows[5]!), null);
   assert.equal(findabilityTodo(rows[6]!), null);
-  assert.deepEqual(countTodos(rows), { no_page: 1, discontinued: 1, bundle_no_page: 2 });
+  assert.deepEqual(countTodos(rows), { no_page: 1, page_lacks_sku: 1, discontinued: 1, bundle_no_page: 2 });
+  assert.equal(TODO_LABEL.bundle_no_page, "Bundles with no brand-site page");
+  assert.equal(TODO_LABEL.page_lacks_sku, "Page exists but doesn't list this SKU");
   assert.deepEqual(rowsForTodo(rows, "bundle_no_page").map((item) => item.asin), ["BUNDLE", "BUNDLEAMB"]);
 });
 

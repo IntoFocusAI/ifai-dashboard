@@ -31,7 +31,7 @@ export const FINDABILITY_COLUMNS = [
 
 export const DEALER_BUNDLE_COLUMNS = "asin,is_bundle";
 
-/** Read from canvas_spec_findability_reasons (migration 20261130120000). Optional. */
+/** Read from canvas_spec_findability_reasons (migration 20261130170000). Optional. */
 export const MISMATCH_REASON_COLUMNS = "asin,tried_pages,closest_page_url";
 
 const PAGE = 1000;

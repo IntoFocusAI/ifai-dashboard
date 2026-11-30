@@ -33,7 +33,7 @@ FROM command.fmic_spec_findability_current f
 WHERE f.findability_state IN ('completed_not_found', 'ambiguous_candidate');
 
 COMMENT ON VIEW public.canvas_spec_findability_reasons IS
-  'D-02: what the Fender Findability recheck tried for listings with no matched page. Migration 20261130120000.';
+  'D-02: what the Fender Findability recheck tried for listings with no matched page. Migration 20261130170000.';
 
 REVOKE ALL ON public.canvas_spec_findability_reasons FROM anon, PUBLIC;
 GRANT SELECT ON public.canvas_spec_findability_reasons TO authenticated;
@@ -47,7 +47,7 @@ FROM ledlenser.spec_findability_current f
 WHERE f.findability_state::text IN ('completed_not_found', 'ambiguous_candidate');
 
 COMMENT ON VIEW ledlenser.canvas_spec_findability_reasons IS
-  'D-02: what the Ledlenser Findability check tried for listings with no matched page. Migration 20261130120000.';
+  'D-02: what the Ledlenser Findability check tried for listings with no matched page. Migration 20261130170000.';
 
 REVOKE ALL ON ledlenser.canvas_spec_findability_reasons FROM anon, PUBLIC;
 GRANT SELECT ON ledlenser.canvas_spec_findability_reasons TO authenticated;

@@ -5,7 +5,7 @@
  * - Fender (fender_findability_recheck): a trail of "<page handle>:<result>" joined by " | ",
  *   for example "american-professional-telecaster:no_variant_match | debut-stratocaster:not_a_product_page".
  * - Ledlenser (ledlenser_spec_readiness_audit): one code, such as "search_no_results".
- * The trail is read from canvas_spec_findability_reasons (migration 20261130120000) as tried_pages.
+ * The trail is read from canvas_spec_findability_reasons (migration 20261130170000) as tried_pages.
  * Until that view exists the row keeps its stored explanation.
  */
 
