@@ -7,11 +7,13 @@ import { engineGroupRead } from "../lib/ai-search/engine-group-read.ts";
 import { aiSearchStale } from "../lib/ai-search/stale.ts";
 import { TRUSTED_COLLECTOR_VERSION, type HistoryRunSummary } from "../lib/ai-search/history-eligibility.ts";
 import type { AiCallRow, AiCitationRow, AiSearchRead, AiSearchSnapshot } from "../lib/ai-search/types.ts";
+import type { ApiRunSummary } from "../lib/ai-search/api-runs.ts";
 import type { HistoryReadOptions } from "../lib/ai-search/history-queries.ts";
 import { parseAiSelectionScope } from "../lib/ai-search/selection.ts";
 import { loadAiSelection } from "../lib/ai-search/selection-load.ts";
 import {
   actionItemsExportSource,
+  apiRunsToPrefetch,
   loadActionItemsPlan,
   RUN_READ,
   runsToPrefetch,
@@ -291,7 +293,32 @@ test("the runs started early are the window's and both focus windows', without t
   // An older window end names only the runs up to it.
   assert.deepEqual(runsToPrefetch(runs, published, { ...month, windowEnd: "2026-10-21" }).includes("r1"), true);
   // No day on the published row: nothing is guessed.
-  assert.deepEqual(runsToPrefetch(runs, { ...published, published_at: null, completed_at: null }), []);
+  assert.deepEqual(runsToPrefetch(runs, { ...published, published_at: null, completed_at: null }, month), []);
+  // The run with the fewest calls goes first: the first read waits alone while it learns whether
+  // the run-rows function answers.
+  const sized = runs.map((run) => (run.audit_run_id === "r2" ? { ...run, expected_calls: 3, attempted_calls: 3, answered_calls: 3 } : run));
+  assert.deepEqual(runsToPrefetch(sized, published, month).sort(), ["r1", "r2"]);
+  assert.equal(runsToPrefetch(sized, published, month)[0], "r2");
+});
+
+test("the API runs started early cover both focus windows and the window", () => {
+  const api = (id: string, day: string): ApiRunSummary =>
+    ({
+      ...summary("r1"),
+      audit_run_id: id,
+      run_kind: "ai_api_simulation",
+      is_published: false,
+      published_at: null,
+      completed_at: `${day}T11:00:00Z`,
+      started_at: `${day}T10:00:00Z`,
+    }) as unknown as ApiRunSummary;
+  const catalog = [api("a-now", "2026-11-01"), api("a-before", "2026-09-20"), api("a-old", "2026-06-01")];
+  const month = { mode: { kind: "month" as const }, windowEnd: null, engines: "all" as const, enginesReady: true };
+  const published = { published_at: "2026-11-03T12:00:00Z", completed_at: null };
+  const ids = apiRunsToPrefetch(catalog, published, month).map((run) => run.audit_run_id);
+  for (const id of ids) assert.ok(["a-now", "a-before"].includes(id), id);
+  assert.ok(!ids.includes("a-old"));
+  assert.deepEqual(apiRunsToPrefetch(catalog, { published_at: null, completed_at: null }, month), []);
 });
 
 test("the date-pill selection reads through shared reads when a caller passes them", async () => {

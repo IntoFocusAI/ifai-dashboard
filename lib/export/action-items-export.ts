@@ -1,6 +1,7 @@
 import { loadCanvas } from "@/lib/canvasData";
 import {
   apiEngineViewsEnabled,
+  apiRunsInScope,
   loadApiRunCatalog,
   loadApiRunSnapshot,
   pairedApiRuns,
@@ -47,7 +48,7 @@ import {
   type FocusWindowsRead,
   type RoadmapPlanRead,
 } from "@/lib/fender-canvas/roadmap-plan-read";
-import { focusWindowRuns } from "@/lib/fender-canvas/roadmap-window";
+import { focusWindowRuns, previousWindowEnd } from "@/lib/fender-canvas/roadmap-window";
 import { loadStockLossRows } from "@/lib/fender-canvas/stock-loss";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
@@ -249,8 +250,36 @@ export function runsToPrefetch(
   const focus = focusWindowRuns(catalog, end);
   const window =
     scope.mode.kind === "run" ? [{ audit_run_id: scope.mode.runId }] : runsInSelection(catalog, scope.mode, scope.windowEnd ?? end);
-  const ids = [...window, ...focus.current, ...focus.previous].map((run) => run.audit_run_id);
-  return [...new Set(ids)].filter((id) => id !== published.audit_run_id);
+  const ids = [...new Set([...window, ...focus.current, ...focus.previous].map((run) => run.audit_run_id))].filter(
+    (id) => id !== published.audit_run_id,
+  );
+  // The first run read also learns whether the run-rows function answers, and the rest wait for
+  // that answer; the run with the fewest calls goes first so the wait is short.
+  const calls = new Map(catalog.map((run) => [run.audit_run_id, run.expected_calls ?? Number.POSITIVE_INFINITY]));
+  const size = (id: string) => calls.get(id) ?? Number.POSITIVE_INFINITY;
+  const first = ids.reduce<string | null>((best, id) => (best === null || size(id) < size(best) ? id : best), null);
+  return first === null ? [] : [first, ...ids.filter((id) => id !== first)];
+}
+
+/**
+ * The API runs dated in the window and both focus windows, named from the published run's row.
+ * A superset of what the plan reads (it also keeps only the runs that asked the battery's
+ * questions); the API runs are small, so reading a few extra beside the battery runs is cheaper
+ * than waiting for the battery runs to name them.
+ */
+export function apiRunsToPrefetch(
+  catalog: readonly ApiRunSummary[],
+  published: Pick<AiCurrentRun, "published_at" | "completed_at">,
+  scope: AiSelectionScope,
+): ApiRunSummary[] {
+  const end = utcDay(published.published_at ?? published.completed_at);
+  if (!end) return [];
+  const window = scope.mode.kind === "run" ? [] : apiRunsInScope(catalog, scope.mode, scope.windowEnd ?? end);
+  const focus = [
+    ...apiRunsInScope(catalog, { kind: "month" }, end),
+    ...apiRunsInScope(catalog, { kind: "month" }, previousWindowEnd(end)),
+  ];
+  return [...new Map([...window, ...focus].map((run) => [run.audit_run_id, run])).values()];
 }
 
 /** One promise per key: the second ask for the same read waits for the first. */
@@ -298,12 +327,21 @@ export function liveActionItemsReads(scope: AiSelectionScope = DEFAULT_SCOPE): A
   // The full published read takes seconds (its citations page one after another), and both the
   // window and the focus windows wait for it before naming their runs. Its row alone names the
   // same day, so the runs start loading from it; the plan then finds them already read.
-  void Promise.all([loadPublishedRunRow(client as unknown as AiReadClient), historyCatalog(undefined)])
+  const publishedRow = loadPublishedRunRow(client as unknown as AiReadClient);
+  void Promise.all([publishedRow, historyCatalog(undefined)])
     .then(([row, catalog]) => {
       if (!row || catalog.phase !== "ready") return;
       for (const runId of runsToPrefetch(catalog.runs, row, scope)) void run({ runId, options: {} });
     })
     .catch(() => {});
+  if (apiEngineViewsEnabled()) {
+    void Promise.all([publishedRow, apiCatalog(undefined)])
+      .then(([row, catalog]) => {
+        if (!row || catalog.phase !== "ready") return;
+        for (const summary of apiRunsToPrefetch(catalog.runs, row, scope)) void apiRun(summary);
+      })
+      .catch(() => {});
+  }
   return {
     retail: async () => {
       try {
