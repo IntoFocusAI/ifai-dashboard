@@ -280,3 +280,8 @@
   gap: 6px 10px;
   margin-top: 10px;
 }
+
+/* The shared history note says rows stay in the figures; on the Roadmap they leave, so the panel shows its own. */
+.roadmap-set-aside-history [data-set-aside-history] .set-aside-form-hint {
+  display: none;
+}

@@ -30,6 +30,8 @@ import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 
 /** The set-aside record is on the Priorities check (lib/export/roadmap-csv.ts). */
 export const ROADMAP_SET_ASIDE_NAME = "the Roadmap";
+/** Replaces the shared history note, which says rows stay in the figures (they leave the Roadmap). */
+export const ROADMAP_SET_ASIDE_HINT = "A set-aside or done item leaves the Roadmap and its counts. Reopen it to bring it back.";
 
 /** Decision 22 (S-04). */
 export function roadmapOwnerSentence(): string {
@@ -135,7 +137,14 @@ export function RoadmapFindingsPanel({ read, bundle }: { read: RetailCanvasRead;
           />
         ))}
       </div>
-      <SetAsideHistory ctl={ctl} />
+      <div className="roadmap-set-aside-history">
+        <SetAsideHistory ctl={ctl} />
+        {ctl.rows.length ? (
+          <p className="set-aside-form-hint" data-roadmap-set-aside-hint="">
+            {ROADMAP_SET_ASIDE_HINT}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -159,6 +159,7 @@ test("the Roadmap download is registered and the panel wires set-aside, history 
   const panel = read("components/v3/live/RoadmapFindingsPanel.tsx");
   assert.match(panel, /useCheckSetAsides\(SET_ASIDE_CHECKS\.commandCenterQueue/);
   assert.match(panel, /<SetAsideHistory ctl=\{ctl\} \/>/);
+  assert.match(panel, /leaves the Roadmap and its counts/);
   assert.match(panel, /<RoadmapSetAsideForm /);
   assert.match(panel, /<RoadmapDownload /);
   // The form sits outside the three columns, so it opens across the full width.
