@@ -122,7 +122,7 @@ export function RoadmapFindingsPanel({ read, bundle }: { read: RetailCanvasRead;
             {empty}
           </p>
         ) : null}
-        <RoadmapDownload items={visible} pending={pending} />
+        <RoadmapDownload items={visible} setAside={pending ? 0 : setAsideCount(ranked, ctl.active)} pending={pending} />
       </div>
       <RoadmapSetAsideForm ctl={ctl} plan={plan} />
       <div className="roadmap-phases">

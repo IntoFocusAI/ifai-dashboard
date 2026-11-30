@@ -1,14 +1,17 @@
 import { formatEvidence } from "@/lib/ai-search/evidence-focus";
 import { tabSlug } from "@/lib/canvas-sdk/canvas-url-state";
 import type { PriorityOwner } from "@/lib/canvas-sdk/types";
+import { csvDocument, provenanceRows } from "@/lib/export/csv";
 import type { ExportRow } from "@/lib/export/types";
+import { formatInt } from "@/lib/fender-canvas/format";
 import { priorityFromPlan, priorityId } from "@/lib/fender-canvas/command-center-from-live";
 import { fixListCells } from "@/lib/fender-canvas/roadmap-plan-read";
 import { PLAN_PHASES, phaseItems, rankPlan, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
 /*
- * S-05: the Roadmap's set-aside and its CSV. Browser-safe, so the panel and the server download
- * share one rule for which items leave the plan and one row layout.
+ * S-05: the Roadmap's set-aside and its CSV. The CSV is made in the browser from the items on
+ * screen: a server rebuild of the plan can differ by an item or two from the browser's (focus
+ * windows, estimate rows), and the file must list exactly what the Roadmap shows.
  *
  * A Roadmap item is set aside on the Priorities check ("command_center_queue"), keyed by its
  * Priorities id. That check only accepts keys of 2 to 60 characters a-z, 0-9 and "-"
@@ -17,7 +20,7 @@ import { PLAN_PHASES, phaseItems, rankPlan, type PlanItem } from "@/lib/fender-c
  * already in that form, so for them one record serves both surfaces.
  */
 
-/** Server CSV table id for the Roadmap plan (lib/export/tables.ts). */
+/** The file stem and the download button's id: "roadmap-plan-2026-11-30.csv". */
 export const ROADMAP_EXPORT_TABLE = "roadmap-plan";
 
 const QUEUE_KEY_MAX = 60;
@@ -128,4 +131,42 @@ export const ROADMAP_CSV_HEADER = ["Phase", "#", "What to do", "Owner", "Finding
 export function roadmapCsvRow(item: PlanItem, today: Date, owner: string, link: string): ExportRow {
   const [rank, action, finding, status, phase, evidence, pages] = fixListCells(item, today);
   return { key: item.id, cells: [phase!, rank!, item.title, owner, finding!, status!, action!, evidence!, link, pages!] };
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${formatInt(count)} ${count === 1 ? one : many}`;
+}
+
+/**
+ * The Roadmap file: the four provenance rows (filter, sort, as of, population), the header, then
+ * every visible item column by column, as the screen shows them.
+ */
+export function roadmapCsv(input: {
+  items: readonly PlanItem[];
+  setAside: number;
+  focus: string | null;
+  owners: RoadmapOwners;
+  origin: string | null;
+  clientKey: string;
+  defaultKey: string;
+  today: Date;
+  asOf: string;
+}): string {
+  const filters = [
+    input.focus ? `Focus: ${input.focus}.` : null,
+    input.setAside ? `${plural(input.setAside, "item", "items")} set aside or done, left out.` : null,
+  ].filter((part): part is string => Boolean(part));
+  const rows = input.items.map((item) =>
+    roadmapCsvRow(item, input.today, roadmapOwner(item, input.owners), evidenceHref(item, input.clientKey, input.defaultKey, input.origin)),
+  );
+  return csvDocument([
+    ...provenanceRows({
+      filter: filters.length ? filters.join(" ") : "No filter.",
+      sort: "Days 1 to 30, then Days 31 to 60, then Days 61 to 90; priority order within each.",
+      asOf: input.asOf,
+      population: `${plural(input.items.length, "plan item", "plan items")} in three phases.`,
+    }),
+    [...ROADMAP_CSV_HEADER],
+    ...rows.map((row) => row.cells),
+  ]);
 }

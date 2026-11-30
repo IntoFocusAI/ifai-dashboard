@@ -264,15 +264,6 @@
   margin-top: 12px;
 }
 
-.roadmap-set-aside-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.roadmap-set-aside-table td {
-  padding: 0;
-}
-
 .roadmap-download {
   display: flex;
   flex-wrap: wrap;
@@ -284,4 +275,8 @@
 /* The shared history note says rows stay in the figures; on the Roadmap they leave, so the panel shows its own. */
 .roadmap-set-aside-history [data-set-aside-history] .set-aside-form-hint {
   display: none;
+}
+
+.roadmap-set-aside-history > .set-aside-form-hint {
+  margin: 6px 0 0;
 }

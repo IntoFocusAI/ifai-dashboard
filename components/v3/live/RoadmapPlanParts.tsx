@@ -5,16 +5,19 @@ import "@/components/v3/live/resizable-table.css";
 import { useEffect, useRef, useState } from "react";
 import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
-import { SetAsideFormRow, type CheckSetAsides } from "@/components/v3/live/SetAsideTable";
+import type { CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
-import { DOWNLOAD_FAILED, downloadCsv } from "@/components/v3/live/TableToolbar";
-import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
+import { DOWNLOAD_FAILED } from "@/components/v3/live/TableToolbar";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
 import { formatEvidence, setEvidenceFocus, type EvidenceFocus } from "@/lib/ai-search/evidence-focus";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { brandName } from "@/lib/brand-copy";
-import { clientStorageKey } from "@/lib/client/active-client";
-import { ROADMAP_EXPORT_TABLE, ownersFromStore, roadmapSetAsideKey } from "@/lib/export/roadmap-csv";
+import { activeClient, activeClientKey, clientStorageKey, defaultClientKey } from "@/lib/client/active-client";
+import { loadDashboardAsOf } from "@/lib/export/as-of";
+import { ROADMAP_EXPORT_TABLE, ownersFromStore, roadmapCsv, roadmapSetAsideKey, type RoadmapOwners } from "@/lib/export/roadmap-csv";
+import { exportFileName } from "@/lib/export/tables";
+import { staffFocus } from "@/lib/fender-canvas/roadmap-focus";
+import { SetAsideForm } from "@/lib/set-aside/SetAsideForm";
 import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { targetAnswers } from "@/lib/fender-canvas/roadmap-actuation";
@@ -216,8 +219,9 @@ export function PlanSetAside({ item, ctl }: { item: PlanItem; ctl: CheckSetAside
 }
 
 /**
- * The set-aside form for the item whose Set aside was clicked, across the full width of the tab and
- * scrolled into view, so it is never squeezed into one column.
+ * The shared set-aside form (reason, note, name) for the item whose Set aside was clicked, across
+ * the full width of the tab and scrolled into view, so it is never squeezed into one column. The
+ * Roadmap is a list, not a table, so it renders the form itself rather than SetAsideFormRow.
  */
 export function RoadmapSetAsideForm({ ctl, plan }: { ctl: CheckSetAsides; plan: readonly PlanItem[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -230,17 +234,22 @@ export function RoadmapSetAsideForm({ ctl, plan }: { ctl: CheckSetAsides; plan: 
   if (!item || !shown) return null;
   return (
     <div ref={ref} className="content-box roadmap-set-aside" data-roadmap-set-aside-form={key}>
-      <table className="roadmap-set-aside-table">
-        <tbody>
-          <SetAsideFormRow ctl={ctl} entityKey={key!} entityLabel={item.title} colSpan={1} />
-        </tbody>
-      </table>
+      <SetAsideForm
+        checkKey={ctl.checkKey}
+        subject={`${item.title} on ${ctl.checkName}`}
+        onCancel={ctl.closeForm}
+        onSubmit={async (input) => {
+          const result = await ctl.setAside({ ...input, entityKey: key!, entityLabel: item.title });
+          if (result.ok) ctl.closeForm();
+          return result;
+        }}
+      />
     </div>
   );
 }
 
 /** The owners picked on Priorities in this browser, so the file names the same owner. */
-function priorityOwners(): Record<string, string> {
+function priorityOwners(): RoadmapOwners {
   try {
     const raw = window.localStorage.getItem(clientStorageKey("ifai:fender:command-center"));
     return raw ? ownersFromStore(JSON.parse(raw)) : {};
@@ -249,9 +258,18 @@ function priorityOwners(): Record<string, string> {
   }
 }
 
-/** S-05: Download CSV of the plan on screen, column by column, without set-aside items. */
-export function RoadmapDownload({ items, pending }: { items: readonly PlanItem[]; pending: boolean }) {
-  const scope = useAiExportScope();
+/** Saves text as a CSV file in the browser. */
+function saveCsv(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** S-05: Download CSV of exactly the items on screen, column by column, without set-aside items. */
+export function RoadmapDownload({ items, setAside, pending }: { items: readonly PlanItem[]; setAside: number; pending: boolean }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   if (pending || !items.length) return null;
@@ -259,14 +277,21 @@ export function RoadmapDownload({ items, pending }: { items: readonly PlanItem[]
     setBusy(true);
     setMessage(null);
     try {
-      setMessage(
-        await downloadCsv(ROADMAP_EXPORT_TABLE, {
-          keys: items.map((item) => item.id),
-          search: "",
-          sort: null,
-          filter: null,
-          scope: { ...(scope ?? {}), owners: priorityOwners(), origin: window.location.origin },
+      const focus = staffFocus(activeClient().roadmapFocusCategory);
+      const asOf = await loadDashboardAsOf();
+      saveCsv(
+        roadmapCsv({
+          items,
+          setAside,
+          focus: focus.kind === "category" ? focus.key : null,
+          owners: priorityOwners(),
+          origin: window.location.origin,
+          clientKey: activeClientKey(),
+          defaultKey: defaultClientKey(),
+          today: new Date(),
+          asOf: asOf.asOf,
         }),
+        exportFileName(ROADMAP_EXPORT_TABLE),
       );
     } catch {
       setMessage(DOWNLOAD_FAILED);

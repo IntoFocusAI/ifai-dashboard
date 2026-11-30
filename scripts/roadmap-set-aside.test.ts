@@ -2,24 +2,21 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { csvDocument } from "../lib/export/csv.ts";
 import {
   ROADMAP_CSV_HEADER,
-  ROADMAP_EXPORT_TABLE,
   columnCounts,
   evidenceHref,
   ownersFromStore,
   parseOrigin,
   queueItemKey,
+  roadmapCsv,
+  roadmapCsvRow,
   roadmapItems,
   roadmapOwner,
   roadmapSetAsideKey,
   setAsideCount,
   withoutSetAsides,
 } from "../lib/export/roadmap-csv.ts";
-import { roadmapExportSource } from "../lib/export/roadmap-export.ts";
-import { shownCsv } from "../lib/export/shown.ts";
-import { isExportTable } from "../lib/export/tables.ts";
 import { rankPlan, type PlanItem, type UnrankedPlanItem } from "../lib/fender-canvas/roadmap-plan.ts";
 
 const root = new URL("..", import.meta.url);
@@ -104,39 +101,40 @@ test("set-aside items leave the plan, the columns rebalance, and no column passe
 test("the CSV lists every visible item with phase, owner, finding and evidence link", () => {
   const full = plan();
   const cleared = new Set([roadmapSetAsideKey(full[2]!)]);
-  const source = roadmapExportSource({
-    plan: full,
-    cleared,
-    owners: ownersFromStore({ "signal:item_3": { owner: "client", done: false }, junk: { owner: "nobody" } }),
-    origin: parseOrigin("https://example.test/anything"),
-    today: new Date("2026-11-30T12:00:00Z"),
-    asOf: "Nov 30, 2026",
-    focus: { kind: "brand" },
-  });
   const visible = roadmapItems(withoutSetAsides(full, cleared));
-  assert.equal(source.table, ROADMAP_EXPORT_TABLE);
-  assert.equal(source.rows.length, visible.length);
-  assert.deepEqual(
-    source.rows.map((row) => row.key),
-    visible.map((entry) => entry.id),
-  );
-  assert.deepEqual(source.header.slice(0, 5), ["Phase", "#", "What to do", "Owner", "Finding"]);
-  const col = (name: (typeof ROADMAP_CSV_HEADER)[number]) => source.header.indexOf(name);
-  for (const row of source.rows) {
-    assert.match(row.cells[col("Phase")]!, /^Days (1 to 30|31 to 60|61 to 90) · /);
-    assert.match(row.cells[col("Finding")]!, /^Label /);
-    assert.match(row.cells[col("Evidence link")]!, /^https:\/\/example\.test\/dashboard\?spoke=ecommerce&tab=out-of-stock$/);
-  }
-  const owner = (id: string) => source.rows.find((row) => row.key === id)?.cells[col("Owner")];
-  assert.equal(owner("signal:item_3"), "Client team");
-  assert.equal(owner("signal:item_4"), "Not assigned");
-  assert.match(source.filter ?? "", /1 item set aside or done, left out\./);
-
-  const csv = shownCsv(source, { keys: visible.map((entry) => entry.id), search: "", sort: null, filter: null, scope: null }, null);
-  const lines = csv.trim().split("\n");
+  const owners = ownersFromStore({ "signal:item_3": { owner: "client", done: false }, junk: { owner: "nobody" } });
+  const today = new Date("2026-11-30T12:00:00Z");
+  const text = roadmapCsv({
+    items: visible,
+    setAside: setAsideCount(full, cleared),
+    focus: null,
+    owners,
+    origin: parseOrigin("https://example.test/anything"),
+    clientKey: "fender",
+    defaultKey: "fender",
+    today,
+    asOf: "Nov 30, 2026",
+  });
+  const lines = text.trim().split("\n");
   // Four provenance rows, the header, then one line per visible item.
   assert.equal(lines.length, 4 + 1 + visible.length);
-  assert.equal(csvDocument([[...ROADMAP_CSV_HEADER]]).trim(), lines[4]);
+  assert.equal(lines[0], "Filter,\"1 item set aside or done, left out.\"");
+  assert.equal(lines[3], `Population,${visible.length} plan items in three phases.`);
+  assert.equal(lines[4], ROADMAP_CSV_HEADER.join(","));
+  const col = (name: (typeof ROADMAP_CSV_HEADER)[number]) => ROADMAP_CSV_HEADER.indexOf(name);
+  const rows = visible.map((entry) => roadmapCsvRow(entry, today, roadmapOwner(entry, owners), `https://example.test/dashboard?spoke=${entry.open.spokeId}`));
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    visible.map((entry) => entry.id),
+  );
+  for (const [index, row] of rows.entries()) {
+    assert.match(row.cells[col("Phase")]!, /^Days (1 to 30|31 to 60|61 to 90) · /);
+    assert.match(row.cells[col("Finding")]!, /^Label /);
+    assert.match(lines[5 + index]!, /https:\/\/example\.test\/dashboard\?spoke=ecommerce&tab=out-of-stock/);
+  }
+  const owner = (id: string) => rows.find((row) => row.key === id)?.cells[col("Owner")];
+  assert.equal(owner("signal:item_3"), "Client team");
+  assert.equal(owner("signal:item_4"), "Not assigned");
 });
 
 test("the Priorities default owner and the evidence focus carry into the file", () => {
@@ -153,9 +151,7 @@ test("the Priorities default owner and the evidence focus carry into the file", 
   assert.equal(parseOrigin(42), null);
 });
 
-test("the Roadmap download is registered and the panel wires set-aside, history and CSV", () => {
-  assert.ok(isExportTable(ROADMAP_EXPORT_TABLE));
-  assert.match(read("lib/export/load-table.ts"), /"roadmap-plan": loadRoadmapSource/);
+test("the panel wires set-aside, its own history note, and the CSV", () => {
   const panel = read("components/v3/live/RoadmapFindingsPanel.tsx");
   assert.match(panel, /useCheckSetAsides\(SET_ASIDE_CHECKS\.commandCenterQueue/);
   assert.match(panel, /<SetAsideHistory ctl=\{ctl\} \/>/);
