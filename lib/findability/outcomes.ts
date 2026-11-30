@@ -46,6 +46,18 @@ export type FindabilityRow = {
    * Null when the listing is absent there. Undefined when that read did not load.
    */
   dealer_bundle?: boolean | null;
+  /** False when the check has never stored an attempt for this listing (view column counts_as_attempted). */
+  counts_as_attempted?: boolean | null;
+  /** The stored error on the latest attempt (view column latest_failure). */
+  latest_failure?: string | null;
+  /** When the listing entered the catalog. Only once the D-09 view column exists. */
+  catalog_added_at?: string | null;
+  /** The collector's latest stored skip for this listing (D-09 migration). Code, free text, time. */
+  latest_skip_reason?: string | null;
+  latest_skip_detail?: string | null;
+  latest_skip_at?: string | null;
+  /** The newest stored attempt across the whole read, attached by the loader. */
+  newest_check_at?: string | null;
   /** Brand-led clients only: the listing is on the brand's product sheet. Undefined for Fender. */
   on_brand_sheet?: boolean | null;
 };
