@@ -3,8 +3,8 @@
    (lib/client/ClientSettingsSeed.tsx); a signed-out visitor gets none (X-16, 30 Nov 2026: the
    login page used to download every client's domains, partners and legal name).
 
-   lib/client/registry.ts reads this list on the server. Unit tests load it from
-   scripts/register-alias.mjs. A unit test (scripts/client-settings.test.ts) fails when a file in
+   lib/client/registry.ts imports it as "#client-files" (package.json "imports"): the browser
+   condition maps that to registry-files.browser.ts, an empty list. A unit test (scripts/client-settings.test.ts) fails when a file in
    data/clients/ is missing from this list. */
 
 import fender from "../../data/clients/fender.json" with { type: "json" };
@@ -17,5 +17,3 @@ export const CLIENT_FILES: ReadonlyArray<SettingsFile> = [
   { source: "data/clients/fender.json", raw: fender },
   { source: "data/clients/ledlenser.json", raw: ledlenser },
 ];
-
-(globalThis as { __ifaiClientFiles?: ReadonlyArray<SettingsFile> }).__ifaiClientFiles = CLIENT_FILES;

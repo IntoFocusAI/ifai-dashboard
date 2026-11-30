@@ -1,24 +1,20 @@
 /* The client list: every settings file in data/clients/, in switcher order.
 
-   Server: every file, from lib/client/registry-files.ts. That module is reached only inside a
-   `typeof window === "undefined"` branch, which the browser build removes, so no settings file is
-   in any browser bundle. Browser: only the clients this viewer may open, handed over by the
+   Server: every file, from lib/client/registry-files.ts ("#client-files"). The browser build
+   resolves "#client-files" to registry-files.browser.ts, an empty list (package.json "imports",
+   browser condition), so no settings file is in any browser bundle. Browser: only the clients this viewer may open, handed over by the
    dashboard layout through seedBrowserClients (lib/client/ClientSettingsSeed.tsx). A signed-out
    visitor gets none (X-16, 30 Nov 2026).
 
    The files are checked the first time any accessor runs on the server, and a bad file throws a
    ClientSettingsError that names the file and each problem. */
 
+import { CLIENT_FILES, type SettingsFile } from "#client-files";
 import { ClientSettingsError, validateClientSettings, type ClientSettings } from "./settings-schema";
 
-type SettingsFile = { source: string; raw: unknown };
-
-/** The server's settings files: registry-files.ts, loaded once. */
+/** The server's settings files (empty in a browser build). */
 function serverFiles(): ReadonlyArray<SettingsFile> {
-  const loaded = (globalThis as { __ifaiClientFiles?: ReadonlyArray<SettingsFile> }).__ifaiClientFiles;
-  if (loaded) return loaded;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return (require("./registry-files") as typeof import("./registry-files")).CLIENT_FILES;
+  return CLIENT_FILES;
 }
 
 /** Settings files from the NEXT_PUBLIC_TEST_CLIENT_FILES build variable: a JSON list of {source, raw}. */
