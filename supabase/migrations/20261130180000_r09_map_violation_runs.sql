@@ -1,4 +1,6 @@
 -- R-09 violation duration: how long each listing has been below MAP, per channel. Plan:
+--
+-- APPLIED to production 30 Nov 2026 by Brian Watson (SQL editor). Checks: skip tables 0; unchecked context 1,098 / 196; reasons 401 / 106; violation runs 526 / 51; cron job refresh_map_violation_runs present.
 -- docs/r10-retailer-rows-plan.md ("What this unblocks" and "Step 4 and R-09 duration, 30 Nov").
 -- Brian Magazu set the priority on 30 Nov 2026 ("R-10 steps 3-4 (PR 291), including MAP history
 -- so R-09 can show violation duration").
