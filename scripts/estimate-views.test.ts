@@ -89,10 +89,12 @@ test("Enterprise Potential, listing-fix part, reproduces the proposal's section 
   near(fender.range?.low, 1.62e6, 0.05e6, "Fender low");
   near(fender.range?.mid, 7.77e6, 0.05e6, "Fender mid");
   near(fender.range?.high, 20.31e6, 0.1e6, "Fender high");
+  // Ledlenser's base moved from $75M global to $11M US on 30 Nov 2026 (Brian Magazu); the figure scales with it.
   const ledlenser = measured("ledlenser").enterprise;
-  near(ledlenser.range?.low, 0.39e6, 0.05e6, "Ledlenser low");
-  near(ledlenser.range?.mid, 1.69e6, 0.05e6, "Ledlenser mid");
-  near(ledlenser.range?.high, 4.02e6, 0.1e6, "Ledlenser high");
+  const usShare = 11 / 75;
+  near(ledlenser.range?.low, 0.39e6 * usShare, 0.05e6 * usShare, "Ledlenser low");
+  near(ledlenser.range?.mid, 1.69e6 * usShare, 0.05e6 * usShare, "Ledlenser mid");
+  near(ledlenser.range?.high, 4.02e6 * usShare, 0.1e6 * usShare, "Ledlenser high");
   for (const e of [fender, ledlenser]) {
     assert.equal(e.countsInTotal, false);
     assert.equal(e.label, "analyst estimate");
@@ -113,10 +115,14 @@ test("public revenue placeholders live in settings, not code", () => {
   const fender = getClientSettings("fender").revenue_inputs!;
   const ledlenser = getClientSettings("ledlenser").revenue_inputs!;
   assert.equal(fender.annual_sales_usd, 1e9);
-  assert.equal(ledlenser.annual_sales_usd, 75e6);
+  // Brian Magazu, 30 Nov 2026: Ledlenser USA sales, $11M (the middle of $7.5M to $15M).
+  assert.equal(ledlenser.annual_sales_usd, 11e6);
   assert.equal(fender.basis, "public_placeholder");
   assert.equal(ledlenser.basis, "public_placeholder");
-  assert.equal(/1000000000|75000000|1e9|75e6/.test(read("lib/estimates/enterprise.ts")), false);
+  assert.match(ledlenser.scope, /onboarding/);
+  for (const file of ["lib/estimates/enterprise.ts", "lib/estimates/ai-slices.ts"]) {
+    assert.equal(/1000000000|75000000|11000000|1e9|75e6|11e6/.test(read(file)), false, file);
+  }
 });
 
 test("the shared read joins the four views for every client the same way", () => {

@@ -689,6 +689,23 @@ export const BRAND_SITE_FIRST_YEAR_CAPTURE: Benchmark = {
   sources: [SOURCES.googleStructuredData],
 };
 
+/**
+ * How much of an exact page a product-line ("family") page counts as, in the exact-pages slice
+ * (item 2): a listing whose only brand-site match is a family page is half covered. Brian Magazu,
+ * 30 Nov 2026 (decision 111 formulas).
+ */
+export const FAMILY_PAGE_CREDIT: Benchmark = {
+  id: "family_page_credit",
+  label: "How much of an exact page a product-line page counts as",
+  unit: "share",
+  low: 0.5,
+  mid: 0.5,
+  high: 0.5,
+  basis: "approved_assumption",
+  credibility: "IntoFocus assumption set by Brian Magazu, 30 Nov 2026: a product-line page gives AI assistants part of what an exact page would, so it counts as half a page.",
+  sources: [],
+};
+
 /** Share of a brand's sales made online, for Enterprise Potential when the client has not given it. */
 export const ONLINE_SALES_SHARE: Benchmark = {
   id: "online_sales_share",
@@ -723,5 +740,6 @@ export const ALL_BENCHMARKS: Benchmark[] = [
   AI_RELATIVE_GAP_CAP,
   BRAND_PAGES_SOURCE_SHARE,
   BRAND_SITE_FIRST_YEAR_CAPTURE,
+  FAMILY_PAGE_CREDIT,
   ONLINE_SALES_SHARE,
 ];
