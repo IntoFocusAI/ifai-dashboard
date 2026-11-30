@@ -21,6 +21,7 @@ import {
   NO_COMPARABLE_PAIR_TIP,
   formatCheckedAt,
 } from "@/lib/fender-canvas/featured-offer-copy";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 /**
  * Suppressed Listings only shows withheld offers, so a Buy Box column would never vary.
@@ -97,11 +98,6 @@ function LowerPriceCell({ row }: { row: WithheldCauseRow }) {
 
 export const SUPPRESSED_LISTINGS_TABLE_COLUMN_COUNT = SUPPRESSED_LISTINGS_TABLE_COLUMNS.length;
 
-function amazonHref(asin: string | null | undefined): string | null {
-  if (typeof asin !== "string") return null;
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
-}
-
 /** Why there is no comparable number, said plainly. Never a zero and never a dash alone. */
 function benchmarkNote(row: Row): string {
   const state = competitiveExternalPriceState(row);
@@ -119,7 +115,6 @@ export function FeaturedOfferTableRow({
   trailing?: ReactNode;
 }) {
   const asin = typeof row.asin === "string" ? row.asin : null;
-  const href = amazonHref(asin);
   const offer = observedOfferDollars(row);
   const benchmark = benchmarkDollars(row);
   const gap = aboveBenchmarkDollars(row);
@@ -130,18 +125,7 @@ export function FeaturedOfferTableRow({
       <td>
         <ListingName name={listingLabel(row)} />
         <span className="asin-line">
-          {href && asin ? (
-            <a
-              className="listing-link channel-tag channel-amz"
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span className="asin-chip">{asin}</span>
-            </a>
-          ) : (
-            <span className="asin-chip">{asin ?? ""}</span>
-          )}
+          <AsinLink asin={asin ?? ""} className="listing-link channel-tag channel-amz" />
         </span>
       </td>
       <td className="money">
