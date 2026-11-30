@@ -61,6 +61,7 @@ export function ActionItemsFixTable({ plan: basePlan, today }: { plan: readonly 
     if (columnId === "action") return `${item.kind === "finding" || !item.fact ? "" : `${item.fact} `}${item.action}`;
     if (columnId === "finding") return shareOf(item);
     if (columnId === "estimate") {
+      if (item.slice?.range) return item.slice.range.mid;
       const figure = estimates.phase === "ready" ? fixRowFigure(item.id, estimates.estimates, split, periodDays) : null;
       return figure?.range ? figure.range.mid : null;
     }
@@ -111,7 +112,7 @@ export function ActionItemsFixTable({ plan: basePlan, today }: { plan: readonly 
               <PlanFigure item={item} />
             </td>
             <td data-fix-estimate-cell="">
-              <FixRowEstimate itemId={item.id} read={estimates} split={split} />
+              <FixRowEstimate itemId={item.id} read={estimates} split={split} slice={item.slice ?? null} />
             </td>
             <td>
               <PlanStatus item={item} />

@@ -3,7 +3,7 @@
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { EstimateTrailTrigger } from "@/components/v3/live/estimates/EstimateTrailTrigger";
 import { AI_ESTIMATE_READ_FAILED } from "@/lib/estimates/ai-gap-read";
-import type { ClientEstimatesRead } from "@/lib/estimates/live-inputs";
+import type { ClientEstimates, ClientEstimatesRead } from "@/lib/estimates/live-inputs";
 import type { EstimateResult } from "@/lib/estimates/types";
 import { figureSplit, NOT_AVAILABLE_LISTINGS_TIP } from "@/components/v3/live/estimates/trail-copy";
 import { ESTIMATE_LOADING, NO_ANALYST_ESTIMATE, notPreparedTip } from "@/lib/fender-canvas/analyst-estimates";
@@ -128,6 +128,23 @@ function AiRow({ read, result, title, lineId }: { read: ClientEstimatesRead | un
   return <Row read={read} result={result} title={title} rowId={lineId} />;
 }
 
+export const SLICE_TIP =
+  "A share of the AI Search gaps, on the brand's sales in every channel. Never added to Phase 1 or to any other figure in this table.";
+
+/** Items 2 and 5: ranges only, slices of the AI Search gaps, shown below them and never added. */
+function SliceRows({ read, est }: { read: ClientEstimatesRead | undefined; est: ClientEstimates | null }) {
+  const slices = est?.slices;
+  if (read?.phase === "ready" && !slices) return null;
+  const pages = slices?.exactPages ?? null;
+  const outreach = slices?.outreach ?? null;
+  return (
+    <>
+      <Row read={slices ? read : { phase: "loading" }} result={pages} title="Publish exact official brand-site pages" tip={SLICE_TIP} rowId="brand_site_pages" />
+      <Row read={slices ? read : { phase: "loading" }} result={outreach} title="Outreach to buying-guide sites" tip={SLICE_TIP} rowId="ai_actuation" />
+    </>
+  );
+}
+
 /**
  * Opportunity (Summary) and Revenue Estimates (Action Items): the same sections for every client,
  * generated from its own listings and settings (H-09, decision 112). Phase 1 adds lines 1, 2, 4, 5
@@ -178,6 +195,7 @@ export function OpportunityEstimates({ read }: { read: ClientEstimatesRead | und
               <Row read={read} result={est?.miscategorized ?? null} title={est?.miscategorized.trail.title ?? "Miscategorized listings"} />
               <AiRow read={aiRead} result={aiLine("unbranded")} lineId="ai_unbranded" title="AI Search: Unbranded Discovery gap" />
               <AiRow read={aiRead} result={aiLine("branded")} lineId="ai_branded" title="AI Search: Branded Consideration" />
+              <SliceRows read={aiRead} est={est} />
               <Row read={aiRead} result={est?.enterprise ?? null} title="Full Enterprise Potential" total />
             </tbody>
           </table>

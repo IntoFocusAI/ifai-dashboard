@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { EstimateTrail } from "@/components/v3/live/estimates/EstimateTrail";
+import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
 import { resultFigureText, resultHeroText } from "@/components/v3/live/estimates/trail-copy";
 import type { EstimateResult } from "@/lib/estimates/types";
 
@@ -32,7 +34,9 @@ export function EstimateTrailTrigger({ result, className, hero }: { result: Esti
       >
         <span className={`estimate-trail-trigger-figure${result.status === "estimated" ? " estimate-trail-trigger-figure-gain" : ""}`}>
           {heroText ? heroText.figure : resultFigureText(result)}
-          {result.asterisk && result.status === "estimated" ? "*" : null}
+          {result.asterisk && result.status === "estimated" ? (
+            result.rangeOnly ? <span {...figureTipAttrs("Brand sales placeholder", AI_SLICE_PLACEHOLDER_TIP, "estimate-slice-placeholder")}>*</span> : "*"
+          ) : null}
         </span>
         <span className="estimate-trail-trigger-label">{result.label}</span>
         {heroText?.range ? (

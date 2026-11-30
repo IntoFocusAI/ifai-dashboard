@@ -15,6 +15,13 @@
  *      question with 112 answers cannot outrank a fix touching thousands).
  *   2. Ties broken by the monthly analyst-estimate dollars already on the item (no new formula).
  *   3. Then by effort: quicker fixes first.
+ *   Dollar lift (Brian Magazu, decision B, 30 Nov 2026): the DOLLAR_LIFT_COUNT items with the
+ *      largest monthly analyst estimate among the items that need action (tier "action") always sit
+ *      in the first DOLLAR_LIFT_WINDOW. A lifted item outside them displaces the lowest-ranked item
+ *      inside that is not lifted; those first DOLLAR_LIFT_WINDOW then keep the normal order
+ *      (severity, reach, dollars, effort), and every displaced item leads the rest. Every list that
+ *      cuts at 10 reads this order, so the rule holds there: Priorities (PRIORITIES_CAP), and the
+ *      deck, map and Briefing, which read the same plan.
  *
  * Decided 23 Nov 2026 and built as final: rule 1 on the common base; at 6 or more Roadmap items
  * no column holds more than half; items with no answer or listing count (the Actuation confirm
@@ -26,7 +33,7 @@
  * Pure: no reads, no client names.
  */
 
-import { formatInt, formatMoneyShort, formatPct } from "@/lib/fender-canvas/format";
+import { formatInt, formatMoneyShort, formatMoneySpan, formatPct } from "@/lib/fender-canvas/format";
 
 /** What an item's count counts. Answers and listings each have a common base; links have none. */
 export type RankUnit = "answers" | "listings" | "links";
@@ -126,6 +133,11 @@ export type RankInputs = {
   reach?: number | null;
   /** Monthly analyst estimate (the line's yearly mid divided by 12), USD. Null when no line covers the item. */
   monthly: number | null;
+  /**
+   * A range-only estimate's monthly low and high (the AI slices, approved 30 Nov 2026): the reason
+   * shows the range, and `asterisk` marks a figure on the placeholder brand sales.
+   */
+  monthlyRange?: { low: number; high: number; asterisk: boolean };
   effort: Effort;
   /** Ids of items that must be done before this one, when they are in the list. */
   dependsOn: readonly string[];
@@ -309,23 +321,64 @@ export function rankReason(inputs: RankInputs): string {
   const parts: string[] = [];
   const count = itemCount(inputs, "");
   if (count) parts.push(countReach(count));
-  if (inputs.monthly != null) parts.push(`${formatMoneyShort(inputs.monthly)} a month, analyst estimate.`);
+  if (inputs.monthlyRange) {
+    const { low, high, asterisk } = inputs.monthlyRange;
+    parts.push(`${formatMoneySpan(low, high)} a month${asterisk ? "*" : ""}, analyst estimate.`);
+  } else if (inputs.monthly != null) parts.push(`${formatMoneyShort(inputs.monthly)} a month, analyst estimate.`);
   parts.push(`${effortPhrase(inputs.effort)}.`);
   return parts.join(" ");
 }
 
+/** The dollar lift (decision B, 30 Nov 2026): this many items with the largest monthly dollars ... */
+export const DOLLAR_LIFT_COUNT = 3;
+/** ... always sit in this many first places (the Priorities cut). */
+export const DOLLAR_LIFT_WINDOW = 10;
+
+/** The dollar lift in one plain sentence, for the Priorities description and the Action Items rule tooltip. */
+export const DOLLAR_LIFT_SENTENCE = `The ${DOLLAR_LIFT_COUNT} items that need action with the largest monthly analyst estimate always sit in the top ${DOLLAR_LIFT_WINDOW}.`;
+
+/**
+ * The dollar lift on a list already in the normal order: the DOLLAR_LIFT_COUNT action items with
+ * the largest monthly dollars (ties keep the order) join the first `window`, each displacing the
+ * lowest-ranked item there that is not lifted. The first `window` keep the normal order among
+ * themselves; displaced items lead the rest, which also keep it. Unchanged when every lifted item is
+ * already in the window.
+ */
+export function liftLargestDollars<T>(ordered: readonly T[], inputsOf: (item: T) => RankInputs, window = DOLLAR_LIFT_WINDOW, count = DOLLAR_LIFT_COUNT): T[] {
+  if (ordered.length <= window) return [...ordered];
+  const lifted = new Set(
+    ordered
+      .map((item, index) => ({ item, index, monthly: inputsOf(item).monthly }))
+      .filter((entry) => inputsOf(entry.item).tier === "action" && entry.monthly != null && entry.monthly > 0)
+      .sort((a, b) => b.monthly! - a.monthly! || a.index - b.index)
+      .slice(0, count)
+      .map((entry) => entry.index),
+  );
+  const outside = [...lifted].filter((index) => index >= window);
+  if (outside.length === 0) return [...ordered];
+  const inside = new Set(ordered.slice(0, window).map((_, index) => index));
+  // The lowest-ranked items inside that are not lifted make room.
+  const displaced = [...inside].filter((index) => !lifted.has(index)).slice(-outside.length);
+  for (const index of displaced) inside.delete(index);
+  for (const index of outside) inside.add(index);
+  const top = [...inside].sort((a, b) => a - b);
+  const rest = ordered.map((_, index) => index).filter((index) => !inside.has(index));
+  return [...top, ...rest].map((index) => ordered[index]!);
+}
+
 /**
  * The one ordered list: each item's common base set, then sorted by tier, then rules 1 to 3, ties
- * keeping input order. Ranks run 1 to N over every item; each item keeps its fields and gains
- * rank, share, and reason.
+ * keeping input order, then the dollar lift. Ranks run 1 to N over every item; each item keeps its
+ * fields and gains rank, share, and reason.
  */
 export function rankPriorities<T extends { inputs: RankInputs; label?: string; partial?: unknown }>(
   items: readonly T[],
   totals: ReachTotals = {},
 ): Array<T & RankFields> {
-  return withCommonReach(items, totals)
+  const ordered = withCommonReach(items, totals)
     .map((item, order) => ({ item, order }))
-    .sort((a, b) => compareRankInputs(a.item.inputs, b.item.inputs) || a.order - b.order)
+    .sort((a, b) => compareRankInputs(a.item.inputs, b.item.inputs) || a.order - b.order);
+  return liftLargestDollars(ordered, (entry) => entry.item.inputs)
     .map(({ item }, index) => ({
       ...item,
       rank: index + 1,

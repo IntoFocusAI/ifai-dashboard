@@ -153,7 +153,7 @@ test("A, near-term upside (Phase 1), reproduces the proposal less its retired Bu
   // R-06 replaced on 23 Nov 2026 and which the 17 Nov read cannot price (no Buy Box state stored).
   rangeIs(fender.phase1, [551015, 939822, 1401051], 2);
   rangeIs(ledlenser.phase1, [10554, 16157, 21888], 2);
-  assert.deepEqual(fender.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus"]);
+  assert.deepEqual(fender.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"]);
   // Share of measured Amazon sales (mid): 4.5% and 13.2%.
   near(fender.catalog.measuredAnnualSales, 20695240, 1, "Fender measured sales");
   near(ledlenser.catalog.measuredAnnualSales, 122373, 1, "Ledlenser measured sales");

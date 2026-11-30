@@ -3,19 +3,28 @@
  * Rows come from public.canvas_listing_sales_loss_v2 (one per listing: live listings plus every
  * listing in the retail read, including listings with no active offer) and
  * public.canvas_listing_offer_state_v2 (the dated stretches behind each row).
- * Day counts are Keepa. Sales come from one named source per listing, in order: the brand's own
- * reported Amazon sales (brand-led clients only, not collected yet), then SmartScout. A listing with
- * neither is awaiting inputs, never $0. Dollar figures are analyst estimates. No 80% factor applies
+ * Day counts are Keepa. Sales per in-stock day come from the shared estimate read (lib/estimates,
+ * resolveListingSales), so the tab prices the same listings as the yearly out-of-stock line
+ * (Worker 33.1): the brand's own Amazon sales, SmartScout, Amazon's bought-in-past-month figure,
+ * then tracked listings with a similar sales rank; SmartScout with no sales reported is $0
+ * (decision 113). Until that read lands, the view's SmartScout figure is used. A listing with no
+ * figure is awaiting inputs, never $0. Dollar figures are analyst estimates. No 80% factor applies
  * here; that is the R-06 suppression figure.
+ *
+ * The 30- and 90-day columns are expected missed sales in the next 30 or 90 days (Brian Magazu,
+ * Option A, approved from PR 285): a listing in stock today runs out at its 12-month share of
+ * out-of-stock days; a listing out of stock today is priced for the whole period. The 12-month
+ * column stays the measured last 12 months.
  */
 
 import type { PieDiscData } from "@/lib/ai-search/citation-pies";
 import type { PartialFigure } from "@/lib/fender-canvas/canvas-reads";
-import { formatInt } from "@/lib/fender-canvas/format";
 import { combineStale, mergePartial, RECHECK_DAYS, rowsStale } from "@/lib/fender-canvas/row-stale";
 import { getCanvasSupabase } from "../supabase/canvas-client";
 import { brandName } from "@/lib/brand-copy";
 import { activeClientSettings } from "@/lib/client/active-client";
+import { resolveListingSales, type SalesContext } from "@/lib/estimates/sales-coverage";
+import type { EstimateListingInput, SalesSource } from "@/lib/estimates/types";
 
 /**
  * The yearly line the Out of Stock tab shows beside its missed-sales hero (E4, decision 112): line 1,
@@ -68,6 +77,19 @@ export type StockLossRow = {
   est_lost_revenue_oos_90: number | null;
   est_lost_revenue_oos_365: number | null;
   awaiting_inputs_reason: AwaitingInputsReason | null;
+  /**
+   * Sales per in-stock day from the shared estimate read (withEstimateRates). Absent until that
+   * read lands, when the view's SmartScout figure is used; null when no source has a figure.
+   */
+  rate?: StockLossRate | null;
+};
+
+/** One listing's sales per in-stock day as the yearly line prices it (the mid of an estimated range). */
+export type StockLossRate = {
+  source: SalesSource;
+  perInStockDay: number;
+  /** SmartScout tracks the listing and reports no sales (decision 113): priced at $0. */
+  reportedNoSales: boolean;
 };
 
 export type StockEpisode = {
@@ -79,13 +101,13 @@ export type StockEpisode = {
   ongoing: boolean;
 };
 
-/** Lookback windows, in days. Each is also the estimate for the next period of the same length. */
+/** 30 and 90: expected missed sales in the next 30 or 90 days. 365: the measured last 12 months. */
 export type LossWindow = 30 | 90 | 365;
 export const LOSS_WINDOWS: readonly LossWindow[] = [30, 90, 365];
 
 export const WINDOW_LABELS: Record<LossWindow, string> = {
-  30: "last 30 days",
-  90: "last 90 days",
+  30: "next 30 days",
+  90: "next 90 days",
   365: "last 12 months",
 };
 
@@ -93,6 +115,66 @@ export const REVENUE_SOURCE_LABELS: Record<RevenueSource, string> = {
   brand_reported: "Brand-reported",
   smartscout: "SmartScout",
 };
+
+/** Every sales source the shared estimates use, as the drawer names it. */
+export const RATE_SOURCE_LABELS: Record<SalesSource, string> = {
+  brand_reported: "Brand-reported",
+  smartscout: "SmartScout",
+  keepa_monthly_sold: "Amazon's bought-in-past-month figure, read by Keepa",
+  sales_rank_curve: "Tracked listings with a similar sales rank",
+  none: "None",
+};
+
+export const NO_SALES_REPORTED_TIP = "SmartScout tracks this listing and reports no sales for it, so it counts at $0.";
+
+/**
+ * Each row with its sales per in-stock day from the shared estimates (the listings and sales
+ * context the yearly out-of-stock line priced), so the tab prices the rows that line prices.
+ */
+export function withEstimateRates(
+  rows: readonly StockLossRow[],
+  estimates: { inputs: readonly EstimateListingInput[]; ctx: SalesContext },
+): StockLossRow[] {
+  const byAsin = new Map(estimates.inputs.map((listing) => [listing.asin, listing]));
+  return rows.map((row) => {
+    const listing = byAsin.get(row.asin);
+    if (!listing) return { ...row, rate: viewRate(row) };
+    const sales = resolveListingSales(listing, estimates.ctx);
+    const per = sales.perInStockDay;
+    return {
+      ...row,
+      rate: per ? { source: per.source, perInStockDay: per.range.mid, reportedNoSales: sales.reportedNoSales } : null,
+    };
+  });
+}
+
+/** The view's own SmartScout rate, used before the shared estimates are read. */
+function viewRate(row: StockLossRow): StockLossRate | null {
+  if (!row.revenue_source) return null;
+  const stored = num(row.est_lost_revenue_oos_365);
+  const days = num(row.oos_days_365);
+  // The view's rate, else the one its 12-month figure implies.
+  const rate = num(row.baseline_daily_revenue) ?? (stored != null && days ? stored / days : null);
+  if (rate == null && stored == null) return null;
+  return { source: row.revenue_source, perInStockDay: rate ?? 0, reportedNoSales: false };
+}
+
+/** The sales per in-stock day a row is priced on, or null when it is awaiting inputs. */
+export function salesRate(row: StockLossRow): StockLossRate | null {
+  return row.rate !== undefined ? row.rate : viewRate(row);
+}
+
+/**
+ * Expected out-of-stock days in the next 30 or 90 days (Option A): the whole period for a listing
+ * out of stock today, else the period x its out-of-stock days / days observed in the last 12 months.
+ */
+export function expectedOosDays(row: StockLossRow, window: 30 | 90): number | null {
+  if (row.offline_now === true) return window;
+  const oos = num(row.oos_days_365);
+  const observed = num(row.observed_days_365);
+  if (oos == null || observed == null || observed <= 0) return null;
+  return (window * oos) / observed;
+}
 
 export const STOCK_LOSS_COLUMNS =
   "asin,title,featured_offer_state,offline_now,current_oos_days,smartscout_snapshot_date,smartscout_monthly_revenue,smartscout_ttm_revenue,history_through,keepa_checked_at,in_stock_days_30,oos_days_30,oos_days_90,observed_days_365,in_stock_days_365,oos_days_365,no_buy_box_days_365,revenue_source,baseline_method,in_stock_days_used,baseline_daily_revenue,est_lost_revenue_oos_30,est_lost_revenue_oos_90,est_lost_revenue_oos_365,awaiting_inputs_reason";
@@ -153,12 +235,22 @@ export function oosDays(row: StockLossRow, window: LossWindow): number | null {
   return num(row.oos_days_365);
 }
 
-/** Missed sales for one window, or null when the listing is awaiting inputs. */
+/**
+ * Missed sales for one window, or null when the listing is awaiting inputs. 365: the last 12 months
+ * (the view's own figure where SmartScout prices it, so the tab matches the yearly line to the cent).
+ * 30 and 90: expected in the next 30 or 90 days (expectedOosDays).
+ */
 export function lostSales(row: StockLossRow, window: LossWindow = 365): number | null {
-  if (!row.revenue_source) return null;
-  if (window === 30) return num(row.est_lost_revenue_oos_30);
-  if (window === 90) return num(row.est_lost_revenue_oos_90);
-  return num(row.est_lost_revenue_oos_365);
+  const rate = salesRate(row);
+  if (!rate) return null;
+  if (window === 365) {
+    const stored = num(row.est_lost_revenue_oos_365);
+    if (!rate.reportedNoSales && row.revenue_source === rate.source && stored != null) return stored;
+    const days = num(row.oos_days_365);
+    return days == null ? null : rate.perInStockDay * days;
+  }
+  const days = expectedOosDays(row, window);
+  return days == null ? null : rate.perInStockDay * days;
 }
 
 /**
@@ -168,7 +260,7 @@ export function lostSales(row: StockLossRow, window: LossWindow = 365): number |
 export type LostSalesSum = {
   window: LossWindow;
   /** One total per source that has at least one listing. */
-  bySource: { source: RevenueSource; total: number; count: number }[];
+  bySource: { source: SalesSource; total: number; count: number }[];
   /** Listings with a sales source. */
   estimatedCount: number;
   /** Listings with no sales source (not in any total). */
@@ -177,21 +269,22 @@ export type LostSalesSum = {
   affectedCount: number;
 };
 
-const SOURCE_ORDER: readonly RevenueSource[] = ["brand_reported", "smartscout"];
+const SOURCE_ORDER: readonly SalesSource[] = ["brand_reported", "smartscout", "keepa_monthly_sold", "sales_rank_curve"];
 
 export function sumLostSales(rows: readonly StockLossRow[], window: LossWindow = 365): LostSalesSum {
-  const totals = new Map<RevenueSource, { total: number; count: number }>();
+  const totals = new Map<SalesSource, { total: number; count: number }>();
   let awaitingCount = 0;
   for (const row of rows) {
     const lost = lostSales(row, window);
-    if (lost == null || !row.revenue_source) {
+    const source = salesRate(row)?.source;
+    if (lost == null || !source) {
       awaitingCount += 1;
       continue;
     }
-    const entry = totals.get(row.revenue_source) ?? { total: 0, count: 0 };
+    const entry = totals.get(source) ?? { total: 0, count: 0 };
     entry.total += lost;
     entry.count += 1;
-    totals.set(row.revenue_source, entry);
+    totals.set(source, entry);
   }
   const bySource = SOURCE_ORDER.filter((source) => totals.has(source)).map((source) => ({
     source,
@@ -293,7 +386,7 @@ export function awaitingInputsBreakdown(rows: readonly StockLossRow[], window: L
   const counts = new Map<AwaitingInputsReason, number>();
   let awaiting = 0;
   for (const row of rows) {
-    if (lostSales(row, window) != null && row.revenue_source) continue;
+    if (lostSales(row, window) != null) continue;
     awaiting += 1;
     const reason = row.awaiting_inputs_reason ?? "no_sales_source";
     counts.set(reason, (counts.get(reason) ?? 0) + 1);
@@ -362,8 +455,8 @@ export function lostSalesStale(
   window: LossWindow = 365,
   now: number = Date.now(),
 ): PartialFigure | null {
-  const estimated = rows.filter((row) => row.revenue_source && lostSales(row, window) != null);
-  const smartscout = estimated.filter((row) => row.revenue_source === "smartscout");
+  const estimated = rows.filter((row) => lostSales(row, window) != null);
+  const smartscout = estimated.filter((row) => salesRate(row)?.source === "smartscout");
   return combineStale(
     [
       {
@@ -394,7 +487,7 @@ export function lostSalesPartial(
   sum: LostSalesSum,
   now: number = Date.now(),
 ): PartialFigure | null {
-  const awaiting = rows.filter((row) => !(lostSales(row, sum.window) != null && row.revenue_source)).length;
+  const awaiting = rows.filter((row) => lostSales(row, sum.window) == null).length;
   const coverage: PartialFigure | null =
     awaiting > 0
       ? {
