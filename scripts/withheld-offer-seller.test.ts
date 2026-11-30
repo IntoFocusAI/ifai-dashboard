@@ -44,16 +44,16 @@ test("seller list label: one, two, three, and more (unnamed sellers count in mor
   assert.equal(sellerListLabel([], 2), null);
 });
 
-test("partner-led next step names the seller(s); no name falls back; brand-led is unchanged", () => {
+test("partner-led next step names one seller, counts several (names in the tooltip); brand-led lowers Amazon", () => {
   const scope = withOfferSellers(["B000000001", "B000000002", "B000000003", "B000000009"].map(scopeRow), withheldOfferSellers(rows));
   const steps = scope.map((l) => priceMatchNextStep("Partner-led", l));
   assert.deepEqual(steps, [
-    "Ask Austin Bazaar, the authorized seller holding this Amazon offer, to price it at the benchmark, $714.99.",
-    "Ask GearTree, Sweetwater Sound, Butler Music LLC and 2 more, the authorized sellers holding this Amazon offer, to price it at the benchmark, $714.99.",
-    "Ask the authorized seller(s) holding this Amazon offer to price it at the benchmark, $714.99.",
-    "Ask the authorized seller(s) holding this Amazon offer to price it at the benchmark, $714.99.",
+    { text: "Ask Austin Bazaar to match $714.99", tip: null },
+    { text: "Ask 5 sellers to match $714.99", tip: "GearTree, Sweetwater Sound, Butler Music LLC, Kellards and 1 more." },
+    { text: "Ask the Amazon seller to match $714.99", tip: null },
+    { text: "Ask the Amazon seller to match $714.99", tip: null },
   ]);
-  assert.equal(priceMatchNextStep("Brand-led", scope[0]), "Price the Amazon offer at the benchmark, $714.99.");
+  assert.equal(priceMatchNextStep("Brand-led", scope[0]).text, "Lower Amazon to $714.99");
 });
 
 test("the screen reads the seller view and applies it to the scope, with no client-name branch", () => {
