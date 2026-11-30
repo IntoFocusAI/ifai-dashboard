@@ -4,7 +4,6 @@ import "@/components/v3/live/page-found.css";
 import { useMemo, useState } from "react";
 import type { AmazonSpecRowsRead } from "@/components/v3/live/FenderSpecPanel";
 import type { AmazonSpecsMismatch } from "@/components/v3/live/useAmazonSpecsMismatch";
-import { MismatchNotJudgedLine } from "@/components/v3/live/AmazonSpecsMismatchFinding";
 import { FigureTip, PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt } from "@/lib/fender-canvas/format";
@@ -25,16 +24,6 @@ import {
   requiredSpecListsByCategory,
   type CategoryRequiredList,
 } from "@/lib/findability/required-spec-fields";
-
-/** Flagged listings the spec check read: the required-field lines judge checked listings only. */
-function checkedOnly<T>(notJudged: ReadonlyMap<string, T>, rows: ReadonlyArray<{ asin: string; amazon_checked?: boolean | null }>) {
-  const checked = new Map<string, T>();
-  for (const row of rows) {
-    const flag = row.amazon_checked === false ? undefined : notJudged.get(row.asin.trim());
-    if (flag) checked.set(row.asin.trim(), flag);
-  }
-  return checked;
-}
 
 /** Categories named before the rest fold behind "N more categories". */
 const SHOWN_CATEGORIES = 4;
@@ -168,19 +157,18 @@ function CategoryFallback({ lists, others }: { lists: CategoryRequiredList[]; ot
  * Names the required fields Amazon Specs judges (D-05): the list for each listing's Amazon product
  * type, with how many of those fields the spec check records. Listings whose product type has no
  * list, or every listing when the product types cannot be read, keep the top 10 by fill rate in
- * their category. Listings flagged as filed under the wrong type or category (D-12) are judged by
- * their likely right type, or read Not available* when that type has no list.
+ * their category. Listings flagged as filed under the wrong type or category (D-12) stay judged on
+ * the list for the type they are filed under, as Amazon judges them. The product types come from the
+ * Amazon Specs mismatch read, so the tab reads them once.
  */
 export function AmazonSpecsRequiredFields({ read, mismatch }: { read: AmazonSpecRowsRead; mismatch: AmazonSpecsMismatch }) {
-  const { productTypes, judgement, pending } = mismatch;
+  const { productTypes } = mismatch;
   const rows = read.phase === "ready" ? read.rows : null;
   const split = useMemo(() => {
-    if (!rows || productTypes.phase === "loading" || pending) return null;
+    if (!rows || productTypes.phase === "loading") return null;
     if (productTypes.phase === "unavailable") return { coverage: [], noList: [], unlisted: rows };
-    // D-12: a flagged listing is judged by its likely right type, or not at all until refiled.
-    const judged = judgement ? rows.filter((row) => !judgement.notJudged.has(row.asin.trim())) : rows;
-    return requiredFieldsByProductType(judged, judgement?.types ?? productTypes.types);
-  }, [rows, productTypes, judgement, pending]);
+    return requiredFieldsByProductType(rows, productTypes.types);
+  }, [rows, productTypes]);
   const fallback = useMemo(() => (split ? requiredSpecListsByCategory(split.unlisted) : []), [split]);
   if (!split) return null;
 
@@ -203,7 +191,6 @@ export function AmazonSpecsRequiredFields({ read, mismatch }: { read: AmazonSpec
         </p>
       ) : null}
       <NoListLine groups={split.noList} />
-      {judgement && rows ? <MismatchNotJudgedLine notJudged={checkedOnly(judgement.notJudged, rows)} /> : null}
       <CategoryFallback lists={fallback} others={split.coverage.length > 0 || split.noList.length > 0} />
     </>
   );

@@ -4,7 +4,6 @@ import { test } from "node:test";
 import {
   categoryMismatch,
   categoryMismatches,
-  judgeFlaggedListings,
   kindFromTitle,
   titleLead,
   type CatalogCategoryRow,
@@ -14,12 +13,17 @@ import { kindRuleFiles, kindRulesFor, validateKindRules } from "@/lib/findabilit
 import {
   mismatchCatalogPartial,
   mismatchCountLabel,
-  mismatchJudgedLabel,
   mismatchLevelLabel,
   mismatchLevelTip,
   mismatchWrongLabel,
 } from "@/lib/findability/category-mismatch-copy";
 import { catalogCategoryMap, mismatchReadFor } from "@/lib/findability/listing-catalog-category";
+import {
+  catalogPeerTypes,
+  mismatchesWithCatalogPeers,
+  PEER_MIN_LISTINGS,
+  PEER_MIN_SHARE,
+} from "@/lib/findability/category-mismatch-peers";
 import { isExportTable } from "@/lib/export/tables";
 
 const fender = kindRulesFor("fender") as ProductKindRules;
@@ -36,9 +40,11 @@ test("rule files: one per client, valid, and none names a client in code", () =>
     files.map((name) => `data/amazon-type-rules/${name}`).sort(),
     kindRuleFiles().map((file) => file.source).sort(),
   );
-  const code = readFileSync("lib/findability/category-mismatch.ts", "utf8");
-  assert.doesNotMatch(code, /\bfender\b|\bledlenser\b/i);
-  assert.doesNotMatch(code, /GUITARS|FLASHLIGHT/);
+  for (const file of ["lib/findability/category-mismatch.ts", "lib/findability/category-mismatch-peers.ts"]) {
+    const code = readFileSync(file, "utf8");
+    assert.doesNotMatch(code, /\bfender\b|\bledlenser\b/i, file);
+    assert.doesNotMatch(code, /GUITARS|FLASHLIGHT/, file);
+  }
   assert.equal(kindRulesFor("no-such-client"), null);
 });
 
@@ -165,7 +171,7 @@ test("possible: an electric guitar filed as STRINGED_INSTRUMENTS has a better pl
   assert.equal(flag?.possibleReason, "also-fits");
   assert.equal(flag?.wrong, "type");
   assert.equal(mismatchLevelLabel(flag!), "Possibly miscategorized");
-  assert.match(mismatchLevelTip(flag!), /stays judged as filed/);
+  assert.match(mismatchLevelTip(flag!), /Worth a look before refiling\.$/);
 });
 
 test("possible: a type a related kind uses; likely: the catalog against a type no kind knows", () => {
@@ -224,39 +230,112 @@ test("possible: a torch sold with its hard case, where Amazon's type and categor
   assert.equal(pouch?.wrong, "category");
 });
 
-test("judging: flagged listings leave the wrong list", () => {
+test("flagged listings, likely and possible, keep the type they are filed under", () => {
   const rows = [
     { asin: "B1", title: "Fender Telecaster Neck, Maple", category: "Solid Body", fender_url: null, fender_found: false },
     { asin: "B2", title: "Fender Thinline Electric Guitar - Blue", category: "Solid Body", fender_url: "https://x", fender_found: true },
     { asin: "B3", title: "Fender Stratocaster, Black", category: "Solid Body", fender_url: null, fender_found: null },
-  ];
-  const types = new Map([["B1", "GUITARS"], ["B2", "INSTRUMENT_PARTS_AND_ACCESSORIES"], ["B3", "GUITARS"]]);
-  const flags = categoryMismatches(fender, rows, types, new Map());
-  assert.deepEqual(flags.map((f) => f.asin), ["B1", "B2"]);
-  assert.equal(flags[1].brandSiteUrl, "https://x");
-  const judged = judgeFlaggedListings(flags, types, (type) => type === "GUITARS");
-  assert.equal(judged.types.get("B2"), "GUITARS");
-  assert.equal(judged.types.has("B1"), false);
-  assert.ok(judged.notJudged.has("B1"));
-  assert.equal(judged.types.get("B3"), "GUITARS");
-  assert.equal(mismatchJudgedLabel(flags[0], judged), "Not available*");
-  assert.equal(mismatchJudgedLabel(flags[1], judged), "Judged on the guitars list");
-  assert.equal(mismatchCountLabel(flags, 3), "2 likely, 0 possible of 3 listings");
-});
-
-test("judging: possible listings stay judged as filed and are counted", () => {
-  const rows = [
-    { asin: "B1", title: "Fender Telecaster Neck, Maple", category: "Solid Body", fender_url: null, fender_found: null },
     { asin: "B4", title: "Squier Classic Vibe 60s Precision Bass", category: "Solid Body", fender_url: null, fender_found: null },
   ];
-  const types = new Map([["B1", "GUITARS"], ["B4", "STRINGED_INSTRUMENTS"]]);
+  const types = new Map([
+    ["B1", "GUITARS"],
+    ["B2", "INSTRUMENT_PARTS_AND_ACCESSORIES"],
+    ["B3", "GUITARS"],
+    ["B4", "STRINGED_INSTRUMENTS"],
+  ]);
   const flags = categoryMismatches(fender, rows, types, new Map());
-  assert.deepEqual(flags.map((f) => f.level), ["likely", "possible"]);
-  const judged = judgeFlaggedListings(flags, types, (type) => type === "GUITARS");
-  assert.equal(judged.types.get("B4"), "STRINGED_INSTRUMENTS");
-  assert.equal(judged.notJudged.has("B4"), false);
-  assert.equal(mismatchJudgedLabel(flags[1], judged), "Judged as filed");
-  assert.equal(mismatchCountLabel(flags, 1098), "1 likely, 1 possible of 1,098 listings");
+  assert.deepEqual(flags.map((f) => f.asin), ["B1", "B2", "B4"]);
+  assert.deepEqual(flags.map((f) => f.level), ["likely", "likely", "possible"]);
+  assert.equal(flags[1].brandSiteUrl, "https://x");
+  // Brian Magazu, 30 Nov 2026: judged as filed, exactly as Amazon judges them.
+  assert.deepEqual(flags.map((f) => f.currentType), ["GUITARS", "INSTRUMENT_PARTS_AND_ACCESSORIES", "STRINGED_INSTRUMENTS"]);
+  assert.equal(mismatchCountLabel(flags, 4), "2 likely, 1 possible of 4 listings");
+  assert.equal(mismatchCountLabel(flags, 1098), "2 likely, 1 possible of 1,098 listings");
+  assert.doesNotMatch(mismatchLevelTip(flags[0]), /left out|judged as filed/i);
+});
+
+test("no exclusion remains: the required-field lines judge every listing by its filed type", () => {
+  const code = ["components/v3/live/AmazonSpecsRequiredFields.tsx", "components/v3/live/useAmazonSpecsMismatch.ts", "lib/findability/category-mismatch.ts"]
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+  assert.doesNotMatch(code, /judgeFlaggedListings|notJudged|MismatchNotJudged/);
+  assert.doesNotMatch(readFileSync("components/v3/live/AmazonSpecsMismatchFinding.tsx", "utf8"), /filed under the wrong type or category: /);
+});
+
+/** Synthetic catalog: a category of `n` lamps, `outliers` of them filed as another type. */
+function peerSetup(n: number, outliers: string[], category = "Desk Lamps") {
+  const rows = Array.from({ length: n }, (_, i) => ({
+    asin: `P${i}`,
+    title: `Lamp model ${i}`,
+    category: "Lighting",
+    fender_url: null,
+    fender_found: null,
+  }));
+  const types = new Map(rows.map((row, i) => [row.asin, outliers[i] ?? "LAMP"]));
+  const catalogRows = catalogCategoryMap(rows.map((row) => ({ ...catalog(row.asin, category), catalog_ref: null })));
+  return { rows, types, catalogRows };
+}
+
+/** A rule file that knows nothing about lamps, so only the peer signal can flag them. */
+const NO_KINDS: ProductKindRules = {
+  client_key: "synthetic",
+  status: "proposed",
+  catalog_name: "product list",
+  title_cut_words: [","],
+  kinds: [{ id: "chairs", label: "chairs", amazon_types: ["CHAIR"], catalog_categories: ["Chairs"], title_terms: ["chair"], amazon_categories: [] }],
+};
+
+test("catalog peers: an outlier in a category of 5 or more is flagged possible, naming the peer evidence", () => {
+  assert.equal(PEER_MIN_LISTINGS, 5);
+  assert.equal(PEER_MIN_SHARE, 0.5);
+  const { rows, types, catalogRows } = peerSetup(6, ["HOME_LIGHTING"]);
+  assert.deepEqual(catalogPeerTypes(rows, types, catalogRows).get("Desk Lamps"), { peerType: "LAMP", peerCount: 5, categoryCount: 6 });
+  const flags = mismatchesWithCatalogPeers(NO_KINDS, rows, types, catalogRows);
+  assert.equal(flags.length, 1);
+  const [flag] = flags;
+  assert.equal(flag.asin, "P0");
+  assert.equal(flag.level, "possible");
+  assert.equal(flag.possibleReason, "peers");
+  assert.equal(flag.wrong, "type");
+  assert.equal(flag.currentType, "HOME_LIGHTING");
+  assert.equal(flag.likelyType, "LAMP");
+  assert.equal(flag.kind.label, "desk lamps");
+  assert.equal(flag.source, "catalog");
+  assert.match(flag.why, /5 of 6 listings in Desk Lamps are filed as LAMP\./);
+  assert.match(mismatchLevelTip(flag), /Most listings in the same catalog category/);
+});
+
+test("catalog peers: no call under 5 listings, or without a clear majority", () => {
+  const small = peerSetup(4, ["HOME_LIGHTING"]);
+  assert.equal(catalogPeerTypes(small.rows, small.types, small.catalogRows).size, 0);
+  assert.deepEqual(mismatchesWithCatalogPeers(NO_KINDS, small.rows, small.types, small.catalogRows), []);
+  // 3 LAMP of 6 is half, not most.
+  const split = peerSetup(6, ["HOME_LIGHTING", "HOME_LIGHTING", "HOME_LIGHTING"]);
+  assert.equal(catalogPeerTypes(split.rows, split.types, split.catalogRows).size, 0);
+  assert.deepEqual(mismatchesWithCatalogPeers(NO_KINDS, split.rows, split.types, split.catalogRows), []);
+});
+
+test("catalog peers: a rule-file flag keeps its level and gains the peer evidence", () => {
+  // Five electric guitars filed as GUITARS and one filed as a part: the rule file already says Likely.
+  const rows = Array.from({ length: 6 }, (_, i) => ({ asin: `G${i}`, title: `Model ${i}`, category: "Solid Body", fender_url: null, fender_found: null }));
+  const types = new Map(rows.map((row, i) => [row.asin, i === 0 ? "INSTRUMENT_PARTS_AND_ACCESSORIES" : "GUITARS"]));
+  const catalogRows = catalogCategoryMap(rows.map((row) => catalog(row.asin, "Electric Guitars", "Guitars")));
+  const flags = mismatchesWithCatalogPeers(fender, rows, types, catalogRows);
+  assert.equal(flags.length, 1);
+  assert.equal(flags[0].level, "likely");
+  assert.equal(flags[0].peers?.peerType, "GUITARS");
+  assert.match(flags[0].why, /^The dealer catalog lists it under Electric Guitars .* 5 of 6 listings in Electric Guitars are filed as GUITARS\.$/);
+});
+
+test("catalog peers: the rule file stays the brand's word for a type its kind takes", () => {
+  // Most basses filed as STRINGED_INSTRUMENTS would not make a GUITARS bass an outlier.
+  const rows = Array.from({ length: 6 }, (_, i) => ({ asin: `S${i}`, title: `Bass ${i}`, category: "Solid Body", fender_url: null, fender_found: null }));
+  const types = new Map(rows.map((row, i) => [row.asin, i === 0 ? "GUITARS" : "STRINGED_INSTRUMENTS"]));
+  const catalogRows = catalogCategoryMap(rows.map((row) => catalog(row.asin, "Bass Guitars", "Basses")));
+  const flags = mismatchesWithCatalogPeers(fender, rows, types, catalogRows);
+  assert.equal(flags.some((f) => f.asin === "S0"), false);
+  assert.deepEqual(new Set(flags.map((f) => f.level)), new Set(["possible"]));
+  assert.ok(flags.every((f) => f.peers == null && f.possibleReason === "also-fits"));
 });
 
 test("read: titles only until the catalog view is applied, with the asterisk", () => {

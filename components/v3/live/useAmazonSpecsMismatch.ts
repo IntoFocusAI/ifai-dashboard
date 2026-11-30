@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { AmazonSpecRowsRead } from "@/components/v3/live/FenderSpecPanel";
 import { activeClientKey } from "@/lib/client/active-client";
 import { loadAmazonProductTypes, type AmazonProductTypesRead } from "@/lib/findability/amazon-product-types";
-import { amazonFieldList } from "@/lib/findability/amazon-field-lists";
-import { judgeFlaggedListings, type MismatchJudgement } from "@/lib/findability/category-mismatch";
 import {
   loadCatalogCategories,
   mismatchReadFor,
@@ -18,15 +16,7 @@ export type AmazonSpecsMismatch = {
   productTypes: AmazonProductTypesRead;
   /** Null while loading, or when the client has no rules or no product types. */
   read: MismatchRead | null;
-  /** Null until read; flagged listings judged by their likely right type or Not available*. */
-  judgement: MismatchJudgement | null;
-  /** True until the catalog read settles, so the required-field lines do not redraw. */
-  pending: boolean;
 };
-
-function hasList(productType: string): boolean {
-  return amazonFieldList(productType) != null;
-}
 
 /** The D-12 category mismatch for the Amazon Specs rows on screen. */
 export function useAmazonSpecsMismatch(specRows: AmazonSpecRowsRead): AmazonSpecsMismatch {
@@ -51,10 +41,6 @@ export function useAmazonSpecsMismatch(specRows: AmazonSpecRowsRead): AmazonSpec
     () => (rows && catalog ? mismatchReadFor(activeClientKey(), rows, productTypes, catalog) : null),
     [rows, productTypes, catalog],
   );
-  const judgement = useMemo(
-    () =>
-      read && productTypes.phase === "ready" ? judgeFlaggedListings(read.flags, productTypes.types, hasList) : null,
-    [read, productTypes],
-  );
-  return { productTypes, read, judgement, pending: catalog == null };
+  // Flagged listings stay judged on the field list for the type they are filed under (D-12).
+  return { productTypes, read };
 }

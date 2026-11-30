@@ -44,7 +44,7 @@ export function CatalogReadinessSpec({ bundle }: { bundle: CanvasBundle }) {
         }
       />
       <AmazonSpecsMismatchFinding mismatch={mismatch} />
-      <FenderSpecPanel catalogReadiness read={specRows} notJudged={mismatch.judgement?.notJudged ?? null} />
+      <FenderSpecPanel catalogReadiness read={specRows} />
     </div>
   );
 }

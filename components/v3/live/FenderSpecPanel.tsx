@@ -27,8 +27,6 @@ import {
   presentMissingFieldShare,
 } from "@/lib/fender-canvas/spec-missing-fields";
 import type { AmazonSpecCheckRow } from "@/lib/findability/last-checked";
-import type { CategoryMismatch } from "@/lib/findability/category-mismatch";
-import { MismatchNotJudgedCell } from "@/components/v3/live/AmazonSpecsMismatchFinding";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
@@ -248,25 +246,16 @@ export function useAmazonSpecRows(): AmazonSpecRowsRead {
 export function FenderSpecPanel({
   catalogReadiness = false,
   read,
-  notJudged = null,
 }: {
   /** Amazon Specs passes this. Brand-Site Specs has its own page panel. */
   catalogReadiness?: boolean;
   read: AmazonSpecRowsRead;
-  /** D-12: listings filed under the wrong type whose right type has no list read Not available*. */
-  notJudged?: ReadonlyMap<string, CategoryMismatch> | null;
 }) {
   if (!catalogReadiness) return null;
-  return <CatalogSpecReadiness read={read} notJudged={notJudged} />;
+  return <CatalogSpecReadiness read={read} />;
 }
 
-function CatalogSpecReadiness({
-  read,
-  notJudged,
-}: {
-  read: AmazonSpecRowsRead;
-  notJudged: ReadonlyMap<string, CategoryMismatch> | null;
-}) {
+function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
   const rows = read.phase === "ready" ? read.rows : NO_ROWS;
   const total = read.phase === "ready" ? read.total : null;
   const loading = read.phase === "loading";
@@ -310,10 +299,10 @@ function CatalogSpecReadiness({
                 </tr>
               ) : null}
               {population.pageRows.map((row) => {
-                const flagged = row.amazon_checked === false ? null : (notJudged?.get(row.asin.trim()) ?? null);
-                const missingFields = flagged
-                  ? ({ kind: "label", label: <MismatchNotJudgedCell flag={flagged} /> } as const)
-                  : presentMissingAmazonFields(row.amazon_missing_fields, row.amazon_completeness_pct);
+                const missingFields = presentMissingAmazonFields(
+                  row.amazon_missing_fields,
+                  row.amazon_completeness_pct,
+                );
                 const setAside = setAsides.active.get(row.asin);
                 return (
                   <Fragment key={row.asin}>

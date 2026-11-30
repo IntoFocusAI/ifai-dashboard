@@ -27,8 +27,13 @@
  *   - the title is the only evidence and it also names the kind the type belongs to, while the
  *     Amazon category agrees with the type (a torch sold with its case); the category is then
  *     part of the same maybe.
- * Any other wrong Amazon category, and every other wrong type, is Likely. Only Likely listings leave the
- * field list for the type they are filed under; Possible listings are listed and judged as filed.
+ * Any other wrong Amazon category, and every other wrong type, is Likely. A third source, the
+ * listing's catalog peers (category-mismatch-peers.ts), flags a listing filed as a different type
+ * than most listings in its catalog category, as Possible unless the rules above say Likely.
+ *
+ * Brian Magazu, 30 Nov 2026: a miscategorized product counts against the wrong field list, because
+ * it almost certainly cannot have the right fields. Flagged listings, Likely and Possible, stay
+ * judged on the field list for the type they are filed under, exactly as Amazon judges them.
  */
 
 export type ProductKindRule = {
@@ -81,7 +86,19 @@ export type MismatchSource = "catalog" | "title";
 export type MismatchLevel = "likely" | "possible";
 
 /** Why a type flag is Possible rather than Likely. */
-export type PossibleReason = "also-fits" | "related" | "unknown-type" | "title-names-both";
+export type PossibleReason = "also-fits" | "related" | "unknown-type" | "title-names-both" | "peers";
+
+/** Catalog-peer evidence: most listings in the same catalog category are filed as another type. */
+export type PeerEvidence = {
+  /** The client catalog category the listing sits in. */
+  category: string;
+  /** The Amazon product type most listings in that category use. */
+  peerType: string;
+  /** Listings in the category filed as peerType. */
+  peerCount: number;
+  /** Listings in the category with a known product type. */
+  categoryCount: number;
+};
 
 export type CategoryMismatch = {
   asin: string;
@@ -103,6 +120,8 @@ export type CategoryMismatch = {
   /** Title evidence: the words that named the kind. */
   titleTerm: string | null;
   brandSiteUrl: string | null;
+  /** Set when the listing's catalog peers are filed as another type. */
+  peers: PeerEvidence | null;
   why: string;
 };
 
@@ -320,6 +339,7 @@ export function categoryMismatch(rules: ProductKindRules, input: MismatchInput):
     catalog: source === "catalog" ? input.catalog : null,
     titleTerm: source === "title" ? term : null,
     brandSiteUrl: input.brandSiteUrl?.trim() || null,
+    peers: null,
     why: whyText(rules, input, kind, call, categoryWrong, source, term),
   };
 }
@@ -356,36 +376,4 @@ export function categoryMismatches(
     if (flag) flags.push(flag);
   }
   return flags;
-}
-
-export type MismatchJudgement = {
-  /** Product types to judge required fields by: a flagged listing takes its likely right type. */
-  types: Map<string, string>;
-  /** Flagged listings whose likely right type has no approved field list: Not available*. */
-  notJudged: Map<string, CategoryMismatch>;
-};
-
-/**
- * How Amazon Specs judges flagged listings (D-12): a Likely listing is never judged against the list
- * for the type or category it is filed under by mistake; a Possible listing is judged as filed. A flagged listing is judged against the list for its likely
- * right type when that type has one (hasList), and otherwise reads Not available* until refiled.
- */
-export function judgeFlaggedListings(
-  flags: readonly CategoryMismatch[],
-  productTypes: ReadonlyMap<string, string>,
-  hasList: (productType: string) => boolean,
-): MismatchJudgement {
-  const types = new Map(productTypes);
-  const notJudged = new Map<string, CategoryMismatch>();
-  for (const flag of flags) {
-    // Possible listings stay judged as filed; only Likely listings leave that list.
-    if (flag.level !== "likely") continue;
-    if (hasList(flag.likelyType)) {
-      types.set(flag.asin, flag.likelyType);
-    } else {
-      types.delete(flag.asin);
-      notJudged.set(flag.asin, flag);
-    }
-  }
-  return { types, notJudged };
 }

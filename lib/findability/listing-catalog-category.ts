@@ -3,12 +3,8 @@ import { activeClientKey } from "@/lib/client/active-client";
 import { loadFilteredPages } from "@/lib/fender-canvas/full-result-sort";
 import type { CanvasSpecReadinessRow } from "@/lib/fender-canvas/types";
 import { loadAmazonProductTypes, type AmazonProductTypesRead } from "@/lib/findability/amazon-product-types";
-import {
-  categoryMismatches,
-  type CatalogCategoryRow,
-  type CategoryMismatch,
-  type ProductKindRules,
-} from "@/lib/findability/category-mismatch";
+import type { CatalogCategoryRow, CategoryMismatch, ProductKindRules } from "@/lib/findability/category-mismatch";
+import { mismatchesWithCatalogPeers } from "@/lib/findability/category-mismatch-peers";
 import { kindRulesFor } from "@/lib/findability/category-mismatch-rules";
 import { getCanvasSupabase } from "@/lib/supabase/canvas-client";
 
@@ -89,7 +85,7 @@ export function mismatchReadFor(
   const catalogRows = catalog.phase === "ready" ? catalog.rows : new Map<string, CatalogCategoryRow>();
   return {
     rules,
-    flags: categoryMismatches(rules, rows, productTypes.types, catalogRows),
+    flags: mismatchesWithCatalogPeers(rules, rows, productTypes.types, catalogRows),
     listings: rows.length,
     catalogRead: catalog.phase === "ready",
   };

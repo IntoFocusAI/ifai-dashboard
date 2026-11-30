@@ -1,8 +1,6 @@
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import type { SourceRead } from "@/lib/export/types";
-import { amazonFieldList } from "@/lib/findability/amazon-field-lists";
-import { judgeFlaggedListings } from "@/lib/findability/category-mismatch";
-import { mismatchCountLabel, mismatchJudgedLabel, mismatchLevelLabel, mismatchWrongLabel } from "@/lib/findability/category-mismatch-copy";
+import { mismatchCountLabel, mismatchLevelLabel, mismatchWrongLabel } from "@/lib/findability/category-mismatch-copy";
 import { loadMismatchRead } from "@/lib/findability/listing-catalog-category";
 
 const FAILED = "The Amazon Specs wrong-type read could not be loaded.";
@@ -12,8 +10,6 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
   try {
     const [read, asOf] = await Promise.all([loadMismatchRead(), loadDashboardAsOf()]);
     if (read === "error" || read == null) return { ok: false, message: FAILED };
-    const types = new Map(read.flags.map((flag) => [flag.asin, flag.currentType ?? ""]));
-    const judgement = judgeFlaggedListings(read.flags, types, (type) => amazonFieldList(type) != null);
     return {
       ok: true,
       source: {
@@ -31,7 +27,7 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
           "Evidence source",
           "Catalog row",
           "Brand-site page",
-          "Required fields",
+          "Catalog peers",
         ],
         rows: read.flags.map((flag) => ({
           key: flag.asin,
@@ -48,7 +44,7 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
             flag.source === "catalog" ? `Brand ${read.rules.catalog_name}` : "Listing title",
             flag.catalog ? [flag.catalog.catalog_ref, flag.catalog.catalog_name].filter(Boolean).join(" ") : "",
             flag.brandSiteUrl ?? "",
-            mismatchJudgedLabel(flag, judgement),
+            flag.peers ? `${flag.peers.peerCount} of ${flag.peers.categoryCount} in ${flag.peers.category} filed as ${flag.peers.peerType}` : "",
           ],
         })),
         filter: "Listings filed under the wrong Amazon product type or category.",

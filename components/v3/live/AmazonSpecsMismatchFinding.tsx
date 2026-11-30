@@ -5,18 +5,14 @@ import { FigureTip, PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { ResizableTable, type RetailColumn } from "@/components/v3/live/ResizableTable";
 import type { AmazonSpecsMismatch } from "@/components/v3/live/useAmazonSpecsMismatch";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
-import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
-import { formatInt } from "@/lib/fender-canvas/format";
 import { amazonHref } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import {
   mismatchCatalogPartial,
   mismatchCountLabel,
   mismatchFindingTip,
-  mismatchJudgedLabel,
   mismatchLevelLabel,
   mismatchLevelTip,
-  mismatchNotJudgedTip,
   mismatchWrongLabel,
 } from "@/lib/findability/category-mismatch-copy";
 import type { CategoryMismatch } from "@/lib/findability/category-mismatch";
@@ -29,10 +25,9 @@ const COLUMNS: RetailColumn[] = [
   { id: "filed", name: "Filed as", label: "Filed as", width: 220, minWidth: 150, sort: "text" },
   { id: "likely", name: "Likely right type", label: "Likely right type", width: 220, minWidth: 150, sort: "text" },
   { id: "why", name: "Why", label: "Why", width: 360, minWidth: 220, sort: "text" },
-  { id: "judged", name: "Required fields", label: "Required fields", width: 170, minWidth: 130, sort: "text" },
 ];
 
-type Row = CategoryMismatch & { judged: string };
+type Row = CategoryMismatch;
 
 function sortValue(row: Row, columnId: string): SortInput {
   if (columnId === "listing") return `${row.asin} ${row.title}`;
@@ -40,7 +35,6 @@ function sortValue(row: Row, columnId: string): SortInput {
   if (columnId === "filed") return `${row.currentType ?? ""} ${row.currentCategory ?? ""}`;
   if (columnId === "likely") return `${row.likelyType} ${row.kind.label}`;
   if (columnId === "why") return row.why;
-  if (columnId === "judged") return row.judged;
   return null;
 }
 
@@ -89,30 +83,6 @@ function Evidence({ row }: { row: Row }) {
   );
 }
 
-/** The listings table's missing-fields cell for a flagged listing that is not judged (D-12). */
-export function MismatchNotJudgedCell({ flag }: { flag: CategoryMismatch }) {
-  return (
-    <FigureTip title="Judged once refiled" desc={mismatchNotJudgedTip([flag])} testId="amazon-specs-mismatch-cell">
-      {READ_NOT_AVAILABLE}
-    </FigureTip>
-  );
-}
-
-/** Required fields for flagged listings whose likely right type has no approved list (D-12). */
-export function MismatchNotJudgedLine({ notJudged }: { notJudged: ReadonlyMap<string, CategoryMismatch> }) {
-  if (notJudged.size === 0) return null;
-  const count = notJudged.size;
-  return (
-    <p className="findability-last-checked" data-amazon-specs-required-list="mismatch" data-mismatch-not-judged={count}>
-      {`Required fields for ${formatInt(count)} ${count === 1 ? "listing" : "listings"} filed under the wrong type or category: `}
-      <FigureTip title="Judged once refiled" desc={mismatchNotJudgedTip([...notJudged.values()])} testId="amazon-specs-mismatch-not-judged">
-        {READ_NOT_AVAILABLE}
-      </FigureTip>
-      .
-    </p>
-  );
-}
-
 function Pager({ page, total, onPage }: { page: number; total: number; onPage: (page: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / PAGE));
   if (pages <= 1) return null;
@@ -140,13 +110,10 @@ const NO_ROWS: Row[] = [];
  */
 export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecsMismatch }) {
   const [page, setPage] = useState(0);
-  const { read, judgement } = mismatch;
-  const rows: Row[] =
-    read && judgement
-      ? read.flags.map((flag) => ({ ...flag, judged: mismatchJudgedLabel(flag, judgement) }))
-      : NO_ROWS;
+  const { read } = mismatch;
+  const rows: Row[] = read ? read.flags : NO_ROWS;
   const sorted = useClientTableSort(rows, COLUMNS, sortValue, rowKey);
-  if (!read || !judgement) return null;
+  if (!read) return null;
   const shown = Math.min(page, Math.max(0, Math.ceil(sorted.rows.length / PAGE) - 1));
   const slice = sorted.rows.slice(shown * PAGE, shown * PAGE + PAGE);
   const likely = read.flags.filter((flag) => flag.level === "likely").length;
@@ -172,7 +139,7 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
         tableId="amazon-specs-mismatch"
         columns={COLUMNS}
         fillColumnId="why"
-        wrapColumnIds={["listing", "level", "filed", "likely", "judged"]}
+        wrapColumnIds={["listing", "level", "filed", "likely"]}
         freezeHeader
         maxHeight={520}
         sort={sorted.sort}
@@ -195,6 +162,7 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
                   data-mismatch-source={row.source}
                   data-mismatch-wrong={row.wrong}
                   data-mismatch-level={row.level}
+                  data-mismatch-peers={row.peers ? row.peers.peerType : undefined}
                 >
                   <td>
                     <span className="asin-chip">{row.asin}</span>
@@ -224,15 +192,6 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
                   </td>
                   <td>
                     <Evidence row={row} />
-                  </td>
-                  <td data-mismatch-judged={
-                      judgement.notJudged.has(row.asin) ? "not-available" : row.level === "likely" ? row.likelyType : "as-filed"
-                    }>
-                    {judgement.notJudged.has(row.asin) ? (
-                      <MismatchNotJudgedCell flag={row} />
-                    ) : (
-                      row.judged
-                    )}
                   </td>
                 </tr>
               </Fragment>
