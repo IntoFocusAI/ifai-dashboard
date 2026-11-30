@@ -18,6 +18,7 @@ import {
   mismatchWrongLabel,
 } from "@/lib/findability/category-mismatch-copy";
 import type { CategoryMismatch } from "@/lib/findability/category-mismatch";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const PAGE = 20;
 
@@ -174,7 +175,7 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
                   data-mismatch-peers={row.peers ? row.peers.peerType : undefined}
                 >
                   <td>
-                    <span className="asin-chip">{row.asin}</span>
+                    <AsinLink asin={row.asin} />
                     <br />
                     {row.title}
                   </td>

@@ -1,5 +1,6 @@
 // node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-ts-extensions.mjs --test scripts/findability-outcomes.test.ts
 import assert from "node:assert/strict";
+import { amazonProductUrl } from "../lib/amazon-url.ts";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
@@ -520,11 +521,7 @@ test("unchecked reason uses the first matching flag, then the stored explanation
 test("a 10-character ASIN links to its Amazon page and every other value stays text", () => {
   const root = new URL("..", import.meta.url);
   const table = readFileSync(new URL("components/v3/live/findability/FindabilityTable.tsx", root), "utf8");
-  const returnLine = table.match(
-    /return (\/\^\[A-Z0-9\]\{10\}\$\/\.test\(asin\) \? `https:\/\/www\.amazon\.com\/dp\/\$\{asin\}` : null);/,
-  );
-  assert.ok(returnLine?.[1]);
-  const amazonHref = new Function("asin", `return ${returnLine[1]}`) as (asin: string) => string | null;
+  const amazonHref = amazonProductUrl;
 
   assert.equal(amazonHref("B0EXACT001"), "https://www.amazon.com/dp/B0EXACT001");
   assert.equal(amazonHref("B00BUNDLE1"), "https://www.amazon.com/dp/B00BUNDLE1");
@@ -539,12 +536,7 @@ test("a 10-character ASIN links to its Amazon page and every other value stays t
   assert.equal(amazonHref(""), null);
 
   const asinCell = table.slice(table.indexOf('case "asin"'), table.indexOf('case "title"'));
-  assert.match(asinCell, /amazonHref\(row\.asin\)/);
-  assert.match(asinCell, /className="listing-link"/);
-  assert.match(asinCell, /target="_blank"/);
-  assert.match(asinCell, /rel="noopener noreferrer"/);
-  assert.match(asinCell, /<span className="asin-chip">\{row\.asin\}<\/span>/);
-  assert.equal(asinCell.match(/<span className="asin-chip">\{row\.asin\}<\/span>/g)?.length, 2);
+  assert.match(asinCell, /<AsinLink asin=\{row\.asin\} \/>/);
 
   // The variant SKU sits under the official page as text, never as an Amazon link.
   const pageCell = table.slice(table.indexOf('case "page"'), table.indexOf('case "confidence"'));

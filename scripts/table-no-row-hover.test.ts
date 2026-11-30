@@ -22,7 +22,7 @@ test("MAP listing tables opt out of row hover without deleting the global rule",
   const map = read("components/v3/live/MapListingsTable.tsx");
   assert.match(map, /table-no-row-hover/);
   assert.match(map, /ChannelPriceCell/);
-  assert.match(map, /listing-link/);
+  assert.match(map, /AsinLink/);
 
   const resize = read("components/v3/live/ResizableTable.tsx");
   assert.match(resize, /tableClassName\?: string/);

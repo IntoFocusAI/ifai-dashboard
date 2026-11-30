@@ -16,6 +16,7 @@ import {
   type RetailReading,
 } from "@/lib/fender-canvas/portfolio-retail";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const MOST_OF_THE_SPEC_DESC = "Missing 11 or more of the Amazon spec fields we check.";
 const PAGE = 20;
@@ -45,25 +46,11 @@ const SPEC_COLUMNS: RetailColumn[] = [
   { id: "fields", name: "Fields", label: "Fields", width: 160, minWidth: 100, sort: "text" },
 ];
 
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
-}
-
 function specSortValue(row: AmazonSpecGap, columnId: string): SortInput {
   if (columnId === "listing") return row.modelOrTitle?.trim() || null;
   if (columnId === "asin") return row.asin;
   if (columnId === "fields") return specGapFieldsCell(row.missingFields);
   return null;
-}
-
-function AsinLink({ asin }: { asin: string }) {
-  const href = amazonHref(asin);
-  if (!href) return <span className="asin-chip">{asin}</span>;
-  return (
-    <a className="listing-link channel-tag channel-amz" href={href} target="_blank" rel="noopener noreferrer">
-      <span className="asin-chip">{asin}</span>
-    </a>
-  );
 }
 
 function Pager({
@@ -232,7 +219,7 @@ function SpecGapRows({ gaps }: { gaps: AmazonSpecGap[] }) {
                   <ListingName name={row.modelOrTitle?.trim() || "Listing"} />
                 </td>
                 <td className="asin-col">
-                  <AsinLink asin={row.asin} />
+                  <AsinLink asin={row.asin} className="listing-link channel-tag channel-amz" />
                 </td>
                 <td>{specGapFieldsCell(row.missingFields)}</td>
               </tr>
