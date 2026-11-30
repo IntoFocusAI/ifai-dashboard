@@ -8,6 +8,7 @@
       "id": "guitars",
       "label": "guitars",
       "amazon_types": ["GUITARS"],
+      "also_fits": ["STRINGED_INSTRUMENTS"],
       "catalog_categories": ["Electric Guitars", "Acoustic Guitars", "Packs"],
       "title_terms": ["guitar"],
       "amazon_categories": ["Solid Body", "Electric Guitars", "Hollow & Semi-Hollow Body", "Electric Guitar Kits"]
@@ -15,7 +16,8 @@
     {
       "id": "basses",
       "label": "bass guitars",
-      "amazon_types": ["GUITARS", "STRINGED_INSTRUMENTS"],
+      "amazon_types": ["GUITARS"],
+      "also_fits": ["STRINGED_INSTRUMENTS"],
       "catalog_categories": ["Bass Guitars"],
       "title_terms": ["bass", "bass guitar"],
       "amazon_categories": []

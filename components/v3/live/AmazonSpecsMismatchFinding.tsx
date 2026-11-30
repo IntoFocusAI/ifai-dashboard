@@ -11,8 +11,11 @@ import { amazonHref } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import {
   mismatchCatalogPartial,
+  mismatchCountLabel,
   mismatchFindingTip,
   mismatchJudgedLabel,
+  mismatchLevelLabel,
+  mismatchLevelTip,
   mismatchNotJudgedTip,
   mismatchWrongLabel,
 } from "@/lib/findability/category-mismatch-copy";
@@ -22,6 +25,7 @@ const PAGE = 20;
 
 const COLUMNS: RetailColumn[] = [
   { id: "listing", name: "Listing", label: "Listing", width: 280, minWidth: 180, sort: "text" },
+  { id: "level", name: "Level", label: "Level", width: 150, minWidth: 120, sort: "text" },
   { id: "filed", name: "Filed as", label: "Filed as", width: 220, minWidth: 150, sort: "text" },
   { id: "likely", name: "Likely right type", label: "Likely right type", width: 220, minWidth: 150, sort: "text" },
   { id: "why", name: "Why", label: "Why", width: 360, minWidth: 220, sort: "text" },
@@ -32,6 +36,7 @@ type Row = CategoryMismatch & { judged: string };
 
 function sortValue(row: Row, columnId: string): SortInput {
   if (columnId === "listing") return `${row.asin} ${row.title}`;
+  if (columnId === "level") return mismatchLevelLabel(row);
   if (columnId === "filed") return `${row.currentType ?? ""} ${row.currentCategory ?? ""}`;
   if (columnId === "likely") return `${row.likelyType} ${row.kind.label}`;
   if (columnId === "why") return row.why;
@@ -144,6 +149,7 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
   if (!read || !judgement) return null;
   const shown = Math.min(page, Math.max(0, Math.ceil(sorted.rows.length / PAGE) - 1));
   const slice = sorted.rows.slice(shown * PAGE, shown * PAGE + PAGE);
+  const likely = read.flags.filter((flag) => flag.level === "likely").length;
 
   return (
     <div className="content-box" style={{ marginTop: 12 }} id="amazon-specs-category-mismatch" data-amazon-specs-mismatch="">
@@ -151,9 +157,14 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
         <FigureTip title="Filed under the wrong type or category" desc={mismatchFindingTip(read)} testId="amazon-specs-mismatch">
           <span>Filed under the wrong type or category</span>
         </FigureTip>
-        <span className="tag-badge tag-neutral" data-mismatch-count={read.flags.length} data-mismatch-listings={read.listings}>
+        <span
+          className="tag-badge tag-neutral"
+          data-mismatch-count={read.flags.length}
+          data-mismatch-likely={likely}
+          data-mismatch-listings={read.listings}
+        >
           <PartialFigureMark partial={mismatchCatalogPartial(read)} testId="amazon-specs-mismatch-partial">
-            {`${formatInt(read.flags.length)} of ${formatInt(read.listings)} listings`}
+            {mismatchCountLabel(read.flags, read.listings)}
           </PartialFigureMark>
         </span>
       </div>
@@ -161,7 +172,7 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
         tableId="amazon-specs-mismatch"
         columns={COLUMNS}
         fillColumnId="why"
-        wrapColumnIds={["listing", "filed", "likely", "judged"]}
+        wrapColumnIds={["listing", "level", "filed", "likely", "judged"]}
         freezeHeader
         maxHeight={520}
         sort={sorted.sort}
@@ -179,11 +190,21 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
           ) : (
             slice.map((row) => (
               <Fragment key={row.asin}>
-                <tr data-mismatch-asin={row.asin} data-mismatch-source={row.source} data-mismatch-wrong={row.wrong}>
+                <tr
+                  data-mismatch-asin={row.asin}
+                  data-mismatch-source={row.source}
+                  data-mismatch-wrong={row.wrong}
+                  data-mismatch-level={row.level}
+                >
                   <td>
                     <span className="asin-chip">{row.asin}</span>
                     <br />
                     {row.title}
+                  </td>
+                  <td>
+                    <FigureTip title={mismatchLevelLabel(row)} desc={mismatchLevelTip(row)} testId="amazon-specs-mismatch-level">
+                      <span data-mismatch-level-label="">{mismatchLevelLabel(row)}</span>
+                    </FigureTip>
                   </td>
                   <td>
                     <TypeChip type={row.currentType} wrong={row.wrong !== "category"} />
@@ -204,7 +225,9 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
                   <td>
                     <Evidence row={row} />
                   </td>
-                  <td data-mismatch-judged={judgement.notJudged.has(row.asin) ? "not-available" : row.likelyType}>
+                  <td data-mismatch-judged={
+                      judgement.notJudged.has(row.asin) ? "not-available" : row.level === "likely" ? row.likelyType : "as-filed"
+                    }>
                     {judgement.notJudged.has(row.asin) ? (
                       <MismatchNotJudgedCell flag={row} />
                     ) : (

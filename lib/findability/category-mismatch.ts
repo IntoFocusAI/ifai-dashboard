@@ -1,5 +1,6 @@
 /**
- * Amazon Specs category mismatch (FDD D-12, rule proposed to Brian Magazu, not yet approved).
+ * Amazon Specs category mismatch (FDD D-12). Brian Magazu approved the rule on 30 Nov 2026 (client
+ * catalog first, then title, else no call); the two levels below are proposed.
  *
  * A listing is flagged when its Amazon product type, or its Amazon category, belongs to a
  * different kind of product than the one it is. What the product is comes from, in order:
@@ -16,6 +17,18 @@
  * are client data in data/amazon-type-rules/<client_key>.json, never code. The likely right type
  * is the first type the kind accepts. The brand-site page is named as evidence when the spec
  * check found one; it does not decide the kind.
+ *
+ * Two levels (proposed). A flag is Likely miscategorized when the evidence names a clearly better
+ * place, and Possibly miscategorized when the current filing could still hold the product:
+ *   - the type is one the kind can also be filed under, though its first type fits better
+ *     (the rule file's also_fits);
+ *   - the type belongs to a related kind (one that shares a type with this kind);
+ *   - the title is the only evidence and the type belongs to no kind in the rule file;
+ *   - the title is the only evidence and it also names the kind the type belongs to, while the
+ *     Amazon category agrees with the type (a torch sold with its case); the category is then
+ *     part of the same maybe.
+ * Any other wrong Amazon category, and every other wrong type, is Likely. Only Likely listings leave the
+ * field list for the type they are filed under; Possible listings are listed and judged as filed.
  */
 
 export type ProductKindRule = {
@@ -24,6 +37,8 @@ export type ProductKindRule = {
   label: string;
   /** Amazon product types this kind may be filed under. The first is the likely right type. */
   amazon_types: string[];
+  /** Types the kind can also be filed under, though amazon_types fit better: Possibly miscategorized. */
+  also_fits?: string[];
   /** The client's catalog categories (narrow or wide) that are this kind. */
   catalog_categories: string[];
   /** Words or phrases in a listing title that name this kind. */
@@ -62,6 +77,12 @@ export type MismatchInput = {
 
 export type MismatchSource = "catalog" | "title";
 
+/** Likely: a clearly better place exists. Possible: the evidence leans to another place. */
+export type MismatchLevel = "likely" | "possible";
+
+/** Why a type flag is Possible rather than Likely. */
+export type PossibleReason = "also-fits" | "related" | "unknown-type" | "title-names-both";
+
 export type CategoryMismatch = {
   asin: string;
   title: string;
@@ -69,6 +90,9 @@ export type CategoryMismatch = {
   currentCategory: string | null;
   /** What is filed wrong: the product type, the Amazon category, or both. */
   wrong: "type" | "category" | "both";
+  level: MismatchLevel;
+  /** Set when the level is possible. */
+  possibleReason: PossibleReason | null;
   likelyType: string;
   kind: ProductKindRule;
   /** The kind the current product type belongs to, when it belongs to one. */
@@ -171,6 +195,41 @@ function sharesType(a: ProductKindRule, b: ProductKindRule): boolean {
   return a.amazon_types.some((type) => acceptsType(b, type));
 }
 
+function alsoFits(kind: ProductKindRule, type: string | null): boolean {
+  return type != null && (kind.also_fits ?? []).some((t) => t.toUpperCase() === type.toUpperCase());
+}
+
+function namesKind(text: string, kind: ProductKindRule): boolean {
+  return kind.title_terms.some((term) => titleHasTerm(text, term));
+}
+
+type TypeCall = { wrong: false } | { wrong: true; level: MismatchLevel; reason: PossibleReason | null; other: ProductKindRule | null };
+
+/**
+ * Whether the product type is wrong for the kind, and how sure the call is. The catalog is the
+ * brand's word, so any type the kind does not take is wrong; the title is weaker evidence.
+ */
+function typeCall(
+  rules: ProductKindRules,
+  kind: ProductKindRule,
+  type: string | null,
+  category: string | null,
+  source: MismatchSource,
+  lead: string,
+): TypeCall {
+  if (type == null || acceptsType(kind, type)) return { wrong: false };
+  if (alsoFits(kind, type)) return { wrong: true, level: "possible", reason: "also-fits", other: null };
+  const typeKinds = rules.kinds.filter((other) => other.id !== kind.id && acceptsType(other, type));
+  const related = typeKinds.find((other) => sharesType(other, kind));
+  if (related) return { wrong: true, level: "possible", reason: "related", other: related };
+  const other = typeKinds[0] ?? null;
+  if (source === "catalog") return { wrong: true, level: "likely", reason: null, other };
+  if (!other) return { wrong: true, level: "possible", reason: "unknown-type", other: null };
+  const namedToo = typeKinds.find((k) => namesKind(lead, k) && ownsCategory(k, category));
+  if (namedToo) return { wrong: true, level: "possible", reason: "title-names-both", other: namedToo };
+  return { wrong: true, level: "likely", reason: null, other };
+}
+
 /**
  * An Amazon category that belongs to another kind, where no kind that owns it shares a product
  * type with this one. Related kinds (guitars and bass guitars, flashlights and work lights) share
@@ -182,12 +241,23 @@ function categoryOfOtherKind(rules: ProductKindRules, kind: ProductKindRule, cat
   return owners.length > 0 && !owners.some((owner) => sharesType(owner, kind));
 }
 
+function typeWhy(input: MismatchInput, kind: ProductKindRule, call: Extract<TypeCall, { wrong: true }>): string {
+  const type = input.amazonType;
+  if (call.reason === "also-fits") return `Amazon files it as ${type}, a type that can hold it, though ${kind.amazon_types[0]} fits it better.`;
+  if (call.reason === "related") return `Amazon files it as ${type}, the type for ${call.other?.label}, a close match.`;
+  if (call.reason === "title-names-both") {
+    const named = call.other?.title_terms.find((t) => titleHasTerm(input.title ?? "", t)) ?? call.other?.label;
+    return `The title also says "${named}", and Amazon files it as ${type} in ${input.amazonCategory}, both for ${call.other?.label}.`;
+  }
+  return call.other ? `Amazon files it as ${type}, the type for ${call.other.label}.` : `Amazon files it as ${type}.`;
+}
+
 function whyText(
   rules: ProductKindRules,
   input: MismatchInput,
   kind: ProductKindRule,
-  currentKind: ProductKindRule | null,
-  wrong: CategoryMismatch["wrong"],
+  call: TypeCall,
+  categoryWrong: boolean,
   source: MismatchSource,
   term: string | null,
 ): string {
@@ -198,14 +268,8 @@ function whyText(
         }, so it belongs with ${kind.label}.`
       : `The title says "${term}", so it belongs with ${kind.label}.`;
   const parts: string[] = [];
-  if (wrong !== "category") {
-    parts.push(
-      currentKind
-        ? `Amazon files it as ${input.amazonType}, the type for ${currentKind.label}.`
-        : `Amazon files it as ${input.amazonType}.`,
-    );
-  }
-  if (wrong !== "type") {
+  if (call.wrong) parts.push(typeWhy(input, kind, call));
+  if (categoryWrong && !(call.wrong && call.reason === "title-names-both")) {
     const owner = rules.kinds.find((k) => k.id !== kind.id && ownsCategory(k, input.amazonCategory));
     parts.push(`Amazon lists it in ${input.amazonCategory}${owner ? `, a category for ${owner.label}` : ""}.`);
   }
@@ -222,30 +286,33 @@ export function categoryMismatch(rules: ProductKindRules, input: MismatchInput):
   let kind: ProductKindRule | null = null;
   let source: MismatchSource = "catalog";
   let term: string | null = null;
-  let typeWrong = false;
   if (catalogKind) {
     kind = catalogKind;
-    typeWrong = type != null && !acceptsType(kind, type);
   } else {
     const named = kindFromTitle(rules, input.title);
     if (!named) return null;
     kind = named.kind;
     term = named.term;
     source = "title";
-    // The title is weaker evidence: a type that belongs to a related kind (one sharing a type,
-    // such as guitars and bass guitars) is not flagged.
-    typeWrong = currentKind != null && !acceptsType(kind, type) && !sharesType(kind, currentKind);
   }
 
+  const lead = titleLead(input.title ?? "", rules.title_cut_words);
+  const call = typeCall(rules, kind, type, category, source, lead);
   const categoryWrong = categoryOfOtherKind(rules, kind, category);
-  if (!typeWrong && !categoryWrong) return null;
-  const wrong = typeWrong && categoryWrong ? "both" : typeWrong ? "type" : "category";
+  if (!call.wrong && !categoryWrong) return null;
+  const wrong = call.wrong && categoryWrong ? "both" : call.wrong ? "type" : "category";
+  // When Amazon's type and category agree with each other and the title names that kind too, the
+  // category is part of the same maybe (a torch sold with its case), not a second clear error.
+  const categoryLikely = categoryWrong && !(call.wrong && call.reason === "title-names-both");
+  const level: MismatchLevel = categoryLikely || (call.wrong && call.level === "likely") ? "likely" : "possible";
   return {
     asin: input.asin,
     title: input.title?.trim() ?? "",
     currentType: type,
     currentCategory: category,
     wrong,
+    level,
+    possibleReason: level === "possible" && call.wrong ? call.reason : null,
     likelyType: kind.amazon_types[0],
     kind,
     currentKind,
@@ -253,7 +320,7 @@ export function categoryMismatch(rules: ProductKindRules, input: MismatchInput):
     catalog: source === "catalog" ? input.catalog : null,
     titleTerm: source === "title" ? term : null,
     brandSiteUrl: input.brandSiteUrl?.trim() || null,
-    why: whyText(rules, input, kind, currentKind, wrong, source, term),
+    why: whyText(rules, input, kind, call, categoryWrong, source, term),
   };
 }
 
@@ -299,8 +366,8 @@ export type MismatchJudgement = {
 };
 
 /**
- * How Amazon Specs judges flagged listings (D-12): never against the list for the type or category
- * they are filed under by mistake. A flagged listing is judged against the list for its likely
+ * How Amazon Specs judges flagged listings (D-12): a Likely listing is never judged against the list
+ * for the type or category it is filed under by mistake; a Possible listing is judged as filed. A flagged listing is judged against the list for its likely
  * right type when that type has one (hasList), and otherwise reads Not available* until refiled.
  */
 export function judgeFlaggedListings(
@@ -311,6 +378,8 @@ export function judgeFlaggedListings(
   const types = new Map(productTypes);
   const notJudged = new Map<string, CategoryMismatch>();
   for (const flag of flags) {
+    // Possible listings stay judged as filed; only Likely listings leave that list.
+    if (flag.level !== "likely") continue;
     if (hasList(flag.likelyType)) {
       types.set(flag.asin, flag.likelyType);
     } else {

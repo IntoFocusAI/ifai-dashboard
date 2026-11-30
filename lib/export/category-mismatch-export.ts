@@ -1,9 +1,8 @@
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import type { SourceRead } from "@/lib/export/types";
-import { formatInt } from "@/lib/fender-canvas/format";
 import { amazonFieldList } from "@/lib/findability/amazon-field-lists";
 import { judgeFlaggedListings } from "@/lib/findability/category-mismatch";
-import { mismatchJudgedLabel, mismatchWrongLabel } from "@/lib/findability/category-mismatch-copy";
+import { mismatchCountLabel, mismatchJudgedLabel, mismatchLevelLabel, mismatchWrongLabel } from "@/lib/findability/category-mismatch-copy";
 import { loadMismatchRead } from "@/lib/findability/listing-catalog-category";
 
 const FAILED = "The Amazon Specs wrong-type read could not be loaded.";
@@ -22,6 +21,7 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
         header: [
           "ASIN",
           "Title",
+          "Level",
           "Filed as type",
           "Filed in category",
           "What is wrong",
@@ -38,6 +38,7 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
           cells: [
             flag.asin,
             flag.title,
+            mismatchLevelLabel(flag),
             flag.currentType ?? "",
             flag.currentCategory ?? "",
             mismatchWrongLabel(flag),
@@ -52,7 +53,7 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
         })),
         filter: "Listings filed under the wrong Amazon product type or category.",
         sort: "Spec read order.",
-        population: `${formatInt(read.flags.length)} of ${formatInt(read.listings)} Amazon spec listings.`,
+        population: `${mismatchCountLabel(read.flags, read.listings)} (Amazon spec listings).`,
         asOf: asOf.asOf,
       },
     };

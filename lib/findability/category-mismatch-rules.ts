@@ -42,6 +42,7 @@ export function validateKindRules(raw: unknown, source: string): string[] {
       }
     }
     if (!kind?.amazon_types?.length) problems.push(`${at}: amazon_types needs at least one type`);
+    if (kind?.also_fits !== undefined && !isStringList(kind.also_fits)) problems.push(`${at}: also_fits must be a list of types`);
   });
   return problems;
 }
