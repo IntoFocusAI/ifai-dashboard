@@ -1,4 +1,4 @@
-**Documentation version: 30.10**
+**Documentation version: 32.18**
 
 > **Source of truth.** This TDD moved from Google Docs into the repo on 10 Nov 2026 at version 24.4. History: [changelog.md](changelog.md). FDD: [../fdd/README.md](../fdd/README.md).
 
@@ -162,7 +162,7 @@ Client SKU (active/discontinued/replaced); marketplace listing (ASIN/parent/vari
 
 > • Versioned assumption sets; Brian approves weight changes (SC-\*).
 >
-> • Suppression monthly opportunity = revenue(last 30 unsuppressed days) × 0.80 with labeled assumption (R-06). Not shown on Out of Stock.
+> • Suppression opportunity (R-06, R-07; worker 32.10, PR 286, decisions 134 and 142) = sales per Buy Box day × the date pill's period days (lib/estimates/period.ts) × buy_box_lost_share 70 / 80 / 90%, for listings withheld today (lib/estimates/buy-box.ts). Rate order per listing: SmartScout last 30 days over 7+ Keepa Buy Box days, last 12 months over 30+ Buy Box days in 365, the Amazon sales-rank or bought-in-past-month estimate (estimatedSalesPerInStockDay in lib/estimates/sales-coverage.ts, with its own range), else Not available*. A blank SmartScout revenue is unknown, not $0, for this figure only (overrides decision 113). Not shown on Out of Stock.
 >
 > • Out of stock lost sales = sales per in-stock day × out-of-stock days, for the last 30, 90, and 365 days. No 0.80 and no projection (R-17).
 >
@@ -170,9 +170,13 @@ Client SKU (active/discontinued/replaced); marketplace listing (ASIN/parent/vari
 >
 > • Coverage-aware rescale; missing ≠ zero.
 >
+> • One central ranking (workers 31.3, 32.5, PR 268; decisions 130, 135, 136, 138, 140): lib/fender-canvas/priority-rank.ts and priority-list.ts order every prioritized list by AI-answer or listing reach on a common base, then monthly estimate dollars, then effort. Critical, then At risk, lead only at 5% or more of the item's common base (SEVERITY_FLOOR). Each item carries one count that every surface reads. The listing base is lib/fender-canvas/monitored-listings.ts (Buy Box population, MAP population fallback). Ranked lists render only after every read settles (lib/fender-canvas/plan-settled.ts, shared components/v3/live/LoadingMark.tsx; worker 32.13, PR 288; decision 144).
+>
+> • Retail card grading (worker 32.12, PR 282; decision 139): toneForShare(numerator, denominator) in lib/fender-canvas/retail-overview-lead.ts grades Buy Box Withheld, MAP Leakage and Splintered Listings on each card's own shown share (0 Good, under 5% Fair, 5% or more Poor). The ranking base stays monitored-listings.ts.
+>
 > • No silent fallback dollars; no fee multiples.
 >
-> • Revenue source order for R-06 and R-17, decided 2 Nov 2026: brand-reported Amazon sales for a brand-led client, otherwise SmartScout. Keepa is not a revenue source. Each dollar names its source, and sources are never summed. No source means awaiting inputs, never zero.
+> • Revenue source order for R-06 and R-17, decided 2 Nov 2026: brand-reported Amazon sales for a brand-led client, otherwise SmartScout. Keepa is not a revenue source, except as the bought-in-past-month input to the R-06 sales-rank estimate (see above). Each dollar names its source, and sources are never summed. No source means awaiting inputs, never zero.
 
 # 11. Deterministic vs assisted
 
@@ -241,11 +245,13 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 >
 > • Score tests: coverage rescale; missing ≠ 0; no-managed-Amazon weight split.
 >
-> • R-06 and R-17: 80% labeled on R-06 only; each dollar named by its source; sources never summed; awaiting-inputs count; awaiting never \$0.
+> • R-06: scripts/buy-box-forward.test.ts covers the rate order, blank revenue never $0, source wording and the any-day retail calendar. R-06 and R-17: 80% labeled on R-06 only; each dollar named by its source; sources never summed; awaiting-inputs count; awaiting never \$0.
 >
 > • N-08: Done needs a name; set-aside needs a reason and a name; reopen keeps one row; e2e mocks the Done and set-aside endpoints so tests never write the live audit log.
 >
 > • A-09: failed run not renderable in client fixture.
+>
+> • Signed-in review (worker 31.4, PR 272): scripts/review-login-core.mjs signs in through the real login form for e2e (e2e/review-global-setup.ts saves the git-ignored e2e/.auth/review.json) and scripts/review-screenshot.mjs; scripts/review-login.test.ts covers env and argument handling. Ranking tests: scripts/priority-rank.test.ts, one-count.test.ts, own-pages-count.test.ts, retail-bands.test.ts.
 >
 > • Brand and layout checks (Tooling Worker, PR 161): `npm run lint:brand` (scripts/lint-brand.mjs) flags font weights, native title tooltips, TSX files over 400 lines, and em dashes in client copy; 73 issues on main at 10 Nov 2026. e2e/overflow-1280.spec.ts checks that no page scrolls sideways at 1280 px and reports tables that scroll inside their panels.
 >
