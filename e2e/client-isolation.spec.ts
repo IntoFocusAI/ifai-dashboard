@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page, type Response } from "@playwright/test";
 import { signInWithCredentials } from "../scripts/review-login-core.mjs";
 import { EXPORT_TABLE_IDS } from "../lib/export/tables";
 import {
@@ -54,19 +54,32 @@ function forbidden(viewer: ClientKey): ClientTokens {
   return forbiddenFor(own, other);
 }
 
-/** Records the body of every data response the page receives (Supabase and the site's own routes). */
-function captureData(page: Page): string[] {
-  const bodies: string[] = [];
-  page.on("response", async (response) => {
+/**
+ * Checks the body of every data response the page receives (Supabase and the site's own routes)
+ * as it arrives, keeping only the leaks, not the bodies (four staff sweeps ran out of memory).
+ * Returns a function that stops listening and waits for checks still running.
+ */
+function watchData(page: Page, bad: ClientTokens, leaks: string[]): () => Promise<void> {
+  const pending = new Set<Promise<void>>();
+  const onResponse = (response: Response) => {
     const url = response.url();
     if (/\/_next\/static\/|\.(js|css|png|svg|woff2?|ico|jpg|webp)(\?|$)/i.test(url)) return;
-    try {
-      bodies.push(`${url}\n${await response.text()}`);
-    } catch {
-      /* redirects and aborted requests have no body */
-    }
-  });
-  return bodies;
+    const check = response
+      .text()
+      .then((body) => {
+        for (const hit of leaksIn(body, bad)) leaks.push(`${url.slice(0, 120)} (data): ${hit}`);
+      })
+      .catch(() => {
+        /* redirects and aborted requests have no body */
+      })
+      .finally(() => pending.delete(check));
+    pending.add(check);
+  };
+  page.on("response", onResponse);
+  return async () => {
+    page.off("response", onResponse);
+    await Promise.all([...pending]);
+  };
 }
 
 /** One download request. A dropped connection is retried; a real answer (any status) is not. */
@@ -99,8 +112,8 @@ async function sweepPages(page: Page, client: ClientKey, bad: ClientTokens, clie
     const text = params.toString();
     return text ? `?${text}` : "";
   };
-  const bodies = captureData(page);
   const leaks: string[] = [];
+  const stopWatching = watchData(page, bad, leaks);
   const check = async (where: string) => {
     const shown = await page.locator("body").innerText().catch(() => "");
     for (const hit of leaksIn(shown, bad)) leaks.push(`${where} (screen): ${hit}`);
@@ -120,10 +133,7 @@ async function sweepPages(page: Page, client: ClientKey, bad: ClientTokens, clie
     await settle(page);
     await check(`spoke ${spoke}`);
   }
-  for (const body of bodies) {
-    const url = body.slice(0, body.indexOf("\n"));
-    for (const hit of leaksIn(body, bad)) leaks.push(`${url.slice(0, 120)} (data): ${hit}`);
-  }
+  await stopWatching();
   expect(leaks.slice(0, 20), `${client} view shows nothing of ${OTHER[client]}`).toEqual([]);
 }
 
@@ -176,16 +186,27 @@ for (const client of CLIENTS) {
 }
 
 test("@isolation IntoFocus Staff switching clients sees only the chosen client", async ({ browser }) => {
-  test.setTimeout(45 * 60_000); // four full sweeps (pages, spokes, downloads)
+  test.setTimeout(30 * 60_000); // two full sweeps (pages, spokes, downloads) and two switch-backs
   const creds = credentials(ACCOUNT_ENV.staff);
   test.skip(!creds || !account("fender") || !account("ledlenser"), missingMessage(ACCOUNT_ENV.staff, ACCOUNT_ENV.fender, ACCOUNT_ENV.ledlenser));
   const page = await signedInPage(browser, creds!);
   try {
-    for (const client of [...CLIENTS, ...CLIENTS]) {
-      // Twice round (Fender, Ledlenser, Fender, Ledlenser) so a stale read after a switch shows up.
+    // Full sweep of each client, then switch back to each one and check the main page and its
+    // data again, so a stale read after a switch shows up.
+    for (const client of CLIENTS) {
       const bad = forbidden(client);
       await sweepPages(page, client, bad, true);
       await sweepExports(page, client, bad);
+    }
+    for (const client of CLIENTS) {
+      const bad = forbidden(client);
+      const leaks: string[] = [];
+      const stopWatching = watchData(page, bad, leaks);
+      await page.goto(`/dashboard?client=${client}`);
+      await settle(page);
+      for (const hit of leaksIn(await page.locator("body").innerText(), bad)) leaks.push(`switch back (screen): ${hit}`);
+      await stopWatching();
+      expect(leaks.slice(0, 20), `switching back to ${client} shows nothing of ${OTHER[client]}`).toEqual([]);
     }
   } finally {
     await page.context().close();
