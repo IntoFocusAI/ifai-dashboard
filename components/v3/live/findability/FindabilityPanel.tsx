@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { FindabilityLead } from "@/components/v3/live/findability/FindabilityLead";
 import { FindabilityTable } from "@/components/v3/live/findability/FindabilityTable";
+import { FindabilityTodoLists } from "@/components/v3/live/findability/FindabilityTodoLists";
 import { useFindability } from "@/components/v3/live/findability/FindabilityContext";
 import { useFindabilityRowLanding } from "@/components/v3/live/findability/useFindabilityRowLanding";
 import {
@@ -165,6 +166,7 @@ export function FindabilityPanel() {
           : {formatInt(split.offSheet.confirmed)} of {formatInt(split.offSheet.total)}.
         </p>
       ) : null}
+      <FindabilityTodoLists rows={read.rows} bundleLoaded={read.dealerBundleLoaded} />
       <p className="findability-note" style={{ marginTop: 12 }}>
         Each listing is one outcome. {FAMILY_IS_NOT_EXACT} Open a count to see the listings, titles,
         and official pages behind it.

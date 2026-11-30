@@ -1,0 +1,96 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { FigureTip } from "@/components/v3/live/FigureTip";
+import { FindabilityTable } from "@/components/v3/live/findability/FindabilityTable";
+import { formatInt } from "@/lib/fender-canvas/format";
+import type { FindabilityRow } from "@/lib/findability/outcomes";
+import {
+  FINDABILITY_TODO_KEYS,
+  TODO_DEFINITION,
+  TODO_LABEL,
+  countTodos,
+  rowsForTodo,
+  type FindabilityTodoKey,
+} from "@/lib/findability/todo-lists";
+import { DEALER_BUNDLE_NOT_LOADED } from "@/lib/findability/copy";
+
+/**
+ * D-02: the to-do lists that come out of the weekly recheck. Each count opens its listings in the
+ * same table as the outcomes, with the reason each listing did not match a page.
+ */
+export function FindabilityTodoLists({
+  rows,
+  bundleLoaded,
+}: {
+  rows: readonly FindabilityRow[];
+  /** False when the retail read behind dealer bundles did not load. */
+  bundleLoaded: boolean;
+}) {
+  const [selected, setSelected] = useState<FindabilityTodoKey | null>(null);
+  const counts = useMemo(() => countTodos(rows), [rows]);
+  const listed = useMemo(() => (selected ? rowsForTodo(rows, selected) : []), [rows, selected]);
+
+  return (
+    <div className="findability-todos" data-findability-todos="true" style={{ marginTop: 12 }}>
+      <p className="findability-note findability-todos-heading" style={{ marginTop: 0, fontWeight: 600 }}>
+        To do from the recheck
+      </p>
+      <div className="findability-outcomes">
+        {FINDABILITY_TODO_KEYS.map((key) => {
+          const label = TODO_LABEL[key];
+          const unavailable = key === "bundle_no_page" && !bundleLoaded;
+          const isSelected = selected === key;
+          return (
+            <div
+              key={key}
+              className="metric-card-sm findability-outcome"
+              data-selected={isSelected ? "true" : "false"}
+              data-findability-todo={key}
+            >
+              <span className="metric-card-label">
+                <FigureTip title={label} desc={TODO_DEFINITION[key]()}>
+                  {label}
+                </FigureTip>
+              </span>
+              {unavailable ? (
+                <span className="findability-count-value" data-findability-todo-count="unavailable">
+                  <FigureTip title={label} desc={DEALER_BUNDLE_NOT_LOADED}>
+                    Not available*
+                  </FigureTip>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="findability-count"
+                  aria-pressed={isSelected}
+                  aria-expanded={isSelected}
+                  data-findability-todo-count={counts[key]}
+                  aria-label={`${formatInt(counts[key])} ${label}`}
+                  onClick={() => setSelected((current) => (current === key ? null : key))}
+                >
+                  <span className="findability-count-value">{formatInt(counts[key])}</span>
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {selected ? (
+        <div className="content-box" style={{ marginTop: 4 }}>
+          <div className="content-box-title">
+            <span>{TODO_LABEL[selected]}</span>
+            <span className="tag-badge tag-neutral">{formatInt(listed.length)} listings</span>
+          </div>
+          <FindabilityTable
+            key={selected}
+            outcome="completed_not_found"
+            todo={selected}
+            rows={listed}
+            bundleLoaded={bundleLoaded}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
