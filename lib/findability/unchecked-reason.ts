@@ -4,7 +4,7 @@
  * Order (the first match wins):
  *   1. A stored failure flag: blocked, timeout, parse failure, unsupported.
  *   2. A stored skip from the collector (latest_skip_reason; needs migration
- *      20261130120000_findability_unchecked_reasons.sql and a collector that writes it).
+ *      20261130160000_findability_unchecked_reasons.sql and a collector that writes it).
  *   3. A stored error on the listing's latest attempt (latest_failure).
  *   4. The stored explanation.
  *   5. No attempt stored at all (counts_as_attempted = false): added after the newest check,

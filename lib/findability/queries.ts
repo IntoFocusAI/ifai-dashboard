@@ -31,7 +31,7 @@ export const FINDABILITY_COLUMNS = [
 ].join(",");
 
 /**
- * D-09 context view added by supabase/migrations/20261130120000_findability_unchecked_reasons.sql:
+ * D-09 context view added by supabase/migrations/20261130160000_findability_unchecked_reasons.sql:
  * the catalog date and the collector's newest skip per listing. Optional; joined by ASIN.
  */
 export const UNCHECKED_CONTEXT_VIEW = "canvas_findability_unchecked_context";
