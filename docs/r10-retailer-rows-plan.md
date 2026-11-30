@@ -140,8 +140,8 @@ Brian Magazu set this as the priority on 30 Nov 2026: steps 3 and 4, with MAP hi
   - Days below MAP in the last 30, so a price that keeps moving above and below MAP still shows.
   - Whether the run started before the history does, shown as "41+ days".
 - **How it runs:** a materialized view refreshed hourly. The plain query takes about 6 seconds.
-- **On screen:** a "Below MAP for" column on the MAP tab, with a tooltip for each channel.
-- **Who applies it:** Brian Magazu approves, then an agent applies it.
+- **On screen:** a "Below MAP" column on the MAP tab that leads with days below MAP in the last 30 ("15 of 30 days", Brian Magazu, 30 Nov). The current streak is in the tooltip.
+- **Who applies it:** Brian Magazu approved it on 30 Nov 2026. Brian Watson applies it.
 
 ### Step 4 (non-additive; Brian Watson applies)
 

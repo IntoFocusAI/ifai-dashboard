@@ -30,40 +30,52 @@ function run(partial: Partial<MapDurationRow> & { asin: string; channel: string;
   };
 }
 
-test("a listing's duration is its longest current run, and the tip names each channel", () => {
+test("the figure leads with days below MAP in the last 30; the tip adds each channel's streak", () => {
   const lookup = mapDurationLookup([
     run({ asin: "B0TEST0001", channel: "amazon", below_since: "2026-11-26T12:00:00Z", below_days_30d: "15.6", tracked_days_30d: "30.0" }),
     run({ asin: "b0test0001 ", channel: "musicians-friend", below_since: "2026-11-18T12:00:00Z", below_days_30d: 12, tracked_days_30d: 30 }),
   ]);
   const duration = listingDuration("B0TEST0001", lookup, names, NOW);
   assert.ok(duration);
-  assert.equal(duration.days, 12);
-  assert.equal(durationText(duration), "12 days");
-  assert.equal(durationSortValue(duration), 12);
+  // Amazon has more days below MAP (15.6) than Musician's Friend (12), though its streak is shorter.
+  assert.equal(durationText(duration), "16 of 30 days");
+  assert.equal(durationSortValue(duration), 15.6);
   assert.equal(
     durationTip(duration),
-    "Musician's Friend: below MAP since Nov 18, 2026; below MAP 12 of the last 30 days. " +
-      "Amazon: below MAP since Nov 26, 2026; below MAP 16 of the last 30 days.",
+    "Amazon: below MAP 16 of the last 30 days; current streak 4 days, since Nov 26, 2026. " +
+      "Musician's Friend: below MAP 12 of the last 30 days; current streak 12 days, since Nov 18, 2026.",
   );
 });
 
-test("a run that began before the history reads as at least that long", () => {
+test("a streak that began before the history reads as at least that long, out of the days on record", () => {
   const lookup = mapDurationLookup([
-    run({ asin: "B0TEST0002", channel: "walmart", below_since: "2026-10-20T00:26:19Z", started_before_history: true }),
+    run({
+      asin: "B0TEST0002",
+      channel: "walmart",
+      below_since: "2026-11-04T23:52:04Z",
+      started_before_history: true,
+      below_days_30d: "25.5",
+      tracked_days_30d: "25.9",
+    }),
   ]);
   const duration = listingDuration("B0TEST0002", lookup, names, NOW);
   assert.ok(duration);
-  assert.equal(durationText(duration), "41+ days");
-  assert.match(durationTip(duration), /^Walmart: below MAP since at least Oct 20, 2026, when the price history starts\.$/);
+  assert.equal(durationText(duration), "26 of 26 days");
+  assert.equal(
+    durationTip(duration),
+    "Walmart: below MAP 26 of the last 26 days; current streak at least 25 days, since Nov 4, 2026, when the price history starts.",
+  );
 });
 
-test("a run under a day, one day, and a listing not below MAP", () => {
+test("under a day, a one-day streak, and a listing not below MAP", () => {
   const lookup = mapDurationLookup([
-    run({ asin: "B0TEST0003", channel: "amazon", below_since: "2026-11-30T05:00:00Z" }),
-    run({ asin: "B0TEST0004", channel: "amazon", below_since: "2026-11-29T06:00:00Z" }),
+    run({ asin: "B0TEST0003", channel: "amazon", below_since: "2026-11-30T05:00:00Z", below_days_30d: "0.3", tracked_days_30d: 30 }),
+    run({ asin: "B0TEST0004", channel: "amazon", below_since: "2026-11-29T06:00:00Z", below_days_30d: 1.2, tracked_days_30d: 30 }),
   ]);
-  assert.equal(durationText(listingDuration("B0TEST0003", lookup, names, NOW)!), "Under a day");
-  assert.equal(durationText(listingDuration("B0TEST0004", lookup, names, NOW)!), "1 day");
+  const short = listingDuration("B0TEST0003", lookup, names, NOW)!;
+  assert.equal(durationText(short), "Under 1 of 30 days");
+  assert.match(durationTip(short), /below MAP under 1 of the last 30 days; current streak under a day, since Nov 30, 2026\.$/);
+  assert.match(durationTip(listingDuration("B0TEST0004", lookup, names, NOW)!), /current streak 1 day, since Nov 29, 2026\.$/);
   assert.equal(listingDuration("B0TEST0005", lookup, names, NOW), null);
   assert.equal(durationSortValue(null), null);
 });

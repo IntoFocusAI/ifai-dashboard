@@ -3,8 +3,8 @@
 -- Brian Magazu set the priority on 30 Nov 2026 ("R-10 steps 3-4 (PR 291), including MAP history
 -- so R-09 can show violation duration").
 --
--- ADDITIVE ONLY. NOT APPLIED. Applies after Brian Magazu approves (AGENTS.md "Database changes");
--- an agent or Brian Watson applies it and the pull request records when and by whom.
+-- ADDITIVE ONLY. NOT APPLIED. Brian Magazu approved applying it on 30 Nov 2026 (16:05); Brian
+-- Watson applies it, and the pull request records when.
 -- Creates new objects only. No existing table, view, column, trigger, policy, grant or row is
 -- changed. No data collection changes: everything it needs is already stored.
 --

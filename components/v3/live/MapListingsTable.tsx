@@ -121,7 +121,7 @@ function mapColumns(model: MapTabModel, withExposure: boolean, withDuration: boo
   }
   // R-10: one column per retailer with a stored price, in the client's retailer order.
   for (const column of model.columns) if (column.key !== "amazon") columns.push(money(column.key, column.name));
-  // R-09: how long the listing has been below MAP (longest current run across channels).
+  // R-09: days below MAP in the last 30 ("15 of 30 days"); the current streak is in the tooltip.
   if (withDuration) {
     columns.push({
       id: MAP_DURATION_COLUMN_ID,
@@ -159,7 +159,7 @@ function ExposureCells({ exposure }: { exposure: MapExposure }) {
 
 function DurationCell({ duration }: { duration: ReturnType<typeof listingDuration> }) {
   return (
-    <td className="money" data-map-duration={duration ? duration.days : ""}>
+    <td className="money" data-map-duration={duration ? Math.round(duration.belowDays30) : ""}>
       {duration ? (
         <span {...figureTipAttrs(MAP_DURATION_LABEL, durationTip(duration), "map-duration-row")}>
           {durationText(duration)}

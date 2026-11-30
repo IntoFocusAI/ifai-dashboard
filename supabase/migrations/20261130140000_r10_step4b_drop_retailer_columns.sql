@@ -6,7 +6,7 @@
 -- NOT APPLIED; non-additive (ALTERING, DELETES DATA); Brian Watson applies.
 -- Dropping a column deletes its data. The values stay readable in the change-history tables
 -- (command.fmic_retail_buybox_map_history, ledlenser.retail_buybox_map_history, as jsonb), which
--- the R-09 duration views (20261130120000) read, and in the R-10 observation rows.
+-- the R-09 duration views (20261130180000) read, and in the R-10 observation rows.
 --
 -- Apply only when all of these are true:
 --   1. 20261130130000 (step 4a) has been live for at least two weeks with no rollback.

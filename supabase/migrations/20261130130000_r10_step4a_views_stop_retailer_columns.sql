@@ -46,7 +46,7 @@
 --
 -- Not changed here: canvas_metrics (its wmt_* / mf_* counts go in step 4b, with the base
 -- columns they read; nothing on screen reads them since PR 291), canvas_retail_prices,
--- canvas_retail_price_history, the history tables and the R-09 duration views (20261130120000).
+-- canvas_retail_price_history, the history tables and the R-09 duration views (20261130180000).
 --
 -- Checks after applying
 --   1. No retailer columns left in the views:
