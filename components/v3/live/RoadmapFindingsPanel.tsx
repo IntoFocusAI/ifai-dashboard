@@ -2,9 +2,11 @@
 
 import { formatInt } from "@/lib/fender-canvas/format";
 import "@/components/v3/live/roadmap-plan.css";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FigureTip, PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { RoadmapPhase } from "@/components/v3/live/RoadmapPhase";
+import { RoadmapDownload, RoadmapSetAsideForm } from "@/components/v3/live/RoadmapPlanParts";
+import { SetAsideHistory, useCheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { CitationPieDisc } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { useRoadmapPlan } from "@/components/v3/live/RoadmapPlanData";
 import { brandName } from "@/lib/brand-copy";
@@ -23,6 +25,11 @@ import {
   type PlanItem,
 } from "@/lib/fender-canvas/roadmap-plan";
 import { joinList } from "@/lib/fender-canvas/roadmap-sources";
+import { columnCounts, roadmapItems, roadmapSetAsideKey, setAsideCount, withoutSetAsides } from "@/lib/export/roadmap-csv";
+import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
+
+/** The set-aside record is on the Priorities check (lib/export/roadmap-csv.ts). */
+export const ROADMAP_SET_ASIDE_NAME = "the Roadmap";
 
 /** Decision 22 (S-04). */
 export function roadmapOwnerSentence(): string {
@@ -61,13 +68,21 @@ function positionsLine(plan: readonly PlanItem[]): string | null {
  * plan from the latest published run and retail read.
  */
 export function RoadmapFindingsPanel({ read, bundle }: { read: RetailCanvasRead; bundle: CanvasBundle | null }) {
-  const { plan, findings, sources, held, window, ownPagesReason } = useRoadmapPlan(read, bundle);
+  const { plan: ranked, findings: allFindings, sources, held, window, ownPagesReason } = useRoadmapPlan(read, bundle);
   const [today] = useState(() => new Date());
+  // S-05: an item set aside (or marked done) on its Priorities record leaves the plan and its counts.
+  const ctl = useCheckSetAsides(SET_ASIDE_CHECKS.commandCenterQueue, ROADMAP_SET_ASIDE_NAME);
+  const pending = sources.phase === "loading" || (ctl.enabled && !ctl.loaded);
+  const plan = useMemo(() => (pending ? ranked : withoutSetAsides(ranked, ctl.active)), [ctl.active, pending, ranked]);
+  const findings = useMemo(
+    () => allFindings.filter((finding) => !ctl.active.has(roadmapSetAsideKey({ id: `finding:${finding.id}` }))),
+    [allFindings, ctl.active],
+  );
   const figure = planFindingsFigure(findings);
   const pie = planFindingsPie(figure);
-  const pending = sources.phase === "loading";
   const empty = pending ? null : emptyPlanLine(plan);
   const positions = positionsLine(plan);
+  const visible = pending ? [] : roadmapItems(plan);
 
   return (
     <div
@@ -76,6 +91,8 @@ export function RoadmapFindingsPanel({ read, bundle }: { read: RetailCanvasRead;
       data-roadmap-held={JSON.stringify(held)}
       data-roadmap-window={window ? JSON.stringify(window) : undefined}
       data-roadmap-own-pages={ownPagesReason}
+      data-roadmap-columns={pending ? undefined : JSON.stringify(columnCounts(plan))}
+      data-roadmap-set-aside={pending ? undefined : setAsideCount(ranked, ctl.active)}
     >
       <div className="content-box">
         <p className="roadmap-owner" data-roadmap-owner="">
@@ -103,7 +120,9 @@ export function RoadmapFindingsPanel({ read, bundle }: { read: RetailCanvasRead;
             {empty}
           </p>
         ) : null}
+        <RoadmapDownload items={visible} pending={pending} />
       </div>
+      <RoadmapSetAsideForm ctl={ctl} plan={plan} />
       <div className="roadmap-phases">
         {PLAN_PHASES.map((phase) => (
           <RoadmapPhase
@@ -112,9 +131,11 @@ export function RoadmapFindingsPanel({ read, bundle }: { read: RetailCanvasRead;
             dates={phaseWindow(phase.id, today).label}
             items={phaseItems(plan, phase.id)}
             pending={pending}
+            setAside={pending ? null : ctl}
           />
         ))}
       </div>
+      <SetAsideHistory ctl={ctl} />
     </div>
   );
 }

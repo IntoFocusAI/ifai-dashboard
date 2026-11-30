@@ -3,6 +3,7 @@ import { loadAiTableSource, type AiExportTableId } from "@/lib/export/ai-export"
 import { loadExploreListingsSource } from "@/lib/export/explore-listings-export";
 import { loadMapSource } from "@/lib/export/map-export";
 import { loadPromptsSource } from "@/lib/export/prompts-export";
+import { loadRoadmapSource } from "@/lib/export/roadmap-export";
 import {
   loadBrandSitePagesSource,
   loadCatalogBundlesSource,
@@ -53,6 +54,7 @@ const LOADERS: Record<FixedExportTableId, Loader> = {
   "engine-category": ai("engine-category"),
   "findability-listings": loadFindabilitySource,
   "action-items-fixes": loadActionItemsSource,
+  "roadmap-plan": loadRoadmapSource,
   "prompts": loadPromptsSource,
   "sites-to-review": loadSitesToReviewSource,
 };

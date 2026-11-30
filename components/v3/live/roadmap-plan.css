@@ -254,3 +254,29 @@
   gap: 6px 10px;
   margin-top: 6px;
 }
+
+/* S-05: Set aside on each item; its form opens across the full width above the columns. */
+.roadmap-set-aside-btn {
+  margin-left: auto;
+}
+
+.roadmap-set-aside {
+  margin-top: 12px;
+}
+
+.roadmap-set-aside-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.roadmap-set-aside-table td {
+  padding: 0;
+}
+
+.roadmap-download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}

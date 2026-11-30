@@ -1,13 +1,20 @@
 "use client";
 
 import "@/components/v3/live/roadmap-plan.css";
+import "@/components/v3/live/resizable-table.css";
+import { useEffect, useRef, useState } from "react";
 import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
+import { SetAsideFormRow, type CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
+import { DOWNLOAD_FAILED, downloadCsv } from "@/components/v3/live/TableToolbar";
+import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
 import { formatEvidence, setEvidenceFocus, type EvidenceFocus } from "@/lib/ai-search/evidence-focus";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { brandName } from "@/lib/brand-copy";
+import { clientStorageKey } from "@/lib/client/active-client";
+import { ROADMAP_EXPORT_TABLE, ownersFromStore, roadmapSetAsideKey } from "@/lib/export/roadmap-csv";
 import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { targetAnswers } from "@/lib/fender-canvas/roadmap-actuation";
@@ -187,5 +194,102 @@ export function PlanEvidence({ item }: { item: PlanItem }) {
         </details>
       ) : null}
     </span>
+  );
+}
+
+/** S-05: Set aside on one item. The form opens full width above the columns (RoadmapSetAsideForm). */
+export function PlanSetAside({ item, ctl }: { item: PlanItem; ctl: CheckSetAsides }) {
+  if (!ctl.enabled) return null;
+  const key = roadmapSetAsideKey(item);
+  const open = ctl.formFor?.key === key && ctl.formFor.mode === "set_aside";
+  return (
+    <button
+      type="button"
+      className="cc-undo-btn roadmap-set-aside-btn"
+      aria-expanded={open}
+      data-set-aside-open={key}
+      onClick={() => ctl.toggleForm(key, "set_aside")}
+    >
+      Set aside
+    </button>
+  );
+}
+
+/**
+ * The set-aside form for the item whose Set aside was clicked, across the full width of the tab and
+ * scrolled into view, so it is never squeezed into one column.
+ */
+export function RoadmapSetAsideForm({ ctl, plan }: { ctl: CheckSetAsides; plan: readonly PlanItem[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const key = ctl.formFor?.key ?? null;
+  const item = key ? plan.find((entry) => roadmapSetAsideKey(entry) === key) : null;
+  const shown = Boolean(item && !ctl.active.has(key!));
+  useEffect(() => {
+    if (shown) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [key, shown]);
+  if (!item || !shown) return null;
+  return (
+    <div ref={ref} className="content-box roadmap-set-aside" data-roadmap-set-aside-form={key}>
+      <table className="roadmap-set-aside-table">
+        <tbody>
+          <SetAsideFormRow ctl={ctl} entityKey={key!} entityLabel={item.title} colSpan={1} />
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The owners picked on Priorities in this browser, so the file names the same owner. */
+function priorityOwners(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(clientStorageKey("ifai:fender:command-center"));
+    return raw ? ownersFromStore(JSON.parse(raw)) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** S-05: Download CSV of the plan on screen, column by column, without set-aside items. */
+export function RoadmapDownload({ items, pending }: { items: readonly PlanItem[]; pending: boolean }) {
+  const scope = useAiExportScope();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  if (pending || !items.length) return null;
+  const onDownload = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      setMessage(
+        await downloadCsv(ROADMAP_EXPORT_TABLE, {
+          keys: items.map((item) => item.id),
+          search: "",
+          sort: null,
+          filter: null,
+          scope: { ...(scope ?? {}), owners: priorityOwners(), origin: window.location.origin },
+        }),
+      );
+    } catch {
+      setMessage(DOWNLOAD_FAILED);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="roadmap-download" data-roadmap-download="">
+      <button
+        type="button"
+        className="table-download-btn"
+        data-table-download={ROADMAP_EXPORT_TABLE}
+        disabled={busy}
+        onClick={() => void onDownload()}
+      >
+        {busy ? "Preparing CSV…" : "Download CSV"}
+      </button>
+      {message ? (
+        <span className="table-toolbar-error" role="status" data-table-download-error="">
+          {message}
+        </span>
+      ) : null}
+    </div>
   );
 }

@@ -33,6 +33,8 @@ export const EXPORT_TABLE_IDS = [
   "findability-listings",
   // Action Items: the fix list, rebuilt on the server from the same seven reads as the screen.
   "action-items-fixes",
+  // Roadmap: the plan by column, without set-aside items (S-05), rebuilt on the server like Action Items.
+  "roadmap-plan",
   // The prompt list in the prompts editor.
   "prompts",
   // Staff only: Sites to review (flagged site types). The loader checks staff.
