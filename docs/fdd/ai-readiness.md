@@ -37,11 +37,11 @@
 
 **Status source:** Explicit
 
-- **Current:** Findability not on a cheap recurring schedule in product.
+- **Current:** Once a week, we recheck whether each product has its own page on the brand's website. Fender: running since 23 Nov 2026. Ledlenser: no weekly recheck yet.
 - **Desired:** Weekly low-cost recheck; action lists for no-page / discontinued / unsellable bundle; explain why unmatched. No approved 80% goal.
 - **User value:** Official pages improve over time.
 - **Acceptance:** Schedule + explanations live; no false goal %.
-- **Evidence:** Not live.
+- **Evidence:** Fender's weekly Findability recheck has run since 23 Nov 2026. Ledlenser has none yet. Still not built: the to-do lists from the recheck (products with no page, discontinued products, bundles that can't be sold) and the on-screen reason a product didn't match a page. Stays TARGET: one client covered, and the to-do lists don't exist yet. Wording from Brian Magazu, 30 Nov 2026.
 - **Open decision:** None.
 
 **D-03 CURRENT** · Launch
