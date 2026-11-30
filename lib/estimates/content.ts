@@ -3,6 +3,7 @@
 //   5 missing specs   required Amazon fields filled
 //   6 miscategorized  refiled under the right product type (held until the D-12 check exists)
 //   7 A+ content      added where it is absent
+//     Amazon bullets  every listing with fewer than five bullets filled (approved 30 Nov 2026)
 //
 // Each is: the listing's annual sales x a lift.
 //
@@ -11,12 +12,21 @@
 // is shared among the listing's lines in proportion to each line's own lift, so the lines add up to
 // the combined figure and no listing is credited with more than the cap.
 
-import { APLUS_LIFT, CONTENT_LIFT_CAP, MISCATEGORIZED_LIFT, RANK_CURVE_METHOD_SOURCES, SPEC_LIFT_BANDS, SPLINTERED_LIFT } from "./benchmarks";
+import { APLUS_LIFT, BULLET_LIFT_PER_MISSING, CONTENT_LIFT_CAP, MISCATEGORIZED_LIFT, RANK_CURVE_METHOD_SOURCES, SPEC_LIFT_BANDS, SPLINTERED_LIFT } from "./benchmarks";
 import { assembleLine, times, type LinePiece, type LineSpec } from "./line";
 import { resolveListingSales, type SalesContext } from "./sales-coverage";
 import type { Benchmark, EstimateListingInput, EstimateRange, EstimateResult } from "./types";
 
-export type ContentLineId = "splintered" | "missing_specs" | "miscategorized" | "aplus";
+export type ContentLineId = "splintered" | "missing_specs" | "miscategorized" | "aplus" | "amazon_bullets";
+
+/** Amazon's bullet slots on a listing. */
+export const AMAZON_BULLET_SLOTS = 5;
+
+/** Bullets a listing leaves empty, 0 to 5; null when its bullets were not read. */
+export function missingBullets(l: Pick<EstimateListingInput, "bulletCount">): number | null {
+  if (typeof l.bulletCount !== "number" || !Number.isFinite(l.bulletCount)) return null;
+  return Math.max(0, AMAZON_BULLET_SLOTS - Math.max(0, Math.round(l.bulletCount)));
+}
 
 export type ContentEstimates = Record<ContentLineId, EstimateResult>;
 
@@ -34,6 +44,11 @@ export function contentLifts(l: EstimateListingInput): Array<{ lineId: ContentLi
   if (band) lifts.push({ lineId: "missing_specs", lift: band.benchmark });
   if (l.miscategorized === true) lifts.push({ lineId: "miscategorized", lift: MISCATEGORIZED_LIFT });
   if (l.aplusState === "absent") lifts.push({ lineId: "aplus", lift: APLUS_LIFT });
+  const missing = missingBullets(l);
+  if (missing) {
+    const b = BULLET_LIFT_PER_MISSING;
+    lifts.push({ lineId: "amazon_bullets", lift: { ...b, low: b.low * missing, mid: b.mid * missing, high: b.high * missing } });
+  }
   return lifts;
 }
 
@@ -121,11 +136,27 @@ const SPECS: Record<ContentLineId, LineSpec> = {
     notes: [COMBINE_NOTE],
     countsInTotal: true,
   },
+  amazon_bullets: {
+    lineId: "amazon_bullets",
+    title: "Fill all five Amazon bullets",
+    means: "Added Amazon sales in a year if every listing used all five bullets.",
+    formula: "For each listing with fewer than five bullets: its annual sales x the bullets it is missing x the lift per missing bullet. Then add the listings.",
+    inputs: [
+      { key: "annual_sales", label: "Annual sales of the listing", value: "per listing", unit: "text", kind: "collected", source: "canvas_listing_sales_loss_v2.smartscout_ttm_revenue" },
+      { key: "bullet_count", label: "Amazon bullets filled, of five", value: "per listing", unit: "text", kind: "collected", source: "canvas_listing_content.bullet_count" },
+    ],
+    benchmarks: [BULLET_LIFT_PER_MISSING, CONTENT_LIFT_CAP],
+    confidence: "low",
+    confidenceReason: "The lift is an IntoFocus assumption anchored to Amazon's A+ figure. No study isolates bullets.",
+    mostImprovedBy: "Our own before-and-after results when listings gain bullets.",
+    notes: [COMBINE_NOTE, "Bullets are not among the fields the missing-specs line counts, so the two do not overlap."],
+    countsInTotal: true,
+  },
 };
 
 /** Lines 4 to 7, with overlap rule 3 applied listing by listing. */
 export function estimateContent(listings: EstimateListingInput[], ctx: SalesContext = {}): ContentEstimates {
-  const pieces: Record<ContentLineId, LinePiece[]> = { splintered: [], missing_specs: [], miscategorized: [], aplus: [] };
+  const pieces: Record<ContentLineId, LinePiece[]> = { splintered: [], missing_specs: [], miscategorized: [], aplus: [], amazon_bullets: [] };
   for (const l of listings) {
     const lifts = contentLifts(l);
     if (lifts.length === 0) continue;
@@ -146,6 +177,7 @@ export function estimateContent(listings: EstimateListingInput[], ctx: SalesCont
           contentProblems: lifts.length,
           cappedAt30Pct: capped,
           ...(x.lineId === "missing_specs" ? { amazonCompletenessPct: l.amazonCompletenessPct ?? null } : {}),
+          ...(x.lineId === "amazon_bullets" ? { bulletCount: l.bulletCount ?? null, missingBullets: missingBullets(l) } : {}),
           ...sales.detail,
         },
       });
@@ -156,5 +188,6 @@ export function estimateContent(listings: EstimateListingInput[], ctx: SalesCont
     missing_specs: assembleLine(SPECS.missing_specs, pieces.missing_specs, RANK_CURVE_METHOD_SOURCES, ctx.dataAsOf ?? null),
     miscategorized: assembleLine(SPECS.miscategorized, pieces.miscategorized, RANK_CURVE_METHOD_SOURCES, ctx.dataAsOf ?? null),
     aplus: assembleLine(SPECS.aplus, pieces.aplus, RANK_CURVE_METHOD_SOURCES, ctx.dataAsOf ?? null),
+    amazon_bullets: assembleLine(SPECS.amazon_bullets, pieces.amazon_bullets, RANK_CURVE_METHOD_SOURCES, ctx.dataAsOf ?? null),
   };
 }

@@ -18,7 +18,9 @@ import {
 } from "@/lib/fender-canvas/portfolio-retail";
 import { loadPortfolioRetailSnapshot } from "@/lib/fender-canvas/portfolio-retail-queries";
 import { specHero } from "@/lib/fender-canvas/retail-overview-lead";
-import { defaultStockLossOrder, loadStockLossRows, lostSales, num } from "@/lib/fender-canvas/stock-loss";
+import { defaultStockLossOrder, loadStockLossRows, lostSales, num, salesRate, withEstimateRates } from "@/lib/fender-canvas/stock-loss";
+import { loadClientEstimates, type EstimateReadClient } from "@/lib/estimates/live-inputs";
+import { activeClientSettings } from "@/lib/client/active-client";
 import { presentMissingAmazonFields } from "@/lib/fender-canvas/spec-missing-fields";
 import { specModelTitle, type CanvasSpecReadinessRow } from "@/lib/fender-canvas/types";
 import { loadFindabilityRead, type FindabilityClient } from "@/lib/findability/queries";
@@ -47,9 +49,14 @@ function days(value: number | null | undefined): string {
 
 export async function loadStockSource(): Promise<SourceRead> {
   try {
-    const [loaded, asOf] = await Promise.all([loadStockLossRows(), loadDashboardAsOf()]);
+    const [loaded, asOf, estimates] = await Promise.all([
+      loadStockLossRows(),
+      loadDashboardAsOf(),
+      // The yearly line's sales per in-stock day, so the file prices the rows the tab prices.
+      loadClientEstimates(getCanvasSupabase() as unknown as EstimateReadClient, activeClientSettings()).catch(() => null),
+    ]);
     if (!loaded.available) return { ok: false, message: STOCK_FAILED };
-    const rows = defaultStockLossOrder(loaded.rows);
+    const rows = defaultStockLossOrder(estimates ? withEstimateRates(loaded.rows, estimates) : loaded.rows);
     const population =
       loaded.populationCount != null
         ? `${formatInt(rows.length)} listings out of stock at least one day in the last 12 months, of ${formatInt(loaded.populationCount)} monitored listings.`
@@ -62,8 +69,8 @@ export async function loadStockSource(): Promise<SourceRead> {
           "Listing",
           "ASIN",
           "Est. lost sales, 12 months",
-          "Est. lost sales, 90 days",
-          "Est. lost sales, 30 days",
+          "Expected missed sales, next 90 days",
+          "Expected missed sales, next 30 days",
           "Out-of-stock days, 12 months",
           "Sales per in-stock day",
           "No Buy Box days, 12 months",
@@ -77,7 +84,7 @@ export async function loadStockSource(): Promise<SourceRead> {
             money(lostSales(row, 90)),
             money(lostSales(row, 30)),
             days(row.oos_days_365),
-            row.revenue_source ? money(num(row.baseline_daily_revenue)) : AWAITING,
+            money(salesRate(row)?.perInStockDay ?? null),
             days(row.no_buy_box_days_365),
           ],
         })),

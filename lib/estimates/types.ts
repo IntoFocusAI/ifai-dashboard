@@ -18,6 +18,7 @@ export type EstimateLineId =
   | "missing_specs" // 5
   | "miscategorized" // 6, held until D-12 exists
   | "aplus" // 7
+  | "amazon_bullets" // Phase 1 content line: fill all five Amazon bullets (Brian, 30 Nov 2026, from PR 285)
   | "ai_unbranded" // 8 (chunk E5)
   | "ai_branded" // 9 (chunk E5)
   | "brand_site_pages" // 10 (chunk E5)
@@ -193,6 +194,8 @@ export type EstimateResult = {
   trail: EstimateTrail;
   /** Rollups only: the lines added together. */
   parts?: EstimateResult[];
+  /** Shown as a range only, never a single figure (the AI slices, items 2 and 5, approved 30 Nov 2026). */
+  rangeOnly?: boolean;
 };
 
 /**
@@ -253,6 +256,8 @@ export type EstimateListingInput = {
   amazonCompletenessPct?: number | null;
   /** canvas_listing_content.aplus_state */
   aplusState?: string | null;
+  /** Amazon bullets filled on the listing (canvas_listing_content.bullet_count), 0 to 5. Null when not read. */
+  bulletCount?: number | null;
   /** True when the D-12 check flags the listing. Not collected yet. */
   miscategorized?: boolean | null;
 };

@@ -90,8 +90,9 @@ export function buildFenderCanvasSpec(
   const retail = options.retail ?? { phase: "loading" as const };
   const aiSearch = options.aiSearch ?? { phase: "loading" as const };
   // Lines 8 and 9 and Enterprise Potential's AI part follow the date-pill window's AI read.
-  const bundle = readBundle?.estimates ? { ...readBundle, estimates: withAiEstimates(readBundle.estimates, aiSearch) } : readBundle;
   const findability = options.findability ?? { phase: "loading" as const };
+  // Items 2 and 5 (exact pages, outreach by publication) also read the official-page read.
+  const bundle = readBundle?.estimates ? { ...readBundle, estimates: withAiEstimates(readBundle.estimates, aiSearch, findability) } : readBundle;
   const live = bundle ? buildLiveMetrics(bundle, retail, findability, aiSearch) : null;
   const metrics = live ? (Object.assign({}, live, aiMetrics(aiSearch)) as typeof live) : FENDER_METRICS;
 
