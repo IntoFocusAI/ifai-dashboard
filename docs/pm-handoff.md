@@ -159,12 +159,19 @@ Every AI figure, the map included, follows the date-pill window (decision
 83, replacing decision 7; lands with PR 190). The Competitive Radar bubble
 keeps the tab's lead rule (decision 40, FDD C-03). The shared date pill is
 the only period label. No tooltips on main map bubbles (decision 87). Cited pages are associations. Dollar figures
-stay analyst estimates, and their formulas stay parked. The client portal
+stay analyst estimates; each formula ships only after Brian approves it (decision 111). The client portal
 says nothing about IntoFocus fees. Do not build delegation or paid tiers.
 Let the data speak: caveats go in tooltips. Call Brian Watson "Watson" and
 Brian Magazu "Brian" (decision 63). Custom tooltips only. Database
 changes follow "Database changes" in AGENTS.md. Merge only pull requests
-Brian approves.
+Brian approves. Every review request ends with a "This PR contains" box
+listing everything in the pull request and "Nothing else". If Brian approves
+every item in it and raises nothing new, that counts as "merge N": merge once
+Unit tests pass on the current head and it merges cleanly with main (update
+the branch and re-test if main moved), then tell him. "Hold N" stops it.
+End each update with a merge board: Ready for you / Merging after checks /
+In progress. Link files on unmerged branches by branch URL (blob/<branch>/…),
+never by a main path that does not exist yet.
 
 The brand book, `docs/brand/IntoFocus_AI_Brand_Book_V2.pdf`, is a standard
 below the FDD. Where the two conflict, ask Brian.
@@ -180,52 +187,32 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM31 handed off 23 Nov 2026; next is PM32. Main has Watson's 264 (client isolation) and 265
-  (login). Badge still 30.10. Merge gate unchanged: Brian's "merge <n>", Unit tests green on the
-  current head, clean merge with main, re-test when main moves.
-- Signed-in review: read-only account review-bot (Org User, Fender and Ledlenser; Watson's
-  migration 20261123150000). Env vars IFAI_REVIEW_EMAIL / IFAI_REVIEW_PASSWORD (set 23 Nov).
-  Helper and screenshot CLI are in PR 272 (unmerged; sign-in verified by PM31 on preview 268).
-  Evidence must come from a signed-in session. Never print the password. New clients: re-run
-  Watson's migration. After Watson's PR 249, set-aside/done e2e fail as review-bot (read-only).
-- Decisions to record at close-out (Brian, 23 Nov; number from 130): one central ranking for every
-  prioritized list (AI-answer reach, then monthly estimate dollars, then effort); narrative uses the
-  live Action Items missing-specs count; plain AI-consequence clauses now, share-of-voice estimate
-  later; Roadmap: no column over half at 6+ items; R-06 hold released, forward-looking (current
-  suppressed listings: sales per day in last 30 days with Buy Box x R-07 period x 80%), replacing the
-  backward Buy Box dollar so one figure exists; buy_box_lost_share range 70% to 90%, mid 80%.
-- Open PRs, PM31's (all draft, Unit tests green on last check):
-  1. 268 (31.3, shared ranking). Brian's review FAILED: single Unbranded questions rank #1 (share of
-     own base makes 0 of 112 = 100%); deck slide 9 repeats one title 5 times; Priorities is the header
-     button, not a tab. PM31 proposed, awaiting Brian's "go": rank on a common base (all resolved
-     answers / all monitored listings), group repeated actions (5 weakest questions = 1 item), 5 distinct
-     actions on slide 9, Priorities panel matches. Brian wants workers to screenshot their own work first.
-     Also open: own-pages by worst factor, bullets as ranked item, Priorities cap 10, Actuation
-     confirm items now rank after counted items (reverses 18 Nov rule). Fresh Opus worker.
-  2. 266 (31.1, Briefing narrative). Awaits Brian: 5 AI-consequence clauses (PR body), Branded 70-90
-     sentence (PM rec: "room to build trust"), empty-window tooltip. Then a follow-up reads three gaps
-     and the first move from 268's priorityList/firstMove. Fix spec's 519 line. Merge after 268.
-  3. 269 (31.2, separators). Needs signed-in scan (Fender "1613" on Citation Ecosystem untraced;
-     Ledlenser not re-scanned). Conflicts with 268 in hub-slots.ts. Roadmap raw counts
-     (roadmap-plan.ts 381/422/423/427, roadmap-focus 282, roadmap-plan-read 200, roadmap-signals 56)
-     go to 268's fix worker.
-  4. 272 (31.4, review login). Merge first once Brian approves; send the link to Watson (he asked).
-- Queue after these: R-06/R-07 worker (forward Buy Box dollar, period switch, 70-90 range in
-  benchmarks.ts + docs/benchmark-register.md); count alignment (active offers 1,004/1,005/1,006,
-  tour step 4); 19 Nov leftovers (deck/Summary dollars green, Action Items CSV rows); X-36 layout
-  (alone, last); X-11 audit; D-12 needs a rule spec; then gap-audit recs 4-8, "No MAP" setting,
-  E5-E7. Brian's 19 Nov meeting feedback still pending (top of queue when it arrives).
-- BEFORE LAUNCH (Brian, 23 Nov, PM32): revisit the out-of-stock dollar estimates with Brian. Many
-  rows read $0; e.g. B0F8J9ZH6F shows a 12-month value but $0 for 30 and 90 days. He expects the
-  formula does not match his intent. Start: Action Items → Out of stock tab, lib/estimates, then
-  propose the corrected formula to Brian (dollar formulas ship only after his approval).
-- Review requests always give the preview link, where to click, and what to look for (Brian, 23 Nov).
-- LATER (Brian, 23 Nov): the all-channel sales base. Estimates use the whole-company placeholders
-  ($1B Fender, $75M Ledlenser) though the tracked catalogs are narrower (Fender/Squier electric and
-  related gear; Ledlenser's US distributor catalog) and the data is US Amazon only. Keep them until
-  Brian picks a better plan; Enterprise Potential has the same issue. See PR 285, item 2 base.
-- Not buildable: X-29 (Ryan/Watson review), SC-03 (Watson sign-in, Marc webhook), D-02/D-09
-  (collector), R-07 (after R-06).
-  Blocked: X-15, X-16, X-35, R-10, R-15, A-02, D-05. Held: A-06, R-11, A-04, N-07; R-19 to launch.
-- Not ours: Marc 253, 251, 249; Watson 244, 238, 223, 219, 214, 200; old 42. Leadership doc:
-  https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm
+- PM32 handed off 30 Nov 2026; next is PM33. FDD launch scope: 76 of 100 rows CURRENT (78 if Brian
+  approves R-06/R-07 CURRENT, proposed in the close-out PR). Close-out PR by Worker 32.19 records
+  decisions 130-147, evidence and badge 32.18; PM33 checks it and merges it on Brian's approval.
+- Merged by PM32: 272 review login, 279 AGENTS price-match wording, 268 central ranking, 269
+  separators, 282 retail card bands, 266 Briefing narrative, 286 Buy Box dollars (R-06/R-07), 288
+  spec label + loading gate, 284/287 handoff rules. Review-bot sign-in works (scripts/review-*.mjs).
+- Open, ours: 285 dollar proposals (docs). Brian approved items 1, 2, 4, 5 and held 3; see PR body.
+  Build next with Worker 32.14 (Opus): out-of-stock 30/90-day fix (Option A, incl. coverage 256 vs 533
+  rows), brand-site pages (range), bullets (1% per missing bullet, 0.6-1.6%, joins Phase 1), outreach
+  split of line 11 by publication. All-channel base uses the existing $1B / $75M placeholders.
+- Decision for Brian (ask first): Priorities ranks reach first, so Fender's Buy Box item ($30K/month)
+  falls outside the top 10. Should a large monthly dollar figure lift an item into the top 10?
+- Queue after 32.14: Priorities load speed (Fender ~30-40 s before the list shows); count alignment
+  (Ledlenser A+ catalog 220 vs Buy Box base 212; active offers 1,004/1,005/1,006); 19 Nov leftovers
+  (deck/Summary dollars green, Action Items CSV rows); X-11 audit; D-12 rule spec; X-36 layout (alone,
+  last); gap-audit recs 4-8, "No MAP" setting, E5-E7. Brian's 19 Nov meeting feedback if it arrives.
+- LATER (Brian): all-channel sales base. Tracked catalogs are narrower than the whole-company
+  placeholders and data is US Amazon only; Enterprise Potential has the same issue. Small Buy Box and
+  dollar figures for Ledlenser need the brand's own Amazon sales by listing (onboarding).
+- BEFORE LAUNCH: walk Brian through the out-of-stock estimate fix once 32.14 ships (B0F8J9ZH6F case).
+- Watson owns (do not take back): R-10 steps 3-4 (PR 291 open, 281), R-09 duration, R-15 (283 merged;
+  Brian has not reviewed it on screen: give him review steps and propose CURRENT), D-05 (214 merged),
+  D-02/D-09, X-15/X-16 (270 proposes X-15 and SC-03 CURRENT), X-29 with Ryan. His R-15 asks answered
+  23 Nov in the DM thread. AGENTS.md DB rule changes in Watson's PR 295 (additive needs no approval).
+- Not ours: Watson 297, 295, 294, 291, 281, 277, 276, 271, 270, 238, 219; Marc 253; old 42.
+- Held: A-06, R-11, A-04, N-07; R-19 to launch. Blocked: X-35 (X-16), R-10/R-15 Watson.
+- Netlify: on 23 Nov PR 288 previews failed at function upload (Netlify HTTP 500, not a build error);
+  a new commit cleared it. If it recurs, ask Brian to click "Clear cache and deploy site".
+- Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm
