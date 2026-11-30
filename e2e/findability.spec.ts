@@ -502,10 +502,9 @@ async function openFindabilityFromBubble(page: Page) {
   await page.locator("[data-graph-node-id='spoke-specs']").focus();
   const slot = page.locator("[data-hub-slot='opportunity']");
   await expect(slot.locator("[data-hub-slot-figure]")).toHaveText("2");
-  await expect(slot).toContainText("1 family page");
-  await expect(slot).toContainText("1 No Defensible Page");
-  await expect(slot).toContainText("1 ambiguous match");
-  await expect(slot).toContainText("1 unchecked listing");
+  // Four rows (decision 125): role, figure with its mark, label, one context line.
+  await expect(slot).toContainText("Listings matched to an exact official page");
+  await expect(slot).toContainText("of 6 listings");
   await expect(slot).not.toContainText("%");
   await expect(slot).not.toContainText("50.0%");
   await expect(slot).not.toContainText("29.2%");
