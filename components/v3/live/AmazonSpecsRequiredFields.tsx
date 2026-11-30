@@ -157,7 +157,7 @@ function CategoryFallback({ lists, others }: { lists: CategoryRequiredList[]; ot
  * Names the required fields Amazon Specs judges (D-05): the list for each listing's Amazon product
  * type, with how many of those fields the spec check records. Listings whose product type has no
  * list, or every listing when the product types cannot be read, keep the top 10 by fill rate in
- * their category. Listings flagged as filed under the wrong type or category (D-12) stay judged on
+ * their category. Listings flagged Potentially Miscategorized (D-12) stay judged on
  * the list for the type they are filed under, as Amazon judges them. The product types come from the
  * Amazon Specs mismatch read, so the tab reads them once.
  */

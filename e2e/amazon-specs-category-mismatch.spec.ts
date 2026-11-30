@@ -42,7 +42,7 @@ function asinOf(index: number): string {
   return String((BASE_ROWS[index] as Record<string, unknown>).asin);
 }
 
-test("Amazon Specs flags listings filed under the wrong type or category and judges them as filed (D-12)", async ({
+test("Amazon Specs flags Potentially Miscategorized listings and judges them as filed (D-12)", async ({
   page,
 }) => {
   await mockCanvasRead(page);
@@ -70,6 +70,7 @@ test("Amazon Specs flags listings filed under the wrong type or category and jud
   await openAmazonSpecs(page);
 
   const finding = page.locator("[data-amazon-specs-mismatch]");
+  await expect(finding.locator(".content-box-title [data-figure-tip='amazon-specs-mismatch']")).toHaveText("Potentially Miscategorized");
   await expect(finding.locator("[data-mismatch-count]")).toHaveText("3 likely, 1 possible of 5 listings");
   const neck = finding.locator(`[data-mismatch-asin='${asinOf(0)}']`);
   await expect(neck).toHaveAttribute("data-mismatch-source", "catalog");

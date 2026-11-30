@@ -1,10 +1,12 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { FigureTip, PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { ResizableTable, type RetailColumn } from "@/components/v3/live/ResizableTable";
 import type { AmazonSpecsMismatch } from "@/components/v3/live/useAmazonSpecsMismatch";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
+import { MISMATCH_FINDING_NAME, MISMATCH_ROW_ID } from "@/lib/fender-canvas/action-items-mismatch-row";
+import { takePlanLanding } from "@/lib/fender-canvas/plan-landing";
 import { amazonHref } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import {
@@ -103,6 +105,8 @@ function Pager({ page, total, onPage }: { page: number; total: number; onPage: (
 
 const NO_ROWS: Row[] = [];
 
+const FINDING_ANCHOR = "amazon-specs-category-mismatch";
+
 /**
  * D-12 finding on Amazon Specs: listings whose Amazon product type or category does not match what
  * the product is, with the current type, the likely right type, and why. Hidden for a client with
@@ -113,16 +117,21 @@ export function AmazonSpecsMismatchFinding({ mismatch }: { mismatch: AmazonSpecs
   const { read } = mismatch;
   const rows: Row[] = read ? read.flags : NO_ROWS;
   const sorted = useClientTableSort(rows, COLUMNS, sortValue, rowKey);
+  // The plan item's evidence button (Priorities, Action Items, Roadmap) lands here once the finding renders.
+  useEffect(() => {
+    if (!read || !takePlanLanding(MISMATCH_ROW_ID)) return;
+    requestAnimationFrame(() => document.getElementById(FINDING_ANCHOR)?.scrollIntoView({ block: "start" }));
+  }, [read]);
   if (!read) return null;
   const shown = Math.min(page, Math.max(0, Math.ceil(sorted.rows.length / PAGE) - 1));
   const slice = sorted.rows.slice(shown * PAGE, shown * PAGE + PAGE);
   const likely = read.flags.filter((flag) => flag.level === "likely").length;
 
   return (
-    <div className="content-box" style={{ marginTop: 12 }} id="amazon-specs-category-mismatch" data-amazon-specs-mismatch="">
+    <div className="content-box" style={{ marginTop: 12 }} id={FINDING_ANCHOR} data-amazon-specs-mismatch="">
       <div className="content-box-title">
-        <FigureTip title="Filed under the wrong type or category" desc={mismatchFindingTip(read)} testId="amazon-specs-mismatch">
-          <span>Filed under the wrong type or category</span>
+        <FigureTip title={MISMATCH_FINDING_NAME} desc={mismatchFindingTip(read)} testId="amazon-specs-mismatch">
+          <span>{MISMATCH_FINDING_NAME}</span>
         </FigureTip>
         <span
           className="tag-badge tag-neutral"

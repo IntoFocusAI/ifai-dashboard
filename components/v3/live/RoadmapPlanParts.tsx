@@ -16,6 +16,7 @@ import { activeClient, activeClientKey, clientStorageKey, defaultClientKey } fro
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import { ROADMAP_EXPORT_TABLE, ownersFromStore, roadmapCsv, roadmapSetAsideKey, type RoadmapOwners } from "@/lib/export/roadmap-csv";
 import { exportFileName } from "@/lib/export/tables";
+import { landOnPlanItem } from "@/lib/fender-canvas/plan-landing";
 import { staffFocus } from "@/lib/fender-canvas/roadmap-focus";
 import { SetAsideForm } from "@/lib/set-aside/SetAsideForm";
 import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
@@ -168,7 +169,10 @@ export function PlanEvidence({ item }: { item: PlanItem }) {
         data-ifai-open={item.open.spokeId}
         data-ifai-tab={item.open.tab}
         data-ifai-evidence={focus ? formatEvidence(focus) : undefined}
-        onClickCapture={focus ? () => setEvidenceFocus(focus) : undefined}
+        onClickCapture={() => {
+          landOnPlanItem(item.id);
+          if (focus) setEvidenceFocus(focus);
+        }}
         data-fix-open=""
       >
         Open {item.open.tab} →

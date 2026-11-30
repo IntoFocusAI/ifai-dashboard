@@ -25,6 +25,11 @@ import {
   PEER_MIN_SHARE,
 } from "@/lib/findability/category-mismatch-peers";
 import { isExportTable } from "@/lib/export/tables";
+import { MISMATCH_FINDING_NAME, MISMATCH_ROW_ID, mismatchPlanItem } from "@/lib/fender-canvas/action-items-mismatch-row";
+import { landOnPlanItem, takePlanLanding } from "@/lib/fender-canvas/plan-landing";
+import { inPriorities, onRoadmap, rankPlan } from "@/lib/fender-canvas/roadmap-plan";
+import { mismatchCounts } from "@/lib/findability/listing-catalog-category";
+import { queueItemKey } from "@/lib/set-aside/keys";
 
 const fender = kindRulesFor("fender") as ProductKindRules;
 const ledlenser = kindRulesFor("ledlenser") as ProductKindRules;
@@ -367,4 +372,79 @@ test("migration is additive and says how to undo it", () => {
   assert.doesNotMatch(sql, /^\s*(ALTER|DROP|DELETE|UPDATE|INSERT)\b/im);
   assert.match(sql, /security_invoker = true/);
   assert.doesNotMatch(sql, /GRANT SELECT [^;]* TO anon/);
+});
+
+// Worker 33.15 (Brian Magazu, 30 Nov 2026): the finding is named Potentially Miscategorized and
+// joins the central plan as one listing-fix item.
+const COUNTS = { likely: 13, possible: 18, listings: 1098, catalogRead: true, catalogName: "dealer catalog" };
+
+test("the finding is named Potentially Miscategorized on screen and in the CSV", () => {
+  assert.equal(MISMATCH_FINDING_NAME, "Potentially Miscategorized");
+  const finding = readFileSync("components/v3/live/AmazonSpecsMismatchFinding.tsx", "utf8");
+  assert.match(finding, /title=\{MISMATCH_FINDING_NAME\}/);
+  assert.match(finding, /<span>\{MISMATCH_FINDING_NAME\}<\/span>/);
+  for (const file of ["components/v3/live/AmazonSpecsMismatchFinding.tsx", "lib/export/category-mismatch-export.ts", "lib/findability/category-mismatch-copy.ts"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /Filed under the wrong type or category/i, file);
+  }
+  assert.match(readFileSync("lib/export/category-mismatch-export.ts", "utf8"), /filter: "Potentially Miscategorized: /);
+  // The level labels stay.
+  assert.equal(mismatchLevelLabel({ level: "likely" }), "Likely miscategorized");
+  assert.equal(mismatchLevelLabel({ level: "possible" }), "Possibly miscategorized");
+});
+
+test("the plan item counts Likely plus Possible, ungraded, small effort, no dollars", () => {
+  const item = mismatchPlanItem(COUNTS)!;
+  assert.equal(item.id, MISMATCH_ROW_ID);
+  assert.equal(item.label, "Potentially Miscategorized listings");
+  assert.equal(item.ratio, "31 of 1,098");
+  assert.equal(item.tone, null);
+  assert.equal(item.statusLabel, "Recommended");
+  assert.equal(item.partial, null);
+  assert.deepEqual(item.open, { spokeId: "specs", tab: "Amazon Specs" });
+  assert.deepEqual(item.inputs, { affected: 31, base: 1098, unit: "listings", monthly: null, effort: "S", dependsOn: [], tier: "action" });
+  assert.match(item.fact, /^31 of 1,098 Amazon listings are potentially miscategorized \(13 likely, 18 possible\)\./);
+  assert.doesNotMatch(`${item.fact} ${item.action}`, /\$|'|—/);
+  // Nothing flagged, no rule file, or a failed read: no item.
+  assert.equal(mismatchPlanItem({ ...COUNTS, likely: 0, possible: 0 }), null);
+  assert.equal(mismatchPlanItem(null), null);
+  assert.equal(mismatchPlanItem(undefined), null);
+  // Titles only while the catalog cannot be read: the asterisk, as on Amazon Specs.
+  assert.equal(mismatchPlanItem({ ...COUNTS, catalogRead: false })!.partial?.reason, "coverage");
+});
+
+test("the plan item ranks on all monitored listings with the ungraded items", () => {
+  const item = mismatchPlanItem(COUNTS)!;
+  const [ranked] = rankPlan([item], { listings: 1198 });
+  assert.equal(ranked.title, "Refile potentially miscategorized listings");
+  assert.equal(ranked.inputs.severity, "moderate");
+  assert.equal(ranked.count?.common, 1198);
+  assert.match(ranked.reason, /Touches 31 of 1,198 monitored listings \(2\.6%\)\./);
+  assert.match(ranked.reason, /Small effort, a listing or offer fix\./);
+  assert.doesNotMatch(ranked.reason, /analyst estimate/);
+  assert.ok(inPriorities(ranked) && onRoadmap(ranked));
+  assert.equal(ranked.phase, "days_1_30");
+});
+
+test("the plan item's set-aside key and evidence landing", () => {
+  assert.equal(queueItemKey(MISMATCH_ROW_ID), "signal-category-mismatch");
+  landOnPlanItem("finding:buy_box");
+  assert.equal(takePlanLanding(MISMATCH_ROW_ID), false);
+  landOnPlanItem(MISMATCH_ROW_ID);
+  assert.equal(takePlanLanding(MISMATCH_ROW_ID), true);
+  assert.equal(takePlanLanding(MISMATCH_ROW_ID), false);
+});
+
+test("mismatchCounts splits the read's flags by level", () => {
+  const read = {
+    rules: fender,
+    flags: [{ level: "likely" }, { level: "possible" }, { level: "possible" }],
+    listings: 10,
+    catalogRead: true,
+  } as unknown as Parameters<typeof mismatchCounts>[0];
+  assert.deepEqual(mismatchCounts(read), { likely: 1, possible: 2, listings: 10, catalogRead: true, catalogName: fender.catalog_name });
+});
+
+test("the plan reads the item from the canvas bundle", () => {
+  assert.match(readFileSync("lib/fender-canvas/roadmap-plan-read.ts", "utf8"), /mismatchFromBundle\(bundle\)/);
+  assert.match(readFileSync("lib/canvasData.ts", "utf8"), /categoryMismatch: mismatchRead/);
 });

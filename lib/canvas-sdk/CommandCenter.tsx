@@ -7,6 +7,7 @@ import type {
 } from "@/lib/canvas-sdk/types";
 import type { DataStatus } from "@/lib/canvas-sdk/data-status";
 import { useLocalStore } from "@/lib/canvas-sdk/local-store";
+import { landOnPlanItem } from "@/lib/fender-canvas/plan-landing";
 import { SET_ASIDE_CHECKS, queueItemKey } from "@/lib/set-aside/keys";
 import { DoneForm, ReopenForm, SetAsideForm } from "@/lib/set-aside/SetAsideForm";
 import {
@@ -282,7 +283,10 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                 <button
                   type="button"
                   className="cc-open-btn"
-                  onClick={() => onOpenItem(item.spokeId as string, item.subTab)}
+                  onClick={() => {
+                    landOnPlanItem(item.id);
+                    onOpenItem(item.spokeId as string, item.subTab);
+                  }}
                 >
                   Open details
                   <ArrowRight size={12} />

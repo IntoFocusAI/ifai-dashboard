@@ -1,3 +1,4 @@
+import { specRowsQuery } from "@/lib/canvasData";
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import type { SourceRead } from "@/lib/export/types";
 import { mismatchCountLabel, mismatchLevelLabel, mismatchWrongLabel } from "@/lib/findability/category-mismatch-copy";
@@ -5,10 +6,10 @@ import { loadMismatchRead } from "@/lib/findability/listing-catalog-category";
 
 const FAILED = "The Amazon Specs wrong-type read could not be loaded.";
 
-/** Amazon Specs: listings filed under the wrong type or category (D-12), with their evidence. */
+/** Amazon Specs: Potentially Miscategorized listings (D-12), with their evidence. */
 export async function loadCategoryMismatchSource(): Promise<SourceRead> {
   try {
-    const [read, asOf] = await Promise.all([loadMismatchRead(), loadDashboardAsOf()]);
+    const [read, asOf] = await Promise.all([loadMismatchRead((page, size) => specRowsQuery(page, size)), loadDashboardAsOf()]);
     if (read === "error" || read == null) return { ok: false, message: FAILED };
     return {
       ok: true,
@@ -47,7 +48,7 @@ export async function loadCategoryMismatchSource(): Promise<SourceRead> {
             flag.peers ? `${flag.peers.peerCount} of ${flag.peers.categoryCount} in ${flag.peers.category} filed as ${flag.peers.peerType}` : "",
           ],
         })),
-        filter: "Listings filed under the wrong Amazon product type or category.",
+        filter: "Potentially Miscategorized: listings Amazon files under a product type or category that belongs to a different kind of product.",
         sort: "Spec read order.",
         population: `${mismatchCountLabel(read.flags, read.listings)} (Amazon spec listings).`,
         asOf: asOf.asOf,

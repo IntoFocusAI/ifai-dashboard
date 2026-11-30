@@ -1,4 +1,3 @@
-import { specRowsQuery } from "@/lib/canvasData";
 import { activeClientKey } from "@/lib/client/active-client";
 import { loadFilteredPages } from "@/lib/fender-canvas/full-result-sort";
 import type { CanvasSpecReadinessRow } from "@/lib/fender-canvas/types";
@@ -91,16 +90,47 @@ export function mismatchReadFor(
   };
 }
 
-/** Every read the finding needs, for the server CSV. */
-export async function loadMismatchRead(): Promise<MismatchRead | null | "error"> {
+/** One page of canvas_spec_readiness rows (canvasData's specRowsQuery), passed in so this file does not import canvasData. */
+export type SpecRowsPage = (
+  page: number,
+  size: number,
+) => PromiseLike<{ data: unknown; error: { message: string } | null; count: number | null }>;
+
+/**
+ * Every read the finding needs: the server CSV and the canvas bundle (the plan item). `client`
+ * is the bundle's injected client; absent, each read uses the client on screen.
+ */
+export async function loadMismatchRead(specRows: SpecRowsPage, client?: unknown): Promise<MismatchRead | null | "error"> {
   const [spec, types, catalog] = await Promise.all([
     loadFilteredPages(async (page, size) => {
-      const result = await specRowsQuery(page, size);
+      const result = await specRows(page, size);
       return { data: (result.data ?? []) as CanvasSpecReadinessRow[], error: result.error, count: result.count };
     }),
-    loadAmazonProductTypes(),
-    loadCatalogCategories(),
+    loadAmazonProductTypes(client as Parameters<typeof loadAmazonProductTypes>[0]),
+    loadCatalogCategories(client as CatalogClient | undefined),
   ]);
   if (spec.error) return "error";
   return mismatchReadFor(activeClientKey(), spec.rows, types, catalog);
+}
+
+/** The finding's counts, as the plan item reads them from the canvas bundle (D-12). */
+export type MismatchCounts = {
+  likely: number;
+  possible: number;
+  /** Listings the rule looked at: the finding's own base. */
+  listings: number;
+  catalogRead: boolean;
+  /** The client's catalog, as the rule file names it ("dealer catalog", "product sheet"). */
+  catalogName: string;
+};
+
+export function mismatchCounts(read: MismatchRead): MismatchCounts {
+  const likely = read.flags.filter((flag) => flag.level === "likely").length;
+  return {
+    likely,
+    possible: read.flags.length - likely,
+    listings: read.listings,
+    catalogRead: read.catalogRead,
+    catalogName: read.rules.catalog_name,
+  };
 }
