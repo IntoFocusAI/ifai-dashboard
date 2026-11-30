@@ -89,7 +89,8 @@ function Row({
 }) {
   const ready = read?.phase === "ready" && result ? result : null;
   // N of M also for a line with listings and no sales figure ("0 of 1"); blank for a held line with none.
-  const coverage = ready && (ready.status === "estimated" || ready.trail.coverage.total > 0) ? ready.trail.coverage : null;
+  // A slice on all-channel sales (items 2 and 5) shows its listings only when it counts some.
+  const coverage = ready && (ready.rangeOnly ? ready.trail.coverage.total > 0 : ready.status === "estimated" || ready.trail.coverage.total > 0) ? ready.trail.coverage : null;
   const split = ready ? figureSplit(ready) : null;
   return (
     <tr data-estimate-row={result?.lineId ?? rowId ?? title}>

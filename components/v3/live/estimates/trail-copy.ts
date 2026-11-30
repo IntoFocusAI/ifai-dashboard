@@ -59,8 +59,9 @@ export function resultHeroText(result: Pick<EstimateResult, "status" | "range" |
  * measured sales (the brand's own or SmartScout) and the part on estimated sales (Keepa monthly
  * sold or sales rank). null when the figure is Not available*.
  */
-export function figureSplit(result: Pick<EstimateResult, "status" | "range" | "trail">): { measured: number; estimated: number } | null {
-  if (result.status !== "estimated" || !result.range) return null;
+export function figureSplit(result: Pick<EstimateResult, "status" | "range" | "trail" | "rangeOnly">): { measured: number; estimated: number } | null {
+  // A range-only slice rests on all-channel sales, not on listings, so it has no split.
+  if (result.status !== "estimated" || !result.range || result.rangeOnly) return null;
   const part = (source: SalesSource) => result.trail.salesSources[source]?.estimate ?? 0;
   return { measured: part("brand_reported") + part("smartscout"), estimated: part("keepa_monthly_sold") + part("sales_rank_curve") };
 }

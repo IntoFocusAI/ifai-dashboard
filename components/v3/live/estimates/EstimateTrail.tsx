@@ -19,6 +19,7 @@ import {
   salesSourceRows,
 } from "@/components/v3/live/estimates/trail-copy";
 import { PARTIAL_MARK, READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
+import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
 import type { EstimateResult, EstimateTrail as EstimateTrailData } from "@/lib/estimates/types";
 
 /** Every count: "Based on 182 of 214 listings: 62 measured, 120 estimated from sales rank, 32 Not available*" */
@@ -48,12 +49,13 @@ function Figure({ result }: { result: EstimateResult }) {
       </span>
     );
   }
-  const tip = coverageShortText(result.trail);
+  // A slice on all-channel sales carries the asterisk for the placeholder brand sales, not for coverage.
+  const tip = result.rangeOnly ? AI_SLICE_PLACEHOLDER_TIP : coverageShortText(result.trail);
   return (
     <>
       {resultFigureText(result)}
       {result.asterisk ? (
-        <span {...figureTipAttrs("Partial coverage", tip, "estimate-figure-partial")} className="ifai-term partial-figure-mark">
+        <span {...figureTipAttrs(result.rangeOnly ? "Brand sales placeholder" : "Partial coverage", tip, "estimate-figure-partial")} className="ifai-term partial-figure-mark">
           {PARTIAL_MARK}
         </span>
       ) : null}
@@ -122,7 +124,15 @@ export function EstimateTrail({ result, onClose }: { result: EstimateResult; onC
             <Figure result={result} />
           </p>
           <p className="estimate-trail-means">{trail.means}</p>
-          <CoverageLine trail={trail} />
+          {result.rangeOnly ? (
+            trail.coverage.sentence ? (
+              <p className="estimate-trail-coverage" data-estimate-coverage="">
+                {trail.coverage.sentence}
+              </p>
+            ) : null
+          ) : (
+            <CoverageLine trail={trail} />
+          )}
 
           <TrailSection heading="How it is worked out" id="formula">
             <p className="estimate-trail-formula" data-estimate-formula="">
