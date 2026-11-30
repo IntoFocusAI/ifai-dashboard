@@ -8,9 +8,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
    Accounts come only from environment variables; never print or log them. Each test skips when
    its account is not set, so the rest of the suite is unaffected.
-     IFAI_ISO_FENDER_EMAIL / _PASSWORD          Org User on Fender only
-     IFAI_ISO_LEDLENSER_EMAIL / _PASSWORD       Org User on Ledlenser only
-     IFAI_ISO_FENDER_LEAD_EMAIL / _PASSWORD     Org Lead on Fender only
+     IFAI_ISO_FENDER_EMAIL                      Org User on Fender only
+     IFAI_ISO_LEDLENSER_EMAIL                   Org User on Ledlenser only
+     IFAI_ISO_FENDER_LEAD_EMAIL                 Org Lead on Fender only
+     IFAI_ISO_PASSWORD                          shared by the three above (an IFAI_ISO_*_PASSWORD wins)
      IFAI_STAFF_EMAIL / _PASSWORD               IntoFocus Staff (run locally; not stored in the cloud)
    Memberships: supabase/migrations/20261130150000_isolation_test_logins.sql. */
 
@@ -29,12 +30,13 @@ export const ACCOUNT_ENV = {
 
 export function credentials(prefix: string, env: NodeJS.ProcessEnv = process.env): Credentials | null {
   const email = env[`${prefix}_EMAIL`]?.trim();
-  const password = env[`${prefix}_PASSWORD`];
+  const shared = prefix.startsWith("IFAI_ISO_") ? env.IFAI_ISO_PASSWORD : undefined;
+  const password = env[`${prefix}_PASSWORD`] || shared;
   return email && password ? { email, password } : null;
 }
 
 export function missingMessage(...prefixes: string[]): string {
-  return `${prefixes.map((p) => `${p}_EMAIL/${p}_PASSWORD`).join(", ")} not set (X-16 isolation accounts)`;
+  return `${prefixes.map((p) => `${p}_EMAIL`).join(", ")} or their password not set (X-16 isolation accounts)`;
 }
 
 type ClientSettings = { data_schema: string; owned_domains: string[] };

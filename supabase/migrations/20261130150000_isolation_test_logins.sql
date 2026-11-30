@@ -20,8 +20,8 @@
 -- Before applying: create the three auth users in Supabase (Authentication > Users > Add user >
 -- Create new user, Auto Confirm on). The inserts are no-ops until those users exist and are safe
 -- to re-run. Passwords never go in the repo: they live in the password manager and the Claude
--- cloud environment as IFAI_ISO_FENDER_EMAIL/_PASSWORD, IFAI_ISO_LEDLENSER_EMAIL/_PASSWORD and
--- IFAI_ISO_FENDER_LEAD_EMAIL/_PASSWORD.
+-- cloud environment as IFAI_ISO_FENDER_EMAIL, IFAI_ISO_LEDLENSER_EMAIL, IFAI_ISO_FENDER_LEAD_EMAIL
+-- and one shared IFAI_ISO_PASSWORD.
 --
 -- Check after applying:
 --   select u.email, o.slug, m.role, m.status from command.organization_memberships m
