@@ -1,0 +1,273 @@
+/* Combo "This week" overview. Everything is scoped to .combo-ov and reads the --c-* tokens, so
+   light and dark follow the Combo theme and /dashboard is untouched. */
+
+.combo-ov {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  /* Tokens the shared canvas pieces (CommandCenter, StatusMark, set-aside forms) read. */
+  --status-bad: var(--c-bad);
+  --status-okay: var(--c-warn);
+  --status-good: var(--c-good);
+  --status-bad-tint: var(--c-bad-tint);
+  --status-okay-tint: var(--c-warn-tint);
+  --status-good-tint: var(--c-good-tint);
+  --text-main: var(--c-ink);
+  --text-muted: var(--c-body);
+  --text-subtle: var(--c-caption);
+  --bg-card: var(--c-surface);
+  --bg-surface: var(--c-surface);
+  --bg-surface-hover: var(--c-surface-hover);
+  --border-color: var(--c-hairline);
+  --border-dark: var(--c-border);
+  --danger-red: var(--c-bad);
+  --warning-amber: var(--c-warn);
+  --accent: var(--c-accent);
+  --accent-purple: var(--c-border);
+  --font-mono: var(--c-font-mono);
+  --radius-button: var(--c-radius-sm);
+  --metric-value-size: 22px;
+  --metric-value-tracking: -0.01em;
+}
+.combo-ov > * { min-width: 0; }
+.combo-ov p { margin: 0; }
+.combo-ov .ov-tone-bad { color: var(--c-bad); }
+.combo-ov .ov-tone-okay { color: var(--c-warn); }
+.combo-ov .ov-tone-good { color: var(--c-good); }
+.combo-ov .ifai-term { border-bottom: 1px dotted var(--c-caption); cursor: help; }
+.combo-ov .data-status { display: inline-flex; align-items: center; gap: 4px; font: 500 12px/1.2 var(--c-font-sans); white-space: nowrap; }
+.combo-ov .data-status-glyph { width: 12px; height: 12px; flex: none; }
+.combo-ov button:focus-visible, .combo-ov a:focus-visible, .combo-ov [tabindex]:focus-visible {
+  outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 4px;
+}
+.combo-ov .ov-open, .combo-ov .ov-hub-open, .combo-ov .ov-money-open, .combo-ov .ov-sechead-r .combo-link {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 500;
+}
+.combo-ov .ov-est {
+  font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-caption);
+}
+
+/* Section heads */
+.combo-ov .ov-sechead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.combo-ov .ov-sechead h2 { margin: 0; }
+.combo-ov .ov-sechead-r { display: flex; gap: 16px; align-items: center; }
+
+/* What changed */
+.combo-ov .ov-tickers { display: flex; flex-wrap: wrap; gap: 8px; }
+.combo-ov .ov-ticker {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  font: 400 13.5px/1.4 var(--c-font-sans); color: var(--c-body); text-align: left;
+  background: var(--c-surface); border: 1px solid var(--c-hairline); border-radius: 999px;
+  padding: 6px 14px; cursor: pointer;
+}
+.combo-ov .ov-ticker:hover { background: var(--c-surface-hover); }
+.combo-ov .ov-ticker:disabled { cursor: default; }
+.combo-ov .ov-ticker .data-status-glyph { flex: none; }
+.combo-ov .ov-ticker-text { color: var(--c-body); min-width: 0; }
+.combo-ov .ov-ticker-text strong { color: var(--c-ink); font-weight: 600; }
+.combo-ov .ov-ticker svg:last-child { color: var(--c-caption); flex: none; }
+
+/* Hero: the headline and scores, with the analyst estimate beside it */
+.combo-ov .ov-hero {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  background: var(--c-surface); border: 1px solid var(--c-hairline); border-radius: 16px;
+  box-shadow: var(--c-shadow); overflow: hidden;
+}
+.combo-ov .ov-say { padding: 26px 32px; display: grid; gap: 14px; align-content: center; justify-items: start; }
+.combo-ov .ov-say > .combo-eyebrow { margin: 0; }
+.combo-ov .ov-h1 {
+  margin: 0; color: var(--c-ink); font: 600 clamp(22px, 2.1vw, 30px)/1.2 var(--c-font-sans);
+  letter-spacing: -0.015em; text-wrap: balance;
+}
+.combo-ov .ov-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.combo-ov .ov-score {
+  display: grid; gap: 4px; align-content: start; padding: 10px 14px; border-radius: 10px; min-width: 0;
+  border: 1px solid var(--c-hairline); background: var(--c-bg);
+}
+.combo-ov .ov-score-k { font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-caption); justify-self: start; }
+.combo-ov .ov-score .ov-figure-value { font: 500 22px/1.1 var(--c-font-mono); }
+.combo-ov .ov-score-n { font: 400 12px/1.4 var(--c-font-mono); color: var(--c-caption); }
+.combo-ov .ov-score-open { justify-self: start; font-size: 12.5px; }
+.combo-ov .ov-money {
+  padding: 26px 32px; display: grid; gap: 8px; align-content: center; justify-items: start;
+  border-left: 1px solid var(--c-hairline); background: var(--c-surface-2);
+}
+.combo-ov .ov-money-fig {
+  font: 500 clamp(32px, 3.2vw, 46px)/1.05 var(--c-font-mono); color: var(--c-accent); letter-spacing: -0.02em; white-space: nowrap;
+}
+.combo-ov .ov-money-more { font-size: 14px; color: var(--c-body); line-height: 1.5; }
+.combo-ov .ov-money-more-fig { font-family: var(--c-font-mono); color: var(--c-ink); }
+
+/* Figures */
+.combo-ov .ov-figure { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.combo-ov .ov-figure-value { color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.combo-ov .ov-figure-value.ov-tone-bad { color: var(--c-bad); }
+.combo-ov .ov-figure-value.ov-tone-okay { color: var(--c-warn); }
+.combo-ov .ov-figure-value.ov-tone-good { color: var(--c-good); }
+.combo-ov .ov-figure .data-status { align-self: center; }
+
+/* Where things stand: mini map beside the headline tiles */
+.combo-ov .ov-glance-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; align-items: stretch; }
+.combo-ov .ov-map-card { padding: 12px; display: grid; place-items: center; }
+.combo-ov .ov-map { width: 100%; height: auto; max-height: 420px; display: block; }
+.combo-ov .ov-map-edge { stroke: var(--c-hairline); stroke-width: 3; }
+.combo-ov .ov-map-node { cursor: pointer; outline: none; }
+.combo-ov .ov-map-ring { fill: var(--c-surface); stroke: var(--c-border); stroke-width: 3; transition: fill 120ms ease; }
+.combo-ov .ov-map-ring.is-dashed { stroke-dasharray: 8 7; }
+.combo-ov .ov-map-node.ov-tone-bad .ov-map-ring { stroke: var(--c-bad); }
+.combo-ov .ov-map-node.ov-tone-okay .ov-map-ring { stroke: var(--c-warn); }
+.combo-ov .ov-map-node.ov-tone-good .ov-map-ring { stroke: var(--c-good); }
+.combo-ov .ov-map-node.is-hub .ov-map-ring { fill: var(--c-surface-2); stroke: var(--c-accent); stroke-width: 4; }
+.combo-ov .ov-map-node:hover .ov-map-ring, .combo-ov .ov-map-node:focus-visible .ov-map-ring { fill: var(--c-surface-hover); }
+.combo-ov .ov-map-node:focus-visible .ov-map-ring { stroke-width: 6; }
+.combo-ov .ov-map-title { fill: var(--c-ink); font: 600 19px var(--c-font-sans); }
+.combo-ov .ov-map-hub-title { fill: var(--c-ink); font: 600 28px var(--c-font-sans); }
+.combo-ov .ov-map-value { fill: var(--c-ink); font: 500 36px var(--c-font-mono); }
+.combo-ov .ov-map-value.is-text { fill: var(--c-body); font: 500 22px var(--c-font-sans); }
+.combo-ov .ov-map-node.ov-tone-bad .ov-map-value { fill: var(--c-bad); }
+.combo-ov .ov-map-node.ov-tone-okay .ov-map-value { fill: var(--c-warn); }
+.combo-ov .ov-map-node.ov-tone-good .ov-map-value { fill: var(--c-good); }
+.combo-ov .ov-map-mark path { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.combo-ov .ov-map-node.ov-tone-bad .ov-map-mark { stroke: var(--c-bad); fill: var(--c-bad); }
+.combo-ov .ov-map-node.ov-tone-okay .ov-map-mark { stroke: var(--c-warn); fill: var(--c-warn); }
+.combo-ov .ov-map-node.ov-tone-good .ov-map-mark { stroke: var(--c-good); fill: var(--c-good); }
+.combo-ov .ov-map-word { font: 500 20px var(--c-font-sans); stroke: none; }
+
+.combo-ov .ov-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.combo-ov .ov-tile {
+  position: relative; display: grid; gap: 6px; align-content: start; cursor: pointer; overflow: hidden;
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.combo-ov .ov-tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c-hairline); }
+.combo-ov .ov-tile-bad::before { background: var(--c-bad); }
+.combo-ov .ov-tile-okay::before { background: var(--c-warn); }
+.combo-ov .ov-tile-good::before { background: var(--c-good); }
+.combo-ov .ov-tile:hover { background: var(--c-surface-hover); }
+.combo-ov .ov-tile-figure .ov-figure-value { font: 500 30px/1.1 var(--c-font-mono); letter-spacing: -0.01em; }
+.combo-ov .ov-tile-label { color: var(--c-ink); font-size: 14px; line-height: 1.4; }
+.combo-ov .ov-tile-meta { color: var(--c-caption); font-size: 12.5px; line-height: 1.4; }
+.combo-ov .ov-tile .ov-open { justify-self: start; align-self: end; }
+
+/* Do this week: the shared CommandCenter, restyled as a ranked queue of cards */
+.combo-ov .ov-queue-note { color: var(--c-caption); font-size: 13.5px; margin: -4px 0 14px; max-width: 72ch; }
+.combo-ov .command-center {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; padding: 0; background: none; border: 0;
+}
+.combo-ov .command-center > :not(.cc-item) { grid-column: 1 / -1; }
+/* The standing summary is the page headline above, so it is not repeated here. */
+.combo-ov .cc-summary { display: none; }
+.combo-ov .cc-quadrants { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.combo-ov .cc-quadrant {
+  background: var(--c-surface); border: 1px solid var(--c-hairline); border-radius: 10px; padding: 10px 14px;
+  display: grid; gap: 2px; text-align: left;
+}
+.combo-ov .cc-quadrant-val { font: 500 22px/1.1 var(--c-font-mono); color: var(--c-ink); }
+.combo-ov .cc-quadrant-critical .cc-quadrant-val { color: var(--c-bad); }
+.combo-ov .cc-quadrant-label { font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-caption); display: inline-flex; align-items: center; gap: 4px; }
+.combo-ov .cc-quadrant-critical .cc-quadrant-label { color: var(--c-bad); }
+.combo-ov .cc-list-head {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4px 0 0;
+  font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-caption);
+}
+.combo-ov .cc-list-count { color: var(--c-caption); }
+.combo-ov .cc-empty { color: var(--c-caption); font-size: 14px; }
+.combo-ov .cc-item {
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 12px; margin: 0;
+  background: var(--c-surface); border: 1px solid var(--c-hairline); border-left-width: 1px;
+  border-radius: var(--c-radius); box-shadow: var(--c-shadow); padding: 18px 20px;
+}
+.combo-ov .cc-sev-critical { border-top: 3px solid var(--c-bad); }
+.combo-ov .cc-sev-high { border-top: 3px solid var(--c-warn); }
+.combo-ov .cc-sev-moderate { border-top: 3px solid var(--c-hairline); }
+.combo-ov .cc-item-head { display: flex; gap: 12px; align-items: flex-start; }
+.combo-ov .cc-rank {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--c-border); background: none;
+  display: grid; place-items: center; font: 500 12px var(--c-font-mono); color: var(--c-ink);
+}
+.combo-ov .cc-item-title-wrap { display: grid; gap: 6px; min-width: 0; }
+.combo-ov .cc-item-title { margin: 0; color: var(--c-ink); font: 600 15.5px/1.35 var(--c-font-sans); }
+.combo-ov .cc-sev-badge {
+  justify-self: start; font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--c-caption); border: 1px solid var(--c-hairline); background: none; border-radius: 999px; padding: 2px 8px;
+}
+.combo-ov .cc-sev-badge .data-status { font: inherit; }
+.combo-ov .cc-why { display: grid; gap: 4px; align-content: start; }
+.combo-ov .cc-why-label { font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-caption); }
+.combo-ov .cc-why p { margin: 0; color: var(--c-body); font-size: 13.5px; line-height: 1.5; }
+.combo-ov .cc-impact { color: var(--c-ink); font-size: 13.5px; line-height: 1.5; border-top: 1px dashed var(--c-hairline); padding-top: 10px; background: none; border-radius: 0; }
+.combo-ov .cc-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.combo-ov .cc-owner-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.combo-ov .cc-owner-btn, .combo-ov .cc-undo-btn {
+  display: inline-flex; align-items: center; gap: 5px; font: 500 12.5px/1 var(--c-font-sans);
+  color: var(--c-body); background: transparent; border: 1px solid var(--c-hairline); border-radius: 999px;
+  padding: 6px 10px; cursor: pointer;
+}
+.combo-ov .cc-owner-btn:hover, .combo-ov .cc-undo-btn:hover { background: var(--c-surface-hover); color: var(--c-ink); }
+.combo-ov .cc-owner-btn.active { background: var(--c-accent-tint); border-color: var(--c-accent); color: var(--c-ink); }
+.combo-ov .cc-open-btn {
+  display: inline-flex; align-items: center; gap: 4px; font: 500 13.5px var(--c-font-sans);
+  color: var(--c-accent); background: none; border: 0; padding: 0; cursor: pointer;
+}
+.combo-ov .cc-open-btn:hover { text-decoration: underline; }
+.combo-ov .cc-cleared { background: var(--c-surface); border: 1px solid var(--c-hairline); border-radius: var(--c-radius); padding: 12px 16px; }
+.combo-ov .cc-cleared summary { cursor: pointer; color: var(--c-body); font-size: 13.5px; }
+.combo-ov .cc-cleared-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--c-hairline); }
+.combo-ov .cc-cleared-text { display: grid; gap: 2px; color: var(--c-ink); font-size: 13.5px; }
+.combo-ov .cc-cleared-meta { color: var(--c-caption); font-size: 12.5px; }
+.combo-ov .set-aside-form { background: var(--c-surface-2); border-color: var(--c-hairline); max-width: none; }
+.combo-ov .set-aside-field select, .combo-ov .set-aside-field input, .combo-ov .set-aside-field textarea {
+  background: var(--c-surface); color: var(--c-ink); border-color: var(--c-border);
+}
+
+/* By area */
+.combo-ov .ov-spokes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.combo-ov .ov-spoke { display: grid; gap: 14px; align-content: start; }
+.combo-ov .ov-spoke-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.combo-ov .ov-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.combo-ov .ov-slot { display: grid; gap: 6px; align-content: start; min-width: 0; border-top: 1px solid var(--c-hairline); padding-top: 10px; }
+.combo-ov .ov-slot-role { font: 500 11px/1.4 var(--c-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-caption); }
+.combo-ov .ov-slot-row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.combo-ov .ov-slot-figure .ov-figure-value { font: 500 22px/1.1 var(--c-font-mono); }
+.combo-ov .ov-slot-word { font-size: 12px; color: var(--c-caption); }
+.combo-ov .ov-slot-label {
+  text-align: left; font: 500 13.5px/1.4 var(--c-font-sans); color: var(--c-ink); background: none; border: 0; padding: 0; cursor: pointer;
+}
+.combo-ov .ov-slot-label:hover { color: var(--c-accent); text-decoration: underline; }
+.combo-ov .ov-slot-detail { font-size: 12.5px; line-height: 1.45; color: var(--c-body); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.combo-ov .ov-slot-detail.ifai-term { border-bottom: 0; text-decoration: underline dotted var(--c-caption); text-underline-offset: 3px; }
+.combo-ov .ov-slot-chart { display: grid; gap: 4px; }
+.combo-ov .ov-slot-n { font: 400 12px/1.4 var(--c-font-mono); color: var(--c-caption); }
+.combo-ov .ov-bar { display: block; height: 6px; border-radius: 3px; background: var(--c-hairline); overflow: hidden; }
+.combo-ov .ov-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c-accent); }
+
+/* Footer */
+.combo-ov .ov-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--c-hairline); padding-top: 18px; font-size: 13.5px; color: var(--c-caption);
+}
+.combo-ov .ov-foot .combo-btn { text-decoration: none; }
+
+@media (max-width: 1100px) {
+  .combo-ov .ov-glance-grid, .combo-ov .ov-spokes { grid-template-columns: 1fr; }
+  .combo-ov .ov-map-card { max-width: 560px; justify-self: center; width: 100%; }
+}
+@media (max-width: 760px) {
+  .combo-ov { gap: 22px; }
+  .combo-page.combo-ov { padding-left: 16px; padding-right: 16px; }
+  .combo-ov .ov-hero { grid-template-columns: 1fr; }
+  .combo-ov .ov-money { border-left: 0; border-top: 1px solid var(--c-hairline); }
+  .combo-ov .ov-say, .combo-ov .ov-money { padding: 20px; }
+  .combo-ov .cc-quadrants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .combo-ov .ov-scores { gap: 8px; }
+  .combo-ov .ov-score { padding: 8px 10px; }
+  .combo-ov .ov-score .ov-figure-value { font-size: 18px; }
+  .combo-ov .ov-score-k { font-size: 10px; letter-spacing: 0.03em; }
+  .combo-ov .ov-slots { grid-template-columns: 1fr; }
+  .combo-ov .command-center { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .combo-ov .ov-tiles { grid-template-columns: 1fr; }
+}
+.combo-ov .ov-tile-figure.is-text .ov-figure-value { font: 500 20px/1.25 var(--c-font-sans); color: var(--c-body); }
+.combo-ov .ov-lede { color: var(--c-body); font-size: 15px; line-height: 1.55; max-width: 68ch; }
