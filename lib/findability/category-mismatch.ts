@@ -195,8 +195,8 @@ function whyText(
     source === "catalog"
       ? `The ${rules.catalog_name} lists it under ${input.catalog?.catalog_category ?? input.catalog?.catalog_group}${
           input.catalog?.catalog_ref ? ` (${input.catalog.catalog_ref})` : ""
-        }, so it is one of the ${kind.label}.`
-      : `The title says "${term}", so it is one of the ${kind.label}.`;
+        }, so it belongs with ${kind.label}.`
+      : `The title says "${term}", so it belongs with ${kind.label}.`;
   const parts: string[] = [];
   if (wrong !== "category") {
     parts.push(

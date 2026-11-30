@@ -43,10 +43,13 @@ function rowKey(row: Row): string {
   return row.asin;
 }
 
+/** Long Amazon type names (INSTRUMENT_PARTS_AND_ACCESSORIES) wrap inside their column. */
+const TYPE_CHIP = { display: "inline-block", maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere" } as const;
+
 function TypeChip({ type, wrong }: { type: string | null; wrong: boolean }) {
   if (!type) return null;
   return (
-    <span className="asin-chip" data-mismatch-wrong={wrong ? "" : undefined}>
+    <span className="asin-chip" style={TYPE_CHIP} data-mismatch-wrong={wrong ? "" : undefined}>
       {type}
     </span>
   );

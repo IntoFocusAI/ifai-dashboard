@@ -26,6 +26,16 @@ import {
   type CategoryRequiredList,
 } from "@/lib/findability/required-spec-fields";
 
+/** Flagged listings the spec check read: the required-field lines judge checked listings only. */
+function checkedOnly<T>(notJudged: ReadonlyMap<string, T>, rows: ReadonlyArray<{ asin: string; amazon_checked?: boolean | null }>) {
+  const checked = new Map<string, T>();
+  for (const row of rows) {
+    const flag = row.amazon_checked === false ? undefined : notJudged.get(row.asin.trim());
+    if (flag) checked.set(row.asin.trim(), flag);
+  }
+  return checked;
+}
+
 /** Categories named before the rest fold behind "N more categories". */
 const SHOWN_CATEGORIES = 4;
 
@@ -193,7 +203,7 @@ export function AmazonSpecsRequiredFields({ read, mismatch }: { read: AmazonSpec
         </p>
       ) : null}
       <NoListLine groups={split.noList} />
-      {judgement ? <MismatchNotJudgedLine notJudged={judgement.notJudged} /> : null}
+      {judgement && rows ? <MismatchNotJudgedLine notJudged={checkedOnly(judgement.notJudged, rows)} /> : null}
       <CategoryFallback lists={fallback} others={split.coverage.length > 0 || split.noList.length > 0} />
     </>
   );

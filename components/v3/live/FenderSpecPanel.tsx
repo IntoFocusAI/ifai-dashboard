@@ -310,7 +310,7 @@ function CatalogSpecReadiness({
                 </tr>
               ) : null}
               {population.pageRows.map((row) => {
-                const flagged = notJudged?.get(row.asin.trim()) ?? null;
+                const flagged = row.amazon_checked === false ? null : (notJudged?.get(row.asin.trim()) ?? null);
                 const missingFields = flagged
                   ? ({ kind: "label", label: <MismatchNotJudgedCell flag={flagged} /> } as const)
                   : presentMissingAmazonFields(row.amazon_missing_fields, row.amazon_completeness_pct);
