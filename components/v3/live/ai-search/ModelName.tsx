@@ -1,10 +1,9 @@
 "use client";
 
-import { CitationNotAvailable } from "@/components/v3/live/ai-search/CitationNotAvailable";
 import { MODEL_NOT_RECORDED, modelLabel } from "@/lib/ai-search/run-metrics";
 
 /**
- * An answer's model as the engine reported it, or Not available* with the reason in its tooltip.
+ * An answer's model as the engine reported it, or "not recorded" with the reason in its tooltip.
  * `name` (from modelNamer) shows every spelling of one model the same way across a table.
  */
 export function ModelName({
@@ -16,7 +15,15 @@ export function ModelName({
 }) {
   const label = name(model);
   return label === MODEL_NOT_RECORDED ? (
-    <CitationNotAvailable description="The engine did not report which model wrote this answer." />
+    <span
+      className="ifai-term"
+      data-model-not-recorded
+      data-ifai-tooltip-title="Model not recorded"
+      data-ifai-tooltip-desc="The engine did not report which model wrote this answer."
+      tabIndex={0}
+    >
+      {MODEL_NOT_RECORDED}
+    </span>
   ) : (
     <>{label}</>
   );

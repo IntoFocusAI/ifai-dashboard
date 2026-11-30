@@ -47,8 +47,8 @@ export function modelKey(model: string | null | undefined): string {
   return cleanModelName(model).toLowerCase().replace(/[\s_-]+/g, " ").trim();
 }
 
-/** A missing model: the "Not available*" convention. On screen its reason sits in a tooltip (ModelName). */
-export const MODEL_NOT_RECORDED = "Not available*";
+/** A missing model reads exactly "not recorded" (FDD A-02 and A-03). On screen its reason sits in a tooltip (ModelName). */
+export const MODEL_NOT_RECORDED = "not recorded";
 
 export function modelLabel(model: string | null | undefined): string {
   const text = cleanModelName(model);

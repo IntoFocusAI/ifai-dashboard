@@ -46,8 +46,8 @@ test("invisible characters in a model name are normalized for display", () => {
   assert.equal(modelLabel("‎3.5 Flash-Lite"), "3.5 Flash-Lite");
   assert.equal(modelLabel("3.5‎ Flash-Lite"), "3.5 Flash-Lite");
   assert.equal(modelLabel("  3.5 ​ Flash-Lite﻿ "), "3.5 Flash-Lite");
-  assert.equal(modelLabel("‎"), "Not available*");
-  assert.equal(modelLabel(null), "Not available*");
+  assert.equal(modelLabel("‎"), "not recorded");
+  assert.equal(modelLabel(null), "not recorded");
   assert.equal(cleanModelName(" "), "");
 });
 
@@ -83,10 +83,10 @@ test("spellings that differ by case, hyphen or space show as one model", () => {
     "Flash-Lite",
   ]);
   assert.deepEqual(distinctModelLabels(["3.5 Flash‑Lite", "3.5 Flash Lite"]), ["3.5 Flash-Lite"]);
-  assert.deepEqual(distinctModelLabels([null, "turbo"]), ["Not available*", "turbo"]);
+  assert.deepEqual(distinctModelLabels([null, "turbo"]), ["not recorded", "turbo"]);
   const name = modelNamer(["3.5 Flash Lite", "3.5 Flash-Lite"]);
   assert.equal(name("3.5 FLASH LITE"), "3.5 Flash-Lite");
-  assert.equal(name(null), "Not available*");
+  assert.equal(name(null), "not recorded");
 });
 
 test("an engine row and the model filter list one Gemini model once", () => {
