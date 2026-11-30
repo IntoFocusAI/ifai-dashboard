@@ -10,7 +10,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Rename to Catalog Health. Overview shows seller type (Fender: Partner-led).
 - **User value:** The name matches the work.
 - **Acceptance:** No client-visible Portfolio Retail or Retail Portfolio string.
-- **Evidence:** Desktop-verified 21 Oct 2026 on local production build commit 1fdbfc0 (PR 43). Published GitHub Pages still serves main cfd45de until that branch deploys. No client-visible Portfolio Retail or Retail Portfolio on that build. How seller models are drawn remains R-02.
+- **Evidence:** Desktop-verified 21 Oct 2026 on local production build commit 1fdbfc0 (PR 43). No client-visible Portfolio Retail or Retail Portfolio on that build. How seller models are drawn remains R-02.
 - **Open decision:** None.
 
 **R-02 CURRENT** · Launch
@@ -32,10 +32,10 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Keep. Use Buy Box language (X-19). Feed SC-02 and R-06.
 - **User value:** Operators see withheld offers today.
 - **Acceptance:** Full-pass freshness and state split remain visible.
-- **Evidence:** Verified Oct 20; Oct 21 API: 62 withheld of 1,076.
+- **Evidence:** Verified Oct 20; Oct 21 API: 62 withheld of 1,076. Worker 32.6/32.12, PR 282 (main 642e580), 23 Nov 2026: the Buy Box Withheld, MAP Leakage and Splintered Listings cards are graded on their own shown share (toneForShare in lib/fender-canvas/retail-overview-lead.ts): 0 Good, under 5% Fair, 5% or more Poor; band tooltip on the card title; the card formerly named Catalog Governance is renamed Splintered Listings (decision 139). Signed-in preview: Fender 65 of 1,198 (5.4%, Poor), Ledlenser 10 of 208 (4.8%, Fair); unit 1,255 pass. R-04 status unchanged.
 - **Open decision:** None.
 
-**R-06 TARGET** · Launch
+**R-06 CURRENT** · Launch
 
 **Status source:** Explicit meeting (was DECISION). Revenue source order decided by Brian Magazu on 2 Nov 2026.
 
@@ -43,7 +43,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Monthly opportunity = revenue during the most recent 30 unsuppressed days × 80%. Keep this figure off the Out of Stock tab (R-17). The 80% is an IntoFocus assumption and is labeled as one on screen: it assumes about 80% of a suppressed listing’s recent sales come back once the Buy Box returns. Revenue source, per listing: the brand’s reported Amazon sales for a brand-led client when we have them, otherwise SmartScout. A partner-led brand uses SmartScout, because the brand is not the seller. Keepa is not a revenue source. Each dollar is named by its source, and dollars from different sources are never added together. A listing with neither source stays in a separate awaiting-inputs count and is never treated as \$0.
 - **User value:** Suppression has a commercial number executives can audit.
 - **Acceptance:** 80% labeled as an assumption; each dollar named by its source; sources never summed; awaiting-inputs count visible.
-- **Evidence:** Not live. Build deferred on 2 Nov 2026. The same source order is built into the Out of Stock views (R-17, worker 18.6).
+- **Evidence:** Not live. Build deferred on 2 Nov 2026. The same source order is built into the Out of Stock views (R-17, worker 18.6). Workers 32.10, 32.16, 32.17, PR 286 (main 6c9ac29, d3e6cb9 head), 30 Nov 2026: forward-looking Buy Box dollar for listings withheld today (decisions 134, 142): sales rate x period days x buy_box_lost_share 70 / 80 / 90%. Rate order per listing: SmartScout last 30 days over Keepa Buy Box days (7+), last 12 months over Buy Box days in 365 (30+), the Amazon sales-rank or bought-in-past-month estimate (estimatedSalesPerInStockDay in lib/estimates/sales-coverage.ts), else Not available*. A blank SmartScout revenue is unknown, not $0 (overrides decision 113 for this figure only). Each row names its source; N of M splits by source. Last 30 days: Fender $29.6K* (range $22.5K to $37.6K, 51 of 65), Ledlenser $298* (range $0 to $853, 4 of 10). Unit 1,308 pass; signed-in preview verified for both clients. Proposed CURRENT, awaiting Brian Magazu.
 - **Open decision:** None. The fallback hierarchy was decided on 2 Nov 2026: brand-reported Amazon sales for a brand-led client, then SmartScout, otherwise awaiting inputs.
 
 **R-15 TARGET** · Launch
@@ -68,7 +68,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Worker 21.4, pull request 121 (main e715570), approved by Brian Magazu on 4 Nov 2026.
 - **Open decision:** None.
 
-**R-07 TARGET** · Launch
+**R-07 CURRENT** · Launch
 
 **Status source:** Explicit
 
@@ -76,7 +76,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Period toggle after R-06 is live.
 - **User value:** Opportunity can be discussed by month.
 - **Acceptance:** Toggle uses the same 30-day logic.
-- **Evidence:** Blocked on R-06.
+- **Evidence:** Blocked on R-06. Workers 32.10, 32.16, 32.17, PR 286 (main 6c9ac29), 30 Nov 2026: the Buy Box figure counts the days in the shared date pill. On Catalog Health and Action Items the pill offers dates only (Last 30 days, Date range, All time) and the calendar enables any day (anyDay prop on RunHistoryCalendar); AI views keep the run pill and run-day calendar. Fender: 30 days $29.6K, Nov 1 to 10 (10 days) $9.87K. Priorities shows "a month" (decision 142). Proposed CURRENT, awaiting Brian Magazu.
 - **Open decision:** None.
 
 **R-08 CURRENT** · Launch

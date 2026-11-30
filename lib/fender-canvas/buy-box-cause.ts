@@ -22,10 +22,16 @@ export type WithheldCauseRow = FeaturedOfferRow & {
   competitive_offer_suppressed?: boolean | null;
   /** The listing's checked retailers (R-10 rows), attached after the listing read. */
   retailers?: readonly RetailerCell[];
+  /** The client's stored MAP, in dollars (R-15 "Enforce MAP" step). */
+  map_price?: number | string | null;
 };
 
-/** The Featured Offer columns plus the stored cause. Outside prices come from the retailer rows. */
-export const WITHHELD_CAUSE_COLUMNS = [FEATURED_OFFER_COLUMNS, "competitive_offer_suppressed"].join(",");
+/** The Featured Offer columns plus the stored cause and MAP. Outside prices come from the retailer rows. */
+export const WITHHELD_CAUSE_COLUMNS = [
+  FEATURED_OFFER_COLUMNS,
+  "competitive_offer_suppressed",
+  "map_price",
+].join(",");
 
 export const BUY_BOX_CAUSE_LABELS: Record<BuyBoxCause, string> = {
   price: "Priced above Amazon's reference price",

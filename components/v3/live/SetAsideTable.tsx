@@ -4,15 +4,16 @@ import { useState } from "react";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import type { RetailColumn } from "@/components/v3/live/ResizableTable";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
+export { SetAsideFormRow } from "@/components/v3/live/SetAsideFormRow";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { SET_ASIDE_CHECKS, activeSetAsideClientKey } from "@/lib/set-aside/keys";
-import { DoneForm, ReopenForm, SetAsideForm } from "@/lib/set-aside/SetAsideForm";
+import { ReopenForm } from "@/lib/set-aside/SetAsideForm";
 import { formatSetAsideDate, outcomeLabel, useSetAsides, type SetAsideRow } from "@/lib/set-aside/set-aside";
 
 /* Listing-level Done and Set aside for any check table (worker 18.5).
 
    A table adds SET_ASIDE_COLUMN, renders <SetAsideCell> as its last cell and
-   <SetAsideFormRow> after the row, and puts <SetAsideHistory> under the table.
+   <SetAsideFormRow> after the row (the form itself opens under the table's scroll box), and puts <SetAsideHistory> under the table.
    Done and set-aside rows stay in the table and in every count: the chip says
    what the team decided. They are not removed from the figures, because the
    data still flags them until the next refresh shows otherwise. The one
@@ -21,6 +22,9 @@ import { formatSetAsideDate, outcomeLabel, useSetAsides, type SetAsideRow } from
 
 /** The note under each check's history: what a Done or set-aside does to the figures. */
 export function setAsideHint(checkKey: string): string {
+  if (checkKey === SET_ASIDE_CHECKS.priceMatch) {
+    return "An ignored listing leaves the price-match list and its count. Reopen it to bring it back.";
+  }
   if (checkKey === SET_ASIDE_CHECKS.mapPricing) {
     return "Done and set-aside rows stay in the table. A listing set aside as an approved exception is left out of the MAP figures above until it is reopened. Every other row stays in them until the data stops flagging it.";
   }
@@ -137,50 +141,6 @@ export function SetAsideCell({
         </span>
       ) : null}
     </td>
-  );
-}
-
-/** Full-width row under a check row while its form is open. */
-export function SetAsideFormRow({
-  ctl,
-  entityKey,
-  entityLabel,
-  colSpan,
-}: {
-  ctl: CheckSetAsides;
-  entityKey: string;
-  entityLabel?: string | null;
-  colSpan: number;
-}) {
-  if (ctl.formFor?.key !== entityKey || ctl.active.has(entityKey)) return null;
-  const subject = `${entityLabel || entityKey} on ${ctl.checkName}`;
-  return (
-    <tr className="set-aside-form-row">
-      <td colSpan={colSpan}>
-        {ctl.formFor.mode === "done" ? (
-          <DoneForm
-            subject={subject}
-            onCancel={ctl.closeForm}
-            onSubmit={async (input) => {
-              const result = await ctl.markDone({ ...input, entityKey, entityLabel: entityLabel ?? null });
-              if (result.ok) ctl.closeForm();
-              return result;
-            }}
-          />
-        ) : (
-          <SetAsideForm
-            checkKey={ctl.checkKey}
-            subject={subject}
-            onCancel={ctl.closeForm}
-            onSubmit={async (input) => {
-              const result = await ctl.setAside({ ...input, entityKey, entityLabel: entityLabel ?? null });
-              if (result.ok) ctl.closeForm();
-              return result;
-            }}
-          />
-        )}
-      </td>
-    </tr>
   );
 }
 

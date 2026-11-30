@@ -113,6 +113,11 @@ export type PriorityItem = {
   title: string;
   /** Why this sits at the top of the queue today. */
   why: string;
+  /**
+   * A range-only analyst estimate inside `why` ("$9.7K a month"): the card puts its range in the
+   * figure's tooltip, and the placeholder tooltip on its asterisk (Brian Magazu, 30 Nov 2026).
+   */
+  whyFigure?: { text: string; rangeTip: string; asteriskTip: string | null };
   /** Commercial consequence, shown as the item footer. */
   impact?: string;
   severity: PrioritySeverity;
@@ -129,6 +134,8 @@ export type CommandCenterSpec = {
   /** AI-written standing summary shown above the queue. */
   summary?: string;
   items: PriorityItem[];
+  /** True while a read the ranking needs is loading: the queue shows a loading indicator, never a partial order. */
+  loading?: boolean;
   /** Open the command center instead of a spoke on first paint. */
   openByDefault?: boolean;
   /** localStorage key for owner chips (and done state when `setAsideClientKey` is unset). */

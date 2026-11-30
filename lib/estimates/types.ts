@@ -18,6 +18,7 @@ export type EstimateLineId =
   | "missing_specs" // 5
   | "miscategorized" // 6, held until D-12 exists
   | "aplus" // 7
+  | "amazon_bullets" // Phase 1 content line: fill all five Amazon bullets (Brian, 30 Nov 2026, from PR 285)
   | "ai_unbranded" // 8 (chunk E5)
   | "ai_branded" // 9 (chunk E5)
   | "brand_site_pages" // 10 (chunk E5)
@@ -193,6 +194,8 @@ export type EstimateResult = {
   trail: EstimateTrail;
   /** Rollups only: the lines added together. */
   parts?: EstimateResult[];
+  /** Shown as a range only, never a single figure (the AI slices, items 2 and 5, approved 30 Nov 2026). */
+  rangeOnly?: boolean;
 };
 
 /**
@@ -212,6 +215,8 @@ export type EstimateListingInput = {
   smartscoutTtmRevenue?: number | null;
   /** canvas_listing_sales_loss_v2.smartscout_monthly_units */
   smartscoutMonthlyUnits?: number | null;
+  /** canvas_listing_sales_loss_v2.smartscout_monthly_revenue: SmartScout sales, last 30 days, USD (R-06). */
+  smartscoutMonthlyRevenue?: number | null;
   /** canvas_listing_sales_loss_v2.baseline_daily_revenue: SmartScout sales per Keepa in-stock day. */
   baselineDailyRevenue?: number | null;
   /** canvas_listing_sales_loss_v2.est_lost_revenue_oos_365: sales per in-stock day x out-of-stock days (R-17). */
@@ -232,7 +237,12 @@ export type EstimateListingInput = {
   inStockDays30?: number | null;
   oosDays365?: number | null;
   noBuyBoxDays365?: number | null;
+  /** Days in the last 30 with a new offer and no Buy Box (canvas_listing_sales_loss_v2.no_buy_box_days_30). */
+  noBuyBoxDays30?: number | null;
   observedDays365?: number | null;
+
+  /** True when Amazon withholds the listing's Buy Box today (canvas_retail_listings.featured_offer_state = 'withheld'). */
+  buyBoxWithheld?: boolean | null;
 
   // MAP. canvas_retail_listings.amz_leakage: Amazon price minus MAP, negative when below MAP.
   amzLeakage?: number | null;
@@ -246,6 +256,8 @@ export type EstimateListingInput = {
   amazonCompletenessPct?: number | null;
   /** canvas_listing_content.aplus_state */
   aplusState?: string | null;
+  /** Amazon bullets filled on the listing (canvas_listing_content.bullet_count), 0 to 5. Null when not read. */
+  bulletCount?: number | null;
   /** True when the D-12 check flags the listing. Not collected yet. */
   miscategorized?: boolean | null;
 };

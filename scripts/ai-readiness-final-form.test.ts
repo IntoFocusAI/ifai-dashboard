@@ -66,11 +66,13 @@ test("A+ unchecked listings show as Unchecked, never as a fail (R-03)", () => {
   assert.equal(contentStateLabel("not_collected"), "Unchecked");
   assert.equal(contentStateLabel(null), "Unchecked");
 
+  // listingContentHeroes checks freshness against the real clock, so these rows are checked now.
+  const checkedNow = new Date().toISOString();
   const summary = summarizeListingContent([
-    content("L1", "present", "live_page"),
-    content("L2", "absent", "live_page"),
-    content("L3", "absent", "live_page"),
-    content("K1", "none_reported", "keepa"),
+    content("L1", "present", "live_page", checkedNow),
+    content("L2", "absent", "live_page", checkedNow),
+    content("L3", "absent", "live_page", checkedNow),
+    content("K1", "none_reported", "keepa", checkedNow),
   ]);
   const [bullets, aplus] = listingContentHeroes(summary);
   assert.equal(aplus.ratio, "1 of 3");

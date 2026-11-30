@@ -16,16 +16,20 @@ import {
   EPISODE_STATE_LABELS,
   episodeEndLabel,
   episodeKey,
+  expectedOosDays,
   formatDay,
   keepaHref,
   lostSales,
+  NO_SALES_REPORTED_TIP,
   num,
-  REVENUE_SOURCE_LABELS,
+  RATE_SOURCE_LABELS,
+  salesRate,
   stockEpisodesQuery,
   type StockEpisode,
   type StockLossRow,
 } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
 const NO_BUY_BOX_REFERENCE_TIP = "No Buy Box days are not part of this estimate.";
 
@@ -96,7 +100,7 @@ function EpisodeList({ asin }: { asin: string }) {
     };
   }, [asin]);
 
-  if (state === "loading") return <p className="retail-missing">Loading the dated stretches…</p>;
+  if (state === "loading") return <p className="retail-missing"><LoadingMark label="Loading the dated stretches" /></p>;
   if (state === "unavailable") {
     return <p className="retail-missing">The dated stretches could not be loaded.</p>;
   }
@@ -106,15 +110,56 @@ function EpisodeList({ asin }: { asin: string }) {
   return <EpisodeTable asin={asin} episodes={state} />;
 }
 
+const fmtDays = (days: number | null) => (days == null ? "" : (Math.round(days * 10) / 10).toLocaleString("en-US"));
+
+/** How the listing's sales per in-stock day were found: SmartScout's revenue over Keepa's in-stock days, or the yearly line's estimate. */
+function RateLines({ row }: { row: StockLossRow }) {
+  const rate = salesRate(row)!;
+  const input = baselineInput(row);
+  if (rate.reportedNoSales) {
+    return (
+      <li>
+        Sales source: <strong>SmartScout</strong>. {NO_SALES_REPORTED_TIP}
+      </li>
+    );
+  }
+  if (rate.source === "smartscout" && row.revenue_source === "smartscout" && input.value != null && input.days) {
+    return (
+      <>
+        <li>
+          Sales source: <strong>{RATE_SOURCE_LABELS[rate.source]}</strong>
+        </li>
+        <li>
+          {input.label}: <strong>{formatUsd(input.value)}</strong> <SourceTag source="SmartScout" />
+        </li>
+        <li>
+          Days in stock in that window: <strong>{formatInt(input.days)}</strong> <SourceTag source="Keepa" />
+        </li>
+        <li>
+          Sales per in-stock day: {formatUsd(input.value)} ÷ {formatInt(input.days)} = <strong>{formatUsd(rate.perInStockDay)}</strong>
+        </li>
+      </>
+    );
+  }
+  return (
+    <>
+      <li>
+        Sales source: <strong>{RATE_SOURCE_LABELS[rate.source]}</strong>, the same figure the yearly out-of-stock line uses
+      </li>
+      <li>
+        Sales per in-stock day: <strong>{formatUsd(rate.perInStockDay)}</strong> <SourceTag source="Estimate" />
+      </li>
+    </>
+  );
+}
+
 /** The row drawer on Out of Stock: the inputs and the math, then the dated stretches. */
 export function StockLossDetail({ row }: { row: StockLossRow }) {
-  const input = baselineInput(row);
-  const rate = num(row.baseline_daily_revenue);
-  const windows = [
-    { label: "last 30 days", days: num(row.oos_days_30), lost: lostSales(row, 30) },
-    { label: "last 90 days", days: num(row.oos_days_90), lost: lostSales(row, 90) },
-    { label: "last 12 months", days: num(row.oos_days_365), lost: lostSales(row, 365) },
-  ];
+  const rate = salesRate(row);
+  const perDay = rate?.perInStockDay ?? null;
+  const oos365 = num(row.oos_days_365);
+  const observed = num(row.observed_days_365);
+  const ahead = ([30, 90] as const).map((window) => ({ window, days: expectedOosDays(row, window), lost: lostSales(row, window) }));
   const nobb = num(row.no_buy_box_days_365);
   const keepa = keepaHref(row.asin);
   const amazon = amazonHref(row.asin);
@@ -123,27 +168,26 @@ export function StockLossDetail({ row }: { row: StockLossRow }) {
     <div className="stock-loss-drawer" data-stock-loss-drawer={row.asin}>
       <div className="stock-loss-inputs">
         <h4>How this estimate is built</h4>
-        {row.revenue_source ? (
+        {rate ? (
           <ol>
+            <RateLines row={row} />
             <li>
-              Sales source: <strong>{REVENUE_SOURCE_LABELS[row.revenue_source]}</strong>
+              Estimated lost sales, last 12 months: {formatUsd(perDay)} × {formatInt(oos365)} out-of-stock days{" "}
+              <SourceTag source="Keepa" /> = <strong>{formatUsd(lostSales(row, 365))}</strong> <SourceTag source="Estimate" />
             </li>
-            <li>
-              {input.label}: <strong>{formatUsd(input.value)}</strong> <SourceTag source="SmartScout" />
-            </li>
-            <li>
-              Days in stock in that window: <strong>{formatInt(input.days)}</strong> <SourceTag source="Keepa" />
-            </li>
-            <li>
-              Sales per in-stock day: {formatUsd(input.value)} ÷ {formatInt(input.days)} ={" "}
-              <strong>{formatUsd(rate)}</strong>
-            </li>
-            {windows.map((w) => (
-              <li key={w.label}>
-                Estimated lost sales, {w.label}: {formatUsd(rate)} × {formatInt(w.days)} out-of-stock days{" "}
-                <SourceTag source="Keepa" /> = <strong>{formatUsd(w.lost)}</strong> <SourceTag source="Estimate" />
+            {ahead.map((w) => (
+              <li key={w.window} data-stock-loss-ahead={w.window}>
+                Expected missed sales, next {w.window} days:{" "}
+                {row.offline_now === true
+                  ? `out of stock today, so all ${w.window} days are priced: `
+                  : `${w.window} days × ${formatInt(oos365)} out-of-stock days of ${formatInt(observed)} observed = ${fmtDays(w.days)} days; `}
+                {formatUsd(perDay)} × {fmtDays(w.days)} = <strong>{formatUsd(w.lost)}</strong> <SourceTag source="Estimate" />
               </li>
             ))}
+            <li>
+              Out-of-stock days, last 30 days: {formatInt(num(row.oos_days_30) ?? 0)}; last 90 days:{" "}
+              {formatInt(num(row.oos_days_90) ?? 0)} <SourceTag source="Keepa" />
+            </li>
             {nobb ? (
               <li>
                 No Buy Box days, last 12 months: {formatInt(nobb)} <SourceTag source="Keepa" />.{" "}

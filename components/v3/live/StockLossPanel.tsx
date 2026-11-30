@@ -8,6 +8,7 @@ import { ListingName, RETAIL_FIT_TABLE, wrapColumnIdsAfterFirst } from "@/compon
 import { NewTag, SourceTag, type DataSource } from "@/components/v3/live/SourceTag";
 import { StockLossDetail } from "@/components/v3/live/StockLossDetail";
 import { EstimateLineCard } from "@/components/v3/live/estimates/EstimateLineFigure";
+import { readClientEstimates } from "@/components/v3/live/estimates/useClientEstimates";
 import { STOCK_LOSS_ESTIMATE_LINE } from "@/lib/fender-canvas/stock-loss";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { formatInt, formatUsd } from "@/lib/fender-canvas/format";
@@ -17,11 +18,15 @@ import {
   loadStockLossRows,
   lostSales,
   noActiveOffer,
+  NO_SALES_REPORTED_TIP,
   num,
+  salesRate,
   stockOutSellerTip,
+  withEstimateRates,
   type StockLossRow,
 } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
 const NO_ACTIVE_OFFER_TIP = "The retail read found no active offer on this listing.";
 
@@ -49,8 +54,8 @@ const STOCK_LOSS_COLUMNS: RetailColumn[] = [
   },
   {
     id: "lost90",
-    name: "Est. lost sales, 90 days",
-    label: sourced("Est. lost sales, 90 days", "Estimate"),
+    name: "Expected missed sales, next 90 days",
+    label: sourced("Expected missed sales, next 90 days", "Estimate"),
     width: 138,
     minWidth: 124,
     className: "money",
@@ -58,8 +63,8 @@ const STOCK_LOSS_COLUMNS: RetailColumn[] = [
   },
   {
     id: "lost30",
-    name: "Est. lost sales, 30 days",
-    label: sourced("Est. lost sales, 30 days", "Estimate"),
+    name: "Expected missed sales, next 30 days",
+    label: sourced("Expected missed sales, next 30 days", "Estimate"),
     width: 138,
     minWidth: 124,
     className: "money",
@@ -98,7 +103,7 @@ function sortValue(row: StockLossRow, columnId: string): SortInput {
   if (columnId === "lost90") return lostSales(row, 90);
   if (columnId === "lost30") return lostSales(row, 30);
   if (columnId === "oos365") return num(row.oos_days_365);
-  if (columnId === "rate") return row.revenue_source ? num(row.baseline_daily_revenue) : null;
+  if (columnId === "rate") return salesRate(row)?.perInStockDay ?? null;
   if (columnId === "nobb") return num(row.no_buy_box_days_365);
   return null;
 }
@@ -115,13 +120,14 @@ function Explanation() {
       </div>
       <div className="ceo-callout-body">
         A listing is out of stock on a day when no seller has a new one for sale on Amazon, so
-        shoppers cannot buy it there. The estimate takes the listing&apos;s sales from{" "}
-        <DefinedTerm term="SmartScout" />, divides by the days it was in stock according to{" "}
-        <DefinedTerm term="Keepa" />, and multiplies by the days it was not, for the last 30 days,
-        90 days, and 12 months. Each figure is also what the next period of the same length would
-        miss if the sales rate and the out-of-stock pattern hold. It is an{" "}
+        shoppers cannot buy it there. The estimate takes the listing&apos;s sales per in-stock day,
+        from <DefinedTerm term="SmartScout" /> and the days in stock according to{" "}
+        <DefinedTerm term="Keepa" />, or from the same estimate the yearly line uses where SmartScout
+        has no figure. The 12-month figure multiplies it by the days the listing was out of stock.
+        The next 30 and 90 days price a listing out of stock today for the whole period, and a
+        listing in stock today at its share of out-of-stock days over the last 12 months. It is an{" "}
         <span {...figureTipAttrs("analyst estimate", stockOutSellerTip(), "stock-loss-seller")}>analyst estimate</span>. A
-        listing with no sales source is awaiting inputs.
+        listing with no sales figure is awaiting inputs.
       </div>
     </div>
   );
@@ -138,10 +144,18 @@ export function StockLossPanel() {
     loadStockLossRows()
       .then((next) => {
         if (cancelled) return;
-        setState(
-          next.available
-            ? { rows: defaultStockLossOrder(next.rows), populationCount: next.populationCount }
-            : "unavailable",
+        if (!next.available) {
+          setState("unavailable");
+          return;
+        }
+        setState({ rows: defaultStockLossOrder(next.rows), populationCount: next.populationCount });
+        // The rows the yearly line prices, on its sales per in-stock day, once the shared read lands.
+        readClientEstimates().then(
+          (estimates) => {
+            if (cancelled) return;
+            setState({ rows: defaultStockLossOrder(withEstimateRates(next.rows, estimates)), populationCount: next.populationCount });
+          },
+          () => undefined,
         );
       })
       .catch(() => {
@@ -157,7 +171,7 @@ export function StockLossPanel() {
 
   return (
     <div className="stock-loss retail-surface">
-      {state === "loading" ? <p className="retail-missing">Loading the stock history…</p> : null}
+      {state === "loading" ? <p className="retail-missing"><LoadingMark label="Loading the stock history" /></p> : null}
       {state === "unavailable" ? (
         <p className="retail-missing">The stock history could not be loaded.</p>
       ) : null}
@@ -204,7 +218,8 @@ export function StockLossPanel() {
                 ) : (
                   sorted.rows.map((row) => {
                     const open = openAsin === row.asin;
-                    const awaiting = row.revenue_source ? (
+                    const rate = salesRate(row);
+                    const awaiting = rate ? (
                       <span className="fo-note">Awaiting inputs</span>
                     ) : (
                       <span
@@ -214,7 +229,16 @@ export function StockLossPanel() {
                         Awaiting inputs
                       </span>
                     );
-                    const money = (value: number | null) => (value != null ? formatUsd(value) : awaiting);
+                    const money = (value: number | null) =>
+                      value == null ? (
+                        awaiting
+                      ) : rate?.reportedNoSales ? (
+                        <span {...figureTipAttrs(formatUsd(value), NO_SALES_REPORTED_TIP, "stock-loss-no-sales")} className="ifai-term">
+                          {formatUsd(value)}
+                        </span>
+                      ) : (
+                        formatUsd(value)
+                      );
                     const toggle = () => setOpenAsin(open ? null : row.asin);
                     return (
                       <Fragment key={row.asin}>
@@ -247,9 +271,7 @@ export function StockLossPanel() {
                           <td className="money">{money(lostSales(row, 90))}</td>
                           <td className="money">{money(lostSales(row, 30))}</td>
                           <td>{formatInt(num(row.oos_days_365) ?? 0)}</td>
-                          <td className="money">
-                            {row.revenue_source ? formatUsd(num(row.baseline_daily_revenue)) : awaiting}
-                          </td>
+                          <td className="money">{rate ? money(rate.perInStockDay) : awaiting}</td>
                           <td>{formatInt(num(row.no_buy_box_days_365) ?? 0)}</td>
                         </tr>
                         {open ? (

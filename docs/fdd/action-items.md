@@ -8,7 +8,7 @@
 - **Desired:** Each Urgent Interventions item is one current finding and states the action for that finding. No stale demo.
 - **User value:** The queue is the work list.
 - **Acceptance:** Every item traces to a current finding id.
-- **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 84, commits 6d87cee and a189b3f. Published on main at d91bffa. Worker 21.5, pull request 122 (main 9e83004), approved by Brian Magazu on 4 Nov 2026.
+- **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 84, commits 6d87cee and a189b3f. Published on main at d91bffa. Worker 21.5, pull request 122 (main 9e83004), approved by Brian Magazu on 4 Nov 2026. Worker 31.3/32.2/32.3/32.5, PR 268 (main 2ef2c07), 23 Nov 2026: Urgent Interventions orders Critical, then At risk (each only at 5% or more of its common base, SEVERITY_FLOOR), then the rest by AI-answer/listing reach, monthly estimate dollars, effort (decisions 130, 135, 136, 138, 140); each row shows one count and a data-line reason with effort in words (decision 137). scripts/priority-rank.test.ts floor tests at 4.9/5.0/5.1%, scripts/one-count.test.ts; signed-in preview 3a74d20, both clients; unit 1,242 pass. PR 288 (main 7266b15, 30 Nov 2026): the brand-site spec item counts listings, one item per gap, figure N equals reason N (decision 143).
 - **Open decision:** None.
 
 **N-07 TARGET** · Launch

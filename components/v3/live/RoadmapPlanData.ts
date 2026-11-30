@@ -20,9 +20,14 @@ import {
   type RoadmapPlanRead,
   type SourceRunsRead,
 } from "@/lib/fender-canvas/roadmap-plan-read";
+import { PLAN_PENDING, planSettled } from "@/lib/fender-canvas/plan-settled";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
+import type { FindabilityRead } from "@/lib/findability/copy";
 
 export type { RoadmapPlanRead, SourceRunsRead };
+
+/** The plan read, plus whether every read it ranks has settled. Until then the list is PLAN_PENDING. */
+export type SettledRoadmapPlan = RoadmapPlanRead & { settled: boolean };
 
 const LOADING: AiSearchRead = { phase: "loading" };
 
@@ -109,16 +114,28 @@ function useSourceRuns(current: AiSearchRead): SourceRunsRead {
  * IntoFocus staff set per client (staffFocus) narrows the plan to one category; the default is
  * the whole brand. The server download builds the same plan with assembleRoadmapPlan.
  */
-export function useRoadmapPlan(retail: RetailCanvasRead, bundle: CanvasBundle | null, focus: PlanFocus = staffFocus()): RoadmapPlanRead {
+export function useRoadmapPlan(
+  retail: RetailCanvasRead,
+  bundle: CanvasBundle | null,
+  focus: PlanFocus = staffFocus(),
+  /** The map builds the plan above the findability provider, so it passes its read. */
+  findabilityRead?: FindabilityRead,
+): SettledRoadmapPlan {
   const ai = useSummaryAiRead();
   const aiStale = useSummaryAiStale(ai);
-  const findability = useFindability();
+  const contextFindability = useFindability();
+  const findability = findabilityRead ?? contextFindability;
   const stock = useStockLossRead();
   const sources = useSourceRuns(useRunWithApi(useNewestWindowRun()));
   const windows = useFocusWindows();
 
-  return useMemo(
-    () => assembleRoadmapPlan({ retail, bundle, findability, ai, aiStale, stock, sources, windows, focus }),
-    [ai, aiStale, bundle, findability, focus, retail, sources, stock, windows],
-  );
+  return useMemo(() => {
+    // No ranking until every source it ranks has loaded: a partial ranking shows a different #1
+    // for a few seconds, then settles. A failed read counts as settled and keeps its handling.
+    if (!planSettled({ retail, bundle, findability, ai, stock, sources, windows })) {
+      const read = assembleRoadmapPlan({ retail, bundle, findability, ai, aiStale, stock, sources, windows, focus });
+      return { ...read, plan: PLAN_PENDING, sources: { phase: "loading" as const }, settled: false };
+    }
+    return { ...assembleRoadmapPlan({ retail, bundle, findability, ai, aiStale, stock, sources, windows, focus }), settled: true };
+  }, [ai, aiStale, bundle, findability, focus, retail, sources, stock, windows]);
 }
