@@ -27,9 +27,10 @@ import { parseAiSelectionScope, runsInSelection, type AiSelectionScope } from "@
 import { loadAiSelection } from "@/lib/ai-search/selection-load";
 import { aiSearchStale, aiWindowPartial, questionSetMixed, selectionEndsOnPublishedRun } from "@/lib/ai-search/stale";
 import type { AiCurrentRun, AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
-import { activeClient } from "@/lib/client/active-client";
+import { activeClient, activeClientKey } from "@/lib/client/active-client";
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import { loadExceptions } from "@/lib/export/map-export";
+import { createRunCache, runCacheScope, type RunCache } from "@/lib/export/run-cache";
 import type { ExportSource, SourceRead } from "@/lib/export/types";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { withMapApprovedExceptions } from "@/lib/fender-canvas/map-approved-exceptions";
@@ -54,6 +55,7 @@ import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import { loadFindabilityRead, type FindabilityClient } from "@/lib/findability/queries";
 import { getCanvasSupabase } from "@/lib/supabase/canvas-client";
+import { viewerAccessToken } from "@/lib/supabase/viewer-token";
 
 export const ACTION_ITEMS_EXPORT_TABLE = "action-items-fixes";
 
@@ -282,6 +284,19 @@ export function apiRunsToPrefetch(
   return [...new Map([...window, ...focus].map((run) => [run.audit_run_id, run])).values()];
 }
 
+/**
+ * Stored runs kept for the same login's next download (lib/export/run-cache.ts). One download
+ * reads about seventeen battery runs and a dozen API runs; the limits keep one download's worth.
+ */
+const RUN_CACHE_TTL_MS = 10 * 60 * 1000;
+const RUN_CACHE = createRunCache({ ttlMs: RUN_CACHE_TTL_MS, max: 24 });
+const API_RUN_CACHE = createRunCache({ ttlMs: RUN_CACHE_TTL_MS, max: 32 });
+
+/** An API run read is cached with the catalog's counts, so a run that grew is read again. */
+export function apiRunCacheKey(run: ApiRunSummary): string {
+  return [run.audit_run_id, run.run_state, run.attempted_calls, run.answered_calls, run.completed_at].join(":");
+}
+
 /** One promise per key: the second ask for the same read waits for the first. */
 function memo<K, V>(read: (key: K) => Promise<V>, keyOf: (key: K) => string = String): (key: K) => Promise<V> {
   const cache = new Map<string, Promise<V>>();
@@ -315,13 +330,22 @@ export function liveActionItemsReads(scope: AiSelectionScope = DEFAULT_SCOPE): A
   // One download's own queues, wider than the browser's: a signed-in read may run 8 s.
   const runLimit = createReadLimit(SERVER_READ_CONCURRENCY);
   const apiLimit = createReadLimit(SERVER_READ_CONCURRENCY);
+  // The same login's earlier download on this server instance may hold these runs already.
+  const cacheScope = viewerAccessToken().then((token) => runCacheScope(activeClientKey(), token));
+  const cached = async <V extends { phase: string }>(cache: RunCache, key: string, load: () => Promise<V>): Promise<V> => {
+    const scope = await cacheScope;
+    return scope ? cache.read(`${scope}:${key}`, load) : load();
+  };
   const run = memo(
     ({ runId, options }: { runId: string; options: HistoryReadOptions }) =>
-      siteTypes.then(() => loadHistorySnapshot(history, runId, { ...RUN_READ, limit: runLimit, ...options })),
+      cached(RUN_CACHE, `${runId}:${options.withCitations !== false}`, () =>
+        siteTypes.then(() => loadHistorySnapshot(history, runId, { ...RUN_READ, limit: runLimit, ...options })),
+      ),
     ({ runId, options }) => `${runId}:${options.withCitations !== false}`,
   );
   const apiRun = memo(
-    (summary: ApiRunSummary) => loadApiRunSnapshot(history, summary, { ...RUN_READ, limit: apiLimit }),
+    (summary: ApiRunSummary) =>
+      cached(API_RUN_CACHE, apiRunCacheKey(summary), () => loadApiRunSnapshot(history, summary, { ...RUN_READ, limit: apiLimit })),
     (summary) => summary.audit_run_id,
   );
   // The full published read takes seconds (its citations page one after another), and both the
