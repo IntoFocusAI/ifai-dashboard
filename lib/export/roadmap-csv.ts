@@ -1,6 +1,7 @@
 import { formatEvidence } from "@/lib/ai-search/evidence-focus";
 import { tabSlug } from "@/lib/canvas-sdk/canvas-url-state";
 import type { PriorityOwner } from "@/lib/canvas-sdk/types";
+import { queueItemKey } from "@/lib/set-aside/keys";
 import { csvDocument, provenanceRows } from "@/lib/export/csv";
 import type { ExportRow } from "@/lib/export/types";
 import { formatInt } from "@/lib/fender-canvas/format";
@@ -22,30 +23,6 @@ import { PLAN_PHASES, phaseItems, rankPlan, type PlanItem } from "@/lib/fender-c
 
 /** The file stem and the download button's id: "roadmap-plan-2026-11-30.csv". */
 export const ROADMAP_EXPORT_TABLE = "roadmap-plan";
-
-const QUEUE_KEY_MAX = 60;
-
-/** A short stable hash, so two long ids cut to the same prefix keep different keys. */
-function shortHash(value: string): string {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(16).padStart(8, "0");
-}
-
-/** Any id as a queue-item key the set-aside check accepts: ^[a-z0-9-]{2,60}$. */
-export function queueItemKey(id: string): string {
-  const slug = id
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  if (slug === id && slug.length >= 2 && slug.length <= QUEUE_KEY_MAX) return slug;
-  const fitted = slug.length >= 2 ? slug : `item-${slug}`;
-  if (fitted.length <= QUEUE_KEY_MAX) return fitted;
-  return `${fitted.slice(0, QUEUE_KEY_MAX - 9).replace(/-+$/, "")}-${shortHash(id)}`;
-}
 
 /** The set-aside entity key of a plan item: its Priorities id, in the form the check accepts. */
 export function roadmapSetAsideKey(item: Pick<PlanItem, "id">): string {
