@@ -3364,6 +3364,11 @@
       white-space: normal;
     }
 
+    /* Opened under a table's scroll box (SetAsideFormRow): the table's full width. */
+    .set-aside-form-host .set-aside-form {
+      max-width: none;
+    }
+
     .set-aside-form-head {
       font-size: 12px;
       font-weight: 600;
