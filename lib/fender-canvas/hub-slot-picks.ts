@@ -8,19 +8,21 @@
  *                     base (all monitored listings, or all resolved AI answers): N of M.
  *   Opportunity       the largest monthly analyst-estimate dollar figure: an item's monthly
  *                     dollars (the figure Priorities and Action Items show), or an estimate line
- *                     no item carries (yearly mid divided by 12).
+ *                     no item carries (yearly mid divided by 12). The card shows the middle
+ *                     figure; its range goes in the panel tooltip (Brian Magazu, 30 Nov 2026).
  *   Next action       the bubble's best-ranked item in the central order (hub-slots.ts).
  *
  * Pure: no reads, no client names.
  */
 
 import type { HubSlot, NodeStatus } from "@/lib/canvas-sdk/types";
+import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import { MONTHS_PER_YEAR } from "@/lib/estimates/monthly";
 import type { EstimateLineId, EstimateResult } from "@/lib/estimates/types";
-import { FIX_ROW_LINES } from "@/lib/fender-canvas/action-items-fix-list";
+import { FIX_ROW_LINES, fixRowEstimate } from "@/lib/fender-canvas/action-items-fix-list";
 import { partialFigureTip } from "@/lib/fender-canvas/canvas-reads";
-import { formatInt, formatMoneyShort } from "@/lib/fender-canvas/format";
+import { formatInt, formatMoneyShort, formatMoneySpan } from "@/lib/fender-canvas/format";
 import { severityOf, SEVERITY_ORDER, type ItemCount, type ReachUnit } from "@/lib/fender-canvas/priority-rank";
 import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
@@ -38,6 +40,7 @@ const LINE_SPOKE: Partial<Record<EstimateLineId, string>> = {
   splintered: "ecommerce",
   missing_specs: "specs",
   aplus: "specs",
+  amazon_bullets: "specs",
   brand_site_pages: "specs",
   ai_unbranded: "aeo",
   ai_branded: "aeo",
@@ -152,7 +155,11 @@ export type OpportunityCandidate = {
   asteriskTip: string | null;
   /** Listings priced of listings the line touches, when the line states it. */
   coverage: { priced: number; total: number } | null;
+  /** The monthly range around the middle figure, "Range: $939 to $75.1K a month", for the panel tooltip. */
+  rangeTip: string | null;
 };
+
+const monthlyRangeTip = (low: number, high: number) => `Range: ${formatMoneySpan(low, high)} a month`;
 
 function coverageOf(line: EstimateResult | null | undefined): OpportunityCandidate["coverage"] {
   const c = line?.trail.coverage;
@@ -179,15 +186,33 @@ export function opportunityCandidates(plan: readonly PlanItem[], est: ClientEsti
     const monthly = item.inputs.monthly;
     if (item.open.spokeId !== spokeId || monthly == null || !(monthly > 0)) return [];
     const line = lineOf(FIX_ROW_LINES[item.id]);
+    // An AI slice (exact pages, outreach by publication): its monthly mid, range and placeholder asterisk.
+    const sliced = item.inputs.monthlyRange;
+    if (sliced) {
+      return [
+        {
+          monthly,
+          label: item.slice?.trail.title ?? item.title,
+          asterisk: sliced.asterisk,
+          asteriskTip: sliced.asterisk ? AI_SLICE_PLACEHOLDER_TIP : null,
+          coverage: null,
+          rangeTip: monthlyRangeTip(sliced.low, sliced.high),
+        },
+      ];
+    }
     const asterisk = line ? line.asterisk : item.partial != null;
     const asteriskTip = line ? line.trail.coverage.tooltip : item.partial ? partialFigureTip(item.partial) : null;
-    return [{ monthly, label: line?.trail.title ?? item.title, asterisk, asteriskTip: asterisk ? asteriskTip : null, coverage: coverageOf(line) }];
+    // The Buy Box figure is its 30-day known mid, with no yearly range behind it.
+    const range = line && line.lineId !== "buy_box" ? ((est?.byListing ? fixRowEstimate(item.id, est)?.range : null) ?? line.range) : null;
+    const rangeTip = range ? monthlyRangeTip(range.low / MONTHS_PER_YEAR, range.high / MONTHS_PER_YEAR) : null;
+    return [{ monthly, label: line?.trail.title ?? item.title, asterisk, asteriskTip: asterisk ? asteriskTip : null, coverage: coverageOf(line), rangeTip }];
   });
   const fromLines = lines.flatMap((line): OpportunityCandidate[] => {
     if (LINE_SPOKE[line.lineId] !== spokeId || carried.has(line.lineId)) return [];
     if (line.status !== "estimated" || !line.range || !(line.range.mid > 0)) return [];
     const asteriskTip = line.asterisk ? line.trail.coverage.tooltip : null;
-    return [{ monthly: line.range.mid / MONTHS_PER_YEAR, label: line.trail.title, asterisk: line.asterisk, asteriskTip, coverage: coverageOf(line) }];
+    const rangeTip = monthlyRangeTip(line.range.low / MONTHS_PER_YEAR, line.range.high / MONTHS_PER_YEAR);
+    return [{ monthly: line.range.mid / MONTHS_PER_YEAR, label: line.trail.title, asterisk: line.asterisk, asteriskTip, coverage: coverageOf(line), rangeTip }];
   });
   return [...fromItems, ...fromLines];
 }

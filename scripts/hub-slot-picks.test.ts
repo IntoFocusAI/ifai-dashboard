@@ -184,8 +184,8 @@ test("opportunity: the largest monthly analyst-estimate dollar in the bubble, la
 
 test("opportunity: the held line and lines a plan item carries are never counted twice", () => {
   const candidates = pickOpportunity([
-    { monthly: 10, label: "a", asterisk: false, asteriskTip: null, coverage: null },
-    { monthly: 12, label: "b", asterisk: false, asteriskTip: null, coverage: null },
+    { monthly: 10, label: "a", asterisk: false, asteriskTip: null, coverage: null, rangeTip: null },
+    { monthly: 12, label: "b", asterisk: false, asteriskTip: null, coverage: null, rangeTip: null },
   ]);
   assert.equal(candidates?.label, "b");
   const f = feeds();
@@ -219,6 +219,28 @@ test("a bubble with no item for a slot keeps its own live card, never Not availa
 test("the panel tooltip names each card's freshness and the asterisk's reason", () => {
   const tip = feeds()["spoke-retail"].tip ?? "";
   assert.match(tip, /Performance gap: .*Some checks are older than two days\./);
-  assert.match(tip, /Opportunity: Analyst estimate, sales data as of Nov 30, 2026\. Based on 557 of 641 listings\./);
+  // The card shows the middle figure; its range goes in the panel tooltip (Brian Magazu, 30 Nov 2026).
+  assert.match(tip, /Opportunity: Range: \$23\.8K to \$95\.4K a month\. Analyst estimate, sales data as of Nov 30, 2026\. Based on 557 of 641 listings\./);
   assert.doesNotMatch(tip, /—/);
+});
+
+test("opportunity: PR 300's dollar items (an AI slice, the Amazon bullets) compete on their monthly middle figure", () => {
+  const slice = { trail: { title: "Publish exact official brand-site pages" } } as unknown as EstimateResult;
+  const pages = { ...plan[0]!, slice, inputs: { ...plan[0]!.inputs, monthly: 150000, monthlyRange: { low: 12000, high: 600000, asterisk: true } } } as PlanItem;
+  const bullets = item({ id: "signal:amazon_bullets", rank: 9, spokeId: "specs", tab: "Amazon A+ Matrix", tone: null, affected: 500, common: 1214, unit: "listings", monthly: 4000 });
+  const withSlices = [pages, ...plan.slice(1), bullets];
+  const f = feeds({ plan: withSlices, commandItems: queue(withSlices) });
+  const card = f["spoke-specs"].slots[1];
+  // $150K a month (the slice's mid) beats Missing Amazon specs at $140K and the bullets at $4K.
+  assert.equal(card.figure, "$150K*");
+  assert.equal(card.label, "Publish exact official brand-site pages");
+  assert.equal(card.detail, "Analyst estimate, a month.");
+  const tip = f["spoke-specs"].tip ?? "";
+  assert.match(tip, /Opportunity: Range: \$12\.0K to \$600K a month\./);
+  assert.match(tip, /placeholder until the client gives its own/);
+  // With only the bullets priced on AI Readiness (Ledlenser), the bullets item carries the card.
+  const onlyBullets = [plan[0]!, bullets];
+  const g = feeds({ plan: onlyBullets, commandItems: queue(onlyBullets), estimates: { ...estimates, lines: [] } as ClientEstimates });
+  assert.equal(g["spoke-specs"].slots[1].figure, "$4.00K");
+  assert.equal(g["spoke-specs"].slots[1].upside, true);
 });

@@ -568,7 +568,7 @@ export function buildHubSlots(input: HubSlotInput): Record<string, HubSlotFeed> 
     const dollarPick = pickOpportunity(opportunityCandidates(plan, est, spokeId));
     const fresh: Freshness = {
       gap: gapPick ? joinLines(freshFor(gapPick.unit), gapPick.partialTip) : ownFresh.gap,
-      opportunity: dollarPick ? joinLines(estFresh, dollarPick.asteriskTip) : ownFresh.opportunity,
+      opportunity: dollarPick ? joinLines(dollarPick.rangeTip, estFresh, dollarPick.asteriskTip) : ownFresh.opportunity,
       action: ownFresh.action,
     };
     const gap = gapPick ? gapSlot(gapPick, statusWord) : ownGap;
