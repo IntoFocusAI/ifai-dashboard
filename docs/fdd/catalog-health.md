@@ -35,7 +35,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Verified Oct 20; Oct 21 API: 62 withheld of 1,076. Worker 32.6/32.12, PR 282 (main 642e580), 23 Nov 2026: the Buy Box Withheld, MAP Leakage and Splintered Listings cards are graded on their own shown share (toneForShare in lib/fender-canvas/retail-overview-lead.ts): 0 Good, under 5% Fair, 5% or more Poor; band tooltip on the card title; the card formerly named Catalog Governance is renamed Splintered Listings (decision 139). Signed-in preview: Fender 65 of 1,198 (5.4%, Poor), Ledlenser 10 of 208 (4.8%, Fair); unit 1,255 pass. R-04 status unchanged.
 - **Open decision:** None.
 
-**R-06 TARGET** · Launch
+**R-06 CURRENT** · Launch
 
 **Status source:** Explicit meeting (was DECISION). Revenue source order decided by Brian Magazu on 2 Nov 2026.
 
@@ -68,7 +68,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Worker 21.4, pull request 121 (main e715570), approved by Brian Magazu on 4 Nov 2026.
 - **Open decision:** None.
 
-**R-07 TARGET** · Launch
+**R-07 CURRENT** · Launch
 
 **Status source:** Explicit
 
