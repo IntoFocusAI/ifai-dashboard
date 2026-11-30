@@ -8,6 +8,8 @@ export const EXPORT_TABLE_IDS = [
   "catalog-bundles",
   "catalog-spec-gaps",
   "spec-readiness",
+  // Amazon Specs: listings filed under the wrong product type or category (D-12).
+  "amazon-specs-mismatch",
   "machine-readability-pages",
   "brand-site-page-found",
   "aplus-matrix-listings",

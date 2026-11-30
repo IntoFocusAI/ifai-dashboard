@@ -1,5 +1,6 @@
 import { loadActionItemsSource } from "@/lib/export/action-items-export";
 import { loadAiTableSource, type AiExportTableId } from "@/lib/export/ai-export";
+import { loadCategoryMismatchSource } from "@/lib/export/category-mismatch-export";
 import { loadExploreListingsSource } from "@/lib/export/explore-listings-export";
 import { loadMapSource } from "@/lib/export/map-export";
 import { loadPromptsSource } from "@/lib/export/prompts-export";
@@ -32,6 +33,7 @@ const LOADERS: Record<FixedExportTableId, Loader> = {
   "catalog-bundles": loadCatalogBundlesSource,
   "catalog-spec-gaps": loadCatalogSpecGapsSource,
   "spec-readiness": loadSpecReadinessSource,
+  "amazon-specs-mismatch": loadCategoryMismatchSource,
   "machine-readability-pages": loadBrandSitePagesSource,
   "brand-site-page-found": loadPageFoundSource,
   "aplus-matrix-listings": loadListingContentSource,

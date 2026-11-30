@@ -1,0 +1,91 @@
+{
+  "client_key": "fender",
+  "status": "proposed",
+  "catalog_name": "dealer catalog",
+  "title_cut_words": ["bundle", "with", "for", "includes", "compatible", "+", ",", " - ", "("],
+  "kinds": [
+    {
+      "id": "guitars",
+      "label": "guitars",
+      "amazon_types": ["GUITARS"],
+      "catalog_categories": ["Electric Guitars", "Acoustic Guitars", "Packs"],
+      "title_terms": ["guitar"],
+      "amazon_categories": ["Solid Body", "Electric Guitars", "Hollow & Semi-Hollow Body", "Electric Guitar Kits"]
+    },
+    {
+      "id": "basses",
+      "label": "bass guitars",
+      "amazon_types": ["GUITARS", "STRINGED_INSTRUMENTS"],
+      "catalog_categories": ["Bass Guitars"],
+      "title_terms": ["bass", "bass guitar"],
+      "amazon_categories": []
+    },
+    {
+      "id": "folk",
+      "label": "folk instruments",
+      "amazon_types": ["STRINGED_INSTRUMENTS"],
+      "catalog_categories": ["Folk Instruments"],
+      "title_terms": ["mandolin", "banjo", "ukulele"],
+      "amazon_categories": []
+    },
+    {
+      "id": "parts",
+      "label": "guitar and amp parts",
+      "amazon_types": ["INSTRUMENT_PARTS_AND_ACCESSORIES", "TOGGLE_SWITCH", "CAPACITOR"],
+      "catalog_categories": ["Guitar and Bass Parts", "Amplifier Parts"],
+      "title_terms": [
+        "neck", "pickup", "pickups", "pickguard", "screws", "tuning machines", "tuners", "switch",
+        "knobs", "saddles", "tremolo arm", "string tree", "backplate"
+      ],
+      "amazon_categories": []
+    },
+    {
+      "id": "cases",
+      "label": "cases and gig bags",
+      "amazon_types": ["CARRIER_BAG_CASE"],
+      "catalog_categories": ["Cases", "Gig Bags"],
+      "title_terms": ["case", "gig bag"],
+      "amazon_categories": ["Bags, Cases & Covers"]
+    },
+    {
+      "id": "strings",
+      "label": "strings",
+      "amazon_types": ["MUSICAL_INSTRUMENT_STRING"],
+      "catalog_categories": ["Strings"],
+      "title_terms": ["strings"],
+      "amazon_categories": []
+    },
+    {
+      "id": "straps",
+      "label": "straps",
+      "amazon_types": ["BODY_STRAP", "INSTRUMENT_PARTS_AND_ACCESSORIES"],
+      "catalog_categories": ["Straps"],
+      "title_terms": ["strap"],
+      "amazon_categories": []
+    },
+    {
+      "id": "accessories",
+      "label": "instrument accessories",
+      "amazon_types": ["INSTRUMENT_PARTS_AND_ACCESSORIES", "CAPO", "STICKER_DECAL"],
+      "catalog_categories": ["Accessories"],
+      "title_terms": ["picks", "capo", "cable"],
+      "amazon_categories": []
+    },
+    {
+      "id": "amplifiers",
+      "label": "amplifiers",
+      "amazon_types": ["MUSICAL_INSTRUMENT_AMPLIFIER"],
+      "catalog_categories": ["Amplifiers"],
+      "title_terms": ["amplifier", "amp"],
+      "amazon_categories": []
+    },
+    {
+      "id": "clothing",
+      "label": "clothing",
+      "amazon_types": ["SHIRT", "SWEATER"],
+      "catalog_categories": ["Clothing"],
+      "title_terms": ["t-shirt", "shirt", "hoodie", "sweater", "jacket"],
+      "amazon_categories": []
+    }
+  ]
+}
