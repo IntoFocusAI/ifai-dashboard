@@ -187,9 +187,9 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM32 handed off 30 Nov 2026; next is PM33. FDD launch scope: 76 of 100 rows CURRENT (78 if Brian
-  approves R-06/R-07 CURRENT, proposed in the close-out PR). Close-out PR by Worker 32.19 records
-  decisions 130-147, evidence and badge 32.18; PM33 checks it and merges it on Brian's approval.
+- PM32 handed off 30 Nov 2026; next is PM33. FDD launch scope: 78 of 100 rows CURRENT (R-06, R-07
+  CURRENT 30 Nov). Close-out PR 299 merged: decisions 130-147, evidence, badge 32.18. Watson's PR 270
+  proposes X-15 and SC-03 CURRENT (needs Brian).
 - Merged by PM32: 272 review login, 279 AGENTS price-match wording, 268 central ranking, 269
   separators, 282 retail card bands, 266 Briefing narrative, 286 Buy Box dollars (R-06/R-07), 288
   spec label + loading gate, 284/287 handoff rules. Review-bot sign-in works (scripts/review-*.mjs).
