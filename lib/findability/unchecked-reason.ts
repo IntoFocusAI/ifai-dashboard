@@ -67,22 +67,26 @@ function text(value: string | null | undefined): string {
   return trimmed === "None" ? "" : trimmed;
 }
 
+function state(row: FindabilityRow): string {
+  return row.latest_state?.trim() ?? "";
+}
+
 function withError(base: string, row: FindabilityRow): string {
   const error = text(row.latest_failure);
   return error ? `${base} Stored error: ${error}` : base;
 }
 
 export function uncheckedReasonDetail(row: FindabilityRow): UncheckedReason {
-  if (row.counts_as_blocked === true) {
+  if (row.counts_as_blocked === true || state(row) === "blocked") {
     return { code: "blocked", label: "Blocked", detail: withError("The brand site showed a bot check on the last attempt.", row) };
   }
-  if (row.counts_as_timeout === true) {
+  if (row.counts_as_timeout === true || state(row) === "timeout") {
     return { code: "timeout", label: "Timeout", detail: withError("The brand site's pages did not load on the last attempt.", row) };
   }
-  if (row.counts_as_parse_failure === true) {
+  if (row.counts_as_parse_failure === true || state(row) === "parse_failure") {
     return { code: "parse_failure", label: "Parse failure", detail: withError("The page loaded but could not be read.", row) };
   }
-  if (row.counts_as_unsupported === true) {
+  if (row.counts_as_unsupported === true || state(row) === "unsupported_product_type") {
     return { code: "unsupported", label: "Unsupported", detail: "The check does not cover this product type." };
   }
 

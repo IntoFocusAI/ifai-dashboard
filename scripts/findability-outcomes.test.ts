@@ -272,7 +272,7 @@ test("a null URL on an unchecked row is not a finished unsuccessful search", () 
   assert.equal(ambiguousAddress.kind === "ambiguous" ? ambiguousAddress.text : "", "not found");
 });
 
-test("a blocked result stays outside the five outcomes", () => {
+test("a check that did not finish (blocked, timeout, parse failure, unsupported) counts as Unchecked (D-09)", () => {
   const blocked = row({
     asin: "B00BLOCK",
     latest_state: "blocked",
@@ -282,21 +282,27 @@ test("a blocked result stays outside the five outcomes", () => {
     counts_as_completed_not_found: false,
     counts_as_finished_search: false,
   });
-  assert.equal(findabilityOutcome(blocked), "other");
+  assert.equal(findabilityOutcome(blocked), "not_checked");
   assert.equal(isFinishedWithoutPage(presentOfficialAddress(blocked)), false);
-  assert.notEqual(presentOfficialAddress(blocked).kind, "unchecked");
+  assert.equal(presentOfficialAddress(blocked).kind, "unchecked");
+  assert.equal(uncheckedReason(blocked), "Blocked");
+  for (const [state, label] of [
+    ["timeout", "Timeout"],
+    ["parse_failure", "Parse failure"],
+    ["unsupported_product_type", "Unsupported"],
+  ] as const) {
+    // The stored state alone is enough, even without the view's flag.
+    const unfinished = row({ asin: `B00${state}`, latest_state: state, counts_as_unchecked: false });
+    assert.equal(findabilityOutcome(unfinished), "not_checked", state);
+    assert.equal(uncheckedReason(unfinished), label, state);
+  }
   const counts = countFindability([blocked, flagged("exact_official_product", 0)]);
-  assert.equal(counts.other, 1);
+  assert.equal(counts.other, 0);
+  assert.equal(counts.not_checked, 1);
   assert.equal(counts.exact_official_product, 1);
   assert.equal(outcomesSumToRows(counts), true);
-  assert.equal(
-    counts.exact_official_product +
-      counts.official_family_page +
-      counts.completed_not_found +
-      counts.ambiguous_candidate +
-      counts.not_checked,
-    1,
-  );
+  // An unknown stored state still stays outside the five outcomes.
+  assert.equal(findabilityOutcome(row({ asin: "B00ODD", latest_state: "something_new" })), "other");
 });
 
 test("the findability widget uses the exact count and keeps the older percentage out", () => {
@@ -369,9 +375,8 @@ test("the findability widget uses the exact count and keeps the older percentage
     rows: [
       flagged("exact_official_product", 0),
       row({
-        asin: "B00BLOCK",
-        latest_state: "blocked",
-        counts_as_blocked: true,
+        asin: "B00ODD",
+        latest_state: "something_new",
         counts_as_unchecked: false,
       }),
     ],

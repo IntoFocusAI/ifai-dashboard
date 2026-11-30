@@ -105,9 +105,22 @@ export function emptyOutcomeCounts(): OutcomeCounts {
  * even when counts_as_confirmed is true. counts_as_finished_search covers
  * several outcomes, so it never decides the bucket by itself.
  */
+/** Stored states for a check that did not finish. They count as Unchecked (D-09). */
+const UNFINISHED_STATES = new Set(["blocked", "timeout", "parse_failure", "unsupported_product_type"]);
+
 export function findabilityOutcome(row: FindabilityRow): FindabilityBucket {
   const state = row.latest_state?.trim() || null;
   if (row.counts_as_unchecked === true || state === "not_checked" || state == null) {
+    return "not_checked";
+  }
+  // D-09 (Brian Magazu, 30 Nov 2026): a check that did not finish is Unchecked, so its reason shows.
+  if (
+    row.counts_as_blocked === true ||
+    row.counts_as_timeout === true ||
+    row.counts_as_parse_failure === true ||
+    row.counts_as_unsupported === true ||
+    (state != null && UNFINISHED_STATES.has(state))
+  ) {
     return "not_checked";
   }
   if (state === "exact_official_product") return "exact_official_product";
