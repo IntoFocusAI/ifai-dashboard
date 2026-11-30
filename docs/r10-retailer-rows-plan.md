@@ -122,3 +122,35 @@ Order matters: the collectors write outside this repo, so we add the new path, r
 2. **History:** keep every check (recommended, since it is the MAP history), or only changes in price?
 3. **Musician's Friend for Ledlenser:** stays off. Walmart only, as today.
 4. **Order with R-15:** step 1 first, since R-15 stores into these tables. Steps 2–4 can run alongside R-15.
+
+## Step 4 and R-09 duration, 30 Nov
+
+Brian Magazu set this as the priority on 30 Nov 2026: steps 3 and 4, with MAP history so R-09 can show how long a listing has been below MAP.
+
+### MAP history is already stored
+
+- **MAP and Amazon's gap:** the existing triggers copy the whole MAP row into a change-history table on every change. Fender's starts 20 Oct 2026 and Ledlenser's starts 4 Nov 2026. So `map_price` and Amazon's gap are known at every change. MAP has not changed for any listing since then.
+- **Retailers:** the observation rows from 23 Nov on, and the old `wmt_*` / `mf_*` values in the same change history before that.
+- **No new collection is needed.**
+
+### R-09 duration (additive, `20261130120000_r09_map_violation_runs.sql`)
+
+- **What it stores:** one row per listing and channel that is below MAP now.
+  - `below_since`: when the current unbroken run started.
+  - Days below MAP in the last 30, so a price that keeps moving above and below MAP still shows.
+  - Whether the run started before the history does, shown as "41+ days".
+- **How it runs:** a materialized view refreshed hourly. The plain query takes about 6 seconds.
+- **On screen:** a "Below MAP for" column on the MAP tab, with a tooltip for each channel.
+- **Who applies it:** Brian Magazu approves, then an agent applies it.
+
+### Step 4 (non-additive; Brian Watson applies)
+
+- **4a, `20261130130000`:**
+  - The two `canvas_retail_listings` views drop `wmt_*` / `mf_*`.
+  - Their worst gap and violation flag are computed from the retailer rows.
+  - The two triggers that hard-code the retailers go.
+  - Earliest: 7 Dec 2026, after the collectors stop writing the columns.
+- **4b, `20261130140000`:**
+  - Drops the base-table columns and the `canvas_metrics` / `v_fmic_listing_monitor` lines that read them.
+  - Drops the empty `listing_channel_price` tables.
+  - Applies at least two weeks after 4a, once `sandbox.reload_readings`, `fender_dashboard_metrics_sync` and `fender_daily_cost_report` read rows instead.

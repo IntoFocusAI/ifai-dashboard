@@ -12,7 +12,7 @@
  * no unit estimate, or with zero estimated units, is awaiting inputs too. It is never $0.
  *
  * Approved exceptions (R-12) are left out by the caller before the rows arrive here.
- * Violation duration is not built: MAP price history is not stored.
+ * Violation duration (how long below MAP) is in map-duration.ts.
  */
 
 import type { PartialFigure } from "./canvas-reads";
