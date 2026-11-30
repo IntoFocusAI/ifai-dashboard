@@ -63,7 +63,11 @@ export function BatteryBuilder() {
     setStatus(data.status);
   }, []);
 
+  const editable = client.promptsEditable;
   useEffect(() => {
+    // The editable list is one client's (public.ai_prompts_list). Another client's page never
+    // reads it (X-16 isolation test, 30 Nov 2026).
+    if (!editable) return;
     let cancelled = false;
     loadPrompts()
       .then((data) => {
@@ -77,7 +81,7 @@ export function BatteryBuilder() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [editable]);
 
   function choosePreset(category: string) {
     const next = FENDER_PRESETS.find((p) => p.category === category) ?? FENDER_PRESETS[0];
