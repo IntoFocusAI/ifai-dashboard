@@ -113,7 +113,7 @@ test("primary key is unique and ORDER BY sample_filled DESC, field_id gives list
   }
 });
 
-test("migration is additive, read-only for anon, with undo and NOT APPLIED status", () => {
+test("migration is additive, read-only for anon, with undo and an APPLIED status line", () => {
   assert.match(sql, /create table if not exists public\.amazon_required_fields/);
   assert.match(sql, /primary key \(product_type, field_id\)/);
   assert.match(sql, /alt_field_ids text\[\] not null default '\{\}'/);
@@ -124,7 +124,7 @@ test("migration is additive, read-only for anon, with undo and NOT APPLIED statu
   assert.doesNotMatch(sql, /^\s*(drop|alter table (?!public\.amazon_required_fields)|delete|update|truncate)\b/im);
   assert.match(sql, /'decision 100', date '2026-11-16'/);
   assert.match(sql, /-- How to undo\n--   DROP TABLE public\.amazon_required_fields;/);
-  assert.match(sql, /-- Status: NOT APPLIED\. Additive; Brian Magazu approves/);
+  assert.match(sql, /-- Status: APPLIED to production 30 Nov 2026 by Brian Watson/);
 });
 
 test("fixture matches lib/findability/amazon-field-lists.ts once PR 212 is merged", async (t) => {
