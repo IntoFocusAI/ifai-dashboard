@@ -135,7 +135,7 @@ function page(asin: string, state: string): FindabilityRow {
   return { asin, latest_state: state } as FindabilityRow;
 }
 
-test("item 2: exact pages, sales-weighted, a family page counts as none, unchecked left out", () => {
+test("item 2: exact pages, sales-weighted, a family page counts as half, unchecked left out", () => {
   const rows = [page("A", "exact_official_product"), page("B", "official_family_page"), page("C", "completed_not_found"), page("D", "not_checked")];
   const est = {
     inputs: [
@@ -149,7 +149,10 @@ test("item 2: exact pages, sales-weighted, a family page counts as none, uncheck
   const share = missingPagesShare(rows, est);
   assert.equal(share.checked, 3);
   assert.equal(share.missing, 2);
-  assert.equal(share.share, 0.9);
+  assert.equal(share.family, 1);
+  // Brian Magazu, 30 Nov 2026: B's family page counts as half a page. (300 x 0.5 + 600) / 1,000.
+  assert.equal(share.missingSales, 750);
+  assert.equal(share.share, 0.75);
   // Proposal worked example: $1B x 0.163% x 15% x 95% x 50% = about $116K a year.
   const rate = { unbranded: { low: 0.00031, mid: 0.00163, high: 0.0061 }, branded: null };
   const result = estimateExactPages(revenue, rate, { ...share, share: 0.95 });
@@ -158,7 +161,11 @@ test("item 2: exact pages, sales-weighted, a family page counts as none, uncheck
   assert.equal(result.countsInTotal, false);
   assert.equal(result.label, "analyst estimate");
   assert.ok(Math.abs(result.range!.mid - 116_137) <= 1, String(result.range!.mid));
-  assert.ok(result.trail.notes.some((n) => /family\) page counts as no exact page/.test(n)));
+  assert.ok(result.trail.notes.some((n) => /product-line page counts as half a page/.test(n)));
+  assert.match(result.trail.formula, /A product-line page counts as half a page/);
+  assert.ok(result.trail.inputs.some((i) => i.key === "family_page_credit" && i.value === "50%"));
+  assert.ok(result.trail.benchmarks.some((b) => b.id === "family_page_credit"));
+  assert.equal(estimateExactPages(revenue, rate, share).trail.inputs.find((i) => i.key === "listings_no_exact_page")?.value, "2 of 3, 1 of them with a product-line page");
   // No AI rate or no revenue: Not available*, never $0.
   assert.equal(estimateExactPages(null, rate, share).status, "not_available");
   assert.equal(estimateExactPages(revenue, null, share).status, "not_available");
