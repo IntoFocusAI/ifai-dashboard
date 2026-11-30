@@ -4648,6 +4648,8 @@
     .hub-slot.tone-danger .hub-slot-figure { color: var(--danger-text); }
     .hub-slot.tone-warning .hub-slot-figure { color: var(--warning-text); }
     .hub-slot.tone-success .hub-slot-figure { color: var(--success-text); }
+    /* An upside dollar figure: the status green, figure only (decision 127). */
+    .hub-slot.is-upside .hub-slot-figure { color: var(--success-text, var(--status-good)); }
 
     .hub-slot-label,
     .hub-slot-detail,
