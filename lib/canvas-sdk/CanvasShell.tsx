@@ -303,7 +303,7 @@ export function CanvasShell({ spec, children }: Props) {
         <MinimalView views={views} spokes={spec.spokes} onOpenMetric={focusNode} />
 
         <TourLauncher
-          open={tourLauncherOpen && !views.isMinimal}
+          open={tourLauncherOpen && !views.isMinimal && !(panelOpen && panelLayout !== "hidden")}
           exiting={tourLauncherExiting}
           onExitComplete={onOverviewChromePartExitComplete}
           label={tourLauncherLabel}
