@@ -11,6 +11,7 @@ import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { useBuyBoxCauseSplit } from "@/components/v3/live/useWithheldListings";
 import { planWithAplus } from "@/lib/fender-canvas/action-items-aplus-row";
 import { fixRowFigure, planWithBuyBoxCauses } from "@/lib/fender-canvas/action-items-buybox-rows";
+import { rankReason } from "@/lib/fender-canvas/priority-rank";
 import { phaseWindow } from "@/lib/fender-canvas/roadmap-dates";
 import { PLAN_PHASES, phaseLabel, planFigure, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
@@ -39,6 +40,9 @@ function shareOf(item: PlanItem): number | null {
 }
 
 const rowKey = (item: PlanItem) => item.id;
+
+/** The rank tooltip: the rank reason, with a range-only estimate's monthly range after its mid. */
+const rankTip = (item: PlanItem) => (item.inputs.monthlyRange ? rankReason(item.inputs, { withRange: true }) : item.reason);
 
 /**
  * Every plan item in Action Items order (decision 21 f) on the shared table: each column sorts,
@@ -96,9 +100,9 @@ export function ActionItemsFixTable({ plan: basePlan, today }: { plan: readonly 
               <span
                 className="ifai-term"
                 data-ifai-tooltip-title={`Rank ${item.rank}`}
-                data-ifai-tooltip-desc={item.reason}
+                data-ifai-tooltip-desc={rankTip(item)}
                 tabIndex={0}
-                aria-label={`Rank ${item.rank}: ${item.reason}`}
+                aria-label={`Rank ${item.rank}: ${rankTip(item)}`}
               >
                 {item.rank}
               </span>

@@ -17,6 +17,7 @@ import {
 import { ArrowRight, Building2, Check, PauseCircle, Sparkles, Undo2 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { CommandCenterLoading } from "@/lib/canvas-sdk/CommandCenterLoading";
+import { PriorityWhy } from "@/lib/canvas-sdk/PriorityWhy";
 import { StatusGlyph, StatusMark } from "@/components/v3/live/StatusMark";
 
 /** Severity in the brand status colors, each with its mark and word (X-34). Moderate stays plain. */
@@ -209,7 +210,9 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
             </header>
 
             <div className="cc-why">
-              <p>{item.why}</p>
+              <p>
+                <PriorityWhy item={item} />
+              </p>
             </div>
 
             {item.impact ? <div className="cc-impact">{item.impact}</div> : null}

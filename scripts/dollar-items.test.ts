@@ -16,11 +16,13 @@ import {
   DOLLAR_LIFT_SENTENCE,
   DOLLAR_LIFT_WINDOW,
   liftLargestDollars,
+  monthlyFigure,
   rankPriorities,
   rankReason,
   type RankInputs,
 } from "../lib/fender-canvas/priority-rank.ts";
 import type { FindabilityRow } from "../lib/findability/outcomes.ts";
+import { resultFigureText, resultHeroText, sliceRangeTip, trailFigureText } from "../components/v3/live/estimates/trail-copy.ts";
 
 const read = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 
@@ -77,9 +79,28 @@ test("dollar lift: explained where the ranking rule is explained", () => {
   assert.equal(/'|—/.test(DOLLAR_LIFT_SENTENCE), false, "brand voice: no contractions or em dashes");
 });
 
-test("a range-only item's reason shows its monthly range with the placeholder asterisk", () => {
-  const reason = rankReason(item("x", { monthly: 10_000, monthlyRange: { low: 939, high: 75_100, asterisk: true } }).inputs);
-  assert.match(reason, /\$939 to \$75\.1K a month\*, analyst estimate\./);
+test("a range-only item's reason shows its monthly mid with the placeholder asterisk; the range goes in the tooltip (30 Nov 2026)", () => {
+  const inputs = item("x", { monthly: 9_700, monthlyRange: { low: 939, high: 75_100, asterisk: true } }).inputs;
+  const reason = rankReason(inputs);
+  assert.match(reason, /\$9\.70K a month\*, analyst estimate\./);
+  assert.equal(/\$939|75\.1K/.test(reason), false, "no range on screen");
+  // The Action Items rank tooltip carries the range after the mid.
+  assert.match(rankReason(inputs, { withRange: true }), /\$9\.70K a month\*, analyst estimate\. Range: \$939 to \$75\.1K a month\./);
+  assert.deepEqual(monthlyFigure(inputs), { text: "$9.70K a month", asterisk: true, rangeTip: "Range: $939 to $75.1K a month" });
+  // An ordinary item keeps its plain mid and has no range tooltip.
+  assert.deepEqual(monthlyFigure({ monthly: 1_000 }), { text: "$1.00K a month", asterisk: false, rangeTip: null });
+});
+
+test("a range-only slice shows its mid on screen, its range in the tooltip, and both in the trail", () => {
+  const slice = { status: "estimated" as const, range: { low: 11_300, mid: 116_000, high: 902_000 }, rangeOnly: true };
+  assert.equal(resultFigureText(slice), "$116K");
+  assert.deepEqual(resultHeroText(slice), { figure: "$116K", range: null });
+  assert.equal(sliceRangeTip(slice), "Range: $11.3K to $902K a year");
+  assert.equal(trailFigureText(slice), "$116K, range $11.3K to $902K");
+  // Other lines are unchanged and carry no slice tooltip.
+  const line = { ...slice, rangeOnly: false };
+  assert.equal(sliceRangeTip(line), null);
+  assert.equal(trailFigureText(line), resultFigureText(line));
 });
 
 test("item 4: 1% of sales per missing bullet (0.6% to 1.6%), combined under the 30% content cap", () => {

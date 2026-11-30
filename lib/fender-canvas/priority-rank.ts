@@ -317,16 +317,31 @@ export function countReach(count: ItemCount): string {
  * and the panel description already say why it sits where it does): "Touches 524 of 1,170
  * monitored listings (44.8%). $12.3K a month, analyst estimate. Medium effort, catalog and site content."
  */
-export function rankReason(inputs: RankInputs): string {
+export function rankReason(inputs: RankInputs, options: { withRange?: boolean } = {}): string {
   const parts: string[] = [];
   const count = itemCount(inputs, "");
   if (count) parts.push(countReach(count));
-  if (inputs.monthlyRange) {
-    const { low, high, asterisk } = inputs.monthlyRange;
-    parts.push(`${formatMoneySpan(low, high)} a month${asterisk ? "*" : ""}, analyst estimate.`);
-  } else if (inputs.monthly != null) parts.push(`${formatMoneyShort(inputs.monthly)} a month, analyst estimate.`);
+  const figure = monthlyFigure(inputs);
+  if (figure) {
+    parts.push(`${figure.text}${figure.asterisk ? "*" : ""}, analyst estimate.`);
+    // A tooltip that already holds the reason (the Action Items rank) carries the range too.
+    if (options.withRange && figure.rangeTip) parts.push(`${figure.rangeTip}.`);
+  }
   parts.push(`${effortPhrase(inputs.effort)}.`);
   return parts.join(" ");
+}
+
+/**
+ * The reason's dollar: the monthly mid, "$9.7K a month". A range-only estimate (the AI slices)
+ * shows its mid too (Brian Magazu, 30 Nov 2026); its low and high go in the figure's tooltip,
+ * "Range: $939 to $75.1K a month", and `asterisk` marks a figure on the placeholder brand sales.
+ */
+export function monthlyFigure(inputs: Pick<RankInputs, "monthly" | "monthlyRange">): { text: string; asterisk: boolean; rangeTip: string | null } | null {
+  if (inputs.monthly == null) return null;
+  const text = `${formatMoneyShort(inputs.monthly)} a month`;
+  if (!inputs.monthlyRange) return { text, asterisk: false, rangeTip: null };
+  const { low, high, asterisk } = inputs.monthlyRange;
+  return { text, asterisk, rangeTip: `Range: ${formatMoneySpan(low, high)} a month` };
 }
 
 /** The dollar lift (decision B, 30 Nov 2026): this many items with the largest monthly dollars ... */

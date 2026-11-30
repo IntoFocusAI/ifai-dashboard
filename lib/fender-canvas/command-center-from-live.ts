@@ -6,7 +6,8 @@ import { aiCommandSummary, aiPriorityItems } from "@/lib/ai-search/canvas-surfac
 import type { AiSearchRead } from "@/lib/ai-search/types";
 import { markPartial } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt } from "@/lib/fender-canvas/format";
-import { countFigure, DOLLAR_LIFT_SENTENCE, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
+import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
+import { countFigure, DOLLAR_LIFT_SENTENCE, monthlyFigure, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
 import { emptyPlanLine, firstMove, inPriorities, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import { bulletCounts } from "@/lib/fender-canvas/listing-content";
 import { specPageCounts } from "@/lib/fender-canvas/machine-readability";
@@ -96,10 +97,12 @@ export function priorityFromPlan(item: PlanItem): PriorityItem {
   const kept = KEPT_IDS[item.id];
   const lead = planFigureLine(item);
   const members = item.members?.length ? `. ${item.members.map((member) => `${member.label} (${member.ratio})`).join("; ")}` : "";
+  const money = monthlyFigure(item.inputs);
   return {
     id: priorityId(item.id),
     title: item.title,
     why: item.reason,
+    ...(money?.rangeTip ? { whyFigure: { text: money.text, rangeTip: money.rangeTip, asteriskTip: money.asterisk ? AI_SLICE_PLACEHOLDER_TIP : null } } : {}),
     impact: `${lead}${members}`,
     severity: PRIORITY_SEVERITY[item.inputs.severity ?? severityOf(item.tone)],
     spokeId: item.open.spokeId,

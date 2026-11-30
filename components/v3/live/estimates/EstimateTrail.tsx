@@ -15,8 +15,8 @@ import {
   coverageParts,
   coverageShortText,
   NOT_AVAILABLE_LISTINGS_TIP,
-  resultFigureText,
   salesSourceRows,
+  trailFigureText,
 } from "@/components/v3/live/estimates/trail-copy";
 import { PARTIAL_MARK, READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
@@ -53,7 +53,7 @@ function Figure({ result }: { result: EstimateResult }) {
   const tip = result.rangeOnly ? AI_SLICE_PLACEHOLDER_TIP : coverageShortText(result.trail);
   return (
     <>
-      {resultFigureText(result)}
+      {trailFigureText(result)}
       {result.asterisk ? (
         <span {...figureTipAttrs(result.rangeOnly ? "Brand sales placeholder" : "Partial coverage", tip, "estimate-figure-partial")} className="ifai-term partial-figure-mark">
           {PARTIAL_MARK}

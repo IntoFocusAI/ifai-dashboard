@@ -113,6 +113,11 @@ export type PriorityItem = {
   title: string;
   /** Why this sits at the top of the queue today. */
   why: string;
+  /**
+   * A range-only analyst estimate inside `why` ("$9.7K a month"): the card puts its range in the
+   * figure's tooltip, and the placeholder tooltip on its asterisk (Brian Magazu, 30 Nov 2026).
+   */
+  whyFigure?: { text: string; rangeTip: string; asteriskTip: string | null };
   /** Commercial consequence, shown as the item footer. */
   impact?: string;
   severity: PrioritySeverity;
