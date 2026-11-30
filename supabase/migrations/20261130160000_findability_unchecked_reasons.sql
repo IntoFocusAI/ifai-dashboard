@@ -2,8 +2,7 @@
 --
 -- APPLIED to production 30 Nov 2026 by Brian Watson (SQL editor). Checks: skip tables 0; unchecked context 1,098 / 196; reasons 401 / 106; violation runs 526 / 51; cron job refresh_map_violation_runs present.
 --
--- STATUS: NOT APPLIED. ADDITIVE. Brian Watson applies it (Brian Magazu, 30 Nov 2026: additive changes
--- need no approval from him). The pull request records when and by whom it was applied.
+-- STATUS: APPLIED (see above). ADDITIVE.
 --
 -- Why: a listing with no Findability attempt has no stored reason. The collectors write nothing for a
 -- listing they skip: fender_findability_recheck (Toolbelt wrench ac814a8b) writes nothing for the whole

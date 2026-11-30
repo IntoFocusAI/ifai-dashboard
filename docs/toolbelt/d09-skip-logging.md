@@ -26,7 +26,7 @@ Ledlenser's v5 is the inactive D-05 draft. Build v7 from **v6**, not v5.
 
 - `fmic_sandbox_drift_check` compares every table in the `command` schema between production and the sandbox, mirror and claude copies. `docs/toolbelt-wrenches/fmic_sandbox_drift_check.v9.js` lists them with `relnamespace = 'command'`. Production already has `fmic_spec_findability_skip`, so the copies should get it whether or not the collector changes ship. Otherwise the drift check will report it.
 - The Fender wrench's `write()` mirrors every write to the three copies. Without the table there, each mirrored skip insert fails and lands in `command.fmic_dual_write_errors`, and the watchdog alerts on that.
-- Apply `supabase/migrations/20261130170000_findability_skip_copies.sql` on sandbox, mirror and claude. It is not applied anywhere yet. It is idempotent (`if not exists`), so running it on production by mistake changes nothing.
+- Apply `supabase/migrations/20261130190000_findability_skip_copies.sql` on sandbox, mirror and claude. It is not applied anywhere yet. It is idempotent (`if not exists`), so running it on production by mistake changes nothing.
 - The Ledlenser wrench writes to production only, so it needs no copy migration.
 
 ---
@@ -195,7 +195,7 @@ Replace with:
 
 ## How Brian Watson applies it
 
-1. **Copies (Fender only):** run `supabase/migrations/20261130170000_findability_skip_copies.sql` on sandbox, mirror and claude. Then the drift check's next run should show no drift for `fmic_spec_findability_skip`.
+1. **Copies (Fender only):** run `supabase/migrations/20261130190000_findability_skip_copies.sql` on sandbox, mirror and claude. Then the drift check's next run should show no drift for `fmic_spec_findability_skip`.
 2. **Save rollback copies first.** Toolbelt's API cannot reactivate an old version. For each wrench, `wrench_get` the active code and save it as `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` and `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v6.js`.
 3. **Edit:** apply the find/replace pairs above to that saved code. Each `Find` must match exactly once.
 4. **Save:** `wrench_update` with `scriptContent` set to the edited code, `setActive: true`, and version notes such as "v5: D-09 skip logging (batch_aborted, no_identifier); logic otherwise unchanged; rollback = re-save v4". Use the matching note for Ledlenser v7. Don't touch the workflows. They call the wrench by ID and keep their `timeoutMs`.
