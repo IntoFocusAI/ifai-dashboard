@@ -1,5 +1,7 @@
 -- D-02: why a listing did not match a page on the brand's site.
 --
+-- APPLIED to production 30 Nov 2026 by Brian Watson (SQL editor). Checks: skip tables 0; unchecked context 1,098 / 196; reasons 401 / 106; violation runs 526 / 51; cron job refresh_map_violation_runs present.
+--
 -- What it changes: adds one new view per client, canvas_spec_findability_reasons, with what the
 -- Findability recheck tried for each listing that has no matched page:
 --   asin              the Amazon listing
