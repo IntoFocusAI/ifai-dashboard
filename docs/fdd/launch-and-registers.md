@@ -55,6 +55,9 @@
 | — | User-editable assumptions. |
 | — | Whether seller type should change scores rather than scoring against the assigned model. |
 | Deep dive | Durvet-style density beyond approved direction. |
+| D-12 | HIGH PRIORITY (30 Nov 2026): a repeatable miscategorization method for any industry with no per-client setup, including comparing listings by Amazon category (it found a left-handed Jazzmaster filed as a part). Today each client needs a rule file. |
+| H-09 | Fender all-channel sales base against the tracked catalog's scope. Option: $250M (about a quarter of $1B), declined for now on 30 Nov 2026 (decision 152). |
+| H-09 | Ledlenser USA's real annual US sales figure at onboarding, to replace the $11M placeholder (decision 151). |
 
 | — | A chart of how much of the estimated gap has closed since tracking began (Action Items). |
 |---|---|
@@ -81,7 +84,7 @@ Feature IDs are shared with the Technical Design Document. Verification reflects
 | R-19 | TARGET | R-18 browser control | Not built. Direction recorded 2 Nov 2026. |
 | N-07 | TARGET | Contract ownership model | Not deployed |
 | N-05 | CURRENT | Current findings | Approved 29 Oct 2026. Pull request 80. Interactive ROI is gone. |
-| A-02 | TARGET | 306-call runs | 3 repeats since 3 Nov 2026 (collector v15). API engines and the switch live: PRs 129 and 134. |
+| A-02 | CURRENT | 306-call runs | 3 repeats since 3 Nov 2026 (collector v15). API engines and the switch live: PRs 129 and 134. A missing model reads Not available*; runs below target are marked Partial (30 Nov 2026). |
 | X-20 | TARGET | PM agent practice | Change log started in v1.1 |
 | S-03 | DECISION | Brian | Open |
 | D-09 | REFINE | Findability cycle | Live. PR 97, commits b124a27 and 4fa1258, main 716e910. Unchecked is not generally zero. |
