@@ -7,9 +7,13 @@ import { engineGroupRead } from "../lib/ai-search/engine-group-read.ts";
 import { aiSearchStale } from "../lib/ai-search/stale.ts";
 import { TRUSTED_COLLECTOR_VERSION, type HistoryRunSummary } from "../lib/ai-search/history-eligibility.ts";
 import type { AiCallRow, AiCitationRow, AiSearchRead, AiSearchSnapshot } from "../lib/ai-search/types.ts";
-import { actionItemsExportSource, loadActionItemsPlan, type ActionItemsReads } from "../lib/export/action-items-export.ts";
+import type { HistoryReadOptions } from "../lib/ai-search/history-queries.ts";
+import { parseAiSelectionScope } from "../lib/ai-search/selection.ts";
+import { loadAiSelection } from "../lib/ai-search/selection-load.ts";
+import { actionItemsExportSource, loadActionItemsPlan, RUN_READ, type ActionItemsReads } from "../lib/export/action-items-export.ts";
+import { AI_EXPORT_TABLE_IDS, loadAiTableSource } from "../lib/export/ai-export.ts";
 import { promptRows, PROMPTS_HEADER } from "../lib/export/prompts-export.ts";
-import { shownCsv } from "../lib/export/shown.ts";
+import { parseShownRequest, shownCsv } from "../lib/export/shown.ts";
 import { EXPORT_TABLE_IDS, isExportTable } from "../lib/export/tables.ts";
 import { BRAND_FOCUS } from "../lib/fender-canvas/roadmap-focus.ts";
 import {
@@ -224,4 +228,107 @@ test("N of M rows shows on every table, searching or not (decided 11 Nov 2026)",
   const toolbar = read("components/v3/live/TableToolbar.tsx");
   assert.doesNotMatch(toolbar, /query\.trim\(\) \? \(\s*<span className="table-toolbar-count"/);
   assert.match(toolbar, /<span className="table-toolbar-count" data-table-search-count=\{controls\.matched\}>/);
+});
+
+test("the fix-list download reads the focus windows beside the date-pill window, and each run once", async () => {
+  const today = new Date("2026-11-11T12:00:00Z");
+  const runCalls: string[] = [];
+  let runAsked: () => void = () => {};
+  const asked = new Promise<void>((resolve) => (runAsked = resolve));
+  const reads: ActionItemsReads = {
+    ...READS,
+    // The window answers only once a focus-window run has been asked for. A loader that waits
+    // for the window before starting the focus windows never finishes, and the timeout fails it.
+    window: async () => {
+      await asked;
+      return READS.window();
+    },
+    run: async (id) => {
+      runCalls.push(id);
+      runAsked();
+      return READS.run(id);
+    },
+  };
+  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("waited on the window")), 2000).unref());
+  const plan = await Promise.race([loadActionItemsPlan(reads, BRAND_FOCUS), timeout]);
+  const server = actionItemsExportSource(plan, today, "Nov 11, 2026", BRAND_FOCUS);
+  assert.deepEqual(
+    server.rows.map((row) => [row.key, ...row.cells]),
+    browserRows(today),
+  );
+  assert.ok(runCalls.length > 0);
+  assert.equal(runCalls.length, new Set(runCalls).size, `each run read once: ${runCalls.join(", ")}`);
+});
+
+test("the fix-list download reads runs without answer text, through the window's shared reads", () => {
+  assert.deepEqual(RUN_READ, { withAnswers: false });
+  const source = read("lib/export/action-items-export.ts");
+  assert.match(source, /loadHistorySnapshot\(history, runId, \{ \.\.\.RUN_READ, \.\.\.options \}\)/);
+  assert.match(source, /loadApiRunSnapshot\(history, summary, RUN_READ\)/);
+  assert.match(source, /run: \(runId, options\) => run\(\{ runId, options \}\)/);
+});
+
+test("the date-pill selection reads through shared reads when a caller passes them", async () => {
+  const runAsks: Array<[string, HistoryReadOptions]> = [];
+  const loaded = await loadAiSelection(
+    {} as never, // any read straight to the database would throw
+    { mode: { kind: "month" }, windowEnd: null, engines: "all", enginesReady: false },
+    { citations: true },
+    {
+      published: async () => PUBLISHED,
+      catalog: async () => ({ phase: "ready", runs: Object.keys(DAYS).map(summary) }),
+      run: async (id, options) => {
+        runAsks.push([id, options]);
+        return { phase: "ready", snapshot: SNAPSHOTS[id]! };
+      },
+    },
+  );
+  assert.ok(loaded.ok, loaded.ok ? "" : loaded.message);
+  assert.deepEqual(
+    loaded.selection.battery.map((snapshot) => snapshot.run.audit_run_id),
+    ["r1", "r2", "r3"],
+  );
+  assert.deepEqual(runAsks.map(([id]) => id).sort(), ["r1", "r2", "r3"]);
+  assert.ok(runAsks.every(([, options]) => options.withAnswers === false && options.withCitations === true));
+});
+
+test("an AI Search download with no selection says so without reading the database", async () => {
+  const shown = parseShownRequest({ keys: null });
+  assert.equal(shown.scope, null);
+  for (const table of AI_EXPORT_TABLE_IDS) {
+    const result = await loadAiTableSource(table, shown.scope);
+    assert.equal(result.ok, false, table);
+    assert.match(result.ok ? "" : result.message, /needs the AI Search selection on screen/, table);
+  }
+});
+
+test("every AI Search Download CSV sends the date pill's selection, or is hidden", () => {
+  assert.match(read("components/v3/live/TableToolbar.tsx"), /const exportable = isExportTable\(tableId\) && exportScope !== null;/);
+  assert.match(
+    read("components/v3/live/ai-search/useAiExport.ts"),
+    /const ai: AiSelectionScope = \{ mode, windowEnd, engines, enginesReady \};/,
+  );
+  for (const file of [
+    "RunSummaryPanel",
+    "SimulationsExplorer",
+    "FactCheckTable",
+    "CatalogCoverageTable",
+    "HistoryTrendTable",
+    "HistoryPointDetail",
+    "CitationEcosystemPanel",
+    "CategoryBattlecardsPanel",
+    "CompetitorWinsPanel",
+    "EngineComparisonPanel",
+    "EngineCategoryGrid",
+  ]) {
+    assert.match(read(`components/v3/live/ai-search/${file}.tsx`), /const exportScope = useAiExportScope\(/, file);
+  }
+  // What the hook sends parses back to the same selection on the server.
+  const ai = {
+    mode: { kind: "range", from: "2026-10-01", to: "2026-10-31" },
+    windowEnd: "2026-11-27",
+    engines: "api",
+    enginesReady: true,
+  };
+  assert.deepEqual(parseAiSelectionScope(JSON.parse(JSON.stringify(ai))), ai);
 });

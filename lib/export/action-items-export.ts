@@ -15,6 +15,7 @@ import {
   loadHistoryCatalog,
   loadHistorySnapshot,
   type HistoryReadClient,
+  type HistoryReadOptions,
   type HistorySnapshotResult,
 } from "@/lib/ai-search/history-queries";
 import { loadAiSearchRead, type AiReadClient } from "@/lib/ai-search/queries";
@@ -109,10 +110,13 @@ function snapshotRead(result: HistorySnapshotResult): AiSearchRead {
  * useFocusWindows (both 30-day windows with their API runs).
  */
 export async function loadActionItemsPlan(
-  reads: ActionItemsReads,
+  input: ActionItemsReads,
   focus: PlanFocus = staffFocus(),
 ): Promise<RoadmapPlanRead> {
-  const [retail, bundle, findability, stock, published, history, apiCatalog, win] = await Promise.all([
+  const reads = onceEach(input);
+  // The date-pill window is the slowest read and only the source runs wait for it.
+  const windowRead = reads.window();
+  const [retail, bundle, findability, stock, published, history, apiCatalog] = await Promise.all([
     reads.retail(),
     reads.bundle(),
     reads.findability(),
@@ -120,29 +124,55 @@ export async function loadActionItemsPlan(
     reads.published(),
     reads.historyCatalog(),
     reads.apiCatalog(),
-    reads.window(),
   ]);
   const pending = catalogPending(apiCatalog);
+  const current = published.phase === "ready" ? published.snapshot : null;
+  // The focus windows need only the catalog and the published run, so they read beside the window.
+  const windowsRead = focusWindows(reads, history, current, apiCatalog, pending);
+
   const mapRead = async (read: AiSearchRead): Promise<AiSearchRead> => {
     const snapshot = read.phase === "ready" ? read.snapshot : null;
     const paired = apiCatalog.phase === "ready" ? pairedApiRuns(apiCatalog.runs, snapshot) : [];
     return engineGroupRead(read, pending ?? (await apiSnapshots(reads, paired)), "all");
   };
 
+  const sourceRuns = async (win: ActionItemsWindow, ai: AiSearchRead) => {
+    // useSourceRuns: the newest run in the window, then the runs before it.
+    const newestSnapshot =
+      win.phase === "ready" ? ([...win.battery].sort((a, b) => compareRuns(a.run as never, b.run as never)).at(-1) ?? null) : null;
+    const newest = newestSnapshot ? await mapRead({ phase: "ready", snapshot: newestSnapshot }) : ai;
+    const ids =
+      newest.phase === "ready" && history.phase === "ready" ? priorRunIds(history.runs, newest.snapshot.run.audit_run_id) : null;
+    const prior = await Promise.all((ids ?? []).map(async (id) => mapRead(snapshotRead(await reads.run(id)))));
+    return sourceRunsRead({ current: newest, ids, live: true, catalogFailed: history.phase === "error", prior });
+  };
+
+  const win = await windowRead;
   const ai: AiSearchRead = win.phase === "ready" ? win.read : { phase: "error", message: win.message };
-  const current = published.phase === "ready" ? published.snapshot : null;
   const aiStale = ai.phase === "ready" && win.phase === "ready" ? windowPartial(win, current) : null;
-
-  // useSourceRuns: the newest run in the window, then the runs before it.
-  const newestSnapshot = win.phase === "ready" ? ([...win.battery].sort((a, b) => compareRuns(a.run as never, b.run as never)).at(-1) ?? null) : null;
-  const newest = newestSnapshot ? await mapRead({ phase: "ready", snapshot: newestSnapshot }) : ai;
-  const ids =
-    newest.phase === "ready" && history.phase === "ready" ? priorRunIds(history.runs, newest.snapshot.run.audit_run_id) : null;
-  const prior = await Promise.all((ids ?? []).map(async (id) => mapRead(snapshotRead(await reads.run(id)))));
-  const sources = sourceRunsRead({ current: newest, ids, live: true, catalogFailed: history.phase === "error", prior });
-
-  const windows = await focusWindows(reads, history, current, apiCatalog, pending);
+  const [sources, windows] = await Promise.all([sourceRuns(win, ai), windowsRead]);
   return assembleRoadmapPlan({ retail, bundle, findability, ai, aiStale, stock, sources, windows, focus });
+}
+
+/**
+ * The reads with each earlier run and each API run read once: the source runs and the focus
+ * windows name some of the same runs (the browser shares them through readPublishedRun).
+ */
+function onceEach(reads: ActionItemsReads): ActionItemsReads {
+  const runs = new Map<string, Promise<HistorySnapshotResult>>();
+  const apiRuns = new Map<string, Promise<ApiSnapshotResult>>();
+  const once = <K, V>(cache: Map<K, Promise<V>>, key: K, read: () => Promise<V>): Promise<V> => {
+    const cached = cache.get(key);
+    if (cached) return cached;
+    const next = read();
+    cache.set(key, next);
+    return next;
+  };
+  return {
+    ...reads,
+    run: (runId) => once(runs, runId, () => reads.run(runId)),
+    apiRun: (run) => once(apiRuns, run.audit_run_id, () => reads.apiRun(run)),
+  };
 }
 
 /** useAiStale: stale when the window ends on a stale published run; mixed across a question-set change. */
@@ -188,12 +218,49 @@ async function focusWindows(
   return focusWindowsReady(split, pending, currentApi, previousApi);
 }
 
-/** The reads against the live database, as the dashboard makes them, for the pill's selection. */
+/**
+ * No fix-list cell reads an answer's text (the drawers fetch it one answer at a time), so the
+ * runs are read without it, as the date-pill window is: one request per run through the
+ * run-rows function instead of page after page of answer text.
+ */
+export const RUN_READ: HistoryReadOptions = { withAnswers: false };
+
+/** One promise per key: the second ask for the same read waits for the first. */
+function memo<K, V>(read: (key: K) => Promise<V>, keyOf: (key: K) => string = String): (key: K) => Promise<V> {
+  const cache = new Map<string, Promise<V>>();
+  return (key) => {
+    const id = keyOf(key);
+    const cached = cache.get(id);
+    if (cached) return cached;
+    const next = read(key);
+    cache.set(id, next);
+    return next;
+  };
+}
+
+/**
+ * The reads against the live database, as the dashboard makes them, for the pill's selection.
+ * The date-pill window reads the published run, the catalogs, and its runs through the same
+ * reads as the rest of the plan, so a run in both the window and a focus window is read once.
+ */
 export function liveActionItemsReads(scope: AiSelectionScope = DEFAULT_SCOPE): ActionItemsReads {
   const client = getCanvasSupabase();
   const history = client as unknown as HistoryReadClient;
   // Site types load once per client before any run is read (afterSiteTypes in the browser).
   const siteTypes = ensureSiteTypes(client);
+  const published = memo(() =>
+    siteTypes
+      .then(() => loadAiSearchRead(client as unknown as AiReadClient))
+      .catch((error: unknown): AiSearchRead => ({ phase: "error", message: error instanceof Error ? error.message : String(error) })),
+  );
+  const historyCatalog = memo(() => loadHistoryCatalog(history));
+  const apiCatalog = memo(() => loadApiRunCatalog(history));
+  const run = memo(
+    ({ runId, options }: { runId: string; options: HistoryReadOptions }) =>
+      siteTypes.then(() => loadHistorySnapshot(history, runId, { ...RUN_READ, ...options })),
+    ({ runId, options }) => `${runId}:${options.withCitations !== false}`,
+  );
+  const apiRun = memo((summary: ApiRunSummary) => loadApiRunSnapshot(history, summary, RUN_READ), (summary) => summary.audit_run_id);
   return {
     retail: async () => {
       try {
@@ -216,24 +283,32 @@ export function liveActionItemsReads(scope: AiSelectionScope = DEFAULT_SCOPE): A
         return { phase: "error" };
       }
     },
-    published: () =>
-      siteTypes
-        .then(() => loadAiSearchRead(client as unknown as AiReadClient))
-        .catch((error: unknown): AiSearchRead => ({ phase: "error", message: error instanceof Error ? error.message : String(error) })),
+    published: () => published(undefined),
     window: async () => {
       try {
         await siteTypes;
-        const loaded = await loadAiSelection(client as never, scope, { citations: true });
+        const loaded = await loadAiSelection(
+          client as never,
+          scope,
+          { citations: true },
+          {
+            published: () => published(undefined),
+            catalog: () => historyCatalog(undefined),
+            run: (runId, options) => run({ runId, options }),
+            apiCatalog: () => apiCatalog(undefined),
+            apiRun,
+          },
+        );
         if (!loaded.ok) return { phase: "error", message: loaded.message };
         return { phase: "ready", read: loaded.selection.read, battery: loaded.selection.battery, mode: scope.mode };
       } catch (error) {
         return { phase: "error", message: error instanceof Error ? error.message : String(error) };
       }
     },
-    historyCatalog: () => loadHistoryCatalog(history),
-    apiCatalog: async () => (apiEngineViewsEnabled() ? loadApiRunCatalog(history) : { phase: "off" }),
-    run: (runId) => siteTypes.then(() => loadHistorySnapshot(history, runId)),
-    apiRun: (run) => loadApiRunSnapshot(history, run),
+    historyCatalog: () => historyCatalog(undefined),
+    apiCatalog: async () => (apiEngineViewsEnabled() ? apiCatalog(undefined) : { phase: "off" }),
+    run: (runId) => run({ runId, options: {} }),
+    apiRun,
   };
 }
 

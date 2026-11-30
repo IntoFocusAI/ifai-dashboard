@@ -5,6 +5,9 @@ import {
   batteryQuestions,
   loadApiRunCatalog,
   loadApiRunSnapshot,
+  type ApiCatalogResult,
+  type ApiRunSummary,
+  type ApiSnapshotResult,
 } from "@/lib/ai-search/api-runs";
 import { pooledCitationSnapshot } from "@/lib/ai-search/citation-aggregate";
 import { clientWindowSnapshots, runDay } from "@/lib/ai-search/default-window";
@@ -17,6 +20,7 @@ import {
   loadHistoryCatalog,
   loadHistorySnapshot,
   type HistoryReadClient,
+  type HistorySnapshotResult,
   type HistoryReadOptions,
 } from "@/lib/ai-search/history-queries";
 import { loadAiSearchRead, type AiReadClient } from "@/lib/ai-search/queries";
@@ -58,8 +62,25 @@ const API_ENGINES_FAILED = "The API-engine runs in this selection could not be r
 
 type Loaded = { phase: "ready"; snapshot: AiSearchSnapshot } | { phase: "failed"; message: string };
 
-async function loadRun(client: HistoryReadClient, runId: string, options: HistoryReadOptions): Promise<Loaded> {
-  const result = await loadHistorySnapshot(client, runId, options);
+/**
+ * Reads a caller already makes, so a server path that reads the same runs for other figures
+ * (the Action Items download) reads each run once. Each read must return what the default would.
+ */
+export type AiSelectionShared = {
+  published?: () => Promise<AiSearchRead>;
+  catalog?: () => ReturnType<typeof loadHistoryCatalog>;
+  run?: (runId: string, options: HistoryReadOptions) => Promise<HistorySnapshotResult>;
+  apiCatalog?: () => Promise<ApiCatalogResult>;
+  apiRun?: (run: ApiRunSummary) => Promise<ApiSnapshotResult>;
+};
+
+async function loadRun(
+  client: HistoryReadClient,
+  runId: string,
+  options: HistoryReadOptions,
+  shared: AiSelectionShared,
+): Promise<Loaded> {
+  const result = await (shared.run ? shared.run(runId, options) : loadHistorySnapshot(client, runId, options));
   return result.phase === "ready" ? result : { phase: "failed", message: result.message };
 }
 
@@ -69,14 +90,15 @@ async function loadApiEngines(
   battery: readonly AiSearchSnapshot[],
   windowEnd: string | null,
   selectedDay: string | null,
+  shared: AiSelectionShared,
 ): Promise<ApiEngineLoad> {
   if (!apiEngineViewsEnabled()) return { phase: "missing" };
-  const catalog = await loadApiRunCatalog(client);
+  const catalog = await (shared.apiCatalog ? shared.apiCatalog() : loadApiRunCatalog(client));
   if (catalog.phase === "missing") return { phase: "missing" };
   if (catalog.phase === "error") return { phase: "error", message: catalog.message };
   const eligible = apiRunsCoveringBattery(catalog.runs, batteryQuestions(battery));
   const inScope = apiRunsInScope(eligible, scope.mode, windowEnd, selectedDay);
-  const results = await Promise.all(inScope.map((run) => loadApiRunSnapshot(client, run)));
+  const results = await Promise.all(inScope.map((run) => (shared.apiRun ? shared.apiRun(run) : loadApiRunSnapshot(client, run))));
   if (results.some((result) => result.phase === "missing")) return { phase: "missing" };
   const failed = results.find((result) => result.phase === "error");
   if (failed && failed.phase === "error") return { phase: "error", message: failed.message };
@@ -91,9 +113,10 @@ export async function loadAiSelection(
   client: HistoryReadClient & AiReadClient,
   scope: AiSelectionScope,
   options: { citations: boolean },
+  shared: AiSelectionShared = {},
 ): Promise<AiSelectionResult> {
   const read: HistoryReadOptions = { withAnswers: false, withCitations: options.citations };
-  const current = await loadAiSearchRead(client);
+  const current = await (shared.published ? shared.published() : loadAiSearchRead(client));
   const published = current.phase === "ready" ? current.snapshot : null;
   const publishedDay = published ? utcDay(published.run.published_at ?? published.run.completed_at) : null;
   // The window ends where the screen's window ended. Without one, it ends on the published run.
@@ -109,7 +132,7 @@ export async function loadAiSelection(
     if (published && published.run.audit_run_id === mode.runId) {
       selected = { phase: "ready", snapshot: published };
     } else {
-      const loaded = await loadRun(client, mode.runId, read);
+      const loaded = await loadRun(client, mode.runId, read, shared);
       if (loaded.phase === "failed") return { ok: false, message: loaded.message };
       selected = loaded;
     }
@@ -117,10 +140,10 @@ export async function loadAiSelection(
     selectedDay = runDay(selected.snapshot.run);
   } else {
     if (mode.kind === "month" && !published) return { ok: false, message: "The published AI run could not be read." };
-    const catalog = await loadHistoryCatalog(client);
+    const catalog = await (shared.catalog ? shared.catalog() : loadHistoryCatalog(client));
     if (catalog.phase === "error") return { ok: false, message: SELECTION_FAILED };
     const runs = runsInSelection(catalog.runs, mode, windowEnd).sort(compareRuns);
-    const loaded = await Promise.all(runs.map((run) => loadRun(client, run.audit_run_id, read)));
+    const loaded = await Promise.all(runs.map((run) => loadRun(client, run.audit_run_id, read, shared)));
     if (loaded.some((item) => item.phase === "failed")) return { ok: false, message: SELECTION_FAILED };
     const snapshots = loaded.flatMap((item) => (item.phase === "ready" ? [item.snapshot] : []));
     battery = mode.kind === "month" ? clientWindowSnapshots(snapshots) : snapshots;
@@ -130,7 +153,7 @@ export async function loadAiSelection(
   const displayed = displayedAiRead(mode, selected, trend, current);
   // The screen's switch read Not available*: its figures were the search engines', so are these.
   const load: ApiEngineLoad = scope.enginesReady
-    ? await loadApiEngines(client, { ...scope, windowEnd }, battery, windowEnd, selectedDay)
+    ? await loadApiEngines(client, { ...scope, windowEnd }, battery, windowEnd, selectedDay, shared)
     : { phase: "missing" };
   // The screen held API engines and this read cannot: fail rather than write a smaller table.
   if (scope.enginesReady && engineSwitchState(load, scope.engines).kind !== "ready") {
