@@ -19,7 +19,7 @@
 - **Desired:** If retained: dated phases that roll forward from finding ids; open-details explains in place (ADD-19). Brian Magazu, 4 Nov 2026: the roadmap should lay out an intelligent plan of activity that influences the opportunities the dashboard presents.
 - **User value:** The plan stays current.
 - **Acceptance:** Details do not jump to an unrelated bubble.
-- **Evidence:** The example cards were removed with S-01 on 29 Oct 2026, pull request 86, commit ed72d84, published on main at d91bffa. Worker 25.6, pull requests 170 and 171 (main 4d82415), approved 11 Nov 2026: the dated plan from decision 21. Workers 25.16 and 25.19, pull request 176 (main ca9f5fc), approved 11 Nov 2026: rolling plan, 21c and 21d for Fender and Ledlenser.
+- **Evidence:** The example cards were removed with S-01 on 29 Oct 2026, pull request 86, commit ed72d84, published on main at d91bffa. Worker 25.6, pull requests 170 and 171 (main 4d82415), approved 11 Nov 2026: the dated plan from decision 21. Workers 25.16 and 25.19, pull request 176 (main ca9f5fc), approved 11 Nov 2026: rolling plan, 21c and 21d for Fender and Ledlenser. Worker 31.3/32.5, PR 268 (main 2ef2c07), 23 Nov 2026: Priorities (first 10, no reason heading), TODAY'S READ, deck slide 9 (first 5), the map cards and commandItems[0] read one plan; verified on the signed-in preview at 3a74d20 for Fender and Ledlenser. PR 288 (main 7266b15, 30 Nov 2026): ranked lists wait until every read settles behind one LoadingMark (decision 144).
 - **Open decision:** None.
 
 **S-03 CURRENT** · Launch
@@ -52,5 +52,5 @@
 - **Desired:** Phases are balanced by effort, dependency and impact, so each column holds a sensible share of work for any client, this month or a year from now. Each item can be set aside (the same set-aside as Action Items, N-08), and the plan exports as CSV.
 - **User value:** A plan the client can actually staff, share and edit down.
 - **Acceptance:** For Fender and Ledlenser, no column holds more than half the items when there are 6 or more; set-aside items leave the plan and can be restored; the CSV lists every visible item with its phase, owner, finding and evidence link.
-- **Evidence:** Brian Magazu's review of Ledlenser's Roadmap, 17 Nov 2026.
+- **Evidence:** Brian Magazu's review of Ledlenser's Roadmap, 17 Nov 2026. Worker 32.5, PR 268 (main 2ef2c07), 23 Nov 2026: half cap met (decision 133). Fender 9 / 9 / 9, Ledlenser 6 / 6 / 4 on the signed-in preview at 3a74d20. Set-aside and CSV export remain open, so the row stays TARGET.
 - **Open decision:** None.
