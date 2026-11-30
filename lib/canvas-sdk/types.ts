@@ -200,12 +200,16 @@ export type HubSlot = {
   chart: HubSlotChart | null;
   spokeId: string;
   subTab?: string;
+  /** An upside dollar figure: the status green, figure only, no status mark (decision 127). */
+  upside?: boolean;
 };
 
 export type HubSlotFeed = {
   bubbleId: string;
   title: string;
   slots: [HubSlot, HubSlot, HubSlot];
+  /** The panel tooltip on the title: each card's freshness and any asterisk's reason (decision 109). */
+  tip?: string;
 };
 
 export type CanvasUserMenuOrganization = {

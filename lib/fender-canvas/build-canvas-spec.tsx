@@ -139,6 +139,8 @@ export function buildFenderCanvasSpec(
       phaseOneDetail: metrics.phaseOneLift.detail,
       // Every ranked item, not only the ten Priorities shows, so each card keeps its bubble's best rank.
       commandItems: options.plan?.length ? priorityItems(options.plan) : commandCenter.items,
+      plan: options.plan ?? null,
+      estimates: bundle?.estimates?.phase === "ready" ? bundle.estimates.estimates : null,
     }),
     brand: {
       name: "IntoFocus AI Consensus Control",
