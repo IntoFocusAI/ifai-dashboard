@@ -20,6 +20,7 @@ import {
   priceMatchesByListing,
   withoutIgnored,
   type ListingPriceMatches,
+  type PriceMatchStep,
 } from "@/lib/fender-canvas/price-match";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import { withOfferSellers, withheldOfferSellers } from "@/lib/fender-canvas/withheld-offer-seller";
@@ -55,6 +56,16 @@ function IgnoreCell({ ctl, asin }: { ctl: CheckSetAsides; asin: string }) {
       >
         Ignore
       </button>
+    </td>
+  );
+}
+
+function NextStepCell({ step }: { step: PriceMatchStep }) {
+  return (
+    <td data-price-match-next-step="">
+      <FigureTip title="Next step" desc={step.tip} testId="price-match-next-step-tip">
+        {step.text}
+      </FigureTip>
     </td>
   );
 }
@@ -154,7 +165,7 @@ export function PriceMatchesSection({ rows }: { rows: readonly WithheldCauseRow[
                     listing={listing}
                     summary={matchSummary(listing, client.brandSiteDomains, client.brandSiteLabel)}
                   />
-                  <td data-price-match-next-step="">{priceMatchNextStep(client.sellerModel, listing)}</td>
+                  <NextStepCell step={priceMatchNextStep(client.sellerModel, listing, client.brandSiteDomains)} />
                   <IgnoreCell ctl={ignore} asin={listing.asin} />
                 </tr>
                 <SetAsideFormRow ctl={ignore} entityKey={listing.asin} entityLabel={listing.label} colSpan={COLUMNS.length} />
