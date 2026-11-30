@@ -9,7 +9,7 @@ import {
   AUTHORIZED_SELLERS_NONE_IN_READ,
   AUTHORIZED_SELLERS_UNAVAILABLE,
   AUTHORIZED_SELLERS_SAVE_LABEL,
-  CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP,
+  controlledBuyBoxPlaceholderTooltip,
   authorizedPartnersFromSave,
   authorizedSellersSavedLine,
   sellerChecked,
@@ -83,13 +83,13 @@ export function AuthorizedSellersFields({
       )}
       {partners == null ? (
         <p className="authorized-sellers-status" data-authorized-sellers-placeholder="">
-          {CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP}{" "}
+          {controlledBuyBoxPlaceholderTooltip()}{" "}
           <span
             className="ifai-term"
             data-ifai-tooltip-title="Controlled Buy Box"
-            data-ifai-tooltip-desc={CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP}
+            data-ifai-tooltip-desc={controlledBuyBoxPlaceholderTooltip()}
             tabIndex={0}
-            aria-label={`Controlled Buy Box: ${CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP}`}
+            aria-label={`Controlled Buy Box: ${controlledBuyBoxPlaceholderTooltip()}`}
           >
             *
           </span>

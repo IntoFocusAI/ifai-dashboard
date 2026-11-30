@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { loadPrompts, savePrompt, type EditablePrompt, type PromptEditorStatus } from "@/lib/ai-search/prompt-editor";
 import { callsPerRun, generateQuestions, reviewQuestions, type DesignMode, type ReviewedQuestion } from "@/lib/battery-builder/generate";
-import { FENDER_PRESETS, type BuilderPreset } from "@/lib/battery-builder/presets";
+import type { BuilderPreset } from "@/lib/battery-builder/presets";
 import { renderPrompt, type Attributes, type Slot } from "@/lib/battery-builder/render";
 import { DASHBOARD_PATH } from "@/lib/auth/dashboard-path";
 import { activeClient } from "@/lib/client/active-client";
@@ -35,14 +35,15 @@ function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-export function BatteryBuilder() {
+/** `presets` come from the staff-only server page, so the client's starting points are in no browser bundle (X-16). */
+export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] }) {
   const params = useSearchParams();
   const light = params.get("theme") === "light";
   const client = activeClient();
   const backHref = `${DASHBOARD_PATH}${params.toString() ? `?${params.toString()}` : ""}`;
 
-  const [presetCategory, setPresetCategory] = useState(FENDER_PRESETS[0].category);
-  const preset: BuilderPreset = FENDER_PRESETS.find((p) => p.category === presetCategory) ?? FENDER_PRESETS[0];
+  const [presetCategory, setPresetCategory] = useState(presets[0].category);
+  const preset: BuilderPreset = presets.find((p) => p.category === presetCategory) ?? presets[0];
   const [item, setItem] = useState(preset.item);
   const [personaNoun, setPersonaNoun] = useState(preset.personaNoun);
   const [details, setDetails] = useState<Detail[]>(() => toDetails(preset));
@@ -80,7 +81,7 @@ export function BatteryBuilder() {
   }, []);
 
   function choosePreset(category: string) {
-    const next = FENDER_PRESETS.find((p) => p.category === category) ?? FENDER_PRESETS[0];
+    const next = presets.find((p) => p.category === category) ?? presets[0];
     setPresetCategory(next.category);
     setItem(next.item);
     setPersonaNoun(next.personaNoun);
@@ -235,7 +236,7 @@ export function BatteryBuilder() {
             <span className="bb-step-num">1</span> What&apos;s the shopper looking for?
           </h2>
           <div className="bb-cats" role="radiogroup" aria-labelledby="bb-step-1">
-            {FENDER_PRESETS.map((p) => (
+            {presets.map((p) => (
               <button
                 key={p.category}
                 type="button"

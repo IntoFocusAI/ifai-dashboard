@@ -41,6 +41,10 @@
     "#client-files": {
       "browser": "./lib/client/registry-files.browser.ts",
       "default": "./lib/client/registry-files.ts"
+    },
+    "#reference-files": {
+      "browser": "./lib/ai-search/reference-files.browser.ts",
+      "default": "./lib/ai-search/reference-files.ts"
     }
   }
 }

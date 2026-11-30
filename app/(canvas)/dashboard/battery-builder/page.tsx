@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StaffOnlyNotice } from "@/components/staff/StaffOnlyNotice";
 import { BatteryBuilder } from "@/components/v3/battery-builder/BatteryBuilder";
+import { FENDER_PRESETS } from "@/lib/battery-builder/presets";
 import { CLIENT_PARAM, isClientKey } from "@/lib/client/active-client";
 import { getCommandSession } from "@/lib/command/session";
 
@@ -29,7 +30,7 @@ export default async function BatteryBuilderPage({ searchParams }: { searchParam
   }
   return (
     <Suspense fallback={null}>
-      <BatteryBuilder />
+      <BatteryBuilder presets={FENDER_PRESETS} />
     </Suspense>
   );
 }

@@ -24,7 +24,6 @@ import { filterSnapshotByEngineGroup } from "../lib/ai-search/engine-group.ts";
 import { historyFixtureSnapshot } from "../lib/ai-search/history-fixtures.ts";
 import { buildHistoryTrend, questionsInRun } from "../lib/ai-search/history-trends.ts";
 import {
-  CATALOG_ROTATION_RULE,
   PROBE_CATALOG_COLUMNS,
   PROBE_COVERAGE_COLUMNS,
   PROBE_COVERAGE_VIEW,
@@ -36,6 +35,7 @@ import {
   rotationSummary,
 } from "../lib/ai-search/probe-catalog.ts";
 import { batteryGaps } from "../lib/ai-search/prompt-battery.ts";
+import { getClientSettings } from "../lib/client/active-client.ts";
 import { EARLIER_OCTOBER_12_RUN_ID, OCTOBER_11_RUN_ID } from "../lib/ai-search/review-runs.ts";
 import type {
   AiCurrentRun,
@@ -426,7 +426,7 @@ test("pooled coverage stays undefined, fails as a whole, or concatenates", () =>
 
 test("the tab leads with N of M catalog products checked, with the cycle and the approved rule in the tooltip", () => {
   assert.equal(
-    CATALOG_ROTATION_RULE,
+    getClientSettings("fender").catalog_rotation_rule,
     "about 90 catalog models per run, each asked once per engine, all 180 in-scope guitar and bass models every 2 runs, plus anchors p17 and p33",
   );
   const snap = snapshot(rotationShape(), [coverageRow({ cycle_no: 3 }), coverageRow({ engine: "gemini", cycle_no: 3 })]);

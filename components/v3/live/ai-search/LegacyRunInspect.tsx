@@ -2,7 +2,6 @@
 
 import { formatInt } from "@/lib/fender-canvas/format";
 import { useAiHistory } from "@/components/v3/live/ai-search/AiHistoryContext";
-import { historyFixtureSnapshot } from "@/lib/ai-search/history-fixtures";
 import { cleanPrompt, engineLabel } from "@/lib/ai-search/run-metrics";
 import { runStateLabel } from "@/lib/ai-search/summary";
 
@@ -11,7 +10,7 @@ export function LegacyRunInspect() {
   const history = useAiHistory();
   const runId = history.mode.kind === "legacy" ? history.mode.runId : "";
   const run = history.catalog.phase === "ready" ? history.catalog.runs.find((item) => item.audit_run_id === runId) : null;
-  const fixture = history.source === "fixture" ? historyFixtureSnapshot(runId) : null;
+  const fixture = history.source === "fixture" ? history.fixtureSnapshot(runId) : null;
   return (
     <div data-ai-history-legacy>
       <p className="ai-history-note" data-ai-history-legacy-excluded>

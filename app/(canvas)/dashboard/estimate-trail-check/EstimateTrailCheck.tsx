@@ -5,10 +5,11 @@ import { useCallback, useRef } from "react";
 import { EstimateTrailTrigger } from "@/components/v3/live/estimates/EstimateTrailTrigger";
 import { NodeTooltip, type NodeTooltipHandle } from "@/lib/canvas-sdk/NodeTooltip";
 import { useDefinitionTooltips } from "@/lib/canvas-sdk/useDefinitionTooltips";
-import { HIGH_CONFIDENCE_RESULT, LOW_CONFIDENCE_RESULT } from "@/e2e/estimate-trail-fixtures";
+import type { EstimateResult } from "@/lib/estimates/types";
 
 /** The two fixtures behind triggers, with the shared custom tooltip wired as the canvas wires it. */
-export function EstimateTrailCheck({ light }: { light: boolean }) {
+/** The fixtures come from the server page, so they are in no browser bundle (X-16). */
+export function EstimateTrailCheck({ light, high, low }: { light: boolean; high: EstimateResult; low: EstimateResult }) {
   const tooltipRef = useRef<NodeTooltipHandle>(null);
   const show = useCallback((target: Element) => {
     const title = target.getAttribute("data-ifai-tooltip-title")?.trim() || target.textContent?.trim() || "";
@@ -34,10 +35,10 @@ export function EstimateTrailCheck({ light }: { light: boolean }) {
     >
       <ul style={{ display: "grid", gap: 16, listStyle: "none", margin: 0, padding: 0, fontSize: 18 }}>
         <li>
-          {HIGH_CONFIDENCE_RESULT.trail.title}: <EstimateTrailTrigger result={HIGH_CONFIDENCE_RESULT} />
+          {high.trail.title}: <EstimateTrailTrigger result={high} />
         </li>
         <li>
-          {LOW_CONFIDENCE_RESULT.trail.title}: <EstimateTrailTrigger result={LOW_CONFIDENCE_RESULT} />
+          {low.trail.title}: <EstimateTrailTrigger result={low} />
         </li>
       </ul>
       <NodeTooltip ref={tooltipRef} />

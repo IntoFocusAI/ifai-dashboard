@@ -369,7 +369,7 @@ export const SOURCES = {
     url: null,
     date: "17 Nov 2026",
     usedFor: "Sales of listings SmartScout does not track",
-    credibility: "Medium for Fender's category (653 tracked listings); low for Ledlenser's (54 tracked listings across more than one Amazon category)",
+    credibility: "Medium for the Musical Instruments curve (653 tracked listings); low for the Tools & Home Improvement and Sports & Outdoors curve (54 tracked listings across more than one Amazon category)",
     // Our own read of the dashboard's views, reproduced by scripts/estimates-sales-coverage.test.ts.
     verified: false,
   } as BenchmarkSource,
@@ -548,7 +548,7 @@ export const RANK_CURVES: Record<string, RankCurve> = {
   "Musical Instruments": {
     category: "Musical Instruments",
     calibratedOn: "2026-11-17",
-    basis: "653 Fender listings SmartScout tracks, 403 of them with sales",
+    basis: "653 client listings SmartScout tracks, 403 of them with sales",
     listings: 653,
     maxCalibratedRank: 332231,
     bands: [
@@ -564,7 +564,7 @@ export const RANK_CURVES: Record<string, RankCurve> = {
   "Tools & Home Improvement and Sports & Outdoors": {
     category: "Tools & Home Improvement and Sports & Outdoors",
     calibratedOn: "2026-11-17",
-    basis: "54 Ledlenser listings SmartScout tracks, 22 of them with sales",
+    basis: "54 client listings SmartScout tracks, 22 of them with sales",
     listings: 54,
     maxCalibratedRank: 2603484,
     bands: [

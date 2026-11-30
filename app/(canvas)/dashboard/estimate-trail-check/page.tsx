@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { HIGH_CONFIDENCE_RESULT, LOW_CONFIDENCE_RESULT } from "@/e2e/estimate-trail-fixtures";
 import { EstimateTrailCheck } from "./EstimateTrailCheck";
 
 export const dynamic = "force-dynamic";
@@ -19,5 +20,5 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function EstimateTrailCheckPage({ searchParams }: { searchParams: SearchParams }) {
   if (process.env.E2E_AUTH_BYPASS !== "1" || process.env.NODE_ENV === "production") notFound();
   const params = await searchParams;
-  return <EstimateTrailCheck light={params.theme === "light"} />;
+  return <EstimateTrailCheck light={params.theme === "light"} high={HIGH_CONFIDENCE_RESULT} low={LOW_CONFIDENCE_RESULT} />;
 }

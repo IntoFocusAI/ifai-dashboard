@@ -22,12 +22,13 @@ import { batteryGaps } from "@/lib/ai-search/prompt-battery";
 import {
   citationStorageCaution,
   hasPartialCoverage,
+  isReviewRunId,
   previousReviewRun,
   reviewCatalog,
   scoringLabel,
   STORED_RUN_COPY_LABEL,
 } from "@/lib/ai-search/review-runs";
-import { historyFixtureSnapshot } from "@/lib/ai-search/history-fixtures";
+import { storedRunFrom, useStoredRunCopy } from "@/lib/ai-search/useStoredRunCopy";
 import { API_NOT_AVAILABLE_TIPS } from "@/lib/ai-search/engine-group-read";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { runStateLabel } from "@/lib/ai-search/summary";
@@ -95,7 +96,8 @@ function RunDetail({ run }: { run: HistoryRunSummary }) {
   const expected = run.expected_calls == null ? null : `${run.expected_calls} expected`;
   const scoring = scoringLabel(run);
   const caution = citationStorageCaution(run.audit_run_id);
-  const snapshot = historyFixtureSnapshot(run.audit_run_id);
+  // The stored review runs' calls come from the server, only for a viewer who may open their client.
+  const snapshot = storedRunFrom(useStoredRunCopy(isReviewRunId(run.audit_run_id)), run.audit_run_id);
   const gaps = snapshot ? batteryGaps(snapshot.calls) : [];
   return (
     <div className="ai-history-detail" data-ai-history-run={run.audit_run_id}>
