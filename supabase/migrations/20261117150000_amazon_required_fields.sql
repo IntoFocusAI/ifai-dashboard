@@ -50,8 +50,8 @@
 -- Production only: the copies (sandbox, mirror, claude) do not need it; the dashboard reads
 -- production.
 --
--- Status: NOT APPLIED. Additive; Brian Magazu approves, then an agent applies it, and the pull
--- request records when it is applied and by whom.
+-- Status: APPLIED to production 30 Nov 2026 by Brian Watson (SQL editor). Additive. Checked:
+-- 39 rows, 2 product types; anon and authenticated can SELECT only.
 
 begin;
 
