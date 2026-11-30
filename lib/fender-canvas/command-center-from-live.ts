@@ -6,7 +6,8 @@ import { aiCommandSummary, aiPriorityItems } from "@/lib/ai-search/canvas-surfac
 import type { AiSearchRead } from "@/lib/ai-search/types";
 import { markPartial } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt } from "@/lib/fender-canvas/format";
-import { countFigure, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
+import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
+import { countFigure, DOLLAR_LIFT_SENTENCE, monthlyFigure, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
 import { emptyPlanLine, firstMove, inPriorities, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import { bulletCounts } from "@/lib/fender-canvas/listing-content";
 import { specPageCounts } from "@/lib/fender-canvas/machine-readability";
@@ -96,10 +97,12 @@ export function priorityFromPlan(item: PlanItem): PriorityItem {
   const kept = KEPT_IDS[item.id];
   const lead = planFigureLine(item);
   const members = item.members?.length ? `. ${item.members.map((member) => `${member.label} (${member.ratio})`).join("; ")}` : "";
+  const money = monthlyFigure(item.inputs);
   return {
     id: priorityId(item.id),
     title: item.title,
     why: item.reason,
+    ...(money?.rangeTip ? { whyFigure: { text: money.text, rangeTip: money.rangeTip, asteriskTip: money.asterisk ? AI_SLICE_PLACEHOLDER_TIP : null } } : {}),
     impact: `${lead}${members}`,
     severity: PRIORITY_SEVERITY[item.inputs.severity ?? severityOf(item.tone)],
     spokeId: item.open.spokeId,
@@ -108,7 +111,7 @@ export function priorityFromPlan(item: PlanItem): PriorityItem {
   };
 }
 
-export const PRIORITIES_DESC = `Every fix in one order: Critical items first, then At risk, then the rest. ${SEVERITY_FLOOR_SENTENCE} Within each, the share of all resolved AI answers or all monitored listings each gap touches, then the monthly analyst estimate, then the smaller effort. Action Items, the Roadmap, the deck, and the map read the same order.`;
+export const PRIORITIES_DESC = `Every fix in one order: Critical items first, then At risk, then the rest. ${SEVERITY_FLOOR_SENTENCE} Within each, the share of all resolved AI answers or all monitored listings each gap touches, then the monthly analyst estimate, then the smaller effort. ${DOLLAR_LIFT_SENTENCE} Action Items, the Roadmap, the deck, and the map read the same order.`;
 
 /** Priorities lists the first 10 items of the central order (Brian Magazu, 23 Nov 2026 fix round). */
 export const PRIORITIES_CAP = 10;

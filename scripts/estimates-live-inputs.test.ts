@@ -92,7 +92,7 @@ test("Phase 1 from the views matches the proposal's section 5, less the retired 
   // The proposal's [603,107, 1,050,952, 1,549,516] less its backward line 2 (R-06, 23 Nov 2026).
   rangeIs(fender.est.phase1, [551015, 939822, 1401051]);
   rangeIs(ledlenser.est.phase1, [10554, 16157, 21888]);
-  assert.deepEqual(fender.est.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus"]);
+  assert.deepEqual(fender.est.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"]);
 });
 
 test("each line from the views matches the proposal's section 1", () => {
@@ -144,7 +144,7 @@ test("MAP sits beside Phase 1 and line 6 is held", () => {
     assert.ok(!est.phase1.parts?.some((p) => p.lineId === "miscategorized"));
     assert.deepEqual(
       est.lines.map((l) => l.lineId),
-      ["out_of_stock", "buy_box", "map_leakage", "splintered", "missing_specs", "miscategorized", "aplus"],
+      ["out_of_stock", "buy_box", "map_leakage", "splintered", "missing_specs", "miscategorized", "aplus", "amazon_bullets"],
     );
   }
 });

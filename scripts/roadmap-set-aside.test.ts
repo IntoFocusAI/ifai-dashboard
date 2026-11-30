@@ -8,7 +8,6 @@ import {
   evidenceHref,
   ownersFromStore,
   parseOrigin,
-  queueItemKey,
   roadmapCsv,
   roadmapCsvRow,
   roadmapItems,
@@ -17,6 +16,7 @@ import {
   setAsideCount,
   withoutSetAsides,
 } from "../lib/export/roadmap-csv.ts";
+import { queueItemKey } from "../lib/set-aside/keys.ts";
 import { rankPlan, type PlanItem, type UnrankedPlanItem } from "../lib/fender-canvas/roadmap-plan.ts";
 
 const root = new URL("..", import.meta.url);

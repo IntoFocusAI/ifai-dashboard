@@ -311,7 +311,7 @@ export function CanvasShell({ spec, children }: Props) {
         />
 
         <CanvasHudZoomControls
-          open={overviewChromeOpen && !views.isMinimal}
+          open={overviewChromeOpen && !views.isMinimal && !(panelOpen && panelLayout !== "hidden")}
           exiting={tourLauncherExiting}
           onExitComplete={onOverviewChromePartExitComplete}
           onZoomIn={() => zoomBy(1.2)}

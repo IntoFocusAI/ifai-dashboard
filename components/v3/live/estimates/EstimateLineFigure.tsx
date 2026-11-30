@@ -4,6 +4,7 @@ import "@/components/v3/live/estimates/estimate-trail.css";
 import { useCallback, useRef, useState } from "react";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { EstimateTrail } from "@/components/v3/live/estimates/EstimateTrail";
+import { EstimateTrailTrigger } from "@/components/v3/live/estimates/EstimateTrailTrigger";
 import { ESTIMATES_READ_FAILED } from "@/components/v3/live/estimates/OpportunityEstimates";
 import { coverageShortText, NOT_AVAILABLE_LISTINGS_TIP, resultHeroText } from "@/components/v3/live/estimates/trail-copy";
 import { useClientEstimates, type ClientEstimatesRead } from "@/components/v3/live/estimates/useClientEstimates";
@@ -28,7 +29,7 @@ function lineTitle(lineId: EstimateLineId): { title: string; means: string } {
   if (!titles) {
     const empty = estimateListingLines([]);
     titles = new Map(
-      [empty.outOfStock, empty.buyBox, empty.mapLeakage, empty.splintered, empty.missingSpecs, empty.aplus].map((line) => [line.lineId, line]),
+      [empty.outOfStock, empty.buyBox, empty.mapLeakage, empty.splintered, empty.missingSpecs, empty.aplus, empty.bullets].map((line) => [line.lineId, line]),
     );
   }
   const line = titles.get(lineId);
@@ -91,13 +92,23 @@ export function FixRowEstimate({
   itemId,
   read,
   split = null,
+  slice = null,
 }: {
   itemId: string;
   read: ClientEstimatesRead;
   /** The Buy Box cause split, for the two cause rows. */
   split?: BuyBoxCauseSplit | null;
+  /** A range-only slice of the AI Search gaps on the row (exact pages, a publication's outreach). */
+  slice?: EstimateResult | null;
 }) {
   const periodDays = useEstimatePeriodDays();
+  if (slice?.status === "estimated") {
+    return (
+      <span className="estimate-row-figure" data-fix-estimate="slice" style={{ display: "inline-flex", maxWidth: "100%" }}>
+        <EstimateTrailTrigger result={slice} />
+      </span>
+    );
+  }
   const figure = read.phase === "ready" ? fixRowFigure(itemId, read.estimates, split, periodDays) : null;
   if (read.phase === "ready" && !figure) return null;
   return (
