@@ -6,6 +6,8 @@
 -- the exports), and a test that an Org Lead cannot list or invite another org's users. The tests
 -- are e2e/client-isolation.spec.ts. The review-bot cannot run them: it is on every client.
 --
+-- APPLIED to production 30 Nov 2026 by Brian Watson (SQL editor); check query returned the three rows below.
+--
 -- ADDITIVE (data only): membership rows for three test accounts. No table, policy, function or
 -- grant changes. It is a permissions grant, so Brian Watson applies it.
 --
