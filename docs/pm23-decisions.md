@@ -574,3 +574,61 @@ closeout of each view. Open items are marked OPEN and are not built.
     in AGENTS.md: Watson may make any database change; Brian approves
     additive changes only (PR 238 no longer changes this). Always give
     Brian bubble > tab paths.
+
+## PM33 (Brian, 30 Nov 2026)
+
+148. Dollar lift (30 Nov, PR 300): the 3 action items with the largest
+    monthly estimate always sit in the Priorities top 10. The first 10 keep
+    their normal order; each lifted item displaces the lowest-ranked item
+    there that is not lifted.
+149. Estimate display (30 Nov, PR 300): the middle figure shows on screen,
+    labeled analyst estimate; the range goes in the figure's tooltip.
+150. Half page (30 Nov, PR 310): a listing whose only brand-site match is a
+    product-line page counts as half covered in the exact official pages
+    estimate (family_page_credit 50%).
+151. Ledlenser sales base (30 Nov, PR 310): $11M a year, a US share of its
+    global figure (the middle of $7.5M to $15M). It keeps the asterisk. A
+    global Ledlenser client may come later; the base is a settings change.
+152. Fender sales base (30 Nov, PR 310): stays $1B. The tracked catalog is
+    about a quarter of FMIC; the note is in the benchmark register. The
+    $250M option is declined for now (LATER).
+153. MAP list (30 Nov, PR 301): the stored MAP list is assumed current.
+154. R-15 wording (30 Nov, PR 301): Next Step by selling model ("Lower
+    Amazon to $1,399", "Ask {seller} to match $1,399", "Ask 3 sellers to
+    match $1,399", "Ask the Amazon seller to match $1,399"). An Enforce MAP
+    step when a same-product match is below the stored MAP; the brand's own
+    store never gets it.
+155. R-15 sellers (30 Nov, PR 301): no judgement of whether a seller is
+    authorized; the unauthorized-seller asterisk is not built.
+156. D-12 rule (30 Nov, PR 304): the client's catalog first, then the
+    listing title, else no call. A wrong category is always Likely; a wrong
+    product type is Likely or Possible by the cases in PR 304's rule table.
+157. D-12 reversal (30 Nov, PR 304): a flagged listing stays judged on the
+    field list for the type it is filed under, as Amazon judges it.
+158. D-12 name and plan item (30 Nov, PR 304): the finding is named
+    "Potentially Miscategorized"; one plan item, "Refile potentially
+    miscategorized listings", built like the other listing fixes.
+159. D-12 catalog peers (30 Nov, PR 304): "most" means more than half
+    (5 or more listings in the catalog category). The rules file takes
+    precedence over the peer comparison.
+160. X-22 picks (30 Nov, PR 306): top action = the bubble's best item in the
+    central ranking; opportunity = its largest monthly analyst-estimate
+    middle figure (range in the panel tooltip); gap = worst status, then
+    reach on the common base. A bubble with no dollar item keeps its own
+    opportunity card.
+161. A-02 wording (30 Nov): a missing model reads "Not available*" (decision
+    of 16 Nov, PR 195); runs below target are marked Partial. PR 305 closed
+    unmerged.
+162. Set aside and done (30 Nov, PRs 302, 307): every to-do on Priorities
+    and the Roadmap can be set aside or marked done, one shared record.
+163. Map controls (30 Nov, PRs 308, 309): the zoom controls and the Guided
+    tour button show only on the main map, not with a panel open.
+164. ASIN links (30 Nov, Worker 33.16, in progress): every ASIN links to its
+    Amazon page.
+165. Watson's answers (30 Nov): D-09 blocked checks count as Unchecked; the
+    bundles list is renamed "Bundles with no brand-site page"; sold out is
+    not discontinued; the add list reads "Page exists but doesn't list this
+    SKU"; R-09 leads with days below MAP in the last 30.
+166. D-05 method (30 Nov): required fields are the customer-facing
+    attributes Amazon requires or recommends for the listing's product
+    type. Blocked on Amazon SP-API access (Marc owns the application).
