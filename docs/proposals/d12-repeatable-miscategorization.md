@@ -2,6 +2,13 @@
 
 Worker 34.4, 1 Dec 2026. **Proposal only.** Nothing in the product changes until Brian Magazu approves the method. The measurements below come from a throwaway script, `scripts/proposals/d12-repeatable-method.ts`, which is not wired into the app.
 
+## Decisions (Brian Magazu, 1 Dec 2026)
+
+- **Approved in principle:** the two-check method (shelf check plus stored title read). The rule files retire only after a pilot of the title read matches or beats them on both clients.
+- **Now:** Check 1 ships **added on top of** today's rule-file flags (no flag is dropped or downgraded). Opus worker after PR 327 merges.
+- **Title read runs through Toolbelt** (Option B): a Toolbelt agent job, as with the FenderTest agent. Marc and Ryan (Apexti) manage the spend at the Toolbelt level. Watson builds the listing read view, the stored-answer table and the fill job, after his launch work.
+- **Levels:** a title read with no shelf behind it is Possible. Single-shelf wording: "the product type or the Amazon category is off". Shelf counts are never pooled across clients.
+
 ## Recommendation in one paragraph
 
 Replace the per-client rule file with two checks that work the same way for every brand. **Check 1, the shelf check,** compares each listing with the listings it sits beside: the other listings in its Amazon category, the listings with nearly the same title, and (when the client gave one) its catalog category. A listing filed as a different product type than most of its neighbors is flagged. It needs no setup and no new data, it is measured below, and it catches the left-handed Jazzmaster filed as a part, which today's rule file misses. **Check 2, the title read,** has a language model read each title once and say what the product is, so that a pickguard filed as a guitar is caught even when every neighbor is also filed as a guitar. Check 1 alone keeps 23 of Fender's 30 flags and 10 of Ledlenser's 24. Every flag it loses is one only a title read can make, so both checks are needed before the rule files can be retired. Check 2 could not be run from this worker environment (no model key); its figures below are a hand read, labeled as such, and the build starts with a scripted pilot.
