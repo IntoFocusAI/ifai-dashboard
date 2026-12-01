@@ -202,6 +202,8 @@ Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 - **PM35: do not start work on arrival.** Read in, confirm you are ready, and wait for Brian. He is updating
   the FDD (new LATER items, with a planning agent) and will either discuss next steps or hand you tasks.
   Do not propose a Phase 0 plan or start workers until he does.
+- New LATER rows ST-01 to ST-10 (story layer, docs/fdd/story-layer.md, PR 334, added by Brian's planning
+  agent). Read that file first; Brian decides which to start.
 - Merged by PM34: 322, 323, 324, 325, 326, 327, 328, 330, 331, 332. Closed unmerged: 329 (measured, no gain).
 - Open, mine: PR 333 (dark-mode contrast, Worker 34.14; Worker 34.16 was verifying it with the dark scan
   when PM34 handed off). Merge only after Brian sees the before/after table in the PR body.
