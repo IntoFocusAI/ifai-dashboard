@@ -172,18 +172,62 @@ test("R-15 next step follows the selling-model setting, not the client name", ()
   const listing = { benchmarkCents: 71499, offerSeller: null };
   assert.equal(clientProfile("ledlenser").sellerModel, "Brand-led");
   assert.equal(clientProfile("fender").sellerModel, "Partner-led");
-  assert.equal(priceMatchNextStep("Brand-led", listing), "Price the Amazon offer at the benchmark, $714.99.");
-  assert.equal(
-    priceMatchNextStep("Partner-led", listing),
-    "Ask the authorized seller(s) holding this Amazon offer to price it at the benchmark, $714.99.",
-  );
-  assert.equal(
-    priceMatchNextStep("Partner-led", { benchmarkCents: 139900, offerSeller: "Sweetwater" }),
-    "Ask Sweetwater, the authorized seller holding this Amazon offer, to price it at the benchmark, $1,399.00.",
+  assert.deepEqual(priceMatchNextStep("Brand-led", listing), { text: "Lower Amazon to $714.99", tip: null });
+  assert.deepEqual(priceMatchNextStep("Partner-led", listing), { text: "Ask the Amazon seller to match $714.99", tip: null });
+  assert.deepEqual(priceMatchNextStep("Partner-led", { benchmarkCents: 139900, offerSeller: "Austin Bazaar" }), {
+    text: "Ask Austin Bazaar to match $1,399",
+    tip: null,
+  });
+  assert.deepEqual(
+    priceMatchNextStep("Partner-led", { benchmarkCents: 139900, offerSeller: "A, B and C", offerSellerCount: 3 }),
+    { text: "Ask 3 sellers to match $1,399", tip: "A, B and C." },
+    "several sellers: the count on screen, the names in the tooltip",
   );
   const section = readFileSync("components/v3/live/PriceMatchesSection.tsx", "utf8");
   assert.match(section, /priceMatchNextStep\(client\.sellerModel/, "the screen passes the setting");
   assert.doesNotMatch(section, /=== "(fender|ledlenser)"|brandName\(\) ===/, "no client-name branch");
+  for (const step of [priceMatchNextStep("Partner-led", listing).text, priceMatchNextStep("Brand-led", listing).text]) {
+    assert.doesNotMatch(step, /authorized/i, "the step does not judge authorization");
+  }
+});
+
+test("R-15 enforce MAP: a matched store below the stored MAP gets the MAP step, never the brand's own store", () => {
+  const [listing] = priceMatchesByListing(
+    priceMatchScope([withheld("B000000001", 139999, { map_price: 1499.99 })]),
+    [check("B000000001", 139999)],
+    [
+      match("B000000001", { retailer_name: "Guitar Center", domain: "guitarcenter.com", item_cents: 139999, shipping_cents: 0 }),
+      match("B000000001", { retailer_name: null, domain: "shop.fender.com", item_cents: 139999, shipping_cents: 0 }),
+    ],
+  );
+  assert.equal(listing.mapCents, 149999, "MAP read from the stored dollars");
+  for (const model of ["Partner-led", "Brand-led"] as const) {
+    assert.deepEqual(priceMatchNextStep(model, listing, ["fender.com"]), {
+      text: "Enforce MAP $1,499.99 at Guitar Center",
+      tip: "Below MAP: Guitar Center $1,399.99.",
+    });
+  }
+
+  const brandOnly = { ...listing, offerSeller: "Austin Bazaar", same: listing.same.filter((o) => o.domain === "shop.fender.com") };
+  assert.deepEqual(priceMatchNextStep("Partner-led", brandOnly, ["fender.com"]), {
+    text: "Ask Austin Bazaar to match $1,399.99",
+    tip: "shop.fender.com sells at $1,399.99, below MAP $1,499.99.",
+  });
+
+  const noMap = { ...listing, mapCents: null, offerSeller: "Austin Bazaar" };
+  assert.equal(priceMatchNextStep("Partner-led", noMap, ["fender.com"]).text, "Ask Austin Bazaar to match $1,399.99");
+  const atMap = { ...listing, mapCents: 139999, offerSeller: "Austin Bazaar" };
+  assert.equal(priceMatchNextStep("Partner-led", atMap, ["fender.com"]).text, "Ask Austin Bazaar to match $1,399.99", "at MAP is not below it");
+
+  const three = {
+    ...listing,
+    same: ["Guitar Center", "Sweetwater", "Zzounds"].map((store) => ({ ...listing.same[0], store, domain: `${store}.com` })),
+  };
+  assert.equal(priceMatchNextStep("Partner-led", three, ["fender.com"]).text, "Enforce MAP $1,499.99 at 3 stores");
+  assert.equal(
+    priceMatchNextStep("Partner-led", { ...three, same: three.same.slice(0, 2) }, ["fender.com"]).text,
+    "Enforce MAP $1,499.99 at Guitar Center and Sweetwater",
+  );
 });
 
 test("R-15 summary: the going price names the brand site; one store is 'found at 1 store'", () => {

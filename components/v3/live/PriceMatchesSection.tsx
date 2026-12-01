@@ -20,9 +20,11 @@ import {
   priceMatchesByListing,
   withoutIgnored,
   type ListingPriceMatches,
+  type PriceMatchStep,
 } from "@/lib/fender-canvas/price-match";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import { withOfferSellers, withheldOfferSellers } from "@/lib/fender-canvas/withheld-offer-seller";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 /* R-15: price matches for withheld listings with a benchmark (Catalog Health -> Suppressed
    listings). Ignore uses the existing set-aside functions on the price_match check: an ignored
@@ -59,12 +61,22 @@ function IgnoreCell({ ctl, asin }: { ctl: CheckSetAsides; asin: string }) {
   );
 }
 
+function NextStepCell({ step }: { step: PriceMatchStep }) {
+  return (
+    <td data-price-match-next-step="">
+      <FigureTip title="Next step" desc={step.tip} testId="price-match-next-step-tip">
+        {step.text}
+      </FigureTip>
+    </td>
+  );
+}
+
 function ListingCell({ listing }: { listing: ListingPriceMatches }) {
   return (
     <td>
       <ListingName name={listing.label} />
       <span className="asin-line">
-        <span className="asin-chip">{listing.asin}</span>
+        <AsinLink asin={listing.asin} />
       </span>
     </td>
   );
@@ -154,7 +166,7 @@ export function PriceMatchesSection({ rows }: { rows: readonly WithheldCauseRow[
                     listing={listing}
                     summary={matchSummary(listing, client.brandSiteDomains, client.brandSiteLabel)}
                   />
-                  <td data-price-match-next-step="">{priceMatchNextStep(client.sellerModel, listing)}</td>
+                  <NextStepCell step={priceMatchNextStep(client.sellerModel, listing, client.brandSiteDomains)} />
                   <IgnoreCell ctl={ignore} asin={listing.asin} />
                 </tr>
                 <SetAsideFormRow ctl={ignore} entityKey={listing.asin} entityLabel={listing.label} colSpan={COLUMNS.length} />

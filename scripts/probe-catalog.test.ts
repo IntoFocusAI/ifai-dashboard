@@ -586,7 +586,7 @@ test("battery gaps match fact checks by key and shopping questions by wording", 
 test("the drawer names the catalog product and links its Amazon listing", () => {
   const drawer = readFileSync("components/v3/live/ai-search/FactCheckEvidence.tsx", "utf8").replace(/\s+/g, " ");
   assert.match(drawer, /catalog \? \( <p style=\{\{ \.\.\.mutedText, marginTop: 0 \}\} data-ai-fact-catalog-intro>/);
-  assert.match(drawer, /<td>ASIN<\/td> <td>\{listing \? <ExternalLink href=\{listing\}>\{catalog\.asin\}<\/ExternalLink> : catalog\.asin\}<\/td>/);
+  assert.match(drawer, /<td>ASIN<\/td> <td>\{catalog\.asin \? <AsinLink asin=\{catalog\.asin\} bare \/> : null\}<\/td>/);
   for (const label of ["{brandName()} SKU", "Spec checked", "Amazon value"]) assert.ok(drawer.includes(`<td>${label}</td>`), label);
   assert.match(drawer, /catalog\?\.amazonDiffers \?/);
   assert.match(drawer, /IntoFocus sends to every engine on purpose\./, "the fixed-question intro stays for rows without a product");

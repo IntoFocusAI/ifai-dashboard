@@ -10,6 +10,8 @@ import { summarizeRun } from "@/lib/ai-search/summary";
 import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { estimateAiLines, type AiEstimatesRead, type AiGapInputs } from "./ai-gap";
 import { estimateEnterprise } from "./enterprise";
+import type { FindabilityRead } from "@/lib/findability/copy";
+import { estimateAiSlices } from "./ai-slices";
 import type { ClientEstimates, ClientEstimatesRead } from "./live-inputs";
 
 /** Shown when the AI answers behind lines 8 and 9 did not load: left out, never $0. */
@@ -45,7 +47,29 @@ const ERROR_KEY = {};
  * Enterprise keeps its listing-fix figure and the screen reads it as loading; when the AI read fails,
  * the AI lines read Not available* and Enterprise is the listing-fix part with its note.
  */
-export function withAiEstimates(read: ClientEstimatesRead | undefined, ai: AiSearchRead): ClientEstimatesRead | undefined {
+export function withAiEstimates(read: ClientEstimatesRead | undefined, ai: AiSearchRead, findability?: FindabilityRead): ClientEstimatesRead | undefined {
+  const joinedAi = withAiLines(read, ai);
+  if (!joinedAi || joinedAi.phase !== "ready" || ai.phase !== "ready") return joinedAi;
+  // Items 2 and 5 (ai-slices): once per AI read and official-page read.
+  const est = joinedAi.estimates;
+  const rows = findability?.phase === "ready" ? findability.rows : null;
+  const key = rows ?? NO_ROWS_KEY;
+  let bySlices = sliced.get(est);
+  if (!bySlices) {
+    bySlices = new WeakMap();
+    sliced.set(est, bySlices);
+  }
+  const hit = bySlices.get(key);
+  if (hit) return { phase: "ready", estimates: hit };
+  const next: ClientEstimates = { ...est, slices: estimateAiSlices(est, ai, rows) };
+  bySlices.set(key, next);
+  return { phase: "ready", estimates: next };
+}
+
+const sliced = new WeakMap<ClientEstimates, WeakMap<object, ClientEstimates>>();
+const NO_ROWS_KEY = {};
+
+function withAiLines(read: ClientEstimatesRead | undefined, ai: AiSearchRead): ClientEstimatesRead | undefined {
   if (!read || read.phase !== "ready") return read;
   const base = read.estimates;
   const key = ai.phase === "ready" ? ai.snapshot : ai.phase === "loading" ? LOADING_KEY : ERROR_KEY;

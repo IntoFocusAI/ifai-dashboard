@@ -31,6 +31,13 @@ function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 }
 
+/* private.check_issue_input rejects a queue-item key outside ^[a-z0-9-]{2,60}$; the mock does the same. */
+const QUEUE_KEY_MESSAGE = "Entity key does not match the format this check accepts.";
+function invalidQueueKey(body: Record<string, string | null>): boolean {
+  return body.p_check_key === "command_center_queue" && !/^[a-z0-9-]{2,60}$/.test(String(body.p_entity_key));
+}
+
+
 export async function mockSetAsides(page: Page): Promise<SetAsideMock> {
   const state: SetAsideMock = { rows: [], calls: [] };
   let next = 1;
@@ -47,6 +54,7 @@ export async function mockSetAsides(page: Page): Promise<SetAsideMock> {
   await page.route("**/rest/v1/rpc/set_aside_issue", (route) => {
     const body = route.request().postDataJSON() as Record<string, string | null>;
     state.calls.push({ fn: "set_aside_issue", body });
+    if (invalidQueueKey(body)) return json(route, { message: QUEUE_KEY_MESSAGE }, 400);
     const reason = MOCK_REASONS.find((entry) => entry.reason_code === body.p_reason_code);
     if (!reason) return json(route, { message: "Pick a reason from the list." }, 400);
     const now = new Date().toISOString();
@@ -92,6 +100,7 @@ export async function mockSetAsides(page: Page): Promise<SetAsideMock> {
   await page.route("**/rest/v1/rpc/mark_issue_done", (route) => {
     const body = route.request().postDataJSON() as Record<string, string | null>;
     state.calls.push({ fn: "mark_issue_done", body });
+    if (invalidQueueKey(body)) return json(route, { message: QUEUE_KEY_MESSAGE }, 400);
     const name = String(body.p_name ?? "").trim();
     if (name.length < 2) return json(route, { message: "Enter your name (2 to 80 characters)." }, 400);
     const now = new Date().toISOString();

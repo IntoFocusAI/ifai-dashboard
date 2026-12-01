@@ -113,6 +113,11 @@ export type PriorityItem = {
   title: string;
   /** Why this sits at the top of the queue today. */
   why: string;
+  /**
+   * A range-only analyst estimate inside `why` ("$9.7K a month"): the card puts its range in the
+   * figure's tooltip, and the placeholder tooltip on its asterisk (Brian Magazu, 30 Nov 2026).
+   */
+  whyFigure?: { text: string; rangeTip: string; asteriskTip: string | null };
   /** Commercial consequence, shown as the item footer. */
   impact?: string;
   severity: PrioritySeverity;
@@ -195,12 +200,16 @@ export type HubSlot = {
   chart: HubSlotChart | null;
   spokeId: string;
   subTab?: string;
+  /** An upside dollar figure: the status green, figure only, no status mark (decision 127). */
+  upside?: boolean;
 };
 
 export type HubSlotFeed = {
   bubbleId: string;
   title: string;
   slots: [HubSlot, HubSlot, HubSlot];
+  /** The panel tooltip on the title: each card's freshness and any asterisk's reason (decision 109). */
+  tip?: string;
 };
 
 export type CanvasUserMenuOrganization = {
