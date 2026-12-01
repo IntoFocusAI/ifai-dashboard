@@ -997,9 +997,18 @@
   border-color: var(--border-color);
 }
 
-.ifai-canvas.theme-iom .metric-card-sm,
-.ifai-canvas.theme-iom .content-box,
-.ifai-canvas.theme-iom .action-card {
+/* The menu's gray captions (app/globals.css) are set for the dark menu. */
+.ifai-canvas.theme-iom.light-theme .user-menu-org,
+.ifai-canvas.theme-iom.light-theme .user-menu-org-picker-label {
+  color: var(--text-subtle);
+}
+
+/* Dark mode only. In light mode the cards keep the light --bg-card from canvas-sdk.css; before this
+   was scoped, every card, table and plan panel without its own light rule stayed navy in light mode.
+   :where() keeps the dark-mode specificity exactly as it was. */
+.ifai-canvas.theme-iom:where(:not(.light-theme)) .metric-card-sm,
+.ifai-canvas.theme-iom:where(:not(.light-theme)) .content-box,
+.ifai-canvas.theme-iom:where(:not(.light-theme)) .action-card {
   background: rgba(11, 18, 32, 0.95);
   border-color: rgba(167, 216, 240, 0.24);
   border-radius: 16px;
@@ -1063,6 +1072,16 @@
 }
 
 .ifai-canvas.theme-iom.light-theme {
+  /* The brand palette tokens are dark-mode values; rules that use them directly (fills, hovers,
+     tooltips, buttons) read navy in light mode unless they have their own light rule. These are the
+     light values, matching the light --bg-*, --text-* and --border-* below. */
+  --brand-page: #fff;
+  --brand-card: #f9fafb;
+  --brand-hover: var(--platinum-band);
+  --brand-headline: #0b1220;
+  --brand-body: #334155;
+  --brand-caption: #475569;
+  --brand-border: #c9d4df;
   --bg-primary: #fff;
   --bg-surface: #f9fafb;
   --bg-surface-hover: var(--platinum-band);

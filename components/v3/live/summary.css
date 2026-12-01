@@ -123,6 +123,11 @@
   opacity: 0.55;
 }
 
+/* Light page: 0.55 left the switched-off series names under 3:1. */
+.ifai-canvas.light-theme .score-history-toggles .segmented-btn[aria-pressed="false"] {
+  opacity: 0.8;
+}
+
 .ifai-canvas .score-history-swatch {
   display: inline-block;
   width: 12px;
