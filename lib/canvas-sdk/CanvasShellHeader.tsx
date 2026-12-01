@@ -1,7 +1,7 @@
 "use client";
 
 import { UserMenuDropdown } from "@/components/auth/UserMenuDropdown";
-import { isStaffViewer } from "@/components/staff/staff-check";
+import { useStaffViewer } from "@/components/staff/useStaffViewer";
 import { SHOW_HEADER_TICKERS } from "@/lib/canvas-sdk/canvas-chrome-flags";
 import { ViewModeSwitch, type CanvasSpecWithViews, type useCanvasViewMode } from "@/lib/canvas-sdk/canvas-views";
 import type { TickerIcon } from "@/lib/canvas-sdk/types";
@@ -19,7 +19,6 @@ import {
   Wand2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 function tickerIcon(kind?: TickerIcon) {
   if (kind === "sparkles") return <Sparkles size={12} />;
@@ -62,18 +61,7 @@ export function CanvasShellHeader({
   const router = useRouter();
   // Build prompts and the build version badge are for IntoFocus staff only (decision 99, X-26). This only
   // hides them; the page checks again. Clients and signed-out viewers read as not staff.
-  const [staff, setStaff] = useState(false);
-  const staffCheckNeeded = Boolean(spec.promptBuilderHref || spec.brand.badge);
-  useEffect(() => {
-    if (!staffCheckNeeded) return;
-    let live = true;
-    void isStaffViewer().then((value) => {
-      if (live) setStaff(value);
-    });
-    return () => {
-      live = false;
-    };
-  }, [staffCheckNeeded]);
+  const staff = useStaffViewer(Boolean(spec.promptBuilderHref || spec.brand.badge));
 
   function handleFilterChange(value: string) {
     const option = spec.filters?.find((item) => item.value === value);

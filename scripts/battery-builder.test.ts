@@ -99,7 +99,7 @@ test("Build prompts is for IntoFocus staff only: the header asks the staff check
   const spec = readFileSync("lib/fender-canvas/build-canvas-spec.tsx", "utf8");
   assert.match(spec, /promptBuilderHref: `\$\{DASHBOARD_PATH\}\/battery-builder`,/);
   const shell = readFileSync("lib/canvas-sdk/CanvasShellHeader.tsx", "utf8");
-  assert.match(shell, /import \{ isStaffViewer \} from "@\/components\/staff\/staff-check";/);
+  assert.match(shell, /import \{ useStaffViewer \} from "@\/components\/staff\/useStaffViewer";/);
   assert.match(shell, /\{spec\.promptBuilderHref && staff \?/);
   assert.match(shell, /<span>Build prompts<\/span>/);
   const route = readFileSync("app/(canvas)/dashboard/battery-builder/page.tsx", "utf8");
