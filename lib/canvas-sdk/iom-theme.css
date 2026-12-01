@@ -1204,6 +1204,26 @@
   fill: rgba(255, 255, 255, 0.94);
 }
 
+/* The dark hover fill (--brand-hover) above has no light value. Only the bubbles with a status
+   class had a light rule that outranked it; Action Items and Roadmap carry none, so they turned
+   navy on hover. One light hover rule, whatever the status class, keeps all six alike. */
+.ifai-canvas.theme-iom.light-theme .graph-node:hover .node-circle,
+.ifai-canvas.theme-iom.light-theme .graph-node:focus-visible .node-circle,
+.ifai-canvas.theme-iom.light-theme .spoke-primary:hover .node-circle,
+.ifai-canvas.theme-iom.light-theme .spoke-primary:focus-visible .node-circle {
+  fill: rgba(255, 255, 255, 0.94);
+}
+
+/* The icon tile and its glyph, dark mode inverted: a pale tile with the accent glyph. */
+.ifai-canvas.theme-iom.light-theme .node-icon-plate {
+  fill: var(--platinum-band);
+  stroke: var(--border-dark);
+}
+
+.ifai-canvas.theme-iom.light-theme .spoke-primary .node-glyph-wrap {
+  color: var(--accent);
+}
+
 .ifai-canvas.theme-iom.light-theme .strategy-roadmap-btn {
   background: rgba(255, 255, 255, 0.96);
   color: #0b1220;
