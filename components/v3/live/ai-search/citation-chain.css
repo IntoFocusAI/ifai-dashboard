@@ -151,6 +151,12 @@
   color: var(--chain-on-neutral);
 }
 
+/* Dark page: the tight label sits under its band but inside the band's element, so it gets the card
+   color explicitly (the same color it already shows on) and the contrast check reads that, not the band. */
+.ifai-canvas:not(.light-theme) .citation-chain-band-tight .citation-chain-rest-label {
+  background: var(--citation-card-bg);
+}
+
 /* A thin rest moves its label just under the band, into the card's bottom padding. */
 .citation-chain-band-tight .citation-chain-rest-label {
   position: absolute;
