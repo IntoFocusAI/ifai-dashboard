@@ -96,6 +96,16 @@ and to every worker.
 - **Context hygiene.** Read files by range (`grep -n`, `sed -n`), not whole.
   Edit files; do not rewrite whole files. Check screenshots by script; read
   an image only when a script cannot decide.
+- **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
+  one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
+  Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
+  workers at once (a page scan plus timing runs) crashed the browser on 1 Dec.
+  Run memory-heavy work one at a time, or start it in its own cloud session
+  (create_session; a fresh machine, same token cost; you see only its pull
+  request and reply). Each worker leaves a repo copy under `.claude/worktrees`
+  (about 0.7 GB each, growing with the repo): after a worker's pull request
+  merges or closes, remove its copy (`git worktree remove`), keeping any copy
+  a running worker still uses.
 
 ## How to run the work
 
