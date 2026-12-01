@@ -18,7 +18,7 @@ import { specFieldLabel } from "@/lib/ai-search/probe-catalog";
 import { cleanPrompt, engineLabel, formatRunTime } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow } from "@/lib/ai-search/types";
 import { formatInt } from "@/lib/fender-canvas/format";
-import { amazonHref } from "@/lib/fender-canvas/stock-loss";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 import { brandName } from "@/lib/brand-copy";
 
 const label = { fontSize: 11, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-subtle)" } as const;
@@ -53,7 +53,6 @@ export function FactCheckEvidence({
   const result = probe ? PROBE_STATE_LABELS[probe.state] : "Result not recorded";
 
   const catalog = probe?.catalog ? probe : null;
-  const listing = catalog?.asin ? amazonHref(catalog.asin) : null;
 
   return (
     <div data-ai-fact-check-evidence>
@@ -130,7 +129,7 @@ export function FactCheckEvidence({
               <>
                 <tr data-ai-fact-asin>
                   <td>ASIN</td>
-                  <td>{listing ? <ExternalLink href={listing}>{catalog.asin}</ExternalLink> : catalog.asin}</td>
+                  <td>{catalog.asin ? <AsinLink asin={catalog.asin} bare /> : null}</td>
                 </tr>
                 <tr><td>{brandName()} SKU</td><td>{catalog.sku ?? "Not recorded"}</td></tr>
                 <tr><td>Spec checked</td><td>{specFieldLabel(catalog.specField) ?? "Not recorded"}</td></tr>

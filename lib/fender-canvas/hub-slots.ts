@@ -11,6 +11,20 @@ import { formatInt } from "@/lib/fender-canvas/format";
 import type { SuppressionDetail } from "@/lib/fender-canvas/portfolio-retail";
 import type { RetailReading } from "@/lib/fender-canvas/portfolio-retail";
 import { brandName, brandSite } from "@/lib/brand-copy";
+import type { ClientEstimates } from "@/lib/estimates/live-inputs";
+import { formatLastCheckDay } from "@/lib/fender-canvas/canvas-reads";
+import { formatCheckedAt } from "@/lib/fender-canvas/featured-offer-copy";
+import {
+  cardGapCandidate,
+  gapSlot,
+  opportunityCandidates,
+  opportunitySlot,
+  pickGap,
+  pickOpportunity,
+  planGapCandidates,
+  planReach,
+} from "@/lib/fender-canvas/hub-slot-picks";
+import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
 export type SuppressedSlotRead = RetailReading<SuppressionDetail | null> | "loading" | "error";
 
@@ -23,6 +37,10 @@ export type HubSlotInput = {
   phaseOneDetail: string;
   /** Priorities' queue, in the one central order: position 1 is the first move. */
   commandItems: PriorityItem[];
+  /** The one central plan, every item ranked (gap and dollar picks). Null on first paint. */
+  plan?: readonly PlanItem[] | null;
+  /** The analyst estimates, AI lines joined from the date-pill window. Null while they read. */
+  estimates?: ClientEstimates | null;
 };
 
 /** A queue item with its place in the central order (1 = do this first). */
@@ -480,11 +498,31 @@ function aiBubbleAction(input: HubSlotInput, aiGap: HubSlot): HubSlot {
   });
 }
 
-function feed(bubbleId: string, title: string, slots: [HubSlot, HubSlot, HubSlot]): HubSlotFeed {
-  return { bubbleId, title, slots };
+function feed(bubbleId: string, title: string, slots: [HubSlot, HubSlot, HubSlot], tip: string): HubSlotFeed {
+  return tip ? { bubbleId, title, slots, tip } : { bubbleId, title, slots };
 }
 
-/** Three slots for each main bubble. Every chart part is a stored count, and the two parts add up to the total. */
+/** One freshness or asterisk line per card, for the panel tooltip on the title. */
+type Freshness = Record<HubSlotRole, string | null>;
+
+function panelTip(lines: Freshness): string {
+  return (["gap", "opportunity", "action"] as const)
+    .flatMap((role) => (lines[role] ? [`${ROLE_LABEL[role]}: ${lines[role]}`] : []))
+    .join("\n");
+}
+
+/** The parts as sentences, each ending in a full stop. Null when there are none. */
+const joinLines = (...parts: Array<string | null | undefined>) =>
+  parts
+    .filter((part): part is string => Boolean(part?.trim()))
+    .map((part) => (/[.!?]$/.test(part.trim()) ? part.trim() : `${part.trim()}.`))
+    .join(" ") || null;
+
+/**
+ * Three slots for each of the four data bubbles (decision 126). The gap and the opportunity are
+ * picked from the bubble's own plan items and estimate lines (hub-slot-picks.ts); a bubble with
+ * none keeps its own live card. The action is the bubble's best-ranked item.
+ */
 export function buildHubSlots(input: HubSlotInput): Record<string, HubSlotFeed> {
   const [retailGap, retailOutside] = retailPair(input.suppressed);
   const [aiGap, aiLead] = aiPair(input.ai);
@@ -511,10 +549,43 @@ export function buildHubSlots(input: HubSlotInput): Record<string, HubSlotFeed> 
     detail: "Unbranded Discovery only.",
   });
 
+  const plan = input.plan ?? [];
+  const est = input.estimates ?? null;
+  const reach = planReach(plan);
+  const aiFresh = input.ai.phase === "ready" ? `AI answers, latest run ${summarizeRun(input.ai.snapshot).completedAt}.` : null;
+  const checked =
+    input.suppressed !== "loading" && input.suppressed !== "error" ? formatCheckedAt(input.suppressed.detail?.counts.newestCheckedAt) : null;
+  const listingFresh = checked ? `Listings, newest check ${checked}.` : null;
+  const estDay = est ? formatLastCheckDay(est.dataAsOf) : null;
+  const estFresh = estDay ? `Analyst estimate, sales data as of ${estDay}.` : null;
+  const freshFor = (unit: string) => (unit === "answers" ? aiFresh : listingFresh);
+
+  /** The bubble's three cards: its picked gap and dollar figure, or its own cards when it has none. */
+  const bubble = (bubbleId: string, title: string, spokeId: string, own: [HubSlot, HubSlot, HubSlot], ownFresh: Freshness): HubSlotFeed => {
+    const [ownGap, ownOpportunity, action] = own;
+    const card = cardGapCandidate(ownGap, reach);
+    const gapPick = pickGap([...planGapCandidates(plan, spokeId), ...(card ? [card] : [])]);
+    const dollarPick = pickOpportunity(opportunityCandidates(plan, est, spokeId));
+    const fresh: Freshness = {
+      gap: gapPick ? joinLines(freshFor(gapPick.unit), gapPick.partialTip) : ownFresh.gap,
+      opportunity: dollarPick ? joinLines(dollarPick.rangeTip, estFresh, dollarPick.asteriskTip) : ownFresh.opportunity,
+      action: ownFresh.action,
+    };
+    const gap = gapPick ? gapSlot(gapPick, statusWord) : ownGap;
+    const opportunity = dollarPick ? opportunitySlot(dollarPick) : ownOpportunity;
+    return feed(bubbleId, title, [gap, opportunity, action], panelTip(fresh));
+  };
+
+  const listings: Freshness = { gap: listingFresh, opportunity: listingFresh, action: listingFresh };
+  const answers: Freshness = { gap: aiFresh, opportunity: aiFresh, action: aiFresh };
   return {
-    "spoke-retail": feed("spoke-retail", "Catalog Health", [retailGap, retailOutside, retailAction]),
-    "spoke-aeo": feed("spoke-aeo", "AI Search Visibility", [aiGap, aiLead, aiAction]),
-    "spoke-specs": feed("spoke-specs", "AI Readiness", [pagesGap, exactPages, specAction(input, openAction)]),
-    "spoke-competitors": feed("spoke-competitors", "Competitive Radar", [categoryGap, categoryLead, radarAction]),
+    "spoke-retail": bubble("spoke-retail", "Catalog Health", "ecommerce", [retailGap, retailOutside, retailAction], listings),
+    "spoke-aeo": bubble("spoke-aeo", "AI Search Visibility", "aeo", [aiGap, aiLead, aiAction], answers),
+    "spoke-specs": bubble("spoke-specs", "AI Readiness", "specs", [pagesGap, exactPages, specAction(input, openAction)], {
+      ...listings,
+      gap: null,
+      opportunity: null,
+    }),
+    "spoke-competitors": bubble("spoke-competitors", "Competitive Radar", "competitors", [categoryGap, categoryLead, radarAction], answers),
   };
 }

@@ -36,6 +36,7 @@ import {
   type FindabilityBucket,
   type FindabilityRow,
 } from "@/lib/findability/outcomes";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const VARIANT_SKU_TOOLTIP = {
   title: "Official page",
@@ -105,10 +106,6 @@ function SubLine({ text }: { text: string }) {
   return <span className="findability-cell-sub">{text}</span>;
 }
 
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
-}
-
 function OfficialPageCell({ row }: { row: FindabilityRow }) {
   const address = presentOfficialAddress(row);
   if (address.kind === "link") {
@@ -138,20 +135,12 @@ function ListingCell({
   bucket: FindabilityBucket;
 }) {
   switch (columnId) {
-    case "asin": {
-      const href = amazonHref(row.asin);
+    case "asin":
       return (
         <td className="asin-col">
-          {href ? (
-            <a className="listing-link" href={href} target="_blank" rel="noopener noreferrer">
-              <span className="asin-chip">{row.asin}</span>
-            </a>
-          ) : (
-            <span className="asin-chip">{row.asin}</span>
-          )}
+          <AsinLink asin={row.asin} />
         </td>
       );
-    }
     case "title":
       return (
         <td>
