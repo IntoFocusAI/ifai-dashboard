@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { FigureTip } from "@/components/v3/live/FigureTip";
 import { FindabilityTable } from "@/components/v3/live/findability/FindabilityTable";
+import { OutcomeChevron } from "@/components/v3/live/findability/OutcomeChevron";
 import { formatInt } from "@/lib/fender-canvas/format";
 import type { FindabilityRow } from "@/lib/findability/outcomes";
 import {
@@ -70,6 +71,7 @@ export function FindabilityTodoLists({
                   onClick={() => setSelected((current) => (current === key ? null : key))}
                 >
                   <span className="findability-count-value">{formatInt(counts[key])}</span>
+                  <OutcomeChevron />
                 </button>
               )}
             </div>
