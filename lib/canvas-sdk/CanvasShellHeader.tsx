@@ -55,7 +55,7 @@ export function CanvasShellHeader({
   hidePanel,
   openCommandCenter,
 }: Props) {
-  const { headerRef, lightTheme, setLightTheme, promptsOpen, setPromptsOpen } = s;
+  const { headerRef, lightTheme, toggleTheme, promptsOpen, setPromptsOpen } = s;
   const { userMenuOpen, setUserMenuOpen, profileOpen, setProfileOpen } = s;
   const commandCenter = spec.commandCenter;
   const router = useRouter();
@@ -238,7 +238,7 @@ export function CanvasShellHeader({
                 variant="canvas"
                 lightTheme={lightTheme}
                 showThemeToggle={showThemeToggle}
-                onThemeToggle={() => setLightTheme((value) => !value)}
+                onThemeToggle={toggleTheme}
                 menuOpen={userMenuOpen}
                 onMenuOpenChange={setUserMenuOpen}
                 profileOpen={profileOpen}
@@ -247,7 +247,7 @@ export function CanvasShellHeader({
             ) : showThemeToggle ? (
               <button
                 className="hdr-btn"
-                onClick={() => setLightTheme((value) => !value)}
+                onClick={toggleTheme}
                 aria-label="Toggle Light / Dark"
               >
                 {lightTheme ? <Sun size={13} /> : <Moon size={13} />}

@@ -25,7 +25,7 @@ export default async function BatteryBuilderPage({ searchParams }: { searchParam
   if (!session?.isIntoFocusAdmin) {
     const raw = params[CLIENT_PARAM];
     const client = isClientKey(raw) ? raw : "fender";
-    return <StaffOnlyNotice client={client} light={params.theme === "light"} title="Build prompts" />;
+    return <StaffOnlyNotice client={client} title="Build prompts" />;
   }
   return (
     <Suspense fallback={null}>
