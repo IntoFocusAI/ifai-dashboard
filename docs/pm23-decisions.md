@@ -632,3 +632,11 @@ closeout of each view. Open items are marked OPEN and are not built.
 166. D-05 method (30 Nov): required fields are the customer-facing
     attributes Amazon requires or recommends for the listing's product
     type. Blocked on Amazon SP-API access (Marc owns the application).
+167. X-16 approved (1 Dec 2026): PR 303, four isolation tests pass.
+168. PR 311 merged (1 Dec 2026) after Brian's staff and single-client checks.
+169. D-02 merged by Brian (1 Dec 2026) with chevrons on the four Findability lists (PR 313).
+170. X-11 (1 Dec 2026): every headline dollar opens its trail, including the map cards.
+171. Map hover cards hold until loaded (1 Dec 2026).
+172. X-35 approved to start after PR 314 merges (1 Dec 2026).
+173. A-04, A-06 and R-11 stay held, to be discussed with PM34 before any build (1 Dec 2026).
+174. Priorities load speed is PM34's first build item (1 Dec 2026).

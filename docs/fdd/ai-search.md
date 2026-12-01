@@ -37,8 +37,8 @@
 
 **Status source:** Explicit meeting
 
-- **Current:** Tab title is Run Details. The old simulations slug opens it. An empty model cell is exactly “not recorded”. Non-fact-check rows show “n/a” in the Fact check column, and Checked rows begin with the date rather than the word “checked”. The AI summary tab stays Run Summary.
-- **Desired:** Rename Simulations → Run Details. Keep model column; show “not recorded” when absent. Use “n/a” when a Run Details row was not a fact check. Keep the main AI summary tab named Run Summary.
+- **Current:** Tab title is Run Details. The old simulations slug opens it. An empty model cell reads “Not available*”. Non-fact-check rows show “n/a” in the Fact check column, and Checked rows begin with the date rather than the word “checked”. The AI summary tab stays Run Summary.
+- **Desired:** Rename Simulations → Run Details. Keep model column; show “Not available*” when absent. Use “n/a” when a Run Details row was not a fact check. Keep the main AI summary tab named Run Summary.
 - **User value:** Operators know they are reading run evidence.
 - **Acceptance:** No client-visible Simulations tab title.
 - **Evidence:** Run Details and the simulations alias were desktop-verified 21 Oct 2026, commit 1fdbfc0 (PR 43). The Fact check and Checked cell cleanup was desktop-verified 22 Oct 2026 on commits 031d89c and 10ede0c (PR 44): shopping rows and their drawer show “n/a”; fact-check rows keep their actual result; timestamps have no “checked” prefix; sorting and row opening still work. “not recorded” is unit-tested; these passes did not open a live row whose stored model was blank. Model-column hover remains A-07 and was not decided. Run Summary was not renamed to Summary, so it does not collide with the hub.
