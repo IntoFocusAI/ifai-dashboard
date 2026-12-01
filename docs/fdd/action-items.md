@@ -19,7 +19,7 @@
 - **Desired:** Done-Together replaces Done-for-You and Done-with-You. Brand inputs always required. Ownership is contractual. Each action has “Need help?” requesting a conversation. No in-product assignment toggle.
 - **User value:** Help is available without fake ownership switches.
 - **Acceptance:** Need help? opens a conversation request; no DIY/DWY/DFY toggles.
-- **Evidence:** Not live.
+- **Evidence:** Not live. 1 Dec 2026: ST-07 (story-layer.md) is the expert card and the naming rule that extend this row.
 - **Open decision:** None.
 
 **N-02 CURRENT** · Launch aid only
@@ -74,7 +74,7 @@
 - **Desired:** Action Items tells the client exactly what to fix, in priority order, later with dollar recovery estimates where they apply.
 - **User value:** Recent change is visible without a fake model.
 - **Acceptance:** No Interactive ROI tab. Current findings shows the five Summary Briefing shares as the current N of M.
-- **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 80, commit 457f790. Published on main at b2aa735. Rewritten 4 Nov 2026: worker 21.5, pull request 122 (main 9e83004), approved by Brian Magazu. A chart of how much of the estimated gap has closed since tracking began is LATER. 19 Nov 2026: the Urgent Interventions Estimate column and Revenue Estimates mids show in the status green (worker 30.5, PR 258, main 247e2c3, decision 127); the estimate explanation dialog opened from the Estimate column wraps its inputs table (workers 30.6 and 30.7, PR 259, main 805c9f1).
+- **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 80, commit 457f790. Published on main at b2aa735. Rewritten 4 Nov 2026: worker 21.5, pull request 122 (main 9e83004), approved by Brian Magazu. A chart of how much of the estimated gap has closed since tracking began is LATER. 19 Nov 2026: the Urgent Interventions Estimate column and Revenue Estimates mids show in the status green (worker 30.5, PR 258, main 247e2c3, decision 127); the estimate explanation dialog opened from the Estimate column wraps its inputs table (workers 30.6 and 30.7, PR 259, main 805c9f1). 1 Dec 2026: the LATER chart of how much of the estimated gap has closed is carried by ST-09 (story-layer.md).
 - **Open decision:** None.
 
 **N-06 LATER** · After launch
@@ -96,5 +96,5 @@
 - **Desired:** Include the Ask IntoFocus prompt in Minimal placeholders. Do not invent its capabilities.
 - **User value:** Sales has a natural question box without overclaiming.
 - **Acceptance:** Prompt present; capabilities list only what is approved.
-- **Evidence:** Open.
+- **Evidence:** Open. 1 Dec 2026: ST-08 (story-layer.md) proposes the four capabilities that would reopen this row.
 - **Open decision:** None. Moved to LATER on 9 Nov 2026 by Brian Magazu: no Ask IntoFocus capabilities are approved.

@@ -68,6 +68,16 @@
 | N-09 | Ask IntoFocus prompt in Minimal. |
 | X-10 | Excel and PDF exports. |
 | S-03 | Roadmap Progress tab. |
+| ST-01 | Today column: open at load with a Summary Today; hover cards explain a figure rather than repeat it; the slide stays; layout spike first. |
+| ST-02 | Trend chip against the prior 30 days, colour by meaning, threshold is the figure's own wobble. |
+| ST-03 | Buyer groups from Battery Builder tags, 2 to 4 per client, chosen by the spread rule with three guards. |
+| ST-04 | Headline engine ("AI sends {group} to {rival}") and sentence-first cards and tab leads. |
+| ST-05 | Why page: five sources with verdicts; In AI's own words. |
+| ST-06 | What the rival does that you don't: guides, stock, specs (first slice of C-05). |
+| ST-07 | Ask your expert card; per-account expert; a person is always shown as a person. |
+| ST-08 | Ask IntoFocus assistant: four capabilities, guardrails, evaluation set (reopens N-09). |
+| ST-09 | Dollar ledger: Won back to date and Open this week. |
+| ST-10 | Fix results: confirmed date, reading stages, untouched-question comparison (needed by ST-09). |
 
 # 18. Traceability appendix
 
