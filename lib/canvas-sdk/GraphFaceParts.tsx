@@ -1,8 +1,9 @@
 "use client";
 
 import { type ReactElement } from "react";
+import { HeroLoadingMark } from "@/lib/canvas-sdk/HeroLoadingMark";
 import { HeroFigureText } from "@/lib/canvas-sdk/HeroFigureText";
-import { BUBBLE_TEXT_MIN, fitMainHero, heroStatus } from "@/lib/canvas-sdk/hero-fit";
+import { BUBBLE_TEXT_MIN, fitMainHero, heroStatus, isLoadingHeroValue } from "@/lib/canvas-sdk/hero-fit";
 import { headerArcPath, pillMetrics, wrapText } from "@/lib/canvas-sdk/graph-text";
 import type { NodeStatus } from "@/lib/canvas-sdk/types";
 
@@ -41,7 +42,9 @@ export function HeroValue({
 
   return (
     <g className="node-hero">
-      {toned ? (
+      {!explainer && isLoadingHeroValue(value) ? (
+        <HeroLoadingMark baseline={fit.valueY} fontSize={fit.valueSize} />
+      ) : toned ? (
         <text className="node-hero-value" data-hero-status="good" y={fit.valueY} textAnchor="middle" fontSize={fit.valueSize}>
           {value}
         </text>
@@ -122,13 +125,17 @@ function StatPill({
         height={height}
         rx={Math.min(height / 2, 999)}
       />
-      <text className="node-stat-text" textAnchor="middle" fontSize={fontSize}>
-        {lines.map((entry, index) => (
-          <tspan key={`${entry}-${index}`} x={0} dy={index === 0 ? textStartY : lineH}>
-            {entry}
-          </tspan>
-        ))}
-      </text>
+      {isLoadingHeroValue(label) ? (
+        <HeroLoadingMark baseline={fontSize * 0.35} fontSize={fontSize} />
+      ) : (
+        <text className="node-stat-text" textAnchor="middle" fontSize={fontSize}>
+          {lines.map((entry, index) => (
+            <tspan key={`${entry}-${index}`} x={0} dy={index === 0 ? textStartY : lineH}>
+              {entry}
+            </tspan>
+          ))}
+        </text>
+      )}
     </g>
   );
 }

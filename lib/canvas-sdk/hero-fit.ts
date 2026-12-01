@@ -96,6 +96,11 @@ function splitWords(text: string): string[] {
   return best ?? [text.trim()];
 }
 
+/** A figure that is still being read: the map draws the loading ring in place of the word. */
+export function isLoadingHeroValue(value: string): boolean {
+  return /^Loading\b/.test(value.trim());
+}
+
 /**
  * Compact heroes stay large ("61.2%", "+$680K", "90 Days"). Worded loading/empty states
  * ("Loading run", "No competitor wins") read at label size so they never look like fake zeros.

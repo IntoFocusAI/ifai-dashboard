@@ -28,3 +28,21 @@
     animation: none;
   }
 }
+
+/* The same ring drawn inside a map bubble (SVG), for a figure that is still loading. */
+.hero-loading-track {
+  stroke: rgba(100, 116, 139, 0.38);
+}
+
+.hero-loading-arc {
+  stroke: var(--chart-measured, #4e97bc);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loading-mark-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-loading-arc {
+    animation: none;
+  }
+}
