@@ -4,6 +4,7 @@ import "@/lib/canvas-sdk/canvas-sdk.css";
 import "@/components/staff/sites-to-review.css";
 import "@/components/staff/actuation-records.css";
 import Link from "next/link";
+import { ThemedMain } from "@/components/theme/ThemedMain";
 import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
 import { ActuationItemsSection } from "@/components/staff/ActuationItemsSection";
@@ -23,19 +24,14 @@ import { scoreActuation, type ProgramFactorId } from "@/lib/fender-canvas/actuat
 
 export const ACTUATION_MIGRATION = "supabase/migrations/20261116220000_actuation_records.sql";
 
-function withTheme(href: string, light: boolean): string {
-  if (!light) return href;
-  return `${href}${href.includes("?") ? "&" : "?"}theme=light`;
-}
-
 /** Fender and Ledlenser, as full page loads so the records are read again for the brand picked. */
-function ClientSwitch({ client, light }: { client: ClientKey; light: boolean }) {
+function ClientSwitch({ client }: { client: ClientKey }) {
   return (
     <div className="segmented-control" role="group" aria-label="Client">
       {listClientKeys().map((key) => (
         <a
           key={key}
-          href={withTheme(clientHref(key, ACTUATION_RECORDS_PATH), light)}
+          href={clientHref(key, ACTUATION_RECORDS_PATH)}
           className={`segmented-btn${key === client ? " active" : ""}`}
           aria-current={key === client ? "page" : undefined}
           data-actuation-client={key}
@@ -102,19 +98,17 @@ export function ActuationRecordsView({
   client,
   read,
   targets = null,
-  light,
   today,
 }: {
   client: ClientKey;
   read: ActuationRecordsRead;
   targets?: ActuationTargetsRead;
-  light: boolean;
   today: string;
 }) {
   const brand = clientProfile(client).brandName;
   return (
-    <main
-      className={`ifai-canvas sites-review-page actuation-page${light ? " light-theme" : ""}`}
+    <ThemedMain
+      className="ifai-canvas sites-review-page actuation-page"
       data-actuation-records={client}
       data-actuation-state={read.state}
     >
@@ -125,8 +119,8 @@ export function ActuationRecordsView({
             <h1>Actuation records</h1>
           </div>
           <div className="sites-review-actions">
-            <ClientSwitch client={client} light={light} />
-            <Link href={withTheme(clientHref(client, DASHBOARD_PATH), light)} className="sites-review-back">
+            <ClientSwitch client={client} />
+            <Link href={clientHref(client, DASHBOARD_PATH)} className="sites-review-back">
               <ArrowLeft size={14} aria-hidden />
               <span>Back to dashboard</span>
             </Link>
@@ -149,6 +143,6 @@ export function ActuationRecordsView({
           </p>
         )}
       </div>
-    </main>
+    </ThemedMain>
   );
 }

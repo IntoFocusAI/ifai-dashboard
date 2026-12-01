@@ -2,6 +2,7 @@ import "@/lib/canvas-sdk/canvas-sdk.css";
 import "@/components/staff/sites-to-review.css";
 import "@/components/settings/manage-users.css";
 import Link from "next/link";
+import { ThemedMain } from "@/components/theme/ThemedMain";
 import { InviteMemberForm } from "@/components/settings/InviteMemberForm";
 import { ManageUsersHeader } from "@/components/settings/ManageUsersHeader";
 import { RemoveMemberButton } from "@/components/settings/RemoveMemberButton";
@@ -9,25 +10,24 @@ import { MANAGE_USERS_PATH } from "@/lib/auth/manage-users-path";
 import { COMMAND_ROLE_LABELS } from "@/lib/command/constants";
 import type { ManageUsersRead } from "@/lib/command/manage-users";
 
-function orgHref(slug: string, light: boolean): string {
+function orgHref(slug: string): string {
   const params = new URLSearchParams({ org: slug });
-  if (light) params.set("theme", "light");
   return `${MANAGE_USERS_PATH}?${params.toString()}`;
 }
 
-export function ManageUsersView({ read, light }: { read: ManageUsersRead; light: boolean }) {
+export function ManageUsersView({ read }: { read: ManageUsersRead }) {
   const { organizations, selected, members, roles } = read;
   return (
-    <main className={`ifai-canvas sites-review-page${light ? " light-theme" : ""}`} data-manage-users="">
+    <ThemedMain className="ifai-canvas sites-review-page" data-manage-users="">
       <div className="sites-review-card manage-users-card">
-        <ManageUsersHeader light={light} />
+        <ManageUsersHeader />
 
         {organizations.length > 1 ? (
           <nav className="manage-users-orgs" aria-label="Organization">
             {organizations.map((org) => (
               <Link
                 key={org.id}
-                href={orgHref(org.slug, light)}
+                href={orgHref(org.slug)}
                 className={`manage-users-org${org.id === selected?.id ? " selected" : ""}`}
                 aria-current={org.id === selected?.id ? "page" : undefined}
               >
@@ -83,6 +83,6 @@ export function ManageUsersView({ read, light }: { read: ManageUsersRead; light:
           </>
         )}
       </div>
-    </main>
+    </ThemedMain>
   );
 }
