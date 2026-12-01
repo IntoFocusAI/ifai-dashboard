@@ -134,3 +134,12 @@ export function mismatchCounts(read: MismatchRead): MismatchCounts {
     catalogName: read.rules.catalog_name,
   };
 }
+
+/**
+ * The plan item's counts from one full read, or null when the client has no rules, no product
+ * types, or the spec read failed. The canvas bundle and the counts route both read through this.
+ */
+export async function loadMismatchCounts(specRows: SpecRowsPage, client?: unknown): Promise<MismatchCounts | null> {
+  const read = await loadMismatchRead(specRows, client);
+  return read && read !== "error" ? mismatchCounts(read) : null;
+}

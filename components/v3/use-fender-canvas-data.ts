@@ -2,12 +2,31 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readClientEstimates } from "@/components/v3/live/estimates/useClientEstimates";
-import { loadCanvas } from "@/lib/canvasData";
+import { loadCanvas, loadCanvasMismatchCounts } from "@/lib/canvasData";
 import type { ClientEstimatesRead } from "@/lib/estimates/live-inputs";
 import { bundleReadFailures, CanvasReadError, withLastGood } from "@/lib/fender-canvas/canvas-reads";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
+import type { MismatchCounts } from "@/lib/findability/listing-catalog-category";
+import { readMismatchCounts } from "@/lib/findability/mismatch-counts-read";
 
 const REFRESH_MS = 300_000;
+
+/**
+ * D-12 counts, read once per page load from the cached server route (the brand is fixed for the
+ * page). Each bundle load reuses it instead of paging the spec view again; a failed read is
+ * dropped so the next refresh asks again.
+ */
+let mismatchCountsRead: Promise<MismatchCounts | null> | null = null;
+
+function pageMismatchCounts(): Promise<MismatchCounts | null> {
+  if (mismatchCountsRead) return mismatchCountsRead;
+  const read = readMismatchCounts(() => loadCanvasMismatchCounts()).catch(() => null);
+  mismatchCountsRead = read;
+  void read.then((counts) => {
+    if (!counts && mismatchCountsRead === read) mismatchCountsRead = null;
+  });
+  return read;
+}
 
 export function useFenderCanvasData() {
   const [data, setData] = useState<CanvasBundle | null>(null);
@@ -36,7 +55,7 @@ export function useFenderCanvasData() {
 
   const refresh = useCallback(async () => {
     try {
-      const next = await loadCanvas();
+      const next = await loadCanvas(undefined, undefined, { categoryMismatch: pageMismatchCounts() });
       const failures = bundleReadFailures(next);
       const merged = withLastGood(next, lastGood.current);
       const bundle = { ...merged.bundle, estimates: estimates.current };
