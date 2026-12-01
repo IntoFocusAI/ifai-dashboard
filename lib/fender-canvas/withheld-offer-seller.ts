@@ -53,6 +53,8 @@ export function withOfferSellers<T extends PriceMatchScopeRow>(
   return scope.map((listing) => {
     const found = sellers.get(listing.asin);
     const label = found ? sellerListLabel(found.names, found.total) : null;
-    return label ? { ...listing, offerSeller: label, offerSellerCount: found!.total } : listing;
+    if (!label) return listing;
+    const all = sellerListLabel(found!.names, found!.total, found!.names.length) ?? label;
+    return { ...listing, offerSeller: label, offerSellerCount: found!.total, offerSellerAll: all };
   });
 }

@@ -23,6 +23,8 @@ export type WithheldCauseRow = FeaturedOfferRow & {
   wmt_url?: string | null;
   /** Fender only; the Ledlenser read drops it (lib/client/column-aliases). */
   mf_price?: number | string | null;
+  /** The client's stored MAP, in dollars (R-15 "Enforce MAP" step). */
+  map_price?: number | string | null;
 };
 
 /** The Featured Offer columns plus the stored cause and the stored outside prices. */
@@ -32,6 +34,7 @@ export const WITHHELD_CAUSE_COLUMNS = [
   "wmt_price",
   "wmt_url",
   "mf_price",
+  "map_price",
 ].join(",");
 
 export const BUY_BOX_CAUSE_LABELS: Record<BuyBoxCause, string> = {

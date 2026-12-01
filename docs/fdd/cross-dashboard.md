@@ -24,15 +24,15 @@
 - **Evidence:** Approved by Brian Magazu on 3 Nov 2026. Worker 20.2, pull request 111 (main 2d68687) and pull request 114 (main 403b307). REFINE until Deep dive and the Ask IntoFocus prompt (N-09) exist. On 9 Nov 2026 Brian Magazu moved Deep dive and the Ask IntoFocus prompt (N-09) to LATER, so X-21 is CURRENT.
 - **Open decision:** None.
 
-**X-22 TARGET** · Launch
+**X-22 CURRENT** · Launch
 
 **Status source:** Explicit meeting
 
-- **Current:** Hover or focus on a main bubble opens three signal slots. They stay up until a click outside the bubbles and the slots. The map slides so the hovered bubble and its satellites sit clear of those slots.
+- **Current:** Hover or focus on a data bubble opens three cards: the bubble's worst status figure, then by reach, on the common base (N of all monitored listings or all resolved AI answers); its largest monthly analyst-estimate dollar figure, shown as the monthly middle figure with its range in the panel tooltip; and its best-ranked action in the central order. A bubble with no item for a card keeps its own live card. The panel title's tooltip gives each card's freshness and any asterisk's reason. The cards stay up until a click outside the bubbles and the cards; the map slides so the hovered bubble and its satellites sit clear of them.
 - **Desired:** On Balanced, remove those widgets. Hover/focus a main bubble fills three slots: largest performance gap, largest defensible opportunity, highest-priority action — large figure, short label, target, compact chart. Red never alone.
 - **User value:** The hub answers without opening every bubble.
 - **Acceptance:** Slots use live data, denominator, freshness, and evidence trail.
-- **Evidence:** Live on production main d9911c9, approved 26 Oct 2026 (workers 9.4 and 10.3). Status stays TARGET until the slots are confirmed as the largest gap, the largest opportunity, and the highest-priority action. Worker 20.3 (pull request 110) added a target, N of M, a last-checked date, an evidence link, and a one-line rule to each slot. Brian Magazu did not approve the picks on 3 Nov 2026. PR 110 closed 17 Nov 2026; the panels are rebuilt after the parity build (X-35) to decision 109: a status mark beside the figure instead of a word line, no repeated numbers, no "Opens" line, run time in a panel tooltip, and no vertical scroll on a small laptop screen. 19 Nov 2026, Brian Magazu's pre-meeting tweaks (decisions 125 to 127): the cards are four rows (role, figure with the status mark, label, one context line) and the column no longer scrolls at 1280x720 (worker 30.1, PR 255, main c16848f); the Findability cards take the satellite's share bands and read "Listings not matched / matched to an exact official page" (worker 30.2, PR 256, main 89124b7); only the four data bubbles open cards, and the map does not slide for Summary, Action Items or Roadmap (workers 30.3 and 30.4, PR 257, main 0f94cae); AI Search cards take the unbranded and branded bubble bands, Radar cards keep their own figure (workers 30.8 and 30.9, PR 260, main 02f58e5); AI and Radar cards count "answers", not listings (worker 30.10, PR 261, main 2439607). Still open before CURRENT: confirming each card is the largest gap, largest opportunity and top action, and the run time in a tooltip.
+- **Evidence:** Live on production main d9911c9, approved 26 Oct 2026 (workers 9.4 and 10.3). Worker 20.3 (pull request 110) added a target, N of M, a last-checked date, an evidence link, and a one-line rule to each slot. Brian Magazu did not approve the picks on 3 Nov 2026. PR 110 closed 17 Nov 2026; the panels are rebuilt after the parity build (X-35) to decision 109: a status mark beside the figure instead of a word line, no repeated numbers, no "Opens" line, run time in a panel tooltip, and no vertical scroll on a small laptop screen. 19 Nov 2026, Brian Magazu's pre-meeting tweaks (decisions 125 to 127): the cards are four rows (role, figure with the status mark, label, one context line) and the column no longer scrolls at 1280x720 (worker 30.1, PR 255, main c16848f); the Findability cards take the satellite's share bands and read "Listings not matched / matched to an exact official page" (worker 30.2, PR 256, main 89124b7); only the four data bubbles open cards, and the map does not slide for Summary, Action Items or Roadmap (workers 30.3 and 30.4, PR 257, main 0f94cae); AI Search cards take the unbranded and branded bubble bands, Radar cards keep their own figure (workers 30.8 and 30.9, PR 260, main 02f58e5); AI and Radar cards count "answers", not listings (worker 30.10, PR 261, main 2439607). 30 Nov 2026, Brian Magazu approved the picks, the monthly middle figure on screen with its range in the panel tooltip, and own cards for a bubble with no dollar item. Workers 33.4 and 33.13, PR 306 (main cfa9253): the top action is the bubble's best-ranked item in the central ranking; the opportunity is the bubble's largest monthly analyst-estimate middle figure, labeled "analyst estimate" (asterisk where it applies; range in the panel tooltip on the title); the gap is the worst status, then reach on the common base, shown as N of M. A bubble with no dollar item keeps its own opportunity card (Competitive Radar, both clients). Checked signed in on both clients, four bubbles, at 1280x720 and 1920x1080: no scroll in the card column, no sideways scroll; unit tests scripts/hub-slot-picks.test.ts. The run time is in the panel tooltip. Decisions recorded in docs/pm23-decisions.md.
 - **Open decision:** None.
 
 **X-23 CURRENT** · Launch
@@ -345,26 +345,26 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Verified.
 - **Open decision:** None.
 
-**X-15 TARGET** · Launch
+**X-15 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Guest/login gate can be off.
+- **Current:** Login is required on the live dashboard (23 Nov 2026). Signed out, every dashboard link shows the Log in card; Skip Login and the guest Fender link are gone. Three roles: IntoFocus Staff (sees every client and picks one from a dropdown), Org Lead (sees their own brand and adds Org Users) and Org User (sees their own brand only). Downloads also need a login.
 - **Desired:** Watson’s access plan: required auth before non-IntoFocus users. Not a deploy blocker for internal pilots.
 - **User value:** Client data is not casually open.
 - **Acceptance:** Unsigned access disabled for external client tenants.
-- **Evidence:** Verified current guest path.
+- **Evidence:** Live on 23 Nov 2026. Roles: PR 263, applied to production 23 Nov by Brian Watson. Login screens, Manage users and invite flow: PR 265 (main a17b271), with the earlier login work from PR 200 and PR 249 folded in. Checked on the live site by signing in as staff, as a Fender Org Lead test login and as a Ledlenser Org User test login: each saw only what its role allows.
 - **Open decision:** None.
 
 **X-16 TARGET** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Single-brand pilot.
+- **Current:** Fender and Ledlenser are separated in the database (23 Nov 2026). Each login reads only the brand its org is linked to; staff read every brand. Someone not signed in can read none of the 156 client tables and views (61 were open before). A link that names another brand sends the user back to their own. General site-type labels (facts about public websites, no client data) are readable by any signed-in user.
 - **Desired:** Tenant partition before the first real client.
 - **User value:** Client data stays isolated.
 - **Acceptance:** No cross-tenant rows in browser-selectable views. Shared reference data (for example site-type labels) holds only facts about the public site, never anything drawn from another client's answers, listings or prompts. Every per-client list, count and export, staff screens included, filters to that client's own data. An automated test loads each client and checks that no other client's domains, ASINs or prompts appear (added by Brian Magazu, 12 Nov 2026, decision 84).
-- **Evidence:** Verified single brand. On 4 Nov 2026 Brian Magazu confirmed Fender and Ledlenser are beta dashboards on real catalogs, not clients yet, so separation waits for the first real client and the dashboards stay open without a login. Hold lifted by Brian Magazu on 17 Nov 2026 (decision 105); Watson is building logins and separation, with shared tables and a client column.
+- **Evidence:** Verified single brand. On 4 Nov 2026 Brian Magazu confirmed Fender and Ledlenser are beta dashboards on real catalogs, not clients yet, so separation waits for the first real client and the dashboards stay open without a login. Hold lifted by Brian Magazu on 17 Nov 2026 (decision 105); Watson is building logins and separation, with shared tables and a client column. Built and live on 23 Nov 2026: client data lockdown PR 264 (main e09c037) and the set-aside history fix PR 267 (main 8389a26), both applied to production 23 Nov by Brian Watson; PR 249 landed through PR 264. Automated database test supabase/tests/client_isolation.test.sql signs in as staff, a Fender Lead, a Fender User, a removed member, a Ledlenser Lead, a user with no brand and a visitor, and checks every client table and view returns only the rows that login may see. The live site was checked as staff, a Fender Org Lead test login and a Ledlenser Org User test login: each saw only its own brand. Approved by Brian Magazu on 30 Nov 2026 on condition that, before the first client link, two tests are added: a browser test that loads each client's main pages, a staff client switch and the exports and finds no other client's domains, ASINs or prompts; and a test that an Org Lead cannot list or invite another org's users. Stays TARGET until both tests are in.
 - **Open decision:** None.
 
 **X-17 CURRENT** · Launch

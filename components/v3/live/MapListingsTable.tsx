@@ -39,6 +39,8 @@ import {
 } from "@/lib/fender-canvas/map-exposure";
 import { MAP_LISTING_COLUMN_WIDTH } from "@/lib/fender-canvas/retail-column-layout";
 import { RETAIL_FINDING_LABELS } from "@/lib/fender-canvas/portfolio-retail";
+import { AsinLink } from "@/components/v3/live/AsinLink";
+import { amazonProductUrl } from "@/lib/amazon-url";
 
 export const MAP_UNITS_COLUMN_ID = "units";
 export const MAP_EXPOSURE_COLUMN_ID = "exposure";
@@ -53,10 +55,6 @@ function tagged(name: string, tag: string, estimate = false) {
       </span>
     </span>
   );
-}
-
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
 }
 
 function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
@@ -184,7 +182,7 @@ export function MapListingsTable({
           </tr>
         ) : (
           sorted.rows.map((row) => {
-            const href = amazonHref(row.asin);
+            const href = amazonProductUrl(row.asin);
             const facts = new Map(
               listingChannelFacts(row).map((fact) => [fact.key, fact]),
             );
@@ -198,13 +196,7 @@ export function MapListingsTable({
                   <ListingName name={listingLabel(row)} />
                 </td>
                 <td className="asin-col">
-                  {href ? (
-                    <a className="listing-link" href={href} target="_blank" rel="noopener noreferrer">
-                      <span className="asin-chip">{row.asin}</span>
-                    </a>
-                  ) : (
-                    <span className="asin-chip">{row.asin}</span>
-                  )}
+                  <AsinLink asin={row.asin} />
                 </td>
                 <td className="money">{row.map_price != null ? formatUsd(row.map_price) : pendingLabel()}</td>
                 {model.showAmazon ? <ChannelPriceCell fact={facts.get("amazon")} /> : null}

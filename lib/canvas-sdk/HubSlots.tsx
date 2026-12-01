@@ -1,5 +1,6 @@
 "use client";
 
+import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { formatInt } from "@/lib/fender-canvas/format";
@@ -42,11 +43,12 @@ function SlotChart({ chart }: { chart: HubSlotChart }) {
 }
 
 function SlotCard({ slot, onOpen }: { slot: HubSlot; onOpen: Props["onOpen"] }) {
-  const mark = dataStatusFromNode(slot.tone);
+  // An upside dollar figure shows in the status green with no mark (decision 127).
+  const mark = slot.upside ? null : dataStatusFromNode(slot.tone);
   return (
     <button
       type="button"
-      className={`hub-slot tone-${slot.tone}`}
+      className={`hub-slot tone-${slot.tone}${slot.upside ? " is-upside" : ""}`}
       data-hub-slot={slot.role}
       data-hub-slot-tab={slot.subTab ?? ""}
       onClick={() => onOpen(slot.spokeId, slot.subTab)}
@@ -77,8 +79,10 @@ export function HubSlots({ feeds, bubbleId, onOpen }: Props) {
   if (!feed) return null;
   return (
     <section className="hub-slots" aria-label="Bubble signals" data-hub-slots>
-      <p className="hub-slot-source" data-hub-slot-source>
-        {feed.title}
+      <p className="hub-slot-source">
+        <span data-hub-slot-source {...figureTipAttrs(feed.title, feed.tip)}>
+          {feed.title}
+        </span>
       </p>
       {feed.slots.map((slot) => (
         <SlotCard key={slot.role} slot={slot} onOpen={onOpen} />

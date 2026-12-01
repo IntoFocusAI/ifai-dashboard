@@ -12,7 +12,7 @@
 
 | **Not ready to claim** | **Why** |
 |---|---|
-| AI Actuation | Not included. There is no owner, evidence, or dated record yet (SC-03 TARGET). |
+| AI Actuation | Scored (SC-03 CURRENT). Planned work and earned placements count only once IntoFocus staff record them with owner, evidence and dates; until then only owned answers (E1) earn points. |
 | 80% suppression dollars | Formula and revenue source order approved; not deployed (R-06). |
 | Catalog Health, Summary, Opportunity, and Run Details labels | Desktop-verified on the 7.4 build (PR 43). Not on the published site until that branch deploys. |
 | Done-Together / Need help? | Approved; not in build (N-07). |
@@ -55,6 +55,9 @@
 | — | User-editable assumptions. |
 | — | Whether seller type should change scores rather than scoring against the assigned model. |
 | Deep dive | Durvet-style density beyond approved direction. |
+| D-12 | HIGH PRIORITY (30 Nov 2026): a repeatable miscategorization method for any industry with no per-client setup, including comparing listings by Amazon category (it found a left-handed Jazzmaster filed as a part). Today each client needs a rule file. |
+| H-09 | Fender all-channel sales base against the tracked catalog's scope. Option: $250M (about a quarter of $1B), declined for now on 30 Nov 2026 (decision 152). |
+| H-09 | Ledlenser USA's real annual US sales figure at onboarding, to replace the $11M placeholder (decision 151). |
 
 | — | A chart of how much of the estimated gap has closed since tracking began (Action Items). |
 |---|---|
@@ -73,15 +76,15 @@ Feature IDs are shared with the Technical Design Document. Verification reflects
 | **ID** | **Status** | **Depends on** | **Verification** |
 |---|---|---|---|
 | X-19 | CURRENT | Copy pass | Desktop-verified on the 7.4 build. |
-| H-06 / H-07 | CURRENT / REFINE | Summary IA | H-06 Summary desktop-verified. H-07 score layout is on Performance and stays REFINE until the scores are shown against a target and AI Actuation is included. |
+| H-06 / H-07 | CURRENT / CURRENT | Summary IA | H-06 Summary desktop-verified. H-07: scores against target 70, with AI Actuation scored (SC-03). |
 | R-01 | CURRENT | Catalog Health rename | Catalog Health and Partner-led desktop-verified on the 7.4 build. |
 | R-06 | TARGET | Revenue inputs + 80% trail | Not deployed |
-| SC-01, SC-02, SC-04 | CURRENT | Coverage + components | Pull request 92, main 65e2c79. Placeholder inputs are marked. SC-03 stays TARGET. |
+| SC-01, SC-02, SC-04 | CURRENT | Coverage + components | Pull request 92, main 65e2c79. Placeholder inputs are marked. SC-03 CURRENT from 23 Nov 2026 (staff sign-in live, PR 265). |
 | R-18 | CURRENT | Partner-led authorized sellers | Live. PR 99, commits 957f768, 0a413cb, and 13d021f, main aa6f29c. |
 | R-19 | TARGET | R-18 browser control | Not built. Direction recorded 2 Nov 2026. |
 | N-07 | TARGET | Contract ownership model | Not deployed |
 | N-05 | CURRENT | Current findings | Approved 29 Oct 2026. Pull request 80. Interactive ROI is gone. |
-| A-02 | TARGET | 306-call runs | 3 repeats since 3 Nov 2026 (collector v15). API engines and the switch live: PRs 129 and 134. |
+| A-02 | CURRENT | 306-call runs | 3 repeats since 3 Nov 2026 (collector v15). API engines and the switch live: PRs 129 and 134. A missing model reads Not available*; runs below target are marked Partial (30 Nov 2026). |
 | X-20 | TARGET | PM agent practice | Change log started in v1.1 |
 | S-03 | DECISION | Brian | Open |
 | D-09 | REFINE | Findability cycle | Live. PR 97, commits b124a27 and 4fa1258, main 716e910. Unchecked is not generally zero. |
