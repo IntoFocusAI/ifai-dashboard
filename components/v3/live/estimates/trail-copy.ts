@@ -28,7 +28,7 @@ export function inputLabel(input: Pick<EstimateTrailInput, "key" | "label">, tra
 export const ANALYST_ESTIMATE = "Analyst estimate";
 
 export const ANALYST_ESTIMATE_TIP =
-  "Sales of the brand's products at retail prices, per year, worked out by IntoFocus from the inputs below. The range is the same formula run with each benchmark at its low and its high.";
+  "Sales of the brand's products at retail prices, per year, calculated by IntoFocus from the inputs below. The range is the same formula run with each benchmark at its low and its high.";
 
 export const NOT_AVAILABLE_LISTINGS_TIP =
   "Listings with no sales figure yet. They are left out of the figure, not counted as $0, until a sales figure is collected for them.";
@@ -200,7 +200,7 @@ export function inputValueText(input: Pick<EstimateTrailInput, "unit" | "value">
 /**
  * Where an input comes from, in the operator's words. The trail's kinds map to the brief's four:
  * collected is measured, an approved IntoFocus assumption is a placeholder until our own results
- * replace it, and derived is worked out from the inputs above it. "client" is ready for when the
+ * replace it, and derived is calculated from the inputs above it. "client" is ready for when the
  * formula core marks client-given inputs.
  */
 export const INPUT_KIND_LABELS: Record<string, string> = {
@@ -208,7 +208,7 @@ export const INPUT_KIND_LABELS: Record<string, string> = {
   client: "Client-provided",
   benchmark: "Benchmark",
   assumption: "Placeholder",
-  derived: "Worked out",
+  derived: "Calculated",
 };
 
 export const INPUT_KIND_TIPS: Record<string, string> = {
@@ -216,7 +216,7 @@ export const INPUT_KIND_TIPS: Record<string, string> = {
   client: "Given by the brand, for example during onboarding.",
   benchmark: "A published study or industry figure. The source is listed below.",
   assumption: "An IntoFocus assumption, used until our own before-and-after results replace it.",
-  derived: "Worked out from the other inputs in this list.",
+  derived: "Calculated from the other inputs in this list.",
 };
 
 export function inputKindLabel(kind: string): string {
