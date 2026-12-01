@@ -6,7 +6,8 @@ import { mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
 import { FactCheckEvidence } from "@/components/v3/live/ai-search/FactCheckEvidence";
-import { answerCopy, useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
+import { AnswerCopy } from "@/components/v3/live/ai-search/AnswerCopy";
+import { useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
 import { SOURCE_CLASS_LABELS, type CitationEvidence } from "@/lib/ai-search/citations";
 import type { ProbeEvidence } from "@/lib/ai-search/drift";
 import { factCheckColumnLabel } from "@/lib/ai-search/explorer-filter";
@@ -100,7 +101,7 @@ function ShoppingEvidence({ row, citations }: { row: AiCallRow; citations: Citat
           </button>
           {showAnswer ? (
             <p style={{ ...mutedText, whiteSpace: "pre-wrap", marginTop: 6 }} data-ai-answer>
-              {answerCopy(answer, "No answer text was stored for this call.")}
+              <AnswerCopy answer={answer} empty="No answer text was stored for this call." />
             </p>
           ) : null}
         </div>

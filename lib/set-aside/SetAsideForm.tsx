@@ -1,8 +1,10 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 import {
   useSetAsideReasons,
+  useSetAsideReasonsLoading,
   useViewerName,
   validateDone,
   validateSetAside,
@@ -22,6 +24,7 @@ type SetAsideFormProps = {
 /** Inline form: reason (required), note, and the person's name. */
 export function SetAsideForm({ checkKey, subject, onSubmit, onCancel }: SetAsideFormProps) {
   const reasons = useSetAsideReasons(checkKey);
+  const reasonsLoading = useSetAsideReasonsLoading();
   const rememberedName = useViewerName();
   const [reasonCode, setReasonCode] = useState("");
   const [note, setNote] = useState("");
@@ -56,22 +59,32 @@ export function SetAsideForm({ checkKey, subject, onSubmit, onCancel }: SetAside
       </p>
       <label className="set-aside-field" htmlFor={`${id}-reason`}>
         <span>Reason</span>
-        <select
-          id={`${id}-reason`}
-          value={reasonCode}
-          onChange={(event) => setReasonCode(event.target.value)}
-          required
-          data-set-aside-reason=""
-        >
-          <option value="" disabled>
-            Pick a reason
-          </option>
-          {reasons.map((entry) => (
-            <option key={entry.reason_code} value={entry.reason_code}>
-              {entry.label}
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <select
+            id={`${id}-reason`}
+            style={{ flex: 1, minWidth: 0 }}
+            value={reasonCode}
+            onChange={(event) => setReasonCode(event.target.value)}
+            required
+            disabled={reasonsLoading}
+            data-set-aside-reason=""
+          >
+            <option value="" disabled>
+              {reasonsLoading ? "" : "Pick a reason"}
             </option>
-          ))}
-        </select>
+            {reasons.map((entry) => (
+              <option key={entry.reason_code} value={entry.reason_code}>
+                {entry.label}
+              </option>
+            ))}
+          </select>
+          {reasonsLoading ? (
+            <span data-set-aside-reasons-loading="" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", fontWeight: 400 }}>
+              <PendingRing label="Loading reasons" />
+              Loading reasons
+            </span>
+          ) : null}
+        </span>
       </label>
       {reason?.description ? <p className="set-aside-form-hint">{reason.description}</p> : null}
       <label className="set-aside-field" htmlFor={`${id}-note`}>

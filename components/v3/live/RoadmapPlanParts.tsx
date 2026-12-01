@@ -5,6 +5,7 @@ import "@/components/v3/live/resizable-table.css";
 import { useEffect, useRef, useState } from "react";
 import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 import type { CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { DOWNLOAD_FAILED } from "@/components/v3/live/TableToolbar";
@@ -81,6 +82,8 @@ export function PlanAction({ item }: { item: PlanItem }) {
         </p>
       ) : null}
       <p className="plan-action" data-fix-action="">
+        {item.loading ? <PendingRing /> : null}
+        {item.loading ? " " : null}
         <DefinedCopy text={item.action} />
       </p>
       <PlanTargets item={item} />

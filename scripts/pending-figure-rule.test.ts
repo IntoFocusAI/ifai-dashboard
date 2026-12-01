@@ -91,6 +91,104 @@ test("no on-screen string says still loading (TS and TSX; comments are not on sc
   assert.deepEqual(found, [], `Remove "still loading" from the screen:\n${found.join("\n")}`);
 });
 
+/** The ring, drawn: any of the four shared ring components rendered in the file. */
+const RING_RENDERED = /<(LoadingMark|PendingRing|PendingFigure|HeroLoadingMark)\b/;
+
+/**
+ * Worker 34.13: a string constant that carries "Loading" is not drawn by the file that holds it, so
+ * the file is listed here with the files that draw it. Each consumer must render the ring (the test
+ * checks), and the reason says where the ring sits.
+ */
+export const LOADING_SENTENCE_CONSUMERS: Record<string, { consumers: string[]; reason: string }> = {
+  "components/v3/live/ai-search/useAnswerText.ts": {
+    consumers: ["components/v3/live/ai-search/AnswerCopy.tsx"],
+    reason: "AnswerCopy draws the ring beside the sentence in all three evidence views",
+  },
+  "lib/ai-search/history-mode.ts": {
+    consumers: ["lib/canvas-sdk/CanvasDrilldownPanel.tsx"],
+    reason: "the panel description draws the ring beside a description that starts with Loading",
+  },
+  "lib/fender-canvas/briefing-retail-lead.ts": {
+    consumers: ["components/v3/live/BriefingFindingCard.tsx"],
+    reason: "the sentence is the card's tooltip, which cannot hold a ring; the card draws PendingFigure in its figure while it is loading",
+  },
+  "lib/fender-canvas/roadmap-plan.ts": {
+    consumers: ["components/v3/live/RoadmapPlanParts.tsx"],
+    reason: "PlanAction draws PendingRing beside the loading action sentence",
+  },
+};
+
+/** The pending word alone (or "Loading run") is the figure word; the first test and PendingFigure handle it. */
+const FIGURE_WORDS = new Set(["Loading", "Loading run"]);
+
+/** Quoted string literals on a line (single, double, or backtick). */
+function stringLiterals(line: string): string[] {
+  return [...line.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
+}
+
+/**
+ * Brian's rule, whole: any on-screen string containing "Loading" (other than the bare figure word)
+ * needs the ring drawn by the code that shows it. Passes when the file renders a ring component, or
+ * when it is listed in LOADING_SENTENCE_CONSUMERS and every listed consumer renders one.
+ */
+export function loadingSentenceViolations(file: string, source: string, readSource: (file: string) => string): string[] {
+  if (SHARED_RING_FILES.has(file)) return [];
+  const hits: string[] = [];
+  source.split("\n").forEach((line, index) => {
+    const text = line.trim();
+    if (text.startsWith("//") || text.startsWith("*") || text.startsWith("/*") || text.startsWith("import ")) return;
+    const literals = stringLiterals(line).filter((value) => /Loading/.test(value) && !FIGURE_WORDS.has(value.trim()));
+    const jsxText = literals.length === 0 && /<[A-Za-z][^>]*>[^<{]*Loading/.test(line);
+    if (literals.length || jsxText) hits.push(`${file}:${index + 1} ${text}`);
+  });
+  if (!hits.length) return [];
+  if (file.endsWith(".tsx") && RING_RENDERED.test(source)) return [];
+  const listed = LOADING_SENTENCE_CONSUMERS[file];
+  if (listed && listed.consumers.length && listed.consumers.every((consumer) => RING_RENDERED.test(readSource(consumer)))) return [];
+  return hits.map((hit) => `${hit} has "Loading" with no loading ring (LoadingMark, PendingRing, PendingFigure or HeroLoadingMark) drawn by the code that shows it`);
+}
+
+test("every on-screen sentence with Loading is drawn with the loading ring", () => {
+  const readSource = (file: string) => readFileSync(join(ROOT, file), "utf8");
+  const found: string[] = [];
+  for (const dir of SCAN_DIRS) {
+    for (const full of walk(join(ROOT, dir), [], [".ts", ".tsx"])) {
+      const file = relative(ROOT, full).split("\\").join("/");
+      found.push(...loadingSentenceViolations(file, readFileSync(full, "utf8"), readSource));
+    }
+  }
+  assert.deepEqual(found, [], `Draw the ring beside the sentence (or list its consumer):\n${found.join("\n")}`);
+});
+
+test("every listed Loading sentence still exists in its file and its consumers draw the ring", () => {
+  for (const [file, { consumers }] of Object.entries(LOADING_SENTENCE_CONSUMERS)) {
+    assert.match(readFileSync(join(ROOT, file), "utf8"), /"Loading [^"]+"/, `${file} no longer holds a Loading sentence; remove it from the list`);
+    for (const consumer of consumers) assert.match(readFileSync(join(ROOT, consumer), "utf8"), RING_RENDERED, `${consumer} must draw the ring`);
+  }
+});
+
+test("the sentence rule catches a bad sample and lets a good one through", () => {
+  const none = () => "export const nothing = 1;";
+  const ringed = () => "export const A = () => <PendingRing />;";
+  const bad: Array<[string, string]> = [
+    ["lib/x/copy.ts", 'export const A = "Loading the thing.";'],
+    ["lib/x/copy.ts", "export const A = ok ? `Loading ${name}.` : 'x';"],
+    ["components/x/Bad.tsx", 'export const A = () => <p>{"Loading the reading."}</p>;'],
+    ["components/x/Bad.tsx", "export const A = () => <p>Loading the reading.</p>;"],
+    ["components/x/Bad.tsx", 'export const A = () => <option value="">Loading reasons…</option>;'],
+  ];
+  for (const [file, source] of bad) assert.notDeepEqual(loadingSentenceViolations(file, source, none), [], source);
+  // A listed file whose consumer draws no ring still fails.
+  assert.notDeepEqual(loadingSentenceViolations("lib/ai-search/history-mode.ts", 'return "Loading the selected run.";', none), []);
+  const good: Array<[string, string, (file: string) => string]> = [
+    ["lib/ai-search/history-mode.ts", 'return "Loading the selected run.";', ringed],
+    ["lib/x/copy.ts", 'export const A = { value: "Loading" };', none],
+    ["components/x/Good.tsx", "export const A = () => <p><PendingRing /> Loading the reading.</p>;", none],
+    ["components/x/Good.tsx", 'export const A = () => <LoadingMark label="Loading the reading" />;', none],
+  ];
+  for (const [file, source, read] of good) assert.deepEqual(loadingSentenceViolations(file, source, read), [], source);
+});
+
 test("the rule catches each way of printing the word", () => {
   const bad = [
     'export const A = () => <span>{ESTIMATE_LOADING}</span>;',
