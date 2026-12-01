@@ -88,7 +88,10 @@ export function EstimateTrail({ result, onClose }: { result: EstimateResult; onC
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      // Escape closes the trail only: the panel or Priorities list it opened from stays open.
+      event.stopPropagation();
+      onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
