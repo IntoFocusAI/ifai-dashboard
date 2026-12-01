@@ -44,16 +44,16 @@
 - **Evidence:** Run Details and the simulations alias were desktop-verified 21 Oct 2026, commit 1fdbfc0 (PR 43). The Fact check and Checked cell cleanup was desktop-verified 22 Oct 2026 on commits 031d89c and 10ede0c (PR 44): shopping rows and their drawer show “n/a”; fact-check rows keep their actual result; timestamps have no “checked” prefix; sorting and row opening still work. “not recorded” is unit-tested; these passes did not open a live row whose stored model was blank. Model-column hover remains A-07 and was not decided. Run Summary was not renamed to Summary, so it does not collide with the hub.
 - **Open decision:** None.
 
-**A-04 REFINE** · Launch
+**A-04 CURRENT** · Launch
 
 **Status source:** Explicit
 
 - **Current:** Citation tables dense; raw/canonical inline.
-- **Desired:** More table space; consider drawer for raw/canonical (still open).
+- **Desired:** More table space; the canonical address sits in the cited link's tooltip (decision 175).
 - **User value:** Evidence is readable.
 - **Acceptance:** Primary columns fit without horizontal noise.
-- **Evidence:** Verified Oct 20.
-- **Open decision:** Raw/canonical inline or drawer only?
+- **Evidence:** Verified Oct 20. Worker 34.2, PR 322 (main dd5f274), merged 1 Dec 2026: the inline grey "Canonical:" line is gone; the canonical URL shows in the link's custom tooltip on hover and keyboard focus when it differs from the cited URL (88% of Fender and 86% of Ledlenser rows in the first 1,525 loaded).
+- **Open decision:** None.
 
 **A-05 CURRENT** · Launch
 

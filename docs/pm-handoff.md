@@ -197,34 +197,34 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM33 handed off 1 Dec 2026; next is PM34. Launch scope 88 of 100 CURRENT. Close-outs PR 316 and PR 321;
-  decisions 148-174 in docs/pm23-decisions.md. Badge 33.20.
-- Merged by PM33: 270, 300, 301, 302, 303, 304, 306, 307, 308, 309, 310, 311, 313, 316, 317, 319, 320
-  (305 closed). Workers open PRs ready for review, not draft.
-- First for PM34 (Brian): Priorities load speed (Fender 30-40 s; the D-12 plan item added a ~1,100-row
-  spec read to each bundle load). Then bring Brian a short list of LATER items to start (HIGH: a
-  repeatable miscategorization method for any industry).
-- Discuss with Brian before any build (still held): A-04, A-06, R-11. N-07 held; R-19 to launch.
-- X-36 (one layout rule, every tab): one worker, alone and last, after Watson's open PRs land.
-- X-35 (made-up third-client test): approved, Opus ~$35, start once Watson's PR 314 merges; it also
-  moves leftover client names out of page code (a signed-out scan still finds "fender.com" ~150x).
-- X-29: Brian is meeting Ryan. Then a small worker updates /dashboard/security (client data now
-  separated by brand once 314 lands); Ryan and Watson confirm, then CURRENT.
-- Watson (out until Thu 3 Dec) owns: 291 + 315 (R-09 "15 of 30 days"; views live; one checker fix
-  owed on 291), R-10 step 4 (non-additive, not before 7 Dec), 312 (D-09 collector skip logs), 314
-  (client names out of page code), 318 (Action Items CSV speed), X-29 with Ryan. His answers: dec. 165.
-- D-05 blocked: Amazon SP-API application (Marc owns, with Amazon). Method approved (decision 166).
-- Isolation test logins (IFAI_ISO_* and password) are in the cloud environment for new sessions: run
-  e2e/client-isolation.spec.ts after 314. The staff case needs a dedicated staff test login from
-  Watson; never use Brian's.
-- Not FDD rows: Ledlenser A+ catalog 220 vs Buy Box base 212. Stale e2e on main: command-center (11
-  timeouts), action-items-fix-list (expects 7 rows), estimate-trail (bypass-only route), findability
-  Light/Dark toggle step.
-- Settled: Fender MAP list treated as current (many "Enforce MAP" rows); Fender base $1B, Ledlenser
-  $11M; middle figure on screen, range in tooltip; flagged listings judged as filed (D-12).
-- Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci`; the dev server may
-  need NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt; signed-in e2e needs
-  `env -u E2E_AUTH_BYPASS`. Netlify HTTP 500 on upload: a new commit clears it.
-- Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219;
-  Marc 253; old 42.
+- PM34 handed off 1 Dec 2026; next is PM35. Launch scope 91 of 101 CURRENT. Badge 34.15. Decisions 175-184
+  in docs/pm23-decisions.md. Close-outs: PR 323 and the PM34 close-out PR.
+- **PM35: do not start work on arrival.** Read in, confirm you are ready, and wait for Brian. He is updating
+  the FDD (new LATER items, with a planning agent) and will either discuss next steps or hand you tasks.
+  Do not propose a Phase 0 plan or start workers until he does.
+- Merged by PM34: 322, 323, 324, 325, 326, 327, 328, 330, 331, 332. Closed unmerged: 329 (measured, no gain).
+- Open, mine: PR 333 (dark-mode contrast, Worker 34.14; Worker 34.16 was verifying it with the dark scan
+  when PM34 handed off). Merge only after Brian sees the before/after table in the PR body.
+- Priorities speed (decision 182): Fender ~26 s on production. Remaining wait is AI run reads. Next: Watson
+  proposes storing the Priorities order when a run publishes (asked for Thu 3 Dec); after 314 merges, a worker
+  removes duplicate run reads in AiHistoryContext; a Ledlenser run-rows function needs Brian + Watson.
+- D-12 any-brand method (decision 178, docs/proposals/d12-repeatable-miscategorization.md): next build is
+  Check 1 (shelf check) added on top of rule-file flags, Opus ~$25. Title read via Toolbelt after Watson's
+  launch work (read view, stored-answer table, fill job; asked in Slack 1 Dec).
+- New launch row R-21 (Watson): every retailer price check saves and links the page it read; Watson asked for
+  today's no-page share. R-11 and A-06 CURRENT (decisions 176-177).
+- Standing rules added today: one loading ring for every pending figure (PendingFigure; rule test);
+  theme from lib/theme (no ?theme links); staff-only UI uses useStaffViewer; light-mode scan
+  scripts/light-mode-scan.mjs; "Machine limits" under Cost rules.
+- Watson (back Thu 3 Dec) owns: 291 + 315 (R-09/R-10; 291 needs a merge in lib/canvasData.ts after 327), R-10
+  step 4 (not before 7 Dec), 312 (D-09), 314 (client names out of page code; retarget to main; small merges
+  with 325, 331, 332 told to him), 318 (CSV speed), R-21, X-29 with Ryan. Also confirm the AI Search re-runs
+  after the 27 Nov Toolbelt outage (Fender 29 Nov, Ledlenser 27 and 30 Nov) and Run Details double counting.
+- X-35 (third-client test): approved, Opus ~$35, after 314 merges. X-36 (one layout rule): alone and last.
+- D-05 blocked: Amazon SP-API application (Marc). LATER explainer for phasing was given to Brian 1 Dec.
+- Isolation logins (IFAI_ISO_*) are in the cloud environment; no staff login for agents (never use Brian's).
+- Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci` (and `npx next typegen`
+  for tsc). Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Browser-heavy work: one at a time or its own cloud
+  session. Remove a worker's .claude/worktrees copy after its PR merges (one locked copy from 34.9 remains).
+- Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219; Marc 253; old 42, 110.
 - Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

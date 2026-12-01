@@ -50,12 +50,11 @@
 | C-05 | Competitor-specific comparison beyond the question battery (high priority). |
 | C-06 | Battlecard avatars / podium. |
 | N-06 | Gamification. |
-| X-26 | Removing PM/Worker versioning from the title. |
 | — | Guided viewing order after the six home answers are solid. |
 | — | User-editable assumptions. |
 | — | Whether seller type should change scores rather than scoring against the assigned model. |
 | Deep dive | Durvet-style density beyond approved direction. |
-| D-12 | HIGH PRIORITY (30 Nov 2026): a repeatable miscategorization method for any industry with no per-client setup, including comparing listings by Amazon category (it found a left-handed Jazzmaster filed as a part). Today each client needs a rule file. |
+| D-12 | HIGH PRIORITY (30 Nov 2026): a repeatable miscategorization method for any industry with no per-client setup, including comparing listings by Amazon category (it found a left-handed Jazzmaster filed as a part). Today each client needs a rule file. Method approved in principle 1 Dec 2026 (decision 178; docs/proposals/d12-repeatable-miscategorization.md): the shelf check ships added to today's flags; the stored title read runs through Toolbelt after Watson's launch work; rule files retire only when a pilot matches them. |
 | H-09 | Fender all-channel sales base against the tracked catalog's scope. Option: $250M (about a quarter of $1B), declined for now on 30 Nov 2026 (decision 152). |
 | H-09 | Ledlenser USA's real annual US sales figure at onboarding, to replace the $11M placeholder (decision 151). |
 
