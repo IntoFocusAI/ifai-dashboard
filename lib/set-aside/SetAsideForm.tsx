@@ -64,7 +64,7 @@ export function SetAsideForm({ checkKey, subject, onSubmit, onCancel }: SetAside
           data-set-aside-reason=""
         >
           <option value="" disabled>
-            {reasons.length ? "Pick a reason" : "Loading reasons…"}
+            Pick a reason
           </option>
           {reasons.map((entry) => (
             <option key={entry.reason_code} value={entry.reason_code}>

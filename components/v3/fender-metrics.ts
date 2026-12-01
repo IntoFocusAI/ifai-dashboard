@@ -52,7 +52,7 @@ export const FENDER_METRICS = {
     spokeId: "ecommerce",
     label: "Suppressed Listings",
     value: "Loading",
-    detail: "The Suppressed Listings read is still loading.",
+    detail: "",
     tone: "warning",
     subTab: "Suppressed Listings",
     provenance: "live",

@@ -23,6 +23,7 @@ import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-statu
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { targetAnswers } from "@/lib/fender-canvas/roadmap-actuation";
 import { planFigure, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** Cited pages listed under a source action (21e). */
 const PAGE_LIMIT = 10;
@@ -43,7 +44,7 @@ export function PlanFigure({ item }: { item: PlanItem }) {
         }}
       >
         <PartialFigureMark partial={item.partial} testId={`plan-${item.id}`}>
-          {item.loading ? BRIEFING_LOADING : percent}
+          {item.loading ? <PendingFigure value={BRIEFING_LOADING} /> : percent}
         </PartialFigureMark>
       </span>
       {ratio ? (

@@ -8,6 +8,7 @@ import type { EstimateResult } from "@/lib/estimates/types";
 import { figureSplit, NOT_AVAILABLE_LISTINGS_TIP } from "@/components/v3/live/estimates/trail-copy";
 import { ESTIMATE_LOADING, NO_ANALYST_ESTIMATE, notPreparedTip } from "@/lib/fender-canvas/analyst-estimates";
 import { formatMoneyShort, formatRatio } from "@/lib/fender-canvas/format";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** Shown when the listing reads behind the estimates failed: left out, never $0. */
 export const ESTIMATES_READ_FAILED =
@@ -34,7 +35,7 @@ export function EstimateFigure({
   /** A hero card: the mid as the figure, its range on a line below. Table rows keep "mid, range". */
   hero?: boolean;
 }) {
-  if (!read || read.phase === "loading") return <span data-estimate-loading="">{ESTIMATE_LOADING}</span>;
+  if (!read || read.phase === "loading") return <span data-estimate-loading=""><PendingFigure value={ESTIMATE_LOADING} /></span>;
   if (read.phase === "error") {
     return <span {...figureTipAttrs(NO_ANALYST_ESTIMATE, ESTIMATES_READ_FAILED, "estimate-read-failed")}>{NO_ANALYST_ESTIMATE}</span>;
   }

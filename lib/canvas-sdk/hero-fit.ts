@@ -8,6 +8,7 @@
 
 import { dataStatusFromNode, type DataStatus } from "@/lib/canvas-sdk/data-status";
 import type { NodeStatus } from "@/lib/canvas-sdk/types";
+import { isPendingFigure } from "@/lib/pending-figure";
 
 /** X-31: no text on screen under 11px, bubbles included. */
 export const SCREEN_TEXT_FLOOR_PX = 11;
@@ -98,7 +99,7 @@ function splitWords(text: string): string[] {
 
 /** A figure that is still being read: the map draws the loading ring in place of the word. */
 export function isLoadingHeroValue(value: string): boolean {
-  return /^Loading\b/.test(value.trim());
+  return isPendingFigure(value);
 }
 
 /**
