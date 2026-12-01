@@ -126,7 +126,7 @@ function StatPill({
         rx={Math.min(height / 2, 999)}
       />
       {isLoadingHeroValue(label) ? (
-        <HeroLoadingMark baseline={fontSize * 0.35} fontSize={fontSize} />
+        <HeroLoadingMark baseline={fontSize * 0.35} fontSize={fontSize} minDiameter={10} />
       ) : (
         <text className="node-stat-text" textAnchor="middle" fontSize={fontSize}>
           {lines.map((entry, index) => (

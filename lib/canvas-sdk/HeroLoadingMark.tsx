@@ -10,14 +10,17 @@ export function HeroLoadingMark({
   baseline,
   fontSize,
   label = "Loading",
+  minDiameter = 20,
 }: {
   /** Text baseline of the row the word would have drawn on. */
   baseline: number;
   /** Font size of that row. */
   fontSize: number;
   label?: string;
+  /** Smallest ring size, so a figure drawn at label size still shows a ring that reads. */
+  minDiameter?: number;
 }) {
-  const diameter = Math.max(10, fontSize * 0.72);
+  const diameter = Math.max(minDiameter, fontSize * 0.72);
   const stroke = Math.max(2, diameter * 0.16);
   const radius = (diameter - stroke) / 2;
   const cy = baseline - fontSize * 0.41;
