@@ -22,8 +22,12 @@ export function createReadLimit(max: number): ReadLimit {
     });
 }
 
-/** The anon role has a 3-second statement timeout, so the history reads queue instead of all firing at once. */
-export const HISTORY_READ_CONCURRENCY = 4;
+/**
+ * The history reads queue instead of all firing at once. The limit was 4 when signed-out reads had a 3-second
+ * statement timeout. Every read is signed in now, so eight run at once; the Priorities list waits on these reads
+ * (Worker 34.1 timings), and a wider queue shortens that wait.
+ */
+export const HISTORY_READ_CONCURRENCY = 8;
 
 /** Shared by every AI Search history read in the browser. */
 export const historyReadLimit = createReadLimit(HISTORY_READ_CONCURRENCY);

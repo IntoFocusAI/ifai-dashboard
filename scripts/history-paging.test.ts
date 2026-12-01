@@ -239,9 +239,9 @@ test("a view that never ends stops with an error instead of truncating", async (
   assert.match(error?.message ?? "", /more than 50000 rows/);
 });
 
-test("many runs at once never have more than four reads open", async () => {
+test("many runs at once never have more than the limit of reads open", async () => {
   const tables = fullRun();
-  const runs = Array.from({ length: 9 }, (_, index) => `run-${index}`);
+  const runs = Array.from({ length: 20 }, (_, index) => `run-${index}`);
   for (const id of runs) {
     tables.canvas_ai_history_runs.push({ ...runRow, audit_run_id: id });
     for (const view of ["canvas_ai_history_calls", "canvas_ai_history_probes", HISTORY_CITATION_VIEW]) {
@@ -251,8 +251,8 @@ test("many runs at once never have more than four reads open", async () => {
   const { client, peak } = fakeClient(tables);
   const limit = createReadLimit(HISTORY_READ_CONCURRENCY);
   const results = await Promise.all(runs.map((id) => loadHistorySnapshot(client, id, { limit })));
-  assert.equal(HISTORY_READ_CONCURRENCY, 4);
-  assert.equal(peak.inflight, 4);
+  assert.equal(HISTORY_READ_CONCURRENCY, 8);
+  assert.equal(peak.inflight, HISTORY_READ_CONCURRENCY);
   assert.ok(results.every((result) => result.phase === "ready" && result.snapshot.citations.length === 7838));
 });
 
