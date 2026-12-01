@@ -187,32 +187,34 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM32 handed off 30 Nov 2026; next is PM33. FDD launch scope: 78 of 100 rows CURRENT (R-06, R-07
-  CURRENT 30 Nov). Close-out PR 299 merged: decisions 130-147, evidence, badge 32.18. Watson's PR 270
-  proposes X-15 and SC-03 CURRENT (needs Brian).
-- Merged by PM32: 272 review login, 279 AGENTS price-match wording, 268 central ranking, 269
-  separators, 282 retail card bands, 266 Briefing narrative, 286 Buy Box dollars (R-06/R-07), 288
-  spec label + loading gate, 284/287 handoff rules. Review-bot sign-in works (scripts/review-*.mjs).
-- Open, ours: 285 dollar proposals (docs). Brian approved items 1, 2, 4, 5 and held 3; see PR body.
-  Build next with Worker 32.14 (Opus): out-of-stock 30/90-day fix (Option A, incl. coverage 256 vs 533
-  rows), brand-site pages (range), bullets (1% per missing bullet, 0.6-1.6%, joins Phase 1), outreach
-  split of line 11 by publication. All-channel base uses the existing $1B / $75M placeholders.
-- Decision for Brian (ask first): Priorities ranks reach first, so Fender's Buy Box item ($30K/month)
-  falls outside the top 10. Should a large monthly dollar figure lift an item into the top 10?
-- Queue after 32.14: Priorities load speed (Fender ~30-40 s before the list shows); count alignment
-  (Ledlenser A+ catalog 220 vs Buy Box base 212; active offers 1,004/1,005/1,006); 19 Nov leftovers
-  (deck/Summary dollars green, Action Items CSV rows); X-11 audit; D-12 rule spec; X-36 layout (alone,
-  last); gap-audit recs 4-8, "No MAP" setting, E5-E7. Brian's 19 Nov meeting feedback if it arrives.
-- LATER (Brian): all-channel sales base. Tracked catalogs are narrower than the whole-company
-  placeholders and data is US Amazon only; Enterprise Potential has the same issue. Small Buy Box and
-  dollar figures for Ledlenser need the brand's own Amazon sales by listing (onboarding).
-- BEFORE LAUNCH: walk Brian through the out-of-stock estimate fix once 32.14 ships (B0F8J9ZH6F case).
-- Watson owns (do not take back): R-10 steps 3-4 (PR 291 open, 281), R-09 duration, R-15 (283 merged;
-  Brian has not reviewed it on screen: give him review steps and propose CURRENT), D-05 (214 merged),
-  D-02/D-09, X-15/X-16 (270 proposes X-15 and SC-03 CURRENT), X-29 with Ryan. His R-15 asks answered
-  23 Nov in the DM thread. AGENTS.md DB rule changes in Watson's PR 295 (additive needs no approval).
-- Not ours: Watson 297, 295, 294, 291, 281, 277, 276, 271, 270, 238, 219; Marc 253; old 42.
-- Held: A-06, R-11, A-04, N-07; R-19 to launch. Blocked: X-35 (X-16), R-10/R-15 Watson.
-- Netlify: on 23 Nov PR 288 previews failed at function upload (Netlify HTTP 500, not a build error);
-  a new commit cleared it. If it recurs, ask Brian to click "Clear cache and deploy site".
+- PM33 handed off 1 Dec 2026; next is PM34. Launch scope 88 of 100 CURRENT. Close-outs PR 316 and PR 321;
+  decisions 148-174 in docs/pm23-decisions.md. Badge 33.20.
+- Merged by PM33: 270, 300, 301, 302, 303, 304, 306, 307, 308, 309, 310, 311, 313, 316, 317, 319, 320
+  (305 closed). Workers open PRs ready for review, not draft.
+- First for PM34 (Brian): Priorities load speed (Fender 30-40 s; the D-12 plan item added a ~1,100-row
+  spec read to each bundle load). Then bring Brian a short list of LATER items to start (HIGH: a
+  repeatable miscategorization method for any industry).
+- Discuss with Brian before any build (still held): A-04, A-06, R-11. N-07 held; R-19 to launch.
+- X-36 (one layout rule, every tab): one worker, alone and last, after Watson's open PRs land.
+- X-35 (made-up third-client test): approved, Opus ~$35, start once Watson's PR 314 merges; it also
+  moves leftover client names out of page code (a signed-out scan still finds "fender.com" ~150x).
+- X-29: Brian is meeting Ryan. Then a small worker updates /dashboard/security (client data now
+  separated by brand once 314 lands); Ryan and Watson confirm, then CURRENT.
+- Watson (out until Thu 3 Dec) owns: 291 + 315 (R-09 "15 of 30 days"; views live; one checker fix
+  owed on 291), R-10 step 4 (non-additive, not before 7 Dec), 312 (D-09 collector skip logs), 314
+  (client names out of page code), 318 (Action Items CSV speed), X-29 with Ryan. His answers: dec. 165.
+- D-05 blocked: Amazon SP-API application (Marc owns, with Amazon). Method approved (decision 166).
+- Isolation test logins (IFAI_ISO_* and password) are in the cloud environment for new sessions: run
+  e2e/client-isolation.spec.ts after 314. The staff case needs a dedicated staff test login from
+  Watson; never use Brian's.
+- Not FDD rows: Ledlenser A+ catalog 220 vs Buy Box base 212. Stale e2e on main: command-center (11
+  timeouts), action-items-fix-list (expects 7 rows), estimate-trail (bypass-only route), findability
+  Light/Dark toggle step.
+- Settled: Fender MAP list treated as current (many "Enforce MAP" rows); Fender base $1B, Ledlenser
+  $11M; middle figure on screen, range in tooltip; flagged listings judged as filed (D-12).
+- Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci`; the dev server may
+  need NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt; signed-in e2e needs
+  `env -u E2E_AUTH_BYPASS`. Netlify HTTP 500 on upload: a new commit clears it.
+- Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219;
+  Marc 253; old 42.
 - Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

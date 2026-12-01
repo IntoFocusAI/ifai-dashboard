@@ -116,3 +116,4 @@
 | 2026-11-30 | Sections 10 and 17 updated for the forward Buy Box estimate, central ranking, retail grading and review login; documentation version 32.18 (DOCUMENTATION_VERSION). | Close-out | Worker 32.19 close-out PR |
 | 2026-11-30 | Exact pages: a product-line (family) page counts as half a page (family_page_credit 50%, MissingPagesShare.family); Ledlenser revenue_inputs from $75M global to $11M US (settings only); benchmark register gains Brand sales bases with a test against settings. | Brian Magazu, decision 111 formulas, 30 Nov 2026 | Worker 33.12 |
 | 2026-11-30 | PM33 close-out: documentation version 33.15 (DOCUMENTATION_VERSION). Builds of PRs 300, 304, 306, 310 are described in sections 10 and 17 and the rows above. | Close-out | PM33 close-out PR |
+| 2026-12-01 | PM33 close-out 2: documentation version 33.20 (DOCUMENTATION_VERSION). Builds of PRs 303, 311, 313, 319 and 320 are described in the FDD rows above. | Close-out | PM33 close-out 2 PR |

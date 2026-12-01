@@ -30,7 +30,7 @@
 | R-02 | How each seller model is drawn? | Decided 9 Nov 2026: label only. |
 | R-13 | Bundle population on screen? | Decided 4 Nov 2026: bundles with a live offer, and the screen says so. |
 | A-04 | Raw/canonical URLs inline or drawer? | Drawer only. |
-| A-07 | Model-column hover copy? | “not recorded” is enough. |
+| A-07 | Model-column hover copy? | “Not available*” is enough. |
 | D-05 | Required marketplace specs by category? | Decided 9 Nov 2026: guitar list for Fender, lighting fields for Ledlenser, both marked placeholder. |
 | D-06 | A+ source and dollar effect? | Decided 10 Nov 2026: closed on the content shares; no dollar figure for now. |
 | N-03 | Client-editable assumptions later? | Decided 9 Nov 2026: LATER. |
