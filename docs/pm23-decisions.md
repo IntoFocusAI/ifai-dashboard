@@ -640,3 +640,6 @@ closeout of each view. Open items are marked OPEN and are not built.
 172. X-35 approved to start after PR 314 merges (1 Dec 2026).
 173. A-04, A-06 and R-11 stay held, to be discussed with PM34 before any build (1 Dec 2026).
 174. Priorities load speed is PM34's first build item (1 Dec 2026).
+175. A-04 (1 Dec 2026): the canonical address moves from the inline grey line into the citation link's tooltip (Worker 34.2).
+176. A-06 (1 Dec 2026): CURRENT with no build. Ranked share bars replace the pies; the IntoFocus-only checkboxes are dropped. Which sites count as owned comes from client settings.
+177. R-11 (1 Dec 2026): CURRENT, on condition that every retailer price check saves and links the page it read. Tracked as new row R-21 (TARGET, Launch, Watson).
