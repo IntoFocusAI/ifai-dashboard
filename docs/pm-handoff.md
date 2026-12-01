@@ -187,7 +187,7 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM33 handed off 1 Dec 2026; next is PM34. Launch scope 88 of 100 CURRENT. Close-outs PR 316 and PR NNN;
+- PM33 handed off 1 Dec 2026; next is PM34. Launch scope 88 of 100 CURRENT. Close-outs PR 316 and PR 321;
   decisions 148-174 in docs/pm23-decisions.md. Badge 33.20.
 - Merged by PM33: 270, 300, 301, 302, 303, 304, 306, 307, 308, 309, 310, 311, 313, 316, 317, 319, 320
   (305 closed). Workers open PRs ready for review, not draft.
