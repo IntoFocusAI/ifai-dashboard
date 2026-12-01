@@ -204,6 +204,8 @@ export type HubSlot = {
   subTab?: string;
   /** An upside dollar figure: the status green, figure only, no status mark (decision 127). */
   upside?: boolean;
+  /** An opportunity that is a plan item: the card opens the same per-month trail as its Priorities card (X-11). */
+  trail?: EstimateResult | null;
 };
 
 export type HubSlotFeed = {

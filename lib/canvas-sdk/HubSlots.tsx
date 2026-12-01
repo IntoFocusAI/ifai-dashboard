@@ -1,5 +1,9 @@
 "use client";
 
+import { useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { EstimateTrail } from "@/components/v3/live/estimates/EstimateTrail";
+import "@/components/v3/live/estimates/estimate-trail.css";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
@@ -45,13 +49,25 @@ function SlotChart({ chart }: { chart: HubSlotChart }) {
 function SlotCard({ slot, onOpen }: { slot: HubSlot; onOpen: Props["onOpen"] }) {
   // An upside dollar figure shows in the status green with no mark (decision 127).
   const mark = slot.upside ? null : dataStatusFromNode(slot.tone);
+  // A plan item's dollar opens the trail of its estimate per month, the one its Priorities card opens.
+  const [host, setHost] = useState<Element | null>(null);
+  const ref = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    setHost(null);
+    ref.current?.focus();
+  }, []);
+  const trail = slot.trail ?? null;
   return (
+    <>
     <button
+      ref={ref}
       type="button"
       className={`hub-slot tone-${slot.tone}${slot.upside ? " is-upside" : ""}`}
       data-hub-slot={slot.role}
       data-hub-slot-tab={slot.subTab ?? ""}
-      onClick={() => onOpen(slot.spokeId, slot.subTab)}
+      data-hub-slot-trail={trail?.lineId ?? undefined}
+      aria-haspopup={trail ? "dialog" : undefined}
+      onClick={() => (trail ? setHost(ref.current?.closest(".ifai-canvas") ?? document.body) : onOpen(slot.spokeId, slot.subTab))}
     >
       <span className="hub-slot-role">{ROLE_LABEL[slot.role]}</span>
       <span className="hub-slot-figure-row">
@@ -71,6 +87,8 @@ function SlotCard({ slot, onOpen }: { slot: HubSlot; onOpen: Props["onOpen"] }) 
       {slot.chart ? <SlotChart chart={slot.chart} /> : <span className="hub-slot-detail">{slot.detail}</span>}
       {slot.note?.startsWith("Analyst estimate") ? <span className="hub-slot-note">{slot.note}</span> : null}
     </button>
+    {trail && host ? createPortal(<EstimateTrail result={trail} onClose={close} />, host) : null}
+    </>
   );
 }
 
