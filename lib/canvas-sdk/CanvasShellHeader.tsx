@@ -60,10 +60,12 @@ export function CanvasShellHeader({
   const { userMenuOpen, setUserMenuOpen, profileOpen, setProfileOpen } = s;
   const commandCenter = spec.commandCenter;
   const router = useRouter();
-  // Build prompts is for IntoFocus staff only (decision 99). This only hides the button; the page checks again.
+  // Build prompts and the build version badge are for IntoFocus staff only (decision 99, X-26). This only
+  // hides them; the page checks again. Clients and signed-out viewers read as not staff.
   const [staff, setStaff] = useState(false);
+  const staffCheckNeeded = Boolean(spec.promptBuilderHref || spec.brand.badge);
   useEffect(() => {
-    if (!spec.promptBuilderHref) return;
+    if (!staffCheckNeeded) return;
     let live = true;
     void isStaffViewer().then((value) => {
       if (live) setStaff(value);
@@ -71,7 +73,7 @@ export function CanvasShellHeader({
     return () => {
       live = false;
     };
-  }, [spec.promptBuilderHref]);
+  }, [staffCheckNeeded]);
 
   function handleFilterChange(value: string) {
     const option = spec.filters?.find((item) => item.value === value);
@@ -109,7 +111,7 @@ export function CanvasShellHeader({
               <div className="brand-title-group">
                 <div className="brand-name">
                   {spec.brand.name}
-                  {spec.brand.badge ? (
+                  {spec.brand.badge && staff ? (
                     <span className="tag-badge tag-version">
                       {spec.brand.badge}
                     </span>

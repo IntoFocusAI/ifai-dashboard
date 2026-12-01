@@ -108,3 +108,10 @@ test("Build prompts is for IntoFocus staff only: the header asks the staff check
   assert.ok(route.indexOf("StaffOnlyNotice client") < route.indexOf("<BatteryBuilder />"), "the builder renders only after the check");
   assert.match(readFileSync("components/staff/StaffOnlyNotice.tsx", "utf8"), /This page is for IntoFocus staff\./);
 });
+
+test("The build version badge shows for IntoFocus staff only (X-26)", () => {
+  const shell = readFileSync("lib/canvas-sdk/CanvasShellHeader.tsx", "utf8");
+  assert.match(shell, /\{spec\.brand\.badge && staff \?/);
+  assert.match(shell, /spec\.promptBuilderHref \|\| spec\.brand\.badge/);
+  assert.match(readFileSync("lib/fender-canvas/build-canvas-spec.tsx", "utf8"), /badge: DOCUMENTATION_VERSION,/);
+});
