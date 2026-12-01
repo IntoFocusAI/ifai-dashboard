@@ -3364,6 +3364,11 @@
       white-space: normal;
     }
 
+    /* Opened under a table's scroll box (SetAsideFormRow): the table's full width. */
+    .set-aside-form-host .set-aside-form {
+      max-width: none;
+    }
+
     .set-aside-form-head {
       font-size: 12px;
       font-weight: 600;
@@ -4643,6 +4648,8 @@
     .hub-slot.tone-danger .hub-slot-figure { color: var(--danger-text); }
     .hub-slot.tone-warning .hub-slot-figure { color: var(--warning-text); }
     .hub-slot.tone-success .hub-slot-figure { color: var(--success-text); }
+    /* An upside dollar figure: the status green, figure only (decision 127). */
+    .hub-slot.is-upside .hub-slot-figure { color: var(--success-text, var(--status-good)); }
 
     .hub-slot-label,
     .hub-slot-detail,

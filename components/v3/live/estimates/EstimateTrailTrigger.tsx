@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { EstimateTrail } from "@/components/v3/live/estimates/EstimateTrail";
-import { resultFigureText, resultHeroText } from "@/components/v3/live/estimates/trail-copy";
+import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
+import { resultFigureText, resultHeroText, sliceRangeTip } from "@/components/v3/live/estimates/trail-copy";
 import type { EstimateResult } from "@/lib/estimates/types";
 
 /**
@@ -18,6 +20,8 @@ export function EstimateTrailTrigger({ result, className, hero }: { result: Esti
     buttonRef.current?.focus();
   }, []);
   const heroText = hero ? resultHeroText(result) : null;
+  // A range-only slice shows its mid; its low and high sit in the figure's tooltip (30 Nov 2026).
+  const rangeTip = sliceRangeTip(result);
 
   return (
     <>
@@ -31,8 +35,18 @@ export function EstimateTrailTrigger({ result, className, hero }: { result: Esti
         data-estimate-trigger={result.lineId}
       >
         <span className={`estimate-trail-trigger-figure${result.status === "estimated" ? " estimate-trail-trigger-figure-gain" : ""}`}>
-          {heroText ? heroText.figure : resultFigureText(result)}
-          {result.asterisk && result.status === "estimated" ? "*" : null}
+          {rangeTip ? (
+            <span {...figureTipAttrs("Analyst estimate", rangeTip, "estimate-slice-range")} data-estimate-slice-range={rangeTip}>
+              {heroText ? heroText.figure : resultFigureText(result)}
+            </span>
+          ) : heroText ? (
+            heroText.figure
+          ) : (
+            resultFigureText(result)
+          )}
+          {result.asterisk && result.status === "estimated" ? (
+            result.rangeOnly ? <span {...figureTipAttrs("Brand sales placeholder", AI_SLICE_PLACEHOLDER_TIP, "estimate-slice-placeholder")}>*</span> : "*"
+          ) : null}
         </span>
         <span className="estimate-trail-trigger-label">{result.label}</span>
         {heroText?.range ? (

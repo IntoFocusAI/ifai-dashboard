@@ -17,8 +17,11 @@ import { estimateMapLeakage } from "./map-annual";
 import { catalogSalesCoverage, emptySalesSplit, type CatalogSalesCoverage, type SalesContext } from "./sales-coverage";
 import type { EstimateConfidence, EstimateLineId, EstimateListingInput, EstimateRange, EstimateResult, SalesSource } from "./types";
 
-/** The lines Phase 1 adds, in the proposal's order. Line 6 joins when the D-12 check exists. */
-export const PHASE_1_LINES: EstimateLineId[] = ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus"];
+/**
+ * The lines Phase 1 adds, in the proposal's order. Line 6 joins when the D-12 check exists. Amazon
+ * bullets joined on 30 Nov 2026 (Brian, from PR 285, item 4), inside the 30% content cap.
+ */
+export const PHASE_1_LINES: EstimateLineId[] = ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"];
 
 function rollup(
   lineId: "phase_1" | "measured_total",
@@ -93,8 +96,8 @@ export function rollupPhase1(lines: EstimateResult[], catalog: CatalogSalesCover
     "phase_1",
     {
       title: "Near-term upside (Phase 1)",
-      means: "Added sales in a year from every listing fix: out of stock, Buy Box, splintered listings, missing specs and A+ content.",
-      formula: "Out of stock + Buy Box + splintered listings + missing Amazon specs + A+ content. The low figure adds the lows and the high figure adds the highs.",
+      means: "Added sales in a year from every listing fix: out of stock, Buy Box, splintered listings, missing specs, A+ content and Amazon bullets.",
+      formula: "Out of stock + Buy Box + splintered listings + missing Amazon specs + A+ content + Amazon bullets. The low figure adds the lows and the high figure adds the highs.",
       confidence: "medium",
       confidenceReason: "The availability lines rest on measured days. The content lines rest on IntoFocus lift assumptions.",
       mostImprovedBy: "The brand's own Amazon sales by listing (onboarding question 4), in place of SmartScout.",
@@ -163,6 +166,8 @@ export type ListingEstimates = {
   /** Held until the D-12 check exists. */
   miscategorized: EstimateResult;
   aplus: EstimateResult;
+  /** Fill all five Amazon bullets: a Phase 1 content line. */
+  bullets: EstimateResult;
   phase1: EstimateResult;
   catalog: CatalogSalesCoverage;
 };
@@ -174,7 +179,7 @@ export function estimateListingLines(listings: EstimateListingInput[], ctx: Sale
   const buyBox = estimateBuyBox(listings, ctx);
   const mapLeakage = estimateMapLeakage(listings, ctx);
   const content = estimateContent(listings, ctx);
-  const phase1 = rollupPhase1([outOfStock, buyBox, content.splintered, content.missing_specs, content.aplus], catalog, ctx.dataAsOf ?? null);
+  const phase1 = rollupPhase1([outOfStock, buyBox, content.splintered, content.missing_specs, content.aplus, content.amazon_bullets], catalog, ctx.dataAsOf ?? null);
   return {
     outOfStock,
     buyBox,
@@ -183,6 +188,7 @@ export function estimateListingLines(listings: EstimateListingInput[], ctx: Sale
     missingSpecs: content.missing_specs,
     miscategorized: content.miscategorized,
     aplus: content.aplus,
+    bullets: content.amazon_bullets,
     phase1,
     catalog,
   };
