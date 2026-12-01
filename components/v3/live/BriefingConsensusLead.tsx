@@ -23,6 +23,8 @@ import { consensusFromLive } from "@/lib/fender-canvas/consensus-scores-from-liv
 import { formatRatio } from "@/lib/fender-canvas/format";
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 const PIE_SIZE = "citation-pie-disc citation-pie-disc-retail";
 
@@ -61,7 +63,7 @@ export function BriefingConsensusLead({
   const score = consensus?.score ?? null;
   const coverage = consensus?.coverage ?? null;
   const status = loading ? null : scoreStatus(score);
-  const figure = loading ? "Loading" : scoreFigure(score);
+  const figure = loading ? PENDING_FIGURE_WORD : scoreFigure(score);
   const pie = loading ? null : scoreAgainst100Pie("score-consensus", "AI Consensus", score);
   const target = scoreAgainstTarget(score);
   const tip =
@@ -99,7 +101,7 @@ export function BriefingConsensusLead({
               style={{ color: status ? scoreToneColor(score) : "var(--text-muted)" }}
             >
               <PartialFigureMark partial={consensus ? consensusPartial(consensus) : null} testId="briefing-consensus">
-                {figure}
+                <PendingFigure value={figure} />
               </PartialFigureMark>
             </span>
           </ScoreOutOf100>

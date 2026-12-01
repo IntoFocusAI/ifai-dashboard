@@ -25,6 +25,7 @@ import {
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import { withOfferSellers, withheldOfferSellers } from "@/lib/fender-canvas/withheld-offer-seller";
 import { AsinLink } from "@/components/v3/live/AsinLink";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
 /* R-15: price matches for withheld listings with a benchmark (Catalog Health -> Suppressed
    listings). Ignore uses the existing set-aside functions on the price_match check: an ignored
@@ -139,7 +140,7 @@ export function PriceMatchesSection({ rows }: { rows: readonly WithheldCauseRow[
     return withoutIgnored(priceMatchesByListing(scope, read.checks, read.matches), ignore.active);
   }, [read, rows, ignore.active]);
 
-  if (read === "loading") return <p className="retail-missing">Loading price matches…</p>;
+  if (read === "loading") return <p className="retail-missing"><LoadingMark label="Loading price matches…" /></p>;
   if (read === "unavailable" || !listings) {
     return <p className="retail-missing">The price matches could not be loaded.</p>;
   }

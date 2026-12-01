@@ -137,7 +137,7 @@ export function EstimateTrail({ result, onClose }: { result: EstimateResult; onC
             <CoverageLine trail={trail} />
           )}
 
-          <TrailSection heading="How it is worked out" id="formula">
+          <TrailSection heading="Calculation" id="formula">
             <p className="estimate-trail-formula" data-estimate-formula="">
               {trail.formula}
             </p>

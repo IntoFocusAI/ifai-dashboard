@@ -41,11 +41,12 @@ import {
 import { countFindability } from "@/lib/findability/outcomes";
 import { leadBrand } from "@/lib/brand-copy";
 import { MONTHLY_POTENTIAL_TITLE } from "@/lib/estimates/monthly";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 export const BRIEFING_COUNT_MISSING = "Not available*";
 
 /** Shown on a Briefing card while its read is still loading: not a missing figure. */
-export const BRIEFING_LOADING = "Loading";
+export const BRIEFING_LOADING = PENDING_FIGURE_WORD;
 
 /** X-18: one name for this figure everywhere (the map, Briefing, and the Roadmap card). */
 export { SPLINTERED_LISTINGS_LABEL };

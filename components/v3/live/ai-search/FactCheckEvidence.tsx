@@ -5,7 +5,8 @@ import { mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
-import { answerCopy, useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
+import { AnswerCopy } from "@/components/v3/live/ai-search/AnswerCopy";
+import { useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
 import { PROBE_STATE_LABELS, evidenceQuote, type ProbeEvidence } from "@/lib/ai-search/drift";
 import {
   AMAZON_DIFFERS_TITLE,
@@ -106,7 +107,7 @@ export function FactCheckEvidence({
           </span>
         ) : (
           <span style={{ whiteSpace: "pre-wrap" }} data-ai-answer>
-            {answerCopy(answer, "No answer text was stored for this call.")}
+            <AnswerCopy answer={answer} empty="No answer text was stored for this call." />
           </span>
         )}
       </Step>

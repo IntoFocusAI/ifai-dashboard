@@ -15,6 +15,7 @@ import { FIX_ESTIMATE_LABEL } from "@/lib/fender-canvas/action-items-fix-list";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt, formatMoneyShort } from "@/lib/fender-canvas/format";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** The one Buy Box dollar (R-06), named without a period: the shared date pill names the period (R-07). */
 export const BUY_BOX_ESTIMATE_LABEL = "Sales to win back with the Buy Box";
@@ -56,7 +57,7 @@ export function buyBoxListingMid(period: BuyBoxPeriodRead, asin: string): number
 
 /** One withheld listing's figure in the Suppressed Listings table, or Not available* with its reason. */
 export function BuyBoxListingCell({ period, asin }: { period: BuyBoxPeriodRead; asin: string }) {
-  if (period.read.phase === "loading") return <td className="money" data-buy-box-listing="loading">{BRIEFING_LOADING}</td>;
+  if (period.read.phase === "loading") return <td className="money" data-buy-box-listing="loading"><PendingFigure value={BRIEFING_LOADING} /></td>;
   const row = period.byAsin.get(asin) ?? null;
   if (!row || !row.range) {
     const reason = period.read.phase === "error" ? period.read.message : typeof row?.detail.notAvailable === "string" ? row.detail.notAvailable : NOT_IN_READ;

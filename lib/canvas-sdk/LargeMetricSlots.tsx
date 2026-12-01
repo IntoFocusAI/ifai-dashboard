@@ -10,6 +10,7 @@ import { EMPTY_METRIC_SLOTS, useMetricSlots } from "@/lib/canvas-sdk/metric-slot
 import { metricTermAttrs } from "@/lib/canvas-sdk/metric-term";
 import type { CanvasMinimalMetric } from "@/lib/canvas-sdk/minimal-view-types";
 import type { SpokeContent } from "@/lib/canvas-sdk/types";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 type Props = {
   metrics: CanvasMinimalMetric[];
@@ -56,7 +57,7 @@ function LargeMetricBody({
             data-explainer={metric.id === "day-90-buy-box-target" ? "" : undefined}
             {...metricTermAttrs(metric.value, reading.missing)}
           >
-            {metric.value}
+            <PendingFigure value={metric.value} />
           </strong>
           {status ? <StatusMark status={status} /> : null}
           {reading.ratio ? (

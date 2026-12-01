@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 
 /** Priorities and TODAY'S READ while a read the ranking needs is loading: no order is shown until all have landed. */
 export function CommandCenterLoading() {
@@ -11,7 +12,7 @@ export function CommandCenterLoading() {
           <span>Today&apos;s read</span>
         </div>
         <p className="cc-summary-body">
-          <LoadingMark label="Loading" />
+          <PendingRing />
         </p>
       </div>
       <div className="cc-list-head">

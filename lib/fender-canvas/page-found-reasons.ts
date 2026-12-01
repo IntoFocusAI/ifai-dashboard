@@ -18,9 +18,10 @@ import {
   type FindabilityRow,
 } from "@/lib/findability/outcomes";
 import { findabilityRowLink, type FindabilityRowLink } from "@/lib/findability/row-focus";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 export const FINDABILITY_SOURCE = "Findability";
-export const FINDABILITY_LOADING = "Loading";
+export const FINDABILITY_LOADING = PENDING_FIGURE_WORD;
 export const FINDABILITY_UNAVAILABLE = "Not available*";
 export const FINDABILITY_UNAVAILABLE_TIP =
   "The Findability read did not load, so this listing's official-page result is not shown. Reload to read it again.";
