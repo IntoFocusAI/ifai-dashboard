@@ -13,13 +13,17 @@ import { focusWindowApiRuns, focusWindowsReady, type FocusWindowsRead } from "@/
 import { focusWindowRuns } from "@/lib/fender-canvas/roadmap-window";
 import { getCanvasSupabase } from "@/lib/supabase/canvas-client";
 
-/** Earlier published runs, read once per run and shared by Action Items and the Roadmap. */
+/**
+ * Earlier published runs, read once per run and shared by Action Items and the Roadmap. No answer
+ * text, as the date-pill window reads its runs: no plan figure reads it, an evidence drawer reads
+ * one answer when it opens, and a run then comes back in one request instead of page chains.
+ */
 const runReads = new Map<string, Promise<HistorySnapshotResult>>();
 
 export function readPublishedRun(runId: string): Promise<HistorySnapshotResult> {
   const cached = runReads.get(runId);
   if (cached) return cached;
-  const read = afterSiteTypes(getCanvasSupabase(), () => loadHistorySnapshot(getCanvasSupabase() as never, runId)).then((result) => {
+  const read = afterSiteTypes(getCanvasSupabase(), () => loadHistorySnapshot(getCanvasSupabase() as never, runId, { withAnswers: false })).then((result) => {
     if (result.phase === "error") runReads.delete(runId);
     return result;
   });
