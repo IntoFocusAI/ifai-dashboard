@@ -1,12 +1,59 @@
 "use client";
 
+import "@/components/v3/live/estimates/estimate-trail.css";
+import { useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
+import { EstimateTrail } from "@/components/v3/live/estimates/EstimateTrail";
+import { coverageShortText } from "@/components/v3/live/estimates/trail-copy";
 import { PARTIAL_MARK } from "@/lib/fender-canvas/canvas-reads";
 import type { PriorityItem } from "@/lib/canvas-sdk/types";
+import type { EstimateResult } from "@/lib/estimates/types";
+
+type WhyFigure = NonNullable<PriorityItem["whyFigure"]>;
+
+/** The figure's text, with the range in its tooltip when it has one. */
+function FigureText({ figure }: { figure: WhyFigure }) {
+  return (
+    <span {...figureTipAttrs("Analyst estimate", figure.rangeTip, "priority-slice-range")} data-priority-range={figure.rangeTip ?? undefined}>
+      {figure.text}
+    </span>
+  );
+}
+
+/** X-11: the monthly dollar as a button that opens its inputs, sources and formula. */
+function TrailFigure({ figure, trail }: { figure: WhyFigure; trail: EstimateResult }) {
+  // The drawer holds paragraphs, so it renders beside the card's reason, in the canvas that holds its colors.
+  const [host, setHost] = useState<Element | null>(null);
+  const ref = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    setHost(null);
+    ref.current?.focus();
+  }, []);
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className="estimate-trail-trigger priority-trail-trigger"
+        onClick={() => setHost(ref.current?.closest(".ifai-canvas") ?? document.body)}
+        aria-haspopup="dialog"
+        aria-expanded={host != null}
+        data-estimate-trigger={trail.lineId}
+        data-priority-trail=""
+        style={{ display: "inline", font: "inherit", fontWeight: 600, textDecoration: "underline dotted", textUnderlineOffset: 3 }}
+      >
+        <FigureText figure={figure} />
+      </button>
+      {host ? createPortal(<EstimateTrail result={trail} onClose={close} />, host) : null}
+    </>
+  );
+}
 
 /**
- * A Priorities card's reason. A range-only analyst estimate in it shows its mid, with the range in
- * the figure's tooltip and the brand sales placeholder in its asterisk's (Brian Magazu, 30 Nov 2026).
+ * A Priorities card's reason. Its analyst estimate opens the estimate's trail (X-11). A range-only
+ * one shows its mid, with the range in the figure's tooltip and the brand sales placeholder in its
+ * asterisk's (Brian Magazu, 30 Nov 2026).
  */
 export function PriorityWhy({ item }: { item: Pick<PriorityItem, "why" | "whyFigure"> }) {
   const figure = item.whyFigure;
@@ -16,9 +63,13 @@ export function PriorityWhy({ item }: { item: Pick<PriorityItem, "why" | "whyFig
   return (
     <>
       {item.why.slice(0, at)}
-      <span {...figureTipAttrs("Analyst estimate", figure.rangeTip, "priority-slice-range")} data-priority-range={figure.rangeTip}>
-        {figure.text}
-      </span>
+      {figure.trail ? <TrailFigure figure={figure} trail={figure.trail} /> : <FigureText figure={figure} />}
+      {!figure.asteriskTip && figure.trail?.asterisk ? (
+        // X-25: a line priced on part of its listings carries the asterisk its Action Items row shows.
+        <span {...figureTipAttrs("Partial coverage", coverageShortText(figure.trail.trail), "priority-line-partial")} className="ifai-term partial-figure-mark">
+          {PARTIAL_MARK}
+        </span>
+      ) : null}
       {figure.asteriskTip ? (
         <span {...figureTipAttrs("Brand sales placeholder", figure.asteriskTip, "priority-slice-placeholder")} className="ifai-term partial-figure-mark">
           {PARTIAL_MARK}
