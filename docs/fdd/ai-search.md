@@ -66,15 +66,15 @@
 - **Evidence:** Approved by Brian Magazu on 3 Nov 2026. Worker 20.4, pull request 106, main fff5dd2. Worker 24.4, pull request 151 (main f1df1f5), merged 10 Nov 2026: every engine choice keeps the rotating catalog fact checks its engines asked, Product Fact Checks leads with N of M catalog products checked, and tooltips name the engines covered. Worker 24.8, pull request 158 (main 77e4c7e), merged 10 Nov 2026: the one-row lead (PM24-3, decision 42).
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: every engine choice, All included, counts the rotating catalog questions and leads with N of M catalog products checked. Only ChatGPT, Gemini, and Perplexity ask the rotating questions; the tooltip says which engines a figure covers.
 
-**A-06 TARGET** · Launch
+**A-06 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Owned vs earned citation share partially shown.
-- **Desired:** Owned vs earned visuals; citation pies TARGET. IntoFocus-only checkboxes DECISION.
+- **Current:** AI Search Citations shows the share of cited links to brand-owned sites, answers that cited a brand-owned page, and cited links ranked by type of site, all from the published run.
+- **Desired:** Owned vs earned visuals. Ranked share bars replace the citation pies. The IntoFocus-only checkboxes are dropped (decision 176).
 - **User value:** Citation quality is obvious.
 - **Acceptance:** Visuals use the published run only.
-- **Evidence:** Partial satellite share CURRENT.
+- **Evidence:** Live on main (CitationExecutiveGrid: owned share bars and the source-mix ranked bars). Brian Magazu closed it on 1 Dec 2026 with no build (decision 176). Which sites count as owned comes from each client's settings (PR 311).
 - **Open decision:** None.
 
 **A-10 CURRENT** · Launch

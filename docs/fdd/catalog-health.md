@@ -112,7 +112,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Verified hard-coded today. Plan for review: [r10-retailer-rows-plan.md](../r10-retailer-rows-plan.md) (12 Nov 2026), which also gives R-09 its MAP history.
 - **Open decision:** None.
 
-**R-11 REFINE** · Launch
+**R-11 CURRENT** · Launch
 
 **Status source:** Explicit
 
@@ -120,7 +120,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Store and publish URL when policy allows; else show why not.
 - **User value:** Operators can open the checked source.
 - **Acceptance:** MF rows either link or explain absence.
-- **Evidence:** The screen explains a missing page (Worker 8.6, PR 45, commit 931cc3f). Storing the URL on the check is still open.
+- **Evidence:** The screen explains a missing page (Worker 8.6, PR 45, commit 931cc3f). The acceptance passes: a row links when a page is stored and explains its absence otherwise. Brian Magazu closed it on 1 Dec 2026 (decision 177) on the condition that every retailer price check saves and links the page it read, tracked as R-21.
 - **Open decision:** None.
 
 **R-12 CURRENT** · Launch
@@ -274,3 +274,14 @@ None. Decided by Brian Magazu on 9 Nov 2026: wait for the first real Partner-led
 - **Acceptance:** Built only when a client needs it. List prices are collected at onboarding; the formula and wording are approved by Brian before it ships.
 - **Evidence:** Not live. Raised by Brian Magazu on 18 Nov 2026 after Durvet said it has no MAP.
 - **Open decision:** None until a client asks.
+
+**R-21 TARGET** · Launch
+
+**Status source:** Explicit (Brian Magazu, 1 Dec 2026, decision 177)
+
+- **Current:** Many retailer price checks save no page address, so the price cannot be opened (the screen says why, R-11).
+- **Desired:** Every retailer price check, for every client and every retailer, saves the page it read, and the price on screen links to it.
+- **User value:** Operators can open the exact page behind every price.
+- **Acceptance:** Every new retailer price check stores the page it read; on both clients every price with a check links to its page, and a missing page is the rare exception with its reason. Watson reports the share of checks with no page before and after.
+- **Evidence:** Not built. Collector and data work, owned by Watson, alongside R-10's retailer rows (PRs 291, 315).
+- **Open decision:** None.

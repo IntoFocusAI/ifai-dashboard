@@ -176,7 +176,7 @@ never by a main path that does not exist yet.
 The brand book, `docs/brand/IntoFocus_AI_Brand_Book_V2.pdf`, is a standard
 below the FDD. Where the two conflict, ask Brian.
 
-Held, until he says otherwise: A-06, A-02, R-06, R-11, A-04, A-07, N-07,
+Held, until he says otherwise: A-02, R-06, A-07, N-07,
 LATER rows. Dollar formulas are unparked (decision 111; see AGENTS.md). R-19 is held until the rest of the
 launch build is complete (decision 46). X-15 and X-16 are released
 (decision 105; Watson is building them). Brian owns all on-screen wording
