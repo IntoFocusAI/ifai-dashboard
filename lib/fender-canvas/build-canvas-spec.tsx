@@ -141,6 +141,7 @@ export function buildFenderCanvasSpec(
       commandItems: options.plan?.length ? priorityItems(options.plan) : commandCenter.items,
       plan: options.plan ?? null,
       estimates: bundle?.estimates?.phase === "ready" ? bundle.estimates.estimates : null,
+      estimatesLoading: bundle?.estimates?.phase === "loading",
     }),
     brand: {
       name: "IntoFocus AI Consensus Control",

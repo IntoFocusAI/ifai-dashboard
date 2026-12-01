@@ -99,6 +99,68 @@ for (const client of CLIENTS) {
         expect(await checkedPage.getAttribute("href")).toMatch(/^https:\/\//);
         await noSidewaysScroll(page);
       });
+
+      /* Worker 33.19: each main bubble's Opportunity card opens the per-month trail of its plan item,
+         whose figure is the card's figure; a card for an estimate line no item carries still opens
+         Revenue Estimates.
+         Worker 33.20: each card holds its figure until every input its pick depends on has loaded, so
+         the first figure it shows is the settled one (no intermediate dollar while the plan fills in). */
+      test("each bubble's Opportunity card opens a trail with the card's figure", async ({ page }) => {
+        // Records every figure each card shows, in order, from the first paint of the page.
+        await page.addInitScript(() => {
+          const w = window as unknown as { __hubFigures: Record<string, string[]> };
+          w.__hubFigures = {};
+          const sample = () => {
+            document.querySelectorAll("[data-hub-slot]").forEach((card) => {
+              const role = card.getAttribute("data-hub-slot") ?? "";
+              const text = (card.querySelector("[data-hub-slot-figure]")?.textContent ?? "").trim();
+              const seen = (w.__hubFigures[role] ??= []);
+              if (text && seen[seen.length - 1] !== text) seen.push(text);
+            });
+          };
+          new MutationObserver(sample).observe(document, { childList: true, subtree: true, characterData: true });
+        });
+        let trails = 0;
+        for (const bubble of ["spoke-retail", "spoke-aeo", "spoke-specs", "spoke-competitors"]) {
+          // Hover the bubble right after load, before the plan has finished.
+          await page.goto(query(client, ""));
+          await page.locator(`[data-graph-node-id='${bubble}']`).focus();
+          const slot = page.locator("[data-hub-slot='opportunity']");
+          await expect(slot).toBeVisible({ timeout: READ_MS });
+          await expect(slot.locator("[data-hub-slot-figure]")).not.toHaveText("Loading", { timeout: READ_MS });
+          const read = async () => ((await slot.locator("[data-hub-slot-figure]").textContent()) ?? "").trim();
+          const first = await read();
+          // Let every late read land, then check the figure never moved from the first one shown.
+          await expect(page.locator("[data-graph-node-id='spoke-fixes']")).toContainText("$", { timeout: READ_MS });
+          await page.waitForTimeout(4_000);
+          const figure = await read();
+          expect(figure, `${bubble}: the first figure shown is the settled one`).toBe(first);
+          const seen = await page.evaluate(() => (window as unknown as { __hubFigures: Record<string, string[]> }).__hubFigures);
+          test.info().annotations.push({ type: `${bubble} figures`, description: JSON.stringify(seen) });
+          for (const role of ["gap", "opportunity", "action"]) {
+            const figures = (seen[role] ?? []).filter((text) => text !== "Loading");
+            // Focus can move the slots between bubbles only by this test's one focus call: one final figure per role.
+            expect(figures.length, `${bubble}: ${role} card showed ${figures.join(" then ")}`).toBeLessThanOrEqual(1);
+          }
+          const lineId = await slot.getAttribute("data-hub-slot-trail");
+          const column = await page.locator("[data-hub-slots]").evaluate((el) => el.scrollHeight - el.clientHeight);
+          expect(column, `${bubble}: the card column does not scroll`).toBeLessThanOrEqual(0);
+          await noSidewaysScroll(page);
+          if (!lineId || !figure.startsWith("$")) continue;
+          trails += 1;
+          await slot.click();
+          const dialog = page.locator(`[role="dialog"][data-estimate-trail="${lineId}"]`);
+          await expect(dialog, `${bubble}: the card opens its trail`).toBeVisible();
+          const trailFigure = ((await dialog.locator("[data-estimate-figure]").textContent()) ?? "").trim();
+          const card = figure.replace("*", "");
+          expect(trailFigure.startsWith(card), `${bubble}: trail ${trailFigure} leads with card ${figure}`).toBe(true);
+          await expect(dialog.locator("[data-analyst-estimate]")).toHaveText("Analyst estimate");
+          await noSidewaysScroll(page);
+          await page.keyboard.press("Escape");
+          await expect(dialog).toHaveCount(0);
+        }
+        expect(trails, "at least one bubble's card opens a trail").toBeGreaterThanOrEqual(1);
+      });
     });
   }
 }

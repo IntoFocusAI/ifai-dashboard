@@ -6,7 +6,7 @@ import { test } from "node:test";
 import type { PriorityItem } from "../lib/canvas-sdk/types.ts";
 import type { ClientEstimates } from "../lib/estimates/live-inputs.ts";
 import type { EstimateLineId, EstimateResult } from "../lib/estimates/types.ts";
-import { buildHubSlots, type HubSlotInput } from "../lib/fender-canvas/hub-slots.ts";
+import { buildHubSlots, hubSlotInputsPending, type HubSlotInput } from "../lib/fender-canvas/hub-slots.ts";
 import { pickGap, pickOpportunity, type GapCandidate } from "../lib/fender-canvas/hub-slot-picks.ts";
 import type { PlanItem } from "../lib/fender-canvas/roadmap-plan.ts";
 
@@ -243,4 +243,132 @@ test("opportunity: PR 300's dollar items (an AI slice, the Amazon bullets) compe
   const g = feeds({ plan: onlyBullets, commandItems: queue(onlyBullets), estimates: { ...estimates, lines: [] } as ClientEstimates });
   assert.equal(g["spoke-specs"].slots[1].figure, "$4.00K");
   assert.equal(g["spoke-specs"].slots[1].upside, true);
+});
+
+// Worker 33.19: a plan item's Opportunity card opens the same per-month trail as its Priorities card.
+import { buildClientEstimates } from "../lib/estimates/live-inputs.ts";
+import {
+  FIX_ROW_LINES,
+  fixRowMonthly,
+} from "../lib/fender-canvas/action-items-fix-list.ts";
+import { formatMoneyShort } from "../lib/fender-canvas/format.ts";
+import {
+  opportunityCandidates,
+  opportunitySlot,
+} from "../lib/fender-canvas/hub-slot-picks.ts";
+import { priorityTrail } from "../lib/fender-canvas/priority-trail.ts";
+import { loadEstimatesFixture } from "./fixtures/estimates/load.ts";
+
+for (const client of ["fender", "ledlenser"] as const) {
+  test(`${client}: an opportunity card's trail is its Priorities card's trail, and its figure is the trail's`, () => {
+    const fx = loadEstimatesFixture(client);
+    const est = buildClientEstimates(fx.listings, {
+      rankCategory: fx.rankCategory,
+      dataAsOf: fx.readOn,
+    });
+    const ids = Object.keys(FIX_ROW_LINES).filter(
+      (id) => fixRowMonthly(id, est) != null,
+    );
+    assert.ok(ids.length >= 1);
+    for (const id of ids) {
+      const monthly = fixRowMonthly(id, est)!;
+      const it = item({
+        id,
+        rank: 1,
+        spokeId: "ecommerce",
+        tab: "Tab",
+        tone: null,
+        affected: 1,
+        common: 2,
+        unit: "listings",
+        monthly,
+      });
+      const [cand] = opportunityCandidates([it], est, "ecommerce").filter(
+        (c) => c.monthly === monthly,
+      );
+      assert.ok(cand, `${id}: a candidate`);
+      const slot = opportunitySlot(cand);
+      assert.deepEqual(
+        slot.trail,
+        priorityTrail(it, est),
+        `${id}: same trail as Priorities`,
+      );
+      assert.ok(slot.trail, `${id}: opens a trail`);
+      assert.equal(
+        slot.figure.replace("*", ""),
+        formatMoneyShort(slot.trail.range!.mid),
+        `${id}: card figure = trail middle`,
+      );
+    }
+  });
+}
+
+test("an AI slice's card opens its slice a month; an estimate line no item carries keeps Revenue Estimates", () => {
+  const fx = loadEstimatesFixture("fender");
+  const est = buildClientEstimates(fx.listings, {
+    rankCategory: fx.rankCategory,
+    dataAsOf: fx.readOn,
+  });
+  const base = est.lines.find((l) => l.status === "estimated" && l.range)!;
+  const slice = {
+    ...base,
+    lineId: "ai_actuation" as const,
+    rangeOnly: true,
+    asterisk: true,
+  };
+  const monthly = slice.range!.mid / 12;
+  const it = item({
+    id: "source:guitarworld.com",
+    rank: 1,
+    spokeId: "aeo",
+    tab: "Citation Ecosystem",
+    tone: null,
+    affected: 1,
+    common: 2,
+    unit: "answers",
+    monthly,
+  });
+  (it.inputs as { monthlyRange?: unknown }).monthlyRange = {
+    low: slice.range!.low / 12,
+    high: slice.range!.high / 12,
+    asterisk: true,
+  };
+  (it as { slice?: unknown }).slice = slice;
+  const card = opportunitySlot(
+    pickOpportunity(opportunityCandidates([it], null, "aeo"))!,
+  );
+  assert.equal(card.trail?.lineId, "ai_actuation");
+  assert.equal(
+    formatMoneyShort(card.trail!.range!.mid),
+    formatMoneyShort(monthly),
+  );
+  const lineOnly = opportunityCandidates([], est, "ecommerce");
+  assert.ok(lineOnly.length > 0);
+  for (const c of lineOnly) assert.equal(opportunitySlot(c).trail, null);
+});
+
+// Worker 33.20: a card holds its figure until every input its pick depends on has loaded.
+test("cards hold while the plan loads, and the dollar card holds while estimates or AI slices load", async () => {
+  const { PLAN_PENDING } = await import("../lib/fender-canvas/plan-settled.ts");
+  const bubbles = ["spoke-retail", "spoke-aeo", "spoke-specs", "spoke-competitors"];
+  const pendingPlan = feeds({ plan: PLAN_PENDING });
+  for (const id of bubbles) {
+    assert.deepEqual(pendingPlan[id].slots.map((s) => s.figure), ["Loading", "Loading", "Loading"], `${id}: every card holds while the plan loads`);
+    assert.ok(pendingPlan[id].slots.every((s) => !s.chart && !s.trail), `${id}: held cards keep one form`);
+  }
+  // Estimates still loading: the dollar card holds, the plan-only cards show.
+  const estimatesLoading = feeds({ estimates: null, estimatesLoading: true });
+  for (const id of bubbles) {
+    assert.equal(estimatesLoading[id].slots[1].figure, "Loading");
+    assert.notEqual(estimatesLoading[id].slots[0].figure, "Loading");
+  }
+  // The AI answers are in but the official-page read is not: the slices are not final, so the dollar card holds.
+  const base = { suppressed: "loading", findability: { phase: "loading" }, missingSpecPages: null, phaseOneValue: "", phaseOneDetail: "", commandItems: [], plan, estimates } as HubSlotInput;
+  const aiReady = { phase: "ready" } as HubSlotInput["ai"];
+  assert.equal(hubSlotInputsPending({ ...base, ai: aiReady }).estimates, true);
+  assert.equal(hubSlotInputsPending({ ...base, ai: aiReady, findability: { phase: "ready", rows: [], dealerBundleLoaded: true } }).estimates, false);
+  // No estimates at all: the AI's own card has nothing to wait for.
+  assert.equal(hubSlotInputsPending({ ...base, ai: aiReady, estimates: null }).estimates, false);
+  // Everything settled: the final figure, once.
+  assert.notEqual(feeds()["spoke-retail"].slots[1].figure, "Loading");
 });
