@@ -23,7 +23,8 @@ function FigureText({ figure }: { figure: WhyFigure }) {
 
 /** X-11: the monthly dollar as a button that opens its inputs, sources and formula. */
 function TrailFigure({ figure, trail }: { figure: WhyFigure; trail: EstimateResult }) {
-  // The drawer holds paragraphs, so it renders beside the card's reason, in the canvas that holds its colors.
+  // The drawer holds paragraphs, so it renders outside the card's reason paragraph, in the Priorities
+  // panel, where it sits below the header as the trail does on every tab.
   const [host, setHost] = useState<Element | null>(null);
   const ref = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => {
@@ -36,7 +37,7 @@ function TrailFigure({ figure, trail }: { figure: WhyFigure; trail: EstimateResu
         ref={ref}
         type="button"
         className="estimate-trail-trigger priority-trail-trigger"
-        onClick={() => setHost(ref.current?.closest(".ifai-canvas") ?? document.body)}
+        onClick={() => setHost(ref.current?.closest(".command-center, .ifai-canvas") ?? document.body)}
         aria-haspopup="dialog"
         aria-expanded={host != null}
         data-estimate-trigger={trail.lineId}
