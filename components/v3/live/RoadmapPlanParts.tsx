@@ -5,6 +5,7 @@ import "@/components/v3/live/resizable-table.css";
 import { useEffect, useRef, useState } from "react";
 import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 import type { CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { DOWNLOAD_FAILED } from "@/components/v3/live/TableToolbar";
@@ -23,6 +24,7 @@ import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-statu
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { targetAnswers } from "@/lib/fender-canvas/roadmap-actuation";
 import { planFigure, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** Cited pages listed under a source action (21e). */
 const PAGE_LIMIT = 10;
@@ -43,7 +45,7 @@ export function PlanFigure({ item }: { item: PlanItem }) {
         }}
       >
         <PartialFigureMark partial={item.partial} testId={`plan-${item.id}`}>
-          {item.loading ? BRIEFING_LOADING : percent}
+          {item.loading ? <PendingFigure value={BRIEFING_LOADING} /> : percent}
         </PartialFigureMark>
       </span>
       {ratio ? (
@@ -80,6 +82,8 @@ export function PlanAction({ item }: { item: PlanItem }) {
         </p>
       ) : null}
       <p className="plan-action" data-fix-action="">
+        {item.loading ? <PendingRing /> : null}
+        {item.loading ? " " : null}
         <DefinedCopy text={item.action} />
       </p>
       <PlanTargets item={item} />

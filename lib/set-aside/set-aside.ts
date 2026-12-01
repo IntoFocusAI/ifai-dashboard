@@ -401,6 +401,18 @@ export function useSetAsideReasons(checkKey: string): SetAsideReason[] {
   return useMemo(() => reasonsForCheck(all, checkKey), [all, checkKey]);
 }
 
+/** True until the reasons lookup has answered (it then stays false, even when the lookup failed or is empty). */
+export function useSetAsideReasonsLoading(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      reasonListeners.add(listener);
+      return () => reasonListeners.delete(listener);
+    },
+    () => reasonsCache === null,
+    () => true,
+  );
+}
+
 export function formatSetAsideDate(iso: string | null): string {
   if (!iso) return "";
   const date = new Date(iso);

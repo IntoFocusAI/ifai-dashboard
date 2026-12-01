@@ -127,7 +127,7 @@ function retailPair(reading: SuppressedSlotRead): [HubSlot, HubSlot] {
       role: "gap",
       figure: failed ? "Unavailable" : "Loading",
       label: "Suppressed listings",
-      detail: failed ? "The retail read did not succeed." : "The retail read is still loading.",
+      detail: failed ? "The retail read did not succeed." : "",
       note: "",
       tone: "warning",
       chart: null,
@@ -267,7 +267,7 @@ function aiPair(ai: AiSearchRead): [HubSlot, HubSlot] {
   if (ai.phase !== "ready") {
     const [figure, detail] =
       ai.phase === "loading"
-        ? ["Loading", "The published AI run is still loading."]
+        ? ["Loading", ""]
         : ai.phase === "error"
           ? ["Unavailable", "The published AI run did not load."]
           : ["No run", "No AI run has been published."];
@@ -539,7 +539,7 @@ function heldSlot(own: HubSlot): HubSlot {
     role: own.role,
     figure: "Loading",
     label: own.role === "opportunity" ? "Analyst estimate" : own.role === "action" ? "Next action" : "Performance gap",
-    detail: "Still loading.",
+    detail: "",
     note: "",
     tone: "neutral",
     chart: null,

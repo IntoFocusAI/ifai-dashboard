@@ -32,6 +32,8 @@ import { API_NOT_AVAILABLE_TIPS } from "@/lib/ai-search/engine-group-read";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { runStateLabel } from "@/lib/ai-search/summary";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 function monthOf(day: string | null): { year: number; month: number } {
   if (!day) {
@@ -55,7 +57,7 @@ function PairedApiRun({ runId, day }: { runId: string; day: string | null }) {
   const loaded = read.find((item) => item.run.audit_run_id === runId) ?? null;
   if (catalog.phase === "off" || !day) return null;
   let text: ReactNode;
-  if (catalog.phase === "loading") text = "Loading";
+  if (catalog.phase === "loading") text = <PendingFigure value={PENDING_FIGURE_WORD} />;
   else if (catalog.phase === "missing" || catalog.phase === "error") {
     text = (
       <CopyTip
@@ -72,7 +74,7 @@ function PairedApiRun({ runId, day }: { runId: string; day: string | null }) {
     const covering = shoppingQuestions == null ? [] : apiRunsCoveringBattery(catalog.runs, [{ day, shoppingQuestions }]);
     const paired = nearestApiRun(covering, day);
     const pairedDay = paired ? apiRunDay(paired) : null;
-    if (shoppingQuestions == null) text = "Loading";
+    if (shoppingQuestions == null) text = <PendingFigure value={PENDING_FIGURE_WORD} />;
     else if (!paired || !pairedDay) text = "No counted API run";
     else {
       const apart = daysApart(pairedDay, day);

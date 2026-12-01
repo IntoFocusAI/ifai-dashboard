@@ -9,6 +9,7 @@ import { StatusGlyph } from "@/components/v3/live/StatusMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { formatInt } from "@/lib/fender-canvas/format";
 import type { HubSlot, HubSlotChart, HubSlotFeed, HubSlotRole } from "@/lib/canvas-sdk/types";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 const ROLE_LABEL: Record<HubSlotRole, string> = {
   gap: "Performance gap",
@@ -72,7 +73,7 @@ function SlotCard({ slot, onOpen }: { slot: HubSlot; onOpen: Props["onOpen"] }) 
       <span className="hub-slot-role">{ROLE_LABEL[slot.role]}</span>
       <span className="hub-slot-figure-row">
         <span className="hub-slot-figure" data-hub-slot-figure>
-          {slot.figure}
+          <PendingFigure value={slot.figure} />
         </span>
         {mark ? (
           <span className="hub-slot-glyph">
