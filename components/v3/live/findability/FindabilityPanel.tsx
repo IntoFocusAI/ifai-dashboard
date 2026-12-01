@@ -3,6 +3,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { FindabilityLead } from "@/components/v3/live/findability/FindabilityLead";
 import { FindabilityTable } from "@/components/v3/live/findability/FindabilityTable";
+import { FindabilityTodoLists } from "@/components/v3/live/findability/FindabilityTodoLists";
+import { OutcomeChevron } from "@/components/v3/live/findability/OutcomeChevron";
 import { useFindability } from "@/components/v3/live/findability/FindabilityContext";
 import { useFindabilityRowLanding } from "@/components/v3/live/findability/useFindabilityRowLanding";
 import {
@@ -35,27 +37,6 @@ function Term({ title, description, children }: { title: string; description: st
     >
       {children}
     </span>
-  );
-}
-
-function OutcomeChevron() {
-  return (
-    <svg
-      className="retail-explore-chevron"
-      viewBox="0 0 12 12"
-      width="12"
-      height="12"
-      aria-hidden="true"
-    >
-      <path
-        d="M2.2 4.2 6 8l3.8-3.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 
@@ -165,6 +146,7 @@ export function FindabilityPanel() {
           : {formatInt(split.offSheet.confirmed)} of {formatInt(split.offSheet.total)}.
         </p>
       ) : null}
+      <FindabilityTodoLists rows={read.rows} bundleLoaded={read.dealerBundleLoaded} />
       <p className="findability-note" style={{ marginTop: 12 }}>
         Each listing is one outcome. {FAMILY_IS_NOT_EXACT} Open a count to see the listings, titles,
         and official pages behind it.

@@ -381,20 +381,26 @@ test("the findability widget uses the exact count and keeps the older percentage
   assert.match(withOther.detail, /1 other result/);
 });
 
-test("outcome buttons carry the explore chevron on the button", () => {
+test("outcome and to-do buttons carry the explore chevron on the button", () => {
   const root = new URL("..", import.meta.url);
-  const panel = readFileSync(new URL("components/v3/live/findability/FindabilityPanel.tsx", root), "utf8");
-  const css = readFileSync(new URL("lib/canvas-sdk/canvas-sdk.css", root), "utf8");
+  const read = (path: string) => readFileSync(new URL(path, root), "utf8");
+  const chevron = read("components/v3/live/findability/OutcomeChevron.tsx");
+  const panel = read("components/v3/live/findability/FindabilityPanel.tsx");
+  const todos = read("components/v3/live/findability/FindabilityTodoLists.tsx");
+  const css = read("lib/canvas-sdk/canvas-sdk.css");
+  assert.match(chevron, /className="retail-explore-chevron"/);
+  assert.match(chevron, /strokeWidth="1\.6"/);
+  assert.match(chevron, /width="12"/);
+  assert.match(chevron, /d="M2\.2 4\.2 6 8l3\.8-3\.8"/);
   assert.match(panel, /aria-expanded=\{selected\}/);
   assert.match(panel, /aria-pressed=\{selected\}/);
-  assert.match(panel, /className="retail-explore-chevron"/);
-  assert.match(panel, /strokeWidth="1\.6"/);
-  assert.match(panel, /width="12"/);
-  assert.match(panel, /d="M2\.2 4\.2 6 8l3\.8-3\.8"/);
-  const button = panel.slice(panel.indexOf("className=\"findability-count\""));
-  assert.match(button, /findability-count-value[\s\S]*<OutcomeChevron \/>/);
-  assert.doesNotMatch(panel.slice(0, panel.indexOf("function OutcomeChevron")), /retail-explore-chevron/);
-  assert.doesNotMatch(panel.slice(panel.indexOf("function Term"), panel.indexOf("function OutcomeChevron")), /retail-explore-chevron/);
+  for (const source of [panel, todos]) {
+    // The chevron sits inside the count button, after the value, and nowhere else.
+    const button = source.slice(source.indexOf('className="findability-count"'));
+    assert.match(button, /findability-count-value[\s\S]*<OutcomeChevron \/>/);
+    assert.doesNotMatch(source, /retail-explore-chevron/);
+  }
+  assert.match(todos, /aria-expanded=\{isSelected\}/);
   assert.match(
     css,
     /\.findability-count\[aria-expanded="true"\] \.retail-explore-chevron \{[^}]*rotate\(180deg\)/s,
