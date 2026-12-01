@@ -1,19 +1,21 @@
 /* The client list: every settings file in data/clients/, in switcher order.
 
-   A browser bundle cannot list a folder, so each file is imported here by name. A unit test
-   (scripts/client-settings.test.ts) fails when a file in data/clients/ is missing from this list.
-   The files are checked the first time any accessor runs, and a bad file throws a
+   Server: every file, from lib/client/registry-files.ts ("#client-files"). The browser build
+   resolves "#client-files" to registry-files.browser.ts, an empty list (package.json "imports",
+   browser condition), so no settings file is in any browser bundle. Browser: only the clients this viewer may open, handed over by the
+   dashboard layout through seedBrowserClients (lib/client/ClientSettingsSeed.tsx). A signed-out
+   visitor gets none (X-16, 30 Nov 2026).
+
+   The files are checked the first time any accessor runs on the server, and a bad file throws a
    ClientSettingsError that names the file and each problem. */
 
-import fender from "../../data/clients/fender.json" with { type: "json" };
-import ledlenser from "../../data/clients/ledlenser.json" with { type: "json" };
+import { CLIENT_FILES, type SettingsFile } from "#client-files";
 import { ClientSettingsError, validateClientSettings, type ClientSettings } from "./settings-schema";
 
-/** Settings files in switcher order. Add a client by adding its file here. */
-const FILES: ReadonlyArray<{ source: string; raw: unknown }> = [
-  { source: "data/clients/fender.json", raw: fender },
-  { source: "data/clients/ledlenser.json", raw: ledlenser },
-];
+/** The server's settings files (empty in a browser build). */
+function serverFiles(): ReadonlyArray<SettingsFile> {
+  return CLIENT_FILES;
+}
 
 /** Settings files from the NEXT_PUBLIC_TEST_CLIENT_FILES build variable: a JSON list of {source, raw}. */
 export function testClientFilesFrom(json: string | undefined): Array<{ source: string; raw: unknown }> {
@@ -57,13 +59,26 @@ export function buildClientRegistry(files: ReadonlyArray<{ source: string; raw: 
 
 let registry: ClientSettings[] | null = null;
 
-/** Every client's settings, checked once, in switcher order. */
+/** Every client's settings (server), or the clients this viewer may open (browser), in switcher order. */
 export function clientRegistry(): readonly ClientSettings[] {
-  registry ??= buildClientRegistry([...FILES, ...testFiles()]);
+  if (typeof window === "undefined") {
+    registry ??= buildClientRegistry([...serverFiles(), ...testFiles()]);
+    return registry;
+  }
+  if (!registry) throw new Error("Client settings were not handed to this page (ClientSettingsSeed).");
   return registry;
+}
+
+/**
+ * Browser only: the clients this viewer may open, checked on the server. The default client keeps
+ * is_default only when the viewer may open it, so no other client's key reaches the page.
+ */
+export function seedBrowserClients(clients: readonly ClientSettings[]): void {
+  if (typeof window === "undefined") return;
+  registry = [...clients];
 }
 
 /** The settings files this list imports, for the test that compares it with the folder. */
 export function registeredClientFiles(): string[] {
-  return FILES.map((f) => f.source);
+  return serverFiles().map((f) => f.source);
 }
