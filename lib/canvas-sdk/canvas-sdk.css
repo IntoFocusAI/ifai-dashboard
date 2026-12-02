@@ -2017,6 +2017,11 @@
       padding: 0 4px;
     }
 
+    /* Dark page: the "other" segment is slate (--chart-rest), so its count takes the light text color. */
+    .ifai-canvas:not(.light-theme) .ai-engine-unbranded-seg[data-ai-seg="other"] {
+      color: var(--text-main);
+    }
+
     .ai-engine-unbranded-legend {
       grid-column: 2 / -1;
       display: flex;
@@ -2666,7 +2671,7 @@
 
     .segmented-btn.active {
       background: var(--accent-purple);
-      color: #ffffff;
+      color: var(--accent-ink);
     }
 
     .asin-chip {
@@ -3259,7 +3264,7 @@
     .cc-owner-btn.active {
       background: var(--accent-purple);
       border-color: var(--accent-purple);
-      color: #fff;
+      color: var(--accent-ink);
     }
 
     .cc-done-btn:hover {
@@ -5660,6 +5665,11 @@
     .data-status-bad { color: var(--status-bad); }
     .data-status-okay { color: var(--status-okay); }
     .data-status-good { color: var(--status-good); }
+    /* Dark page: the bad word, 10% toward white, reads 4.8:1 on a hovered row (the brand red is 4.15:1 there).
+       The mark keeps the brand red. */
+    .ifai-canvas:not(.light-theme) .data-status-bad .data-status-word {
+      color: color-mix(in srgb, var(--status-bad) 90%, #fff);
+    }
 
     .data-status-figure {
       display: inline-flex;
