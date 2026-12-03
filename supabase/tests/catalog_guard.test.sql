@@ -23,7 +23,7 @@ with recursive base as (
     to_regclass('public.canvas_score_snapshots'), to_regclass('public.site_type_classifications'),
     to_regclass('public.site_type_overrides'),
     to_regclass('public.actuation_programs'), to_regclass('public.actuation_items'),
-    to_regclass('public.actuation_expiry_reminders_sent')]::oid[], null))
+    to_regclass('public.actuation_expiry_reminders_sent'), to_regclass('public.done_estimate_snapshots')]::oid[], null))
   union
   select rw.ev_class from pg_depend d join pg_rewrite rw on rw.oid = d.objid
   join base b on b.oid = d.refobjid
@@ -112,7 +112,7 @@ begin
     and n.nspname in ('public', 'private', 'command', 'canvas_private', 'ledlenser', 'ledlenser_private', 'sandbox')
     and p.prorettype <> 'trigger'::regtype
     and has_function_privilege('authenticated', p.oid, 'execute')
-    and p.prosrc ~* '\m(command|canvas_private|ledlenser|ledlenser_private|sandbox)\.|\mpublic\.(issue_set_asides|audit_log|set_aside_clients|actuation_|canvas_)'
+    and p.prosrc ~* '\m(command|canvas_private|ledlenser|ledlenser_private|sandbox)\.|\mpublic\.(issue_set_asides|audit_log|set_aside_clients|actuation_|canvas_|done_estimate_snapshots)'
     -- Membership checks: the 1.6 helpers, the command sign-in checks (staff, org role, client
     -- key), and the prompt workflow's wrappers of command.user_has_org_role.
     and p.prosrc !~* 'private\.(can_read_client|readable_client_ids|can_read_set_aside_client|check_issue_input)\(|command\.(is_intofocus_admin|user_has_org_role|can_read_organization|can_read_client_key|can_read_schema|fmic_ai_prompt_require|fmic_ai_prompt_actor_ok)\('
