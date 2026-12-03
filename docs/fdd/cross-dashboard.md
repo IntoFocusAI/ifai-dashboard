@@ -220,6 +220,17 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Audit by worker 28.8 (PR 217, main 5cb722d). PR 311 (Watson, merged 1 Dec 2026): the browser gets only the settings of clients the signed-in viewer may open (none signed out). PR 314 (Watson, open): keeps each client's text and fixture data out of the browser build; the third-client test waits for it.
 - **Open decision:** None.
 
+**X-40 TARGET** · Launch
+
+**Status source:** Explicit (Brian Magazu, 3 Dec 2026, decision 209)
+
+- **Current:** Some client inputs are kept by hand: Ledlenser's question types sit in a repo file, Fender's are guessed from guitar words, the rival list is hand-typed in three copies, Builder presets are guitar-only, and each client has its own collector copies (docs/data-foundations-audit.md, section 2).
+- **Desired:** Every client input (questions and their types, rivals, categories, presets, collector settings) is entered and changed through IntoFocus admin screens, stored in the database, and works the same for every client. No input needs a hand-edited file, a migration or a per-client collector copy to change.
+- **User value:** A new client is set up and maintained by staff in the product, with nothing kept by hand that can drift.
+- **Acceptance:** The last gate before go-live. A check lists every per-client input and shows, for each, the admin screen that edits it and the database table that holds it, for both clients and a made-up third client. Zero inputs need a file edit, a migration or a code change.
+- **Evidence:** Not started. Builds on X-35 (one template), X-16 (settings in the database), A-08 (editable questions) and A-12 (rivals from answers).
+- **Open decision:** None.
+
 **X-36 TARGET** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decision 110)
