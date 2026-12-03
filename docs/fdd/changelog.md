@@ -189,3 +189,7 @@
 | 2026-12-01 | Workers 34.11, 34.12 and 34.13: one shared loading ring for every pending figure; "still loading" removed; rule test. No status change. | Brian Magazu, decision 180. | PR 331, main 138fdb3 |
 | 2026-12-01 | Worker 34.15: light or dark choice remembered across the app. No status change. | Brian Magazu, decision 184. | PR 332, main 20d2bbc |
 | 2026-12-01 | PM34 close-out: decisions 178 to 184; documentation version 34.15. | Documentation close-out. | PM34 close-out PR |
+| 2026-12-02 | Workers 34.14 and 34.16: dark mode fixed across every view (low-contrast text 148 to 0 for Fender, 146 to 0 for Ledlenser; light mode still 0). No status change. | Brian Magazu, decision 184. | PR 333, main cd34e47 |
+| 2026-12-03 | ST-10 kept unless a later decision cuts it; its status source and open decision updated. Status stays LATER. | Brian Magazu, decision 185. | PM35 close-out 1 PR |
+| 2026-12-03 | Worker 32.9's dollar-estimate proposals of 23 Nov merged as a dated record (docs/estimate-proposals-2026-11-23.md), so the citations in lib/estimates and the benchmark register resolve on main. No status change. | Brian Magazu, 3 Dec 2026. | PR 285 |
+| 2026-12-03 | PM35 close-out 1: decision 185; PR 333 and PR 285 recorded. Documentation version stays 34.15. | Documentation close-out. | PM35 close-out 1 PR |
