@@ -45,6 +45,10 @@
     "#reference-files": {
       "browser": "./lib/ai-search/reference-files.browser.ts",
       "default": "./lib/ai-search/reference-files.ts"
+    },
+    "#amazon-type-rules": {
+      "browser": "./lib/findability/amazon-type-rule-files.browser.ts",
+      "default": "./lib/findability/amazon-type-rule-files.ts"
     }
   }
 }

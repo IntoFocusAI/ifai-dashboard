@@ -21,7 +21,11 @@ const SERVER_ONLY = [
   "lib/ai-search/stored-run-copy-data.ts",
   "lib/battery-builder/presets.ts",
   "e2e/estimate-trail-fixtures.ts",
+  "lib/findability/amazon-type-rule-files.ts",
 ];
+
+/** JSON folders whose files hold one client's data (or name client brands). Browser code must not import them. */
+const SERVER_ONLY_JSON = [/^data\/clients\//, /^data\/amazon-type-rules\//, /^data\/reference\/(?!all-verticals\.json$)/];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -38,6 +42,7 @@ function resolveImport(from: string, spec: string): string | null {
   else if (spec.startsWith(".")) base = join(dirname(from), spec);
   else if (spec === "#client-files") return null; // browser condition: registry-files.browser.ts
   else if (spec === "#reference-files") return null; // browser condition: reference-files.browser.ts
+  else if (spec === "#amazon-type-rules") return null; // browser condition: amazon-type-rule-files.browser.ts
   else return null;
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")]) {
     if (existsSync(join(ROOT, candidate)) && statSync(join(ROOT, candidate)).isFile()) return candidate;
@@ -76,13 +81,18 @@ test("no browser code reaches a module that holds a client's data (X-16)", () =>
     for (const spec of valueImports(file)) {
       const target = resolveImport(file, spec);
       if (!target || seen.has(target)) continue;
+      if (target.endsWith(".json")) {
+        seen.set(target, file);
+        continue;
+      }
       // A server action file reaches the browser as a reference, not its code.
       if (directive(readFileSync(join(ROOT, target), "utf8")) === "use server") continue;
       seen.set(target, file);
       queue.push(target);
     }
   }
-  for (const bad of SERVER_ONLY) {
+  const badJson = [...seen.keys()].filter((f) => f.endsWith(".json") && SERVER_ONLY_JSON.some((re) => re.test(f)));
+  for (const bad of [...SERVER_ONLY, ...badJson]) {
     if (!seen.has(bad)) continue;
     const chain = [bad];
     let at = bad;
@@ -100,7 +110,7 @@ test("the client settings files and reference lists hold the per-client data the
     assert.doesNotMatch(code, /Stratocaster|Ledlenser H7R|Austin Bazaar|GearTree/, file);
   }
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { imports: Record<string, { browser: string }> };
-  for (const key of ["#client-files", "#reference-files"]) {
+  for (const key of ["#client-files", "#reference-files", "#amazon-type-rules"]) {
     const browserFile = readFileSync(join(ROOT, pkg.imports[key].browser), "utf8");
     assert.doesNotMatch(browserFile, /import .* from/, `${key} browser file imports nothing`);
   }

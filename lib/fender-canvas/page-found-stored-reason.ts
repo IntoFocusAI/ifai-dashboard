@@ -81,8 +81,17 @@ const COLLECTOR_CODES: Record<string, StoredReasonCode> = {
   search_page_lacks_this_sku: "lacks_this_sku",
   search_page_lacks_part_number: "lacks_part_number",
   findability_page_not_read: "page_not_read",
-  "not_found_on_fender.com": "no_matching_model",
 };
+
+/** The older collector code "not_found_on_<brand site>", e.g. not_found_on_fender.com. Matched by
+    shape so no brand's site is written into browser code (X-16). */
+const LEGACY_SITE_NOT_FOUND = /^not_found_on_[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+
+function collectorCode(token: string): StoredReasonCode | undefined {
+  const key = token.trim().toLowerCase();
+  if (Object.hasOwn(COLLECTOR_CODES, key)) return COLLECTOR_CODES[key];
+  return LEGACY_SITE_NOT_FOUND.test(key) ? "no_matching_model" : undefined;
+}
 
 const NOT_FOUND = /not_found\s*:\s*([a-z0-9_.]+)\s*(?:\(([^)]*)(\))?)?/i;
 
@@ -106,13 +115,13 @@ export function storedNotFoundReason(missingFields: string | null | undefined): 
   if (!value) return null;
   const match = NOT_FOUND.exec(value);
   if (match) {
-    const code = COLLECTOR_CODES[match[1].toLowerCase()];
+    const code = collectorCode(match[1]);
     if (!code) return null;
     const detail = match[2];
     return reason(code, triedPages(detail), detail !== undefined && !match[3]);
   }
   for (const token of value.split(";")) {
-    const code = COLLECTOR_CODES[token.trim().toLowerCase()];
+    const code = collectorCode(token);
     if (code) return reason(code, null, false);
   }
   return null;
