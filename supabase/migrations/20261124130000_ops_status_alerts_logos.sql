@@ -1,3 +1,5 @@
+-- Applied to production 24 Nov 2026 about 02:37 UTC by Brian Watson (PR 293).
+--
 -- #status-alerts bot: per-provider logos, plus Supabase and Netlify feeds.
 --
 -- Not dashboard work. Brian Watson applies it; no Brian Magazu approval is needed.

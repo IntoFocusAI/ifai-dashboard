@@ -187,3 +187,4 @@
 | 2026-12-01 | Workers 34.11, 34.12 and 34.13: one shared loading ring for every pending figure; "still loading" removed; rule test. No status change. | Brian Magazu, decision 180. | PR 331, main 138fdb3 |
 | 2026-12-01 | Worker 34.15: light or dark choice remembered across the app. No status change. | Brian Magazu, decision 184. | PR 332, main 20d2bbc |
 | 2026-12-01 | PM34 close-out: decisions 178 to 184; documentation version 34.15. | Documentation close-out. | PM34 close-out PR |
+| 2026-12-03 | Catch-up: README header version 34.15 and executive summary (SC-03 CURRENT; R-19 held until the first real Partner-led client); Evidence on D-09 (PR 312; reasons migration applied 30 Nov 2026) and X-35 (PR 311 merged, PR 314 open); X-29 Current notes the Security page's "planned" brand separation line is out of date (live since 23 Nov 2026). No status change; proposals are in the pull request. | Audit of stale lines, 3 Dec 2026. | This pull request |

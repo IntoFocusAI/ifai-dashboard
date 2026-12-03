@@ -19,8 +19,7 @@
 -- caller (security_invoker), so the client_read policies on the underlying tables filter rows;
 -- SELECT for authenticated only.
 --
--- NOT APPLIED. Proposed 30 Nov 2026 on branch watson/d02-findability-todo. The pull request
--- records when it is applied and by whom.
+-- Proposed 30 Nov 2026 on branch watson/d02-findability-todo (PR 313); applied the same day (see line 3).
 --
 -- Undo:
 --   DROP VIEW IF EXISTS public.canvas_spec_findability_reasons;

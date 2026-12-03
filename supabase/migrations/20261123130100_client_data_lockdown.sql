@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (1.6 lockdown; TDD changelog 23 Nov 2026, PR 264).
+--
 -- 1.6 Step 0b: client data is readable only by IntoFocus staff and signed-in members of the
 -- command organization that owns the client. Anonymous callers read nothing.
 --

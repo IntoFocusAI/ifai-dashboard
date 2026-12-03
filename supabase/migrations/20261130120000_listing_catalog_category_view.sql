@@ -1,3 +1,5 @@
+-- Applied to production 30 Nov 2026 by the PM33 agent after Brian Magazu approved (FDD D-12 Evidence).
+--
 -- Worker 33.3: the client's own catalog category per Amazon listing, for the Amazon Specs
 -- category mismatch finding (FDD D-12).
 --
@@ -23,7 +25,8 @@
 --   Client isolation (20261123130100): security_invoker = true, so the caller's row policies on
 --   the source tables apply; SELECT for authenticated only, nothing for anon or PUBLIC.
 --
--- Apply: additive, so it may be applied by the FenderTest agent after Brian Magazu approves.
+-- Apply: additive, so it could be applied by an agent after Brian Magazu approved. Applied 30 Nov 2026
+-- (see the first line).
 --
 -- Undo:
 --   DROP VIEW IF EXISTS public.canvas_listing_catalog_category;

@@ -1,3 +1,5 @@
+-- Applied to production 18 Nov 2026 by Brian Watson (SQL editor; PR 240 comment).
+--
 -- Prompt edit functions: IntoFocus staff only.
 --
 -- Problem: public.ai_prompt_save and public.ai_prompt_set_active are SECURITY DEFINER and
