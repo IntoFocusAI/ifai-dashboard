@@ -39,13 +39,12 @@ test("the security page claims no certification or control it cannot point to", 
   }
 });
 
-test("the security page shows exactly the approved claims, with undecided items labeled", () => {
+test("the security page shows exactly the approved claims, with nothing listed as planned or undecided", () => {
   const byId = Object.fromEntries(SECURITY_PAGE.sections.map((s) => [s.id, s]));
   assert.deepEqual(
     SECURITY_PAGE.sections.map((s) => [s.heading, s.status]),
     [
       ["In place now", "live"],
-      ["Not decided yet", "undecided"],
     ],
   );
   assert.deepEqual(
@@ -59,11 +58,7 @@ test("the security page shows exactly the approved claims, with undecided items 
     ],
   );
   assert.equal(byId.planned, undefined, "nothing is listed as planned");
-  assert.deepEqual(byId.undecided.items.map((i) => i.text), [
-    "Single sign-on (SSO)",
-    "Audit export",
-    "Data-processing agreement wording",
-  ]);
+  assert.equal(byId.undecided, undefined, "nothing is listed as not decided");
   const live = byId["in-place"].items.flatMap((i) => [i.text, i.detail ?? ""]).join(" ");
   assert.doesNotMatch(live, /SSO|single sign-on|audit export|data-processing/i);
 });

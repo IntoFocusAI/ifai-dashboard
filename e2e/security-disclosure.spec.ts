@@ -76,11 +76,7 @@ test.describe("Security disclosure", () => {
       "IntoFocus's internal notes never appear in your evidence views.",
     ]);
     await expect(section("Planned")).toHaveCount(0);
-    await expect(section("Not decided yet").locator("li")).toHaveText([
-      "Single sign-on (SSO)",
-      "Audit export",
-      "Data-processing agreement wording",
-    ]);
+    await expect(section("Not decided yet")).toHaveCount(0);
 
     // Nothing on the page talks about fees or commercial terms.
     await expect(page.locator("main")).not.toContainText(/fee|pric|retainer|monthly|commercial|\$/i);

@@ -22,7 +22,7 @@ export type SecuritySection = {
 
 export const SECURITY_PAGE = {
   title: "Security",
-  lead: "The data-handling rules IntoFocus follows today, and what isn't decided yet.",
+  lead: "The data-handling rules IntoFocus follows today.",
   backLabel: "Back to dashboard",
   sections: [
     {
@@ -48,16 +48,6 @@ export const SECURITY_PAGE = {
           detail: "The browser uses only the public key.",
         },
         { text: "IntoFocus's internal notes never appear in your evidence views." },
-      ],
-    },
-    {
-      id: "undecided",
-      heading: "Not decided yet",
-      status: "undecided",
-      items: [
-        { text: "Single sign-on (SSO)" },
-        { text: "Audit export" },
-        { text: "Data-processing agreement wording" },
       ],
     },
   ] satisfies SecuritySection[],
