@@ -101,7 +101,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Worker 24.3, pull request 152 (main ca22e8a), merged 10 Nov 2026: MAP Leakage shows violations as N of M, average gap, SmartScout monthly units, and discounted retail value a month, labeled analyst estimate (Amazon price gap x Amazon unit estimates, Brian, 10 Nov); rows without inputs read Awaiting inputs. Violation duration is BLOCKED on MAP history (Brian Watson).
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: build MAP exposure now: violations as N of M, price gap, estimated monthly units from SmartScout, and discounted retail value (gap times units), labeled analyst estimate and never lost revenue. Violation duration waits for MAP history from Brian Watson.
 
-**R-10 TARGET** · Launch
+**R-10 REFINE** · Launch
 
 **Status source:** Explicit
 
@@ -109,7 +109,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Retailer observation rows; client retailer list.
 - **User value:** New retailers do not require schema forks.
 - **Acceptance:** No new wmt\_\*/mf\_\* prefixes.
-- **Evidence:** Plan [r10-retailer-rows-plan.md](../r10-retailer-rows-plan.md), approved by Brian Magazu 23 Nov 2026. Step 1 (PR 280, merged; migration `20261123170000`): per-client `retailers` list and append-only `retail_price_observations`, applied to production. Step 2 (PR 281): the Walmart, Musician's Friend and Ledlenser checkers write a row on every check. Step 3 (PR 291): the MAP tab, Catalog Health MAP Leakage, Explore all listings, Suppressed Listings' lower prices elsewhere and their CSV exports read `canvas_retailers` and `canvas_retail_prices`; worst leakage and the violation flag are computed from Amazon's leakage plus each MAP-channel row; a price stays until the second straight miss (first-miss rule); `FENDER_ONLY_COLUMNS` is gone. Parity on production data, Fender and Ledlenser, with `scripts/r10-parity.ts`. The `wmt_*` / `mf_*` columns are still written and dropped in step 4.
+- **Evidence:** Plan [r10-retailer-rows-plan.md](../r10-retailer-rows-plan.md), approved by Brian Magazu 23 Nov 2026. Step 1 (PR 280, merged; migration `20261123170000`): per-client `retailers` list and append-only `retail_price_observations`, applied to production. Step 2 (PR 281): the Walmart, Musician's Friend and Ledlenser checkers write a row on every check. Step 3 (PR 291): the MAP tab, Catalog Health MAP Leakage, Explore all listings, Suppressed Listings' lower prices elsewhere and their CSV exports read `canvas_retailers` and `canvas_retail_prices`; worst leakage and the violation flag are computed from Amazon's leakage plus each MAP-channel row; a price stays until the second straight miss (first-miss rule); `FENDER_ONLY_COLUMNS` is gone. Parity on production data, Fender and Ledlenser, with `scripts/r10-parity.ts`. PR 291 merged 3 Dec 2026 (c08c9059). The `wmt_*` / `mf_*` columns are still written and dropped in step 4. REFINE from 3 Dec 2026, approved by Brian Magazu on 30 Nov 2026 ("R-10 -> REFINE when 291 merges, CURRENT after step 4"). Remaining: step 4 (PR 315, not before 7 Dec 2026).
 - **Open decision:** None.
 
 **R-11 CURRENT** · Launch
@@ -236,9 +236,9 @@ Live. Brian Magazu approved worker 19.4 on 3 Nov 2026. Pull request 99, commits 
 
 None.
 
-**R-19 TARGET** · Launch
+**R-19 LATER** · After launch
 
-**Status source: Explicit**
+**Status source: Explicit** (Brian Magazu, 3 Dec 2026)
 
 **Current**
 
@@ -258,11 +258,11 @@ A stored client list replaces the browser list for Controlled Buy Box. With no s
 
 **Evidence**
 
-Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control.
+Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control. Moved to LATER, After launch, by Brian Magazu on 3 Dec 2026: it starts when the first Partner-led client signs ([Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK)).
 
 **Open decision**
 
-None. Decided by Brian Magazu on 9 Nov 2026: wait for the first real Partner-led client, with X-16. Who loads the list and its file format are decided then.
+None. Decided by Brian Magazu on 9 Nov 2026 and confirmed 3 Dec 2026: starts when the first Partner-led client signs, with X-16. Who loads the list and its file format are decided then.
 
 **R-20 LATER** · After launch
 
