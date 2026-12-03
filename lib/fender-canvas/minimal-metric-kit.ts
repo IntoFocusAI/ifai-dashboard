@@ -117,13 +117,13 @@ function blockedFigure(blocked: Blocked): MinimalFigure {
 }
 
 function retailBlocked(ctx: MinimalContext): Blocked | null {
-  if (ctx.retail.phase === "loading") return { loading: true, reason: "The retail read is still loading." };
+  if (ctx.retail.phase === "loading") return { loading: true, reason: "The retail read is loading." };
   if (ctx.retail.phase === "error") return { loading: false, reason: "The retail read could not be loaded." };
   return null;
 }
 
 function aiBlocked(ctx: MinimalContext): Blocked | null {
-  if (ctx.ai.phase === "loading") return { loading: true, reason: "The AI runs in the selected period are still loading." };
+  if (ctx.ai.phase === "loading") return { loading: true, reason: "The AI runs in the selected period are loading." };
   if (ctx.ai.phase === "error") return { loading: false, reason: "The AI runs in the selected period did not load." };
   if (ctx.ai.phase === "no-run" || !runSummary(ctx)) return { loading: false, reason: "No AI run has been published yet." };
   return null;

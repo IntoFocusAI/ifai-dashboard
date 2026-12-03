@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode, RefObject } from "react";
+import type { EstimateResult } from "@/lib/estimates/types";
 
 export type NodeStatus = "danger" | "warning" | "success" | "neutral";
 export type EdgeKind = "default" | "critical" | "warning" | "active";
@@ -113,6 +114,12 @@ export type PriorityItem = {
   title: string;
   /** Why this sits at the top of the queue today. */
   why: string;
+  /**
+   * The analyst estimate inside `why` ("$9.7K a month"). A range-only one puts its range in the
+   * figure's tooltip, and the placeholder tooltip on its asterisk (Brian Magazu, 30 Nov 2026).
+   * With `trail`, the figure opens its inputs, sources and formula (FDD X-11).
+   */
+  whyFigure?: { text: string; rangeTip: string | null; asteriskTip: string | null; trail?: EstimateResult | null };
   /** Commercial consequence, shown as the item footer. */
   impact?: string;
   severity: PrioritySeverity;
@@ -129,6 +136,8 @@ export type CommandCenterSpec = {
   /** AI-written standing summary shown above the queue. */
   summary?: string;
   items: PriorityItem[];
+  /** True while a read the ranking needs is loading: the queue shows a loading indicator, never a partial order. */
+  loading?: boolean;
   /** Open the command center instead of a spoke on first paint. */
   openByDefault?: boolean;
   /** localStorage key for owner chips (and done state when `setAsideClientKey` is unset). */
@@ -193,12 +202,18 @@ export type HubSlot = {
   chart: HubSlotChart | null;
   spokeId: string;
   subTab?: string;
+  /** An upside dollar figure: the status green, figure only, no status mark (decision 127). */
+  upside?: boolean;
+  /** An opportunity that is a plan item: the card opens the same per-month trail as its Priorities card (X-11). */
+  trail?: EstimateResult | null;
 };
 
 export type HubSlotFeed = {
   bubbleId: string;
   title: string;
   slots: [HubSlot, HubSlot, HubSlot];
+  /** The panel tooltip on the title: each card's freshness and any asterisk's reason (decision 109). */
+  tip?: string;
 };
 
 export type CanvasUserMenuOrganization = {

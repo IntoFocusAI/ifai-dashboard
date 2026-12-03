@@ -2,6 +2,7 @@ import { brandName } from "@/lib/brand-copy";
 import type { ClientEstimatesRead } from "@/lib/estimates/live-inputs";
 import type { EstimateResult } from "@/lib/estimates/types";
 import { formatEstimate, formatMoneyShort } from "@/lib/fender-canvas/format";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 /**
  * Phase 1 and Enterprise Potential as short figures for the map, the tour, the deck and the
@@ -13,7 +14,7 @@ import { formatEstimate, formatMoneyShort } from "@/lib/fender-canvas/format";
 export const NO_ANALYST_ESTIMATE = "Not available*";
 
 /** Shown while the estimates read. */
-export const ESTIMATE_LOADING = "Loading";
+export const ESTIMATE_LOADING = PENDING_FIGURE_WORD;
 
 /** The tooltip on an estimate a client does not have yet (decision 105). */
 export function notPreparedTip(): string {

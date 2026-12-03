@@ -21,7 +21,7 @@ export const SLOT_EXAMPLES: Record<Slot, string> = {
   persona: "…for an intermediate blues player",
   constraint: "…an electric guitar under $500",
   clause: "…who cares most about resale value",
-  context: "…? I'm upgrading from a Squier.",
+  context: "…? It's for my teenage son.",
   frame: "Which brand makes the best {request}?",
 };
 

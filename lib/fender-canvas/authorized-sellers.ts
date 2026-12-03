@@ -3,7 +3,7 @@
  * Persistence is this browser's local store. There is no shared list to read.
  */
 
-import { CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP } from "@/lib/fender-canvas/consensus-scores";
+import { controlledBuyBoxPlaceholderTooltip } from "@/lib/fender-canvas/consensus-scores";
 
 /** The control is offered only when the screen's seller type is Partner-led. */
 export function authorizedSellerControlOffered(sellerType: string): boolean {
@@ -100,4 +100,4 @@ export function authorizedSellersSavedLine(sellers: readonly string[]): string {
   return `Saved for this browser: ${names}. Controlled Buy Box counts Amazon Retail and ${names}.`;
 }
 
-export { CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP };
+export { controlledBuyBoxPlaceholderTooltip };

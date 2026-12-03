@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (TDD changelog 23 Nov 2026, PR 263).
+--
 -- Login roles, part 1 of 2: which command organization owns each dashboard client.
 --
 -- ADDITIVE. New table command.client_organizations and four new functions. No existing table,

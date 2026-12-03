@@ -30,7 +30,7 @@ export function citationFailureCopy(
   }
   const next = {
     ready: "The published run loaded. Show it here, or pick another period from the date menu above.",
-    loading: "The published run is still loading.",
+    loading: "The published run is loading.",
     error: "The published run did not load either.",
     "no-run": "No AI run has been published yet.",
   }[published ?? "loading"];

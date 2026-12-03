@@ -1,7 +1,7 @@
 "use client";
 
 import { UserMenuDropdown } from "@/components/auth/UserMenuDropdown";
-import { isStaffViewer } from "@/components/staff/staff-check";
+import { useStaffViewer } from "@/components/staff/useStaffViewer";
 import { SHOW_HEADER_TICKERS } from "@/lib/canvas-sdk/canvas-chrome-flags";
 import { ViewModeSwitch, type CanvasSpecWithViews, type useCanvasViewMode } from "@/lib/canvas-sdk/canvas-views";
 import type { TickerIcon } from "@/lib/canvas-sdk/types";
@@ -19,7 +19,6 @@ import {
   Wand2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 function tickerIcon(kind?: TickerIcon) {
   if (kind === "sparkles") return <Sparkles size={12} />;
@@ -56,22 +55,13 @@ export function CanvasShellHeader({
   hidePanel,
   openCommandCenter,
 }: Props) {
-  const { headerRef, lightTheme, setLightTheme, promptsOpen, setPromptsOpen } = s;
+  const { headerRef, lightTheme, toggleTheme, promptsOpen, setPromptsOpen } = s;
   const { userMenuOpen, setUserMenuOpen, profileOpen, setProfileOpen } = s;
   const commandCenter = spec.commandCenter;
   const router = useRouter();
-  // Build prompts is for IntoFocus staff only (decision 99). This only hides the button; the page checks again.
-  const [staff, setStaff] = useState(false);
-  useEffect(() => {
-    if (!spec.promptBuilderHref) return;
-    let live = true;
-    void isStaffViewer().then((value) => {
-      if (live) setStaff(value);
-    });
-    return () => {
-      live = false;
-    };
-  }, [spec.promptBuilderHref]);
+  // Build prompts and the build version badge are for IntoFocus staff only (decision 99, X-26). This only
+  // hides them; the page checks again. Clients and signed-out viewers read as not staff.
+  const staff = useStaffViewer(Boolean(spec.promptBuilderHref || spec.brand.badge));
 
   function handleFilterChange(value: string) {
     const option = spec.filters?.find((item) => item.value === value);
@@ -109,7 +99,7 @@ export function CanvasShellHeader({
               <div className="brand-title-group">
                 <div className="brand-name">
                   {spec.brand.name}
-                  {spec.brand.badge ? (
+                  {spec.brand.badge && staff ? (
                     <span className="tag-badge tag-version">
                       {spec.brand.badge}
                     </span>
@@ -248,7 +238,7 @@ export function CanvasShellHeader({
                 variant="canvas"
                 lightTheme={lightTheme}
                 showThemeToggle={showThemeToggle}
-                onThemeToggle={() => setLightTheme((value) => !value)}
+                onThemeToggle={toggleTheme}
                 menuOpen={userMenuOpen}
                 onMenuOpenChange={setUserMenuOpen}
                 profileOpen={profileOpen}
@@ -257,7 +247,7 @@ export function CanvasShellHeader({
             ) : showThemeToggle ? (
               <button
                 className="hdr-btn"
-                onClick={() => setLightTheme((value) => !value)}
+                onClick={toggleTheme}
                 aria-label="Toggle Light / Dark"
               >
                 {lightTheme ? <Sun size={13} /> : <Moon size={13} />}

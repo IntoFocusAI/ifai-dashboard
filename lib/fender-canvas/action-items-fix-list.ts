@@ -3,13 +3,16 @@
  * (roadmap-plan.ts) appends the decision 21 actions after them and renders the table in React.
  */
 
+import { buyBoxForPeriod, buyBoxKnownMid } from "@/lib/estimates/buy-box";
 import { add, ZERO } from "@/lib/estimates/line";
+import { DEFAULT_PERIOD_DAYS } from "@/lib/estimates/period";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import { PHASE_1_LINES } from "@/lib/estimates/rollup";
 import type { EstimateLineId, EstimateRange, EstimateResult } from "@/lib/estimates/types";
 import type { BriefingFinding, BriefingFindingId } from "@/lib/fender-canvas/briefing-retail-lead";
 import { brandName } from "@/lib/brand-copy";
 import {
+  DOLLAR_LIFT_SENTENCE,
   rankPriorities,
   severityOf,
   SEVERITY_FLOOR_SENTENCE,
@@ -21,7 +24,7 @@ import { MONTHS_PER_YEAR } from "@/lib/estimates/monthly";
 
 export const FIX_LIST_TITLE = "Fixes in priority order";
 
-export const FIX_LIST_PRIORITY_RULE = `One ranking for every list: Priorities, this table, the Roadmap, the deck, and the map. Critical items come first, then At risk, then the rest. ${SEVERITY_FLOOR_SENTENCE} Within each, first by reach: the share of all resolved AI answers, or of all monitored listings, each gap touches, compared in whole percentage points. Ties go to the larger monthly analyst estimate, then to the smaller effort (small: a listing or offer fix; medium: catalog and site content; large: an outreach program). Items with no answer or listing count, such as verified links, follow the counted ones. Watch lines and findings on track follow the items that need action. Unbranded Discovery is the result every fix moves, so it is tracked last rather than ranked.`;
+export const FIX_LIST_PRIORITY_RULE = `One ranking for every list: Priorities, this table, the Roadmap, the deck, and the map. Critical items come first, then At risk, then the rest. ${SEVERITY_FLOOR_SENTENCE} Within each, first by reach: the share of all resolved AI answers, or of all monitored listings, each gap touches, compared in whole percentage points. Ties go to the larger monthly analyst estimate, then to the smaller effort (small: a listing or offer fix; medium: catalog and site content; large: an outreach program). Items with no answer or listing count, such as verified links, follow the counted ones. ${DOLLAR_LIFT_SENTENCE} Watch lines and findings on track follow the items that need action. Unbranded Discovery is the result every fix moves, so it is tracked last rather than ranked.`;
 
 /** The A+ content row id (action-items-aplus-row.ts builds the row). */
 export const APLUS_ROW_ID = "estimate:aplus";
@@ -41,6 +44,8 @@ export const FIX_ROW_LINES: Readonly<Record<string, EstimateLineId>> = {
   "signal:out_of_stock": "out_of_stock",
   "signal:missing_specs": "missing_specs",
   [APLUS_ROW_ID]: "aplus",
+  // The Amazon bullets item (action-items-bullets-row.ts BULLETS_ROW_ID), approved 30 Nov 2026.
+  "signal:amazon_bullets": "amazon_bullets",
 };
 
 export type LineListingsEstimate = {
@@ -56,6 +61,8 @@ export type LineListingsEstimate = {
   status: "estimated" | "not_available" | "none";
   /** True when the line adds to Phase 1. */
   inPhase1: boolean;
+  /** The Not available* tooltip, when the line has its own (the Buy Box figure with no sales). */
+  tip?: string;
 };
 
 /**
@@ -99,9 +106,14 @@ export function fixRowEstimate(itemId: string, est: ClientEstimates): LineListin
   return lineId ? lineFromListings(est, lineId) : null;
 }
 
-/** Rule 2: the row's estimate line, its yearly mid divided by 12. Null when no line covers the row or it has no range. */
+/**
+ * Rule 2: the row's estimate line, its yearly mid divided by 12. The Buy Box row reads the one Buy
+ * Box figure over 30 days, R-06's monthly opportunity, or null when no priced listing has sales. Null
+ * when no line covers the row or it has no range.
+ */
 export function fixRowMonthly(itemId: string, est: ClientEstimates | null): number | null {
   if (!est) return null;
+  if (FIX_ROW_LINES[itemId] === "buy_box") return buyBoxKnownMid(buyBoxForPeriod(est, DEFAULT_PERIOD_DAYS));
   const figure = fixRowEstimate(itemId, est);
   return figure?.range ? figure.range.mid / MONTHS_PER_YEAR : null;
 }

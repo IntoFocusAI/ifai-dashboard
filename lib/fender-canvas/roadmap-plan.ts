@@ -16,7 +16,9 @@ import type { FactCheckReviewAnswer } from "@/lib/ai-search/drift";
 import type { EvidenceFocus } from "@/lib/ai-search/evidence-focus";
 import type { NodeStatus } from "@/lib/canvas-sdk/types";
 import { brandSite } from "@/lib/brand-copy";
+import { sliceMonthly, type AiSliceEstimates } from "@/lib/estimates/ai-slices";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
+import type { EstimateResult } from "@/lib/estimates/types";
 import {
   fixRowMonthly,
   rankFixList,
@@ -159,6 +161,8 @@ export type PlanItem = {
   title: string;
   /** A grouped item's members (the questions that share its action), each with its own figure. */
   members?: Array<{ id: string; label: string; ratio: string }>;
+  /** A range-only slice of the AI Search gaps on this item (exact pages, a publication's outreach). */
+  slice?: EstimateResult | null;
 };
 
 /** An item before rankPlan gives it a rank, a share, a reason, a task title, and a column. */
@@ -180,6 +184,8 @@ const SIGNAL_TASK: Record<string, string> = {
   "signal:out_of_stock": "Restock or correct the out-of-stock listings",
   "signal:missing_specs": "Fill the missing Amazon spec fields",
   "signal:fact_contradictions": "Review the answers the fact check flagged",
+  // D-12 (action-items-mismatch-row.ts).
+  "signal:category_mismatch": "Refile potentially miscategorized listings",
 };
 
 /**
@@ -336,6 +342,8 @@ function ownPageItem(own: OwnPageAction): UnrankedPlanItem {
     evidence: own.id === "own:wording" ? { field: "class", value: "fender_owned" } : null,
     categories: [],
     inputs: ownPageInputs(own),
+    // The same gap in distinct pages, as the figure's tooltip (worker 32.18).
+    tip: own.tip ?? null,
     ...(own.below ? { ownFactors: own.below } : {}),
   };
 }
@@ -465,7 +473,27 @@ export type PlanInput = {
   reach?: ReachTotals;
   /** Other ranked candidates built from the reads (the Amazon bullets item). */
   extra?: readonly UnrankedPlanItem[];
+  /** The AI slices (exact pages, outreach by publication): ranges on all-channel sales. Null while they read. */
+  slices?: AiSliceEstimates | null;
 };
+
+/**
+ * An item with a slice of the AI Search gaps: rule 2 reads its monthly mid, and its reason shows
+ * the monthly range (items 2 and 5, approved 30 Nov 2026). Unchanged without a priced slice.
+ */
+export function withSlice<T extends UnrankedPlanItem>(item: T, slice: EstimateResult | null | undefined): T {
+  const monthly = sliceMonthly(slice);
+  if (monthly == null || !slice?.range) return item;
+  return {
+    ...item,
+    slice,
+    inputs: {
+      ...item.inputs,
+      monthly,
+      monthlyRange: { low: slice.range.low / 12, high: slice.range.high / 12, asterisk: slice.asterisk },
+    },
+  };
+}
 
 /**
  * A moving site that already has a source action joins it: its movement sentence follows the
@@ -547,13 +575,16 @@ function withoutCoveredFactors<T extends UnrankedPlanItem | PlanItem>(items: rea
 /** Every item in the central order, ranked 1 to N. */
 export function buildPlan(input: PlanInput): PlanItem[] {
   const est = input.estimates ?? null;
+  const slices = input.slices ?? null;
   const { merged, rest } = mergeMovement(input.sources, input.focus ?? []);
   return rankPlan([
-    ...rankedFindings(input.findings, est).map(findingItem),
+    ...rankedFindings(input.findings, est)
+      .map(findingItem)
+      .map((item) => (item.id === OFFICIAL_PAGES_ID ? withSlice(item, slices?.exactPages) : item)),
     ...input.signals.map((signal) => signalItem(signal, est)),
     ...(input.ownPages ? [ownPageItem(input.ownPages)] : []),
     ...input.sources.map((source) => {
-      const item = sourceItem(source);
+      const item = withSlice(sourceItem(source), slices?.byPublication.get(source.domain));
       const trend = merged.get(item.id);
       return trend ? { ...item, fact: `${item.fact} ${trend}` } : item;
     }),

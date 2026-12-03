@@ -1,6 +1,6 @@
 import { categoryLabel, engineLabel } from "@/lib/ai-search/run-metrics";
 import type { AiProbeCoverageRow, AiProbeRow, AiSearchSnapshot } from "@/lib/ai-search/types";
-import { isFenderClient } from "@/lib/brand-copy";
+import { activeClientSettings } from "@/lib/client/active-client";
 
 /** Collector v15 columns on canvas_ai_probes and canvas_ai_history_probes. NULL until the rotation is on. */
 export const PROBE_CATALOG_COLUMNS =
@@ -197,10 +197,6 @@ export function poolProbeCoverage(snapshots: readonly AiSearchSnapshot[]): AiPro
   return snapshots.flatMap((snapshot) => snapshot.probeCoverage ?? []);
 }
 
-/** The approved rotation plan. No stored field carries the rule, so it is fixed here. */
-export const CATALOG_ROTATION_RULE =
-  "about 90 catalog models per run, each asked once per engine, all 180 in-scope guitar and bass models every 2 runs, plus anchors p17 and p33";
-
 /** Rotation cycles (cycle_no) recorded for the runs whose fact checks name a catalog product, lowest first. */
 export function catalogCycles(snapshot: AiSearchSnapshot): number[] {
   const runs = new Set(snapshot.probes.filter(isCatalogProbe).map((row) => row.audit_run_id));
@@ -216,9 +212,10 @@ export type RotationSummary = { label: string; tip: string };
 
 /** "Catalog rotation, cycle 3" and the rule. Only called once a fact check names a catalog product. */
 export function rotationSummary(cycles: readonly number[], windowed = false): RotationSummary {
-  // The stored rule is Fender's rotation plan. Other clients name the rule without its Fender counts.
-  const picked = isFenderClient()
-    ? `IntoFocus picked these products by its catalog rotation rule: ${CATALOG_ROTATION_RULE}.`
+  // The approved plan is the catalog_rotation_rule setting. A client without one names the rule without counts.
+  const rule = activeClientSettings().catalog_rotation_rule;
+  const picked = rule
+    ? `IntoFocus picked these products by its catalog rotation rule: ${rule}.`
     : "IntoFocus picked these products by its catalog rotation rule.";
   if (cycles.length === 0) return { label: "Catalog rotation", tip: picked };
   const span = cycles.length === 1 ? `cycle ${cycles[0]}` : `cycles ${cycles[0]} to ${cycles[cycles.length - 1]}`;

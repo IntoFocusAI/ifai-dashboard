@@ -7,7 +7,8 @@ import type {
 } from "@/lib/canvas-sdk/types";
 import type { DataStatus } from "@/lib/canvas-sdk/data-status";
 import { useLocalStore } from "@/lib/canvas-sdk/local-store";
-import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
+import { landOnPlanItem } from "@/lib/fender-canvas/plan-landing";
+import { SET_ASIDE_CHECKS, queueItemKey } from "@/lib/set-aside/keys";
 import { DoneForm, ReopenForm, SetAsideForm } from "@/lib/set-aside/SetAsideForm";
 import {
   formatSetAsideDate,
@@ -16,6 +17,8 @@ import {
 } from "@/lib/set-aside/set-aside";
 import { ArrowRight, Building2, Check, PauseCircle, Sparkles, Undo2 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import { CommandCenterLoading } from "@/lib/canvas-sdk/CommandCenterLoading";
+import { PriorityWhy } from "@/lib/canvas-sdk/PriorityWhy";
 import { StatusGlyph, StatusMark } from "@/components/v3/live/StatusMark";
 
 /** Severity in the brand status colors, each with its mark and word (X-34). Moderate stays plain. */
@@ -76,7 +79,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
   const itemState = useCallback(
     (item: PriorityItem): ItemState => {
       const local = state[item.id] ?? { owner: item.defaultOwner ?? "unassigned", done: false };
-      return serverSetAside ? { ...local, done: setAsides.active.has(item.id) } : local;
+      return serverSetAside ? { ...local, done: setAsides.active.has(queueItemKey(item.id)) } : local;
     },
     [state, serverSetAside, setAsides.active],
   );
@@ -113,7 +116,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
       if (current.owner === "client") theirs += 1;
     }
     const doneOnly = serverSetAside
-      ? doneItems.filter((item) => setAsides.active.get(item.id)?.outcome === "done").length
+      ? doneItems.filter((item) => setAsides.active.get(queueItemKey(item.id))?.outcome === "done").length
       : doneItems.length;
     return {
       open: openItems,
@@ -127,13 +130,15 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
   /* Reopened entries for items still in today's queue, newest first. */
   const reopened = useMemo(() => {
     if (!serverSetAside) return [];
-    const ids = new Set(spec.items.map((item) => item.id));
+    const ids = new Set(spec.items.map((item) => queueItemKey(item.id)));
     return setAsides.rows.filter((row) => row.status === "reopened" && ids.has(row.entity_key));
   }, [serverSetAside, setAsides.rows, spec.items]);
 
   const statusSummary = serverSetAside
     ? `${doneCount} done · ${setAsideCount} set aside`
     : `${counts.cleared} cleared`;
+
+  if (spec.loading) return <CommandCenterLoading />;
 
   return (
     <div className="command-center">
@@ -206,7 +211,9 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
             </header>
 
             <div className="cc-why">
-              <p>{item.why}</p>
+              <p>
+                <PriorityWhy item={item} />
+              </p>
             </div>
 
             {item.impact ? <div className="cc-impact">{item.impact}</div> : null}
@@ -276,7 +283,10 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                 <button
                   type="button"
                   className="cc-open-btn"
-                  onClick={() => onOpenItem(item.spokeId as string, item.subTab)}
+                  onClick={() => {
+                    landOnPlanItem(item.id);
+                    onOpenItem(item.spokeId as string, item.subTab);
+                  }}
                 >
                   Open details
                   <ArrowRight size={12} />
@@ -291,7 +301,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                 onSubmit={async (input) => {
                   const result = await setAsides.markDone({
                     ...input,
-                    entityKey: item.id,
+                    entityKey: queueItemKey(item.id),
                     entityLabel: item.title,
                   });
                   if (result.ok) setFormFor(null);
@@ -308,7 +318,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                 onSubmit={async (input) => {
                   const result = await setAsides.setAside({
                     ...input,
-                    entityKey: item.id,
+                    entityKey: queueItemKey(item.id),
                     entityLabel: item.title,
                   });
                   if (result.ok) setFormFor(null);
@@ -328,7 +338,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
               : `${done.length} cleared this session`}
           </summary>
           {done.map((item) => {
-            const row = setAsides.active.get(item.id);
+            const row = setAsides.active.get(queueItemKey(item.id));
             return (
               <div key={item.id} className="cc-cleared-entry">
                 <div className="cc-cleared-row">

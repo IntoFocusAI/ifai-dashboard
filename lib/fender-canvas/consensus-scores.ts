@@ -30,8 +30,18 @@ export function requiredSpecsPlaceholderTooltip(): string {
   return placeholderSpecTooltip();
 }
 
-export const CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP =
-  "Placeholder: Amazon Retail, Austin Bazaar, and GearTree are the set used until the authorized-partner list is confirmed.";
+/**
+ * The Controlled Buy Box placeholder note, naming Amazon Retail and the client's default partners
+ * from its settings: "Placeholder: Amazon Retail, Austin Bazaar, and GearTree are the set used
+ * until the authorized-partner list is confirmed." Built per call, so no partner name is in the code.
+ */
+export function controlledBuyBoxPlaceholderTooltip(
+  partners: readonly string[] = activeClient().defaultBuyBoxPartners,
+): string {
+  const names = ["Amazon Retail", ...partners];
+  const list = names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  return `Placeholder: ${list} ${names.length === 1 ? "is" : "are"} the set used until the authorized-partner list is confirmed.`;
+}
 
 export type ScoreCoverage = {
   numerator: number;
@@ -426,7 +436,9 @@ export const COMMERCE_COMPONENT_SPECS: ScoreComponentSpec[] = [
     weight: 35,
     placeholder: true,
     placeholderTitle: "Controlled Buy Box",
-    placeholderTooltip: CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP,
+    get placeholderTooltip() {
+      return controlledBuyBoxPlaceholderTooltip();
+    },
   },
   {
     id: "not_suppressed",

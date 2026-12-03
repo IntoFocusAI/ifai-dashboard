@@ -62,7 +62,14 @@ export function parseScreenshotArgs(argv) {
  * Throws a clear error if the form is missing or the sign-in is refused.
  */
 export async function signInThroughForm(page, baseUrl, env = process.env) {
-  const { email, password } = reviewCredentials(env);
+  return signInWithCredentials(page, baseUrl, reviewCredentials(env));
+}
+
+/**
+ * The same sign-in with explicit { email, password }: the X-16 isolation tests sign in as several
+ * single-client accounts (e2e/isolation-accounts.ts). Never print or log the credentials.
+ */
+export async function signInWithCredentials(page, baseUrl, { email, password }) {
   const base = normalizeBaseUrl(baseUrl);
   await page.goto(`${base}/dashboard`, { waitUntil: "domcontentloaded" });
   const emailField = page.locator('input[name="email"]');

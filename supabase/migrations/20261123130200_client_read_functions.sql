@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (1.6 lockdown; TDD changelog 23 Nov 2026, PR 264).
+--
 -- 1.6 Step 1: read functions that return client data check the caller's membership first.
 --
 -- ALTERING: changes existing functions and permissions, so Brian Watson applies it, with 20261123130100.

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { batteryGaps, BATTERY_ENGINES, PROMPT_BATTERY } from "../lib/ai-search/prompt-battery.ts";
+import { batteryGaps, BATTERY_ENGINES, clientBattery } from "../lib/ai-search/prompt-battery.ts";
 import { questionRole } from "../lib/ai-search/question-role.ts";
 
+const PROMPT_BATTERY = clientBattery("fender");
 const wave2 = PROMPT_BATTERY.filter((prompt) => prompt.wave === 2);
 const wave1 = PROMPT_BATTERY.filter((prompt) => prompt.wave === undefined);
 

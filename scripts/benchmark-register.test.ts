@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { listClients } from "../lib/client/active-client.ts";
 import * as B from "../lib/estimates/benchmarks.ts";
 
 type Row = { low: number; mid: number; high: number };
@@ -54,5 +55,24 @@ test("each register row's low, mid and high equal the code", () => {
       assert.ok(got !== null, `${b.id} ${names[i]} is not a number: "${cells[2 + i]}"`);
       assert.ok(Math.abs(got - want) < 1e-9, `${b.id} ${names[i]}: register ${cells[2 + i]}, code ${want}`);
     });
+  }
+});
+
+function parseUsd(cell: string): number | null {
+  const m = cell.trim().match(/^\$([\d.]+)([KMB]?)$/);
+  if (!m) return null;
+  return Number(m[1]) * ({ "": 1, K: 1e3, M: 1e6, B: 1e9 } as Record<string, number>)[m[2]];
+}
+
+test("each client's brand sales base has a register row whose mid equals its settings", () => {
+  for (const client of listClients()) {
+    const revenue = client.revenue_inputs;
+    if (!revenue) continue;
+    const id = `brand_revenue:${client.client_key}`;
+    const cells = register.get(id);
+    assert.ok(cells, `${id} is missing from docs/benchmark-register.md`);
+    const [low, mid, high] = [2, 3, 4].map((i) => parseUsd(cells[i]));
+    assert.equal(mid, revenue.annual_sales_usd, `${id} mid: register ${cells[3]}, settings ${revenue.annual_sales_usd}`);
+    assert.ok(low != null && high != null && low <= revenue.annual_sales_usd && revenue.annual_sales_usd <= high, `${id} low <= mid <= high`);
   }
 });

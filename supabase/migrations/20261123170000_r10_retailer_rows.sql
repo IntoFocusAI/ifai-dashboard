@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 19:02 UTC by an agent (Claude Code) for Brian Watson, after Brian Magazu approved the plan (PR 280 comment).
+--
 -- R-10 step 1: retailer list and retailer price checks as rows, per client. Plan:
 -- docs/r10-retailer-rows-plan.md, approved as written by Brian Magazu on 23 Nov 2026 (Slack DM
 -- D0BTDQQDVJB, thread 1795439336.677669, reply 1795459311.475879).

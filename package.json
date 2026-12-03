@@ -36,5 +36,19 @@
     "eslint-config-next": "16.3.4",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "imports": {
+    "#client-files": {
+      "browser": "./lib/client/registry-files.browser.ts",
+      "default": "./lib/client/registry-files.ts"
+    },
+    "#reference-files": {
+      "browser": "./lib/ai-search/reference-files.browser.ts",
+      "default": "./lib/ai-search/reference-files.ts"
+    },
+    "#amazon-type-rules": {
+      "browser": "./lib/findability/amazon-type-rule-files.browser.ts",
+      "default": "./lib/findability/amazon-type-rule-files.ts"
+    }
   }
 }

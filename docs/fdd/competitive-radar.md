@@ -52,7 +52,7 @@
 - **Desired:** Launch stays inside the approved question battery. Competitor-specific comparison is LATER, high priority.
 - **User value:** Launch does not promise charts it cannot feed.
 - **Acceptance:** No competitor-specific comparison module in launch.
-- **Evidence:** Battery path CURRENT for rates; comparison LATER.
+- **Evidence:** Battery path CURRENT for rates; comparison LATER. 1 Dec 2026: ST-06 (story-layer.md) is the first slice of this comparison.
 - **Open decision:** None.
 
 **C-06 LATER** · After launch

@@ -11,6 +11,7 @@ import {
   type UnnestedBundleOpportunity,
 } from "@/lib/fender-canvas/portfolio-retail";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const PAGE = 20;
 
@@ -27,10 +28,6 @@ function bundleSortValue(row: UnnestedBundleOpportunity, columnId: string): Sort
   if (columnId === "buybox") return catalogBundleBuyBoxLabel(row.buyboxStatus, row.buyboxSellerName);
   if (columnId === "line") return catalogBundleLineLabel(row.category);
   return null;
-}
-
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
 }
 
 function httpUrl(value: string | null): string | null {
@@ -77,15 +74,6 @@ function Pager({
         Next
       </button>
     </div>
-  );
-}
-
-function AsinLink({ asin, href }: { asin: string; href: string | null }) {
-  if (!href) return <span className="asin-chip">{asin}</span>;
-  return (
-    <a className="listing-link channel-tag channel-amz" href={href} target="_blank" rel="noopener noreferrer">
-      <span className="asin-chip">{asin}</span>
-    </a>
   );
 }
 
@@ -137,7 +125,7 @@ export function CatalogGovernanceBundleTable({ rows }: { rows: UnnestedBundleOpp
                   {row.bundleName ?? null}
                 </td>
                 <td className="asin-col">
-                  <AsinLink asin={row.asin} href={httpUrl(row.productUrl) ?? amazonHref(row.asin)} />
+                  <AsinLink asin={row.asin} href={httpUrl(row.productUrl)} className="listing-link channel-tag channel-amz" />
                 </td>
                 <BuyBoxCell row={row} />
                 <td>{catalogBundleLineLabel(row.category)}</td>

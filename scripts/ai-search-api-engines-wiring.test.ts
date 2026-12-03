@@ -23,10 +23,12 @@ import { engineGroupTrend, engineGroupWindow, pairApiRuns } from "../lib/ai-sear
 import { aiNodeFaces } from "../lib/ai-search/canvas-surfaces.ts";
 import { engineGroupRead, type ApiEngineLoad } from "../lib/ai-search/engine-group-read.ts";
 import { buildHistoryTrend } from "../lib/ai-search/history-trends.ts";
-import { batteryGaps, BATTERY_ENGINES, clientBattery, LEDLENSER_PROMPT_BATTERY, PROMPT_BATTERY } from "../lib/ai-search/prompt-battery.ts";
+import { batteryGaps, BATTERY_ENGINES, clientBattery } from "../lib/ai-search/prompt-battery.ts";
 import { runWithClient } from "../lib/client/server-client.ts";
 import type { AiCallRow, AiCurrentRun, AiSearchSnapshot } from "../lib/ai-search/types.ts";
 
+const PROMPT_BATTERY = clientBattery("fender");
+const LEDLENSER_PROMPT_BATTERY = clientBattery("ledlenser");
 const P01 = PROMPT_BATTERY.find((prompt) => prompt.key === "p01")!;
 
 function runOn(id: string, day: string, patch: Partial<AiCurrentRun> = {}): AiCurrentRun {

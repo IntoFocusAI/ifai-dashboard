@@ -28,6 +28,8 @@ import {
 } from "@/lib/fender-canvas/spec-missing-fields";
 import type { AmazonSpecCheckRow } from "@/lib/findability/last-checked";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
+import { AsinLink } from "@/components/v3/live/AsinLink";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 
 const SPEC_COLUMNS = [
   clientColumn("asin", "ASIN", "text", 118, 100, "asin-col"),
@@ -289,7 +291,7 @@ function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
           <tbody>
               {loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={SPEC_TABLE_COLUMNS.length}>Loading…</td>
+                  <td colSpan={SPEC_TABLE_COLUMNS.length}><PendingRing /></td>
                 </tr>
               ) : null}
               {!loading && rows.length === 0 ? (
@@ -307,7 +309,7 @@ function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
                   <Fragment key={row.asin}>
                   <tr data-set-aside-row={setAside ? "active" : undefined}>
                     <td>
-                      <span className="asin-chip">{row.asin}</span>
+                      <AsinLink asin={row.asin} />
                     </td>
                     <td>{specModelTitle(row.title)}</td>
                     <td>{formatPct(row.amazon_completeness_pct)}</td>

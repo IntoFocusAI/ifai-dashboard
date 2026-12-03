@@ -9,7 +9,7 @@ import {
   listingTitle,
   presentExplanation,
   productKindLabel,
-  uncheckedReason,
+  uncheckedReasonDetail,
   sourceMethodLabel,
 } from "@/lib/findability/copy";
 import {
@@ -71,8 +71,10 @@ export function findabilityExportCell(row: FindabilityRow, columnId: string): st
       return row.asin;
     case "title":
       return bucket === "not_checked" ? listingTitle(row) : lines(listingTitle(row), listingContextLine(row));
-    case "reason":
-      return uncheckedReason(row);
+    case "reason": {
+      const reason = uncheckedReasonDetail(row);
+      return lines(reason.label, reason.detail);
+    }
     case "category":
       return row.category?.trim() || "Not recorded";
     case "kind":

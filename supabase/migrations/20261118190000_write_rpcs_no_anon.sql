@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (with the 1.6 lockdown; TDD changelog 23 Nov 2026, PRs 263 and 264).
+--
 -- 1.6 Step 0a: the five write functions are no longer callable with the anon key.
 --
 -- Problem: public.ai_prompt_save, ai_prompt_set_active, mark_issue_done, set_aside_issue and

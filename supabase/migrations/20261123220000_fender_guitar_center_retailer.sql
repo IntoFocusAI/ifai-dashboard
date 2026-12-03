@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 22:46 UTC by an agent for Brian Watson (PR 290).
+--
 -- Guitar Center on Fender's retailer list, display only. Brian Magazu, 23 Nov 2026 (Slack DM
 -- D0BTDQQDVJB, thread 1795465123.295929, answer c): "Guitar Center: yes, display only, and only on
 -- Fender's list. Retailer lists are per client. Every client's list starts with Amazon and Walmart,
