@@ -1,0 +1,37 @@
+{
+  "run_date": "2026-12-03",
+  "calls": [
+    {
+      "step": "product pick",
+      "tool": "Toolbelt execute_sql (production, SELECT only)",
+      "tables": ["command.fmic_retail_buybox_map", "command.fmic_keepa_stats", "command.fmic_listing_content", "ledlenser.retail_buybox_map", "ledlenser.keepa_stats", "ledlenser.listing_content"],
+      "result": "50 products picked (25 per client); 22 of 50 have a GTIN already stored (Fender 14 of 25, Ledlenser 8 of 25); no Keepa calls needed",
+      "paid": false
+    },
+    {
+      "step": "TikTok Shop",
+      "tool": "Toolbelt serpapi-scrape-search",
+      "request": {"engine": "tiktok_shop", "q": "Fender guitar"},
+      "result": "rejected by Toolbelt before reaching SerpApi: engine must be one of google, google_images, google_news, google_trends, baidu, bing",
+      "searches_used": 0
+    },
+    {
+      "step": "Google Shopping (probe)",
+      "tool": "Toolbelt serpapi-scrape-search",
+      "request": {"engine": "google", "q": "Fender Player II Stratocaster"},
+      "result": "SerpApi error: \"Your account has run out of searches.\"",
+      "searches_used": 0
+    },
+    {
+      "step": "manual check",
+      "tool": "headless Chromium (Playwright), no proxy tricks or captcha solving",
+      "request": {"url": "https://www.google.com/search?tbm=shop&hl=en&gl=us&q=Squier Sonic Stratocaster Black Maple Fingerboard Black Pickguard"},
+      "result": "Google redirected to its /sorry/ page: 'Our systems have detected unusual traffic from your computer network.' Stopped after the first product, as instructed. Google also rewrote tbm=shop to udm=28 (its new Shopping tab parameter).",
+      "time_seconds": 4.2
+    }
+  ],
+  "keepa_tokens_used": 0,
+  "serpapi_searches_used": 0,
+  "dataforseo_calls": 0,
+  "estimated_paid_spend_usd": 0
+}
