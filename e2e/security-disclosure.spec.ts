@@ -82,7 +82,6 @@ test.describe("Security disclosure", () => {
       /Your browser receives only your own brand's settings\.\s*Signed out, it receives none\./,
       /No brand's data is built into the shared browser code\.\s*Brand data reaches your browser only from the server/,
       /Your password is not stored by IntoFocus\.\s*Passwords are kept and checked by our sign-in service\./,
-      "IntoFocus's internal notes never appear in your evidence views.",
     ]);
     await expect(section("How we check it").locator("li")).toHaveText([
       /Automated database tests run on every proposed database change\.\s*They build a private copy/,

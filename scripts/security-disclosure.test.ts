@@ -68,7 +68,6 @@ test("the security page shows exactly the approved claims, with nothing listed a
       "Your browser receives only your own brand's settings.",
       "No brand's data is built into the shared browser code.",
       "Your password is not stored by IntoFocus.",
-      "IntoFocus's internal notes never appear in your evidence views.",
     ],
   );
   assert.deepEqual(
@@ -83,8 +82,7 @@ test("the security page shows exactly the approved claims, with nothing listed a
   assert.equal(byId.undecided, undefined, "nothing is listed as not decided");
   for (const section of SECURITY_PAGE.sections) {
     for (const item of section.items) {
-      if (item.text.startsWith("IntoFocus's internal notes")) continue;
-      assert.ok("detail" in item && item.detail, `every claim but the notes line has a detail: "${item.text}"`);
+      assert.ok("detail" in item && item.detail, `every claim has a detail: "${item.text}"`);
     }
   }
   assert.doesNotMatch(securityPageStrings().join(" "), /SSO|single sign-on|audit export|data-processing/i);

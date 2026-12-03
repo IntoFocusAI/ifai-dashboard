@@ -83,7 +83,6 @@ export const SECURITY_PAGE = {
           text: "Your password is not stored by IntoFocus.",
           detail: "Passwords are kept and checked by our sign-in service. New users choose their own password from an invite link.",
         },
-        { text: "IntoFocus's internal notes never appear in your evidence views." },
       ],
     },
     {
