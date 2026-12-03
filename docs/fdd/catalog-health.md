@@ -236,7 +236,7 @@ Live. Brian Magazu approved worker 19.4 on 3 Nov 2026. Pull request 99, commits 
 
 None.
 
-**R-19 TARGET** · Launch
+**R-19 LATER** · After launch
 
 **Status source: Explicit**
 
@@ -258,7 +258,7 @@ A stored client list replaces the browser list for Controlled Buy Box. With no s
 
 **Evidence**
 
-Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control.
+Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control. 3 Dec 2026: moved to LATER, After launch; it starts when the first Partner-led client signs (Brian Magazu, decision 186).
 
 **Open decision**
 
