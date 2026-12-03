@@ -197,7 +197,7 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM35, 3 Dec 2026. Launch scope 91 of 100 CURRENT (Launch and Launch aid only rows, LATER excluded). Badge 34.15.
+- PM35, 3 Dec 2026. Launch scope 91 of 102 CURRENT (Launch and Launch aid only rows, LATER excluded). Badge 34.15.
   Decisions 175-201 in docs/pm23-decisions.md. Watson merges his own PRs when ready (decision 195); Brian wants
   LATER work that does not touch Watson's PRs.
 - Merged by PM35: 285, 340, 342 (X-30 umbrella; LATER rows X-37 Shopify, X-38 Google Shopping, X-39 TikTok Shop;
@@ -216,6 +216,10 @@ Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
   which DataForSEO/SerpApi accounts we hold; then a sample test under $5 (decision 202). Brian is the
   account expert: ask him whether Fender or Ledlenser sells on TikTok Shop.
 - Brian: do not re-ask things he already approved; check docs/pm23-decisions.md first.
+- New Launch rows A-12 (rivals and wins from what answers name and recommend) and A-13 (engine errors never
+  stored or counted as answers), decision 203. Launch scope 91 of 102. Owners open; A-13 touches Watson's collectors.
+- PM36 first: Marc replied in Brian's Slack DM about DataForSEO/SerpApi accounts; read it, then the X-38/X-39
+  sample test (under $5). Fender is on TikTok Shop via retailers; Ledlenser is not.
 - **In progress:** none.
 - **"Wins" fix (proposed, not approved):** a Toolbelt step reads stored answer_text and records the brand each
   answer recommends and every brand it names, in a new table (additive). Measure first (Worker 35.5), then

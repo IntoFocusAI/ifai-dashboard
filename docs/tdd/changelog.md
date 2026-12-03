@@ -126,3 +126,4 @@
 | 2026-12-03 | R-19 is LATER, After launch (decision 186): sections 3 and 19 updated. | Brian Magazu, 3 Dec 2026. | PM35 close-out 2 PR |
 | 2026-12-03 | scripts/documentation-version.test.ts adds an X-20 test: the FDD's Version field and the TDD's Version and Companion fields must equal the FDD's first-line documentation version (PR 338 found the TDD at 24.4 / companion 23.1 under a 34.15 header). No header change needed (34.15). | Brian Magazu, 3 Dec 2026 ([Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK), item 6). | Branch watson/fdd-status-3dec |
 | 2026-12-03 | Section 20: X-37 Shopify connector noted as planned (Marc Savy's plan). | Brian Magazu, decision 196. | PM35 X-30 rows PR |
+| 2026-12-03 | Planned notes for A-12 (answer brands step) and A-13 (engine errors are not answers). | Brian Magazu, decision 203. | PM35 close-out 5 |
