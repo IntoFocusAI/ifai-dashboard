@@ -7,6 +7,20 @@ Competitive Radar where the viewer picks a rival and sees, in matchup questions,
 engine, with the reasons the answers give and N of M. The map stays the same. Figures below were read
 from live data on 3 Dec 2026 (section 2).
 
+## Decisions (Brian Magazu, 3 Dec 2026; decision 200)
+
+These answer the open questions at the end of this spec and override any text below that differs.
+
+1. **Tab position:** fourth, after Engine Comparison.
+2. **Share base:** answers with a clear leader; "no clear leader" shown beside it.
+3. **Status mark:** On track, Tied and Behind, from the Battlecards lead rule.
+4. **Bubble hero:** open. The tab itself opens with its own lead sentence and hero figure (section 3). The question is only about the Competitive Radar bubble on the main map.
+5. **Milwaukee (l18):** open. Brian: no person should have to approve a rival; a rival a question or answer names should appear on its own. See decision 200.
+6. **Named first versus the answer's pick:** ship with today's count and explain it in the tooltip.
+7. **Added questions and run size:** open, pending a plain-language explanation.
+8. **Rival picker:** rivals with a matchup question, plus rivals named first in 10 or more no-brand answers.
+9. **Branded Consideration:** added matchups count toward it; the question-set change is marked.
+
 ## Purpose
 
 Answer one question for any rival: "When a shopper asks AI to choose between {brand} and {rival}, who
