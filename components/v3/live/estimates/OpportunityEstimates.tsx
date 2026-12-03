@@ -3,11 +3,12 @@
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { EstimateTrailTrigger } from "@/components/v3/live/estimates/EstimateTrailTrigger";
 import { AI_ESTIMATE_READ_FAILED } from "@/lib/estimates/ai-gap-read";
-import type { ClientEstimatesRead } from "@/lib/estimates/live-inputs";
+import type { ClientEstimates, ClientEstimatesRead } from "@/lib/estimates/live-inputs";
 import type { EstimateResult } from "@/lib/estimates/types";
 import { figureSplit, NOT_AVAILABLE_LISTINGS_TIP } from "@/components/v3/live/estimates/trail-copy";
 import { ESTIMATE_LOADING, NO_ANALYST_ESTIMATE, notPreparedTip } from "@/lib/fender-canvas/analyst-estimates";
 import { formatMoneyShort, formatRatio } from "@/lib/fender-canvas/format";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** Shown when the listing reads behind the estimates failed: left out, never $0. */
 export const ESTIMATES_READ_FAILED =
@@ -34,7 +35,7 @@ export function EstimateFigure({
   /** A hero card: the mid as the figure, its range on a line below. Table rows keep "mid, range". */
   hero?: boolean;
 }) {
-  if (!read || read.phase === "loading") return <span data-estimate-loading="">{ESTIMATE_LOADING}</span>;
+  if (!read || read.phase === "loading") return <span data-estimate-loading=""><PendingFigure value={ESTIMATE_LOADING} /></span>;
   if (read.phase === "error") {
     return <span {...figureTipAttrs(NO_ANALYST_ESTIMATE, ESTIMATES_READ_FAILED, "estimate-read-failed")}>{NO_ANALYST_ESTIMATE}</span>;
   }
@@ -89,7 +90,8 @@ function Row({
 }) {
   const ready = read?.phase === "ready" && result ? result : null;
   // N of M also for a line with listings and no sales figure ("0 of 1"); blank for a held line with none.
-  const coverage = ready && (ready.status === "estimated" || ready.trail.coverage.total > 0) ? ready.trail.coverage : null;
+  // A slice on all-channel sales (items 2 and 5) shows its listings only when it counts some.
+  const coverage = ready && (ready.rangeOnly ? ready.trail.coverage.total > 0 : ready.status === "estimated" || ready.trail.coverage.total > 0) ? ready.trail.coverage : null;
   const split = ready ? figureSplit(ready) : null;
   return (
     <tr data-estimate-row={result?.lineId ?? rowId ?? title}>
@@ -126,6 +128,23 @@ function AiRow({ read, result, title, lineId }: { read: ClientEstimatesRead | un
     );
   }
   return <Row read={read} result={result} title={title} rowId={lineId} />;
+}
+
+export const SLICE_TIP =
+  "A share of the AI Search gaps, on the brand's sales in every channel. Never added to Phase 1 or to any other figure in this table.";
+
+/** Items 2 and 5: ranges only, slices of the AI Search gaps, shown below them and never added. */
+function SliceRows({ read, est }: { read: ClientEstimatesRead | undefined; est: ClientEstimates | null }) {
+  const slices = est?.slices;
+  if (read?.phase === "ready" && !slices) return null;
+  const pages = slices?.exactPages ?? null;
+  const outreach = slices?.outreach ?? null;
+  return (
+    <>
+      <Row read={slices ? read : { phase: "loading" }} result={pages} title="Publish exact official brand-site pages" tip={SLICE_TIP} rowId="brand_site_pages" />
+      <Row read={slices ? read : { phase: "loading" }} result={outreach} title="Outreach to buying-guide sites" tip={SLICE_TIP} rowId="ai_actuation" />
+    </>
+  );
 }
 
 /**
@@ -178,6 +197,7 @@ export function OpportunityEstimates({ read }: { read: ClientEstimatesRead | und
               <Row read={read} result={est?.miscategorized ?? null} title={est?.miscategorized.trail.title ?? "Miscategorized listings"} />
               <AiRow read={aiRead} result={aiLine("unbranded")} lineId="ai_unbranded" title="AI Search: Unbranded Discovery gap" />
               <AiRow read={aiRead} result={aiLine("branded")} lineId="ai_branded" title="AI Search: Branded Consideration" />
+              <SliceRows read={aiRead} est={est} />
               <Row read={aiRead} result={est?.enterprise ?? null} title="Full Enterprise Potential" total />
             </tbody>
           </table>

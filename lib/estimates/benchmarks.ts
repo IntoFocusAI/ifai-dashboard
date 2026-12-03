@@ -112,6 +112,46 @@ export const SOURCES = {
       quote: "Although manufacturers expect retail partners to comply with MAP policies, violations of MAP are common in practice.",
     },
   ),
+  yextCitations2025: source(
+    "yextCitations2025",
+    "Yext, AI citations research release (6.8 million citations across ChatGPT, Gemini and Perplexity)",
+    "https://www.yext.com/about/news-media/ai-citations-release",
+    "9 Oct 2025",
+    "First-party websites are 44% of AI citations (47.6% in retail). Shows brand sites can be a large share of what AI cites, so 15% is cautious; it does not set our figure",
+    "Low to medium; vendor research on location-style questions",
+    { verified: true, checked: "23 Nov 2026 (Worker 32.9)", quote: "First-party websites generated 2.9M citations (44%)" },
+  ),
+  ahrefsBrandMentions2025: source(
+    "ahrefsBrandMentions2025",
+    "Ahrefs, study of 75,000 brands: what correlates with AI Overview brand visibility",
+    "https://ahrefs.com/blog/ai-overview-brand-correlation/",
+    "26 May 2025",
+    "Context for outreach: brand web mentions correlate most with AI visibility (0.664, against 0.218 for backlinks). The authors note correlation is not causation",
+    "Medium; large sample, correlation only",
+    { verified: true, checked: "23 Nov 2026 (Worker 32.9)", quote: "Brand web mentions show the strongest correlation (0.664) with AI Overview brand visibility" },
+  ),
+  aggarwalGeo2024: source(
+    "aggarwalGeo2024",
+    'Aggarwal et al., "GEO: Generative Engine Optimization", KDD 2024',
+    "https://arxiv.org/abs/2311.09735",
+    "2024",
+    "Context for outreach: content changes can raise visibility in generative engine answers by up to 40%. A ceiling for content the brand controls, not for earned coverage",
+    "High for the method; a lab benchmark",
+    { verified: true, checked: "23 Nov 2026 (Worker 32.9), abstract", quote: "can boost visibility by up to 40% in generative engine responses" },
+  ),
+  amazonAdsProductGuide: source(
+    "amazonAdsProductGuide",
+    'Amazon Ads, "Improve your products for advertising"',
+    "https://advertising.amazon.com/en-us/library/guides/improve-your-products-for-advertising",
+    "Read Nov 2026",
+    "Amazon advises at least three bullet points; a complete product page raises the chance of a click or a sale. Direction only: Amazon gives no number for bullets",
+    "Medium for direction; no figure",
+    {
+      verified: true,
+      checked: "23 Nov 2026 (Worker 32.9, docs/estimate-proposals-2026-11-23.md)",
+      quote: "Include 3+ bullet points",
+    },
+  ),
   amazonAplus: source(
     "amazonAplus",
     "Amazon, A+ Content",
@@ -393,17 +433,20 @@ export const BRAND_LOSS_SHARE: Benchmark = {
   sources: [SOURCES.corstenGruenOnlineUnh, SOURCES.corstenGruenOnlineRetailDive, SOURCES.corstenGruenInStore],
 };
 
-/** Share of a listing's sales lost on a day with stock and no Buy Box. The 80% is the R-06 assumption. */
+/**
+ * Share of a withheld listing's sales lost while Amazon withholds its Buy Box (R-06). Range set by
+ * Brian Magazu on 23 Nov 2026: 70% to 90%, mid 80%.
+ */
 export const BUY_BOX_LOST_SHARE: Benchmark = {
   id: "buy_box_lost_share",
-  label: "Share of sales lost on a day without a Buy Box",
+  label: "Share of sales lost while the Buy Box is withheld",
   unit: "share",
-  low: 0.5,
+  low: 0.7,
   mid: 0.8,
-  high: 0.95,
+  high: 0.9,
   basis: "approved_assumption",
   credibility:
-    "The direction is well supported by a peer-reviewed study. The exact share is not published by anyone independent: industry estimates put 80% to 82% of Amazon sales through the Buy Box, which is why the range is wide.",
+    "IntoFocus analyst assumption, Brian Magazu 23 Nov 2026. The direction is well supported by a peer-reviewed study. The exact share is not published by anyone independent: industry estimates put 80% to 82% of Amazon sales through the Buy Box, so the range runs 70% to 90% around an 80% mid.",
   sources: [SOURCES.gleason2026, SOURCES.feedvisorBuyBox],
 };
 
@@ -495,6 +538,23 @@ export const APLUS_LIFT: Benchmark = {
   basis: "published",
   credibility: 'Amazon states basic A+ content can raise sales by up to 8%. "Up to" is a ceiling, so 8% is the high.',
   sources: [SOURCES.amazonAplus],
+};
+
+/**
+ * Lift per missing Amazon bullet, up to five (Brian Magazu, approved 30 Nov 2026 from PR 285, item 4):
+ * Amazon's A+ lift divided by five, so a listing with no bullets is never credited with more than a
+ * whole A+ block. No study isolates bullets.
+ */
+export const BULLET_LIFT_PER_MISSING: Benchmark = {
+  id: "bullet_lift_per_missing",
+  label: "Sales lift per missing Amazon bullet, up to five",
+  unit: "share",
+  low: 0.006,
+  mid: 0.01,
+  high: 0.016,
+  basis: "approved_assumption",
+  credibility: "IntoFocus assumption anchored to Amazon's A+ figure (the A+ lift divided by five). Amazon gives no number for bullets.",
+  sources: [SOURCES.amazonAplus, SOURCES.amazonAdsProductGuide],
 };
 
 /** Overlap rule 3: content lifts on one listing combine and are capped at this share of its sales. */
@@ -612,8 +672,8 @@ export const BRAND_PAGES_SOURCE_SHARE: Benchmark = {
   mid: 0.15,
   high: 0.15,
   basis: "approved_assumption",
-  credibility: "IntoFocus plan target. Brand sites are 5% to 10% of what AI search cites today.",
-  sources: [SOURCES.mckinseyAiSearch],
+  credibility: "IntoFocus plan target. Brand sites are 5% to 10% of what AI search cites today (McKinsey); Yext measures first-party sites at 44% of citations, so 15% is cautious.",
+  sources: [SOURCES.mckinseyAiSearch, SOURCES.yextCitations2025],
 };
 
 /** Share of brand-site sales of products with no official page that is captured in the first year. */
@@ -629,6 +689,23 @@ export const BRAND_SITE_FIRST_YEAR_CAPTURE: Benchmark = {
   sources: [SOURCES.googleStructuredData],
 };
 
+/**
+ * How much of an exact page a product-line ("family") page counts as, in the exact-pages slice
+ * (item 2): a listing whose only brand-site match is a family page is half covered. Brian Magazu,
+ * 30 Nov 2026 (decision 111 formulas).
+ */
+export const FAMILY_PAGE_CREDIT: Benchmark = {
+  id: "family_page_credit",
+  label: "How much of an exact page a product-line page counts as",
+  unit: "share",
+  low: 0.5,
+  mid: 0.5,
+  high: 0.5,
+  basis: "approved_assumption",
+  credibility: "IntoFocus assumption set by Brian Magazu, 30 Nov 2026: a product-line page gives AI assistants part of what an exact page would, so it counts as half a page.",
+  sources: [],
+};
+
 /** Share of a brand's sales made online, for Enterprise Potential when the client has not given it. */
 export const ONLINE_SALES_SHARE: Benchmark = {
   id: "online_sales_share",
@@ -642,6 +719,9 @@ export const ONLINE_SALES_SHARE: Benchmark = {
   sources: [SOURCES.censusEcommerce, SOURCES.marketplacePulseShare, SOURCES.emarketerAmazonShare],
 };
 
+/** Context sources for the outreach figure (item 5): direction only, no value enters the formula. */
+export const EARNED_MEDIA_CONTEXT_SOURCES: BenchmarkSource[] = [SOURCES.ahrefsBrandMentions2025, SOURCES.aggarwalGeo2024];
+
 /** Every benchmark, for listing and for tests. */
 export const ALL_BENCHMARKS: Benchmark[] = [
   BRAND_LOSS_SHARE,
@@ -651,6 +731,7 @@ export const ALL_BENCHMARKS: Benchmark[] = [
   ...SPEC_LIFT_BANDS.map((b) => b.benchmark),
   MISCATEGORIZED_LIFT,
   APLUS_LIFT,
+  BULLET_LIFT_PER_MISSING,
   CONTENT_LIFT_CAP,
   KEEPA_MONTHLY_SOLD_MULTIPLIER,
   AI_UNBRANDED_SHARE,
@@ -659,5 +740,6 @@ export const ALL_BENCHMARKS: Benchmark[] = [
   AI_RELATIVE_GAP_CAP,
   BRAND_PAGES_SOURCE_SHARE,
   BRAND_SITE_FIRST_YEAR_CAPTURE,
+  FAMILY_PAGE_CREDIT,
   ONLINE_SALES_SHARE,
 ];

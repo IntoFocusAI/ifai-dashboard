@@ -64,6 +64,7 @@ propose status changes in the pull request body.
   `FigureTip`; the table toolbar in `ResizableTable` (search, N of M rows,
   Download CSV); weights at or under 600; Geist Mono only for labels and
   table numbers.
+- A pending figure uses the shared loading ring (`components/v3/live/PendingFigure.tsx`; `HeroLoadingMark` inside a map bubble); never the bare word Loading, and never "still loading". `scripts/pending-figure-rule.test.ts` enforces it.
 
 ### Signed-in review
 

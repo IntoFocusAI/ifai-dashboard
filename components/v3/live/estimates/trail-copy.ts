@@ -28,25 +28,40 @@ export function inputLabel(input: Pick<EstimateTrailInput, "key" | "label">, tra
 export const ANALYST_ESTIMATE = "Analyst estimate";
 
 export const ANALYST_ESTIMATE_TIP =
-  "Sales of the brand's products at retail prices, per year, worked out by IntoFocus from the inputs below. The range is the same formula run with each benchmark at its low and its high.";
+  "Sales of the brand's products at retail prices, per year, calculated by IntoFocus from the inputs below. The range is the same formula run with each benchmark at its low and its high.";
 
 export const NOT_AVAILABLE_LISTINGS_TIP =
   "Listings with no sales figure yet. They are left out of the figure, not counted as $0, until a sales figure is collected for them.";
 
 /** The figure as mid with its range, or Not available* when no listing had a sales figure. */
-export function resultFigureText(result: Pick<EstimateResult, "status" | "range">): string {
+export function resultFigureText(result: Pick<EstimateResult, "status" | "range" | "rangeOnly">): string {
   if (result.status !== "estimated" || !result.range) return READ_NOT_AVAILABLE;
+  // A range-only slice shows its mid too (Brian Magazu, 30 Nov 2026); sliceRangeTip holds its range.
+  if (result.rangeOnly) return formatMoneyShort(result.range.mid);
   // Every listing measured with no sales (decision 113): "$0", not "$0, range $0 to $0".
   const { low, mid, high } = result.range;
   return low === mid && mid === high ? formatMoneyShort(mid) : formatMoneyRange(result.range);
+}
+
+/** A range-only slice's low and high, for its figure's tooltip: "Range: $11.3K to $902K a year". */
+export function sliceRangeTip(result: Pick<EstimateResult, "status" | "range" | "rangeOnly">): string | null {
+  if (!result.rangeOnly || result.status !== "estimated" || !result.range) return null;
+  return `Range: ${formatMoneySpan(result.range.low, result.range.high)} a year`;
+}
+
+/** The trail's own figure: a range-only slice keeps its range beside the mid, with the formula. */
+export function trailFigureText(result: Pick<EstimateResult, "status" | "range" | "rangeOnly">): string {
+  if (result.rangeOnly && result.status === "estimated" && result.range) return formatMoneyRange(result.range);
+  return resultFigureText(result);
 }
 
 /**
  * A hero card's figure: the mid as the big figure and "range $X to $Y" for the line below it, in
  * the N of M type. The range is null when there is none to show (Not available*, or low = mid = high).
  */
-export function resultHeroText(result: Pick<EstimateResult, "status" | "range">): { figure: string; range: string | null } {
+export function resultHeroText(result: Pick<EstimateResult, "status" | "range" | "rangeOnly">): { figure: string; range: string | null } {
   if (result.status !== "estimated" || !result.range) return { figure: READ_NOT_AVAILABLE, range: null };
+  if (result.rangeOnly) return { figure: formatMoneyShort(result.range.mid), range: null };
   const { low, mid, high } = result.range;
   if (low === mid && mid === high) return { figure: formatMoneyShort(mid), range: null };
   return { figure: formatMoneyShort(mid), range: `range ${formatMoneySpan(low, high)}` };
@@ -57,8 +72,9 @@ export function resultHeroText(result: Pick<EstimateResult, "status" | "range">)
  * measured sales (the brand's own or SmartScout) and the part on estimated sales (Keepa monthly
  * sold or sales rank). null when the figure is Not available*.
  */
-export function figureSplit(result: Pick<EstimateResult, "status" | "range" | "trail">): { measured: number; estimated: number } | null {
-  if (result.status !== "estimated" || !result.range) return null;
+export function figureSplit(result: Pick<EstimateResult, "status" | "range" | "trail" | "rangeOnly">): { measured: number; estimated: number } | null {
+  // A range-only slice rests on all-channel sales, not on listings, so it has no split.
+  if (result.status !== "estimated" || !result.range || result.rangeOnly) return null;
   const part = (source: SalesSource) => result.trail.salesSources[source]?.estimate ?? 0;
   return { measured: part("brand_reported") + part("smartscout"), estimated: part("keepa_monthly_sold") + part("sales_rank_curve") };
 }
@@ -184,7 +200,7 @@ export function inputValueText(input: Pick<EstimateTrailInput, "unit" | "value">
 /**
  * Where an input comes from, in the operator's words. The trail's kinds map to the brief's four:
  * collected is measured, an approved IntoFocus assumption is a placeholder until our own results
- * replace it, and derived is worked out from the inputs above it. "client" is ready for when the
+ * replace it, and derived is calculated from the inputs above it. "client" is ready for when the
  * formula core marks client-given inputs.
  */
 export const INPUT_KIND_LABELS: Record<string, string> = {
@@ -192,7 +208,7 @@ export const INPUT_KIND_LABELS: Record<string, string> = {
   client: "Client-provided",
   benchmark: "Benchmark",
   assumption: "Placeholder",
-  derived: "Worked out",
+  derived: "Calculated",
 };
 
 export const INPUT_KIND_TIPS: Record<string, string> = {
@@ -200,7 +216,7 @@ export const INPUT_KIND_TIPS: Record<string, string> = {
   client: "Given by the brand, for example during onboarding.",
   benchmark: "A published study or industry figure. The source is listed below.",
   assumption: "An IntoFocus assumption, used until our own before-and-after results replace it.",
-  derived: "Worked out from the other inputs in this list.",
+  derived: "Calculated from the other inputs in this list.",
 };
 
 export function inputKindLabel(kind: string): string {

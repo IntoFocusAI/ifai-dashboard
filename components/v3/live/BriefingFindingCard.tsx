@@ -6,6 +6,7 @@ import { PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { RetailStatusMark } from "@/components/v3/live/RetailOverviewFigure";
 import { BRIEFING_LOADING, type BriefingFinding } from "@/lib/fender-canvas/briefing-retail-lead";
 import { heroFigureColor, heroFigureTone } from "@/lib/fender-canvas/retail-overview-lead";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 const BRIEFING_PIE_SIZE = "citation-pie-disc citation-pie-disc-retail";
 
@@ -48,7 +49,7 @@ export function BriefingFindingCard({ finding }: { finding: BriefingFinding }) {
               style={{ color: heroFigureColor(finding) }}
             >
               <PartialFigureMark partial={finding.partial} testId={`briefing-${finding.id}`}>
-                {finding.loading ? BRIEFING_LOADING : finding.percent}
+                {finding.loading ? <PendingFigure value={BRIEFING_LOADING} /> : finding.percent}
               </PartialFigureMark>
             </span>
             {finding.ratio ? (

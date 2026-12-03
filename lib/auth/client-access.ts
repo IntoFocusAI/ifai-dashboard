@@ -160,3 +160,16 @@ export function dashboardSearchFor(
   const text = search.toString();
   return text ? `?${text}` : "";
 }
+
+/**
+ * The search a refused `?client=` redirects to. Never empty: Netlify keeps the request's query
+ * string when a redirect target has none, so a bare /dashboard came back as the same
+ * /dashboard?client=<refused> and looped (found by the X-16 isolation test, 30 Nov 2026).
+ */
+export function redirectSearchFor(
+  params: Record<string, string | string[] | undefined>,
+  clientKey: string,
+  defaultKey: string,
+): string {
+  return dashboardSearchFor(params, clientKey, defaultKey) || `?client=${encodeURIComponent(clientKey)}`;
+}

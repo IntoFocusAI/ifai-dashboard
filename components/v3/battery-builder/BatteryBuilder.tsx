@@ -10,6 +10,7 @@ import { FENDER_PRESETS, type BuilderPreset } from "@/lib/battery-builder/preset
 import { renderPrompt, type Attributes, type Slot } from "@/lib/battery-builder/render";
 import { DASHBOARD_PATH } from "@/lib/auth/dashboard-path";
 import { activeClient } from "@/lib/client/active-client";
+import { ThemedMain } from "@/components/theme/ThemedMain";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { DetailRow, type Detail } from "./DetailRow";
 import { QuestionList } from "./QuestionList";
@@ -37,7 +38,6 @@ function errorText(e: unknown): string {
 
 export function BatteryBuilder() {
   const params = useSearchParams();
-  const light = params.get("theme") === "light";
   const client = activeClient();
   const backHref = `${DASHBOARD_PATH}${params.toString() ? `?${params.toString()}` : ""}`;
 
@@ -63,7 +63,11 @@ export function BatteryBuilder() {
     setStatus(data.status);
   }, []);
 
+  const editable = client.promptsEditable;
   useEffect(() => {
+    // The editable list is one client's (public.ai_prompts_list). Another client's page never
+    // reads it (X-16 isolation test, 30 Nov 2026).
+    if (!editable) return;
     let cancelled = false;
     loadPrompts()
       .then((data) => {
@@ -77,7 +81,7 @@ export function BatteryBuilder() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [editable]);
 
   function choosePreset(category: string) {
     const next = FENDER_PRESETS.find((p) => p.category === category) ?? FENDER_PRESETS[0];
@@ -187,12 +191,12 @@ export function BatteryBuilder() {
 
   if (!client.promptsEditable) {
     return (
-      <main className={`bb-page profile-modal-theme-canvas${light ? " is-light" : ""}`}>
+      <ThemedMain className="bb-page profile-modal-theme-canvas" lightClass="is-light">
         <article className="bb-card">
           {header}
           <p className="bb-lead">{client.brandName} prompts are not edited from the dashboard.</p>
         </article>
-      </main>
+      </ThemedMain>
     );
   }
 
@@ -212,7 +216,7 @@ export function BatteryBuilder() {
   );
 
   return (
-    <main className={`bb-page profile-modal-theme-canvas${light ? " is-light" : ""}`}>
+    <ThemedMain className="bb-page profile-modal-theme-canvas" lightClass="is-light">
       <article className="bb-card">
         {header}
 
@@ -301,6 +305,6 @@ export function BatteryBuilder() {
           </button>
         </footer>
       </article>
-    </main>
+    </ThemedMain>
   );
 }

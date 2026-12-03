@@ -63,12 +63,18 @@ and to every worker.
     copies an existing pattern.
   Always name the model when starting a subagent; a subagent without one
   inherits the PM's.
-- **Parallel workers.** Run up to 3 workers at once on one seat when their
+- **Parallel workers.** Run up to 5 workers at once on one seat (Brian, 23 Nov;
+  be careful running several Fable workers together) when their
   files do not overlap (the worker briefs list each view's files) and no
   worker needs another's unmerged change. Shared files (lib/ai-search reads,
   canvas-reads.ts, ResizableTable, StatusMark) belong to one worker per
   batch; others wait or ask the PM. Work that touches the database or Brian
-  Watson's open pull requests runs alone. More than 3 only when Brian asks.
+  Watson's open pull requests runs alone. More than 5 only when Brian asks.
+- **Batch proposals.** Every proposed batch names each worker's number, model
+  (with a one-line reason) and estimated cost in API-equivalent dollars, and
+  waits for Brian's "go ahead".
+- **Review requests.** Always give the preview link, where to click, and what
+  to look for, for both clients.
 - **Budget.** Report usage in every review request: the seat's 5-hour window
   percentage and the cost per view so far. Pause new workers and report to
   Brian when the window passes 80%, or when one view passes $80. Let running
@@ -90,6 +96,16 @@ and to every worker.
 - **Context hygiene.** Read files by range (`grep -n`, `sed -n`), not whole.
   Edit files; do not rewrite whole files. Check screenshots by script; read
   an image only when a script cannot decide.
+- **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
+  one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
+  Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
+  workers at once (a page scan plus timing runs) crashed the browser on 1 Dec.
+  Run memory-heavy work one at a time, or start it in its own cloud session
+  (create_session; a fresh machine, same token cost; you see only its pull
+  request and reply). Each worker leaves a repo copy under `.claude/worktrees`
+  (about 0.7 GB each, growing with the repo): after a worker's pull request
+  merges or closes, remove its copy (`git worktree remove`), keeping any copy
+  a running worker still uses.
 
 ## How to run the work
 
@@ -153,17 +169,24 @@ Every AI figure, the map included, follows the date-pill window (decision
 83, replacing decision 7; lands with PR 190). The Competitive Radar bubble
 keeps the tab's lead rule (decision 40, FDD C-03). The shared date pill is
 the only period label. No tooltips on main map bubbles (decision 87). Cited pages are associations. Dollar figures
-stay analyst estimates, and their formulas stay parked. The client portal
+stay analyst estimates; each formula ships only after Brian approves it (decision 111). The client portal
 says nothing about IntoFocus fees. Do not build delegation or paid tiers.
 Let the data speak: caveats go in tooltips. Call Brian Watson "Watson" and
 Brian Magazu "Brian" (decision 63). Custom tooltips only. Database
 changes follow "Database changes" in AGENTS.md. Merge only pull requests
-Brian approves.
+Brian approves. Every review request ends with a "This PR contains" box
+listing everything in the pull request and "Nothing else". If Brian approves
+every item in it and raises nothing new, that counts as "merge N": merge once
+Unit tests pass on the current head and it merges cleanly with main (update
+the branch and re-test if main moved), then tell him. "Hold N" stops it.
+End each update with a merge board: Ready for you / Merging after checks /
+In progress. Link files on unmerged branches by branch URL (blob/<branch>/…),
+never by a main path that does not exist yet.
 
 The brand book, `docs/brand/IntoFocus_AI_Brand_Book_V2.pdf`, is a standard
 below the FDD. Where the two conflict, ask Brian.
 
-Held, until he says otherwise: A-06, A-02, R-06, R-11, A-04, A-07, N-07,
+Held, until he says otherwise: A-02, R-06, A-07, N-07,
 LATER rows. Dollar formulas are unparked (decision 111; see AGENTS.md). R-19 is held until the rest of the
 launch build is complete (decision 46). X-15 and X-16 are released
 (decision 105; Watson is building them). Brian owns all on-screen wording
@@ -174,48 +197,36 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM31 handed off 23 Nov 2026; next is PM32. Main has Watson's 264 (client isolation) and 265
-  (login). Badge still 30.10. Merge gate unchanged: Brian's "merge <n>", Unit tests green on the
-  current head, clean merge with main, re-test when main moves.
-- Signed-in review: read-only account review-bot (Org User, Fender and Ledlenser; Watson's
-  migration 20261123150000). Env vars IFAI_REVIEW_EMAIL / IFAI_REVIEW_PASSWORD (set 23 Nov).
-  Helper and screenshot CLI are in PR 272 (unmerged; sign-in verified by PM31 on preview 268).
-  Evidence must come from a signed-in session. Never print the password. New clients: re-run
-  Watson's migration. After Watson's PR 249, set-aside/done e2e fail as review-bot (read-only).
-- Decisions to record at close-out (Brian, 23 Nov; number from 130): one central ranking for every
-  prioritized list (AI-answer reach, then monthly estimate dollars, then effort); narrative uses the
-  live Action Items missing-specs count; plain AI-consequence clauses now, share-of-voice estimate
-  later; Roadmap: no column over half at 6+ items; R-06 hold released, forward-looking (current
-  suppressed listings: sales per day in last 30 days with Buy Box x R-07 period x 80%), replacing the
-  backward Buy Box dollar so one figure exists; buy_box_lost_share range 70% to 90%, mid 80%.
-- Open PRs, PM31's (all draft, Unit tests green on last check):
-  1. 268 (31.3, shared ranking). Brian's review FAILED: single Unbranded questions rank #1 (share of
-     own base makes 0 of 112 = 100%); deck slide 9 repeats one title 5 times; Priorities is the header
-     button, not a tab. PM31 proposed, awaiting Brian's "go": rank on a common base (all resolved
-     answers / all monitored listings), group repeated actions (5 weakest questions = 1 item), 5 distinct
-     actions on slide 9, Priorities panel matches. Brian wants workers to screenshot their own work first.
-     Also open: own-pages by worst factor, bullets as ranked item, Priorities cap 10, Actuation
-     confirm items now rank after counted items (reverses 18 Nov rule). Fresh Opus worker.
-  2. 266 (31.1, Briefing narrative). Awaits Brian: 5 AI-consequence clauses (PR body), Branded 70-90
-     sentence (PM rec: "room to build trust"), empty-window tooltip. Then a follow-up reads three gaps
-     and the first move from 268's priorityList/firstMove. Fix spec's 519 line. Merge after 268.
-  3. 269 (31.2, separators). Needs signed-in scan (Fender "1613" on Citation Ecosystem untraced;
-     Ledlenser not re-scanned). Conflicts with 268 in hub-slots.ts. Roadmap raw counts
-     (roadmap-plan.ts 381/422/423/427, roadmap-focus 282, roadmap-plan-read 200, roadmap-signals 56)
-     go to 268's fix worker.
-  4. 272 (31.4, review login). Merge first once Brian approves; send the link to Watson (he asked).
-- Queue after these: R-06/R-07 worker (forward Buy Box dollar, period switch, 70-90 range in
-  benchmarks.ts + docs/benchmark-register.md); count alignment (active offers 1,004/1,005/1,006,
-  tour step 4); 19 Nov leftovers (deck/Summary dollars green, Action Items CSV rows); X-36 layout
-  (alone, last); X-11 audit; D-12 needs a rule spec; then gap-audit recs 4-8, "No MAP" setting,
-  E5-E7. Brian's 19 Nov meeting feedback still pending (top of queue when it arrives).
-- BEFORE LAUNCH (Brian, 23 Nov, PM32): revisit the out-of-stock dollar estimates with Brian. Many
-  rows read $0; e.g. B0F8J9ZH6F shows a 12-month value but $0 for 30 and 90 days. He expects the
-  formula does not match his intent. Start: Action Items → Out of stock tab, lib/estimates, then
-  propose the corrected formula to Brian (dollar formulas ship only after his approval).
-- Review requests always give the preview link, where to click, and what to look for (Brian, 23 Nov).
-- Not buildable: X-29 (Ryan/Watson review), SC-03 (Watson sign-in, Marc webhook), D-02/D-09
-  (collector), R-07 (after R-06).
-  Blocked: X-15, X-16, X-35, R-10, R-15, A-02, D-05. Held: A-06, R-11, A-04, N-07; R-19 to launch.
-- Not ours: Marc 253, 251, 249; Watson 244, 238, 223, 219, 214, 200; old 42. Leadership doc:
-  https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm
+- PM34 handed off 1 Dec 2026; next is PM35. Launch scope 91 of 101 CURRENT. Badge 34.15. Decisions 175-184
+  in docs/pm23-decisions.md. Close-outs: PR 323 and the PM34 close-out PR.
+- **PM35: do not start work on arrival.** Read in, confirm you are ready, and wait for Brian. He is updating
+  the FDD (new LATER items, with a planning agent) and will either discuss next steps or hand you tasks.
+  Do not propose a Phase 0 plan or start workers until he does.
+- New LATER rows ST-01 to ST-10 (story layer, docs/fdd/story-layer.md, PR 334, added by Brian's planning
+  agent). Read that file first; Brian decides which to start.
+- Merged by PM34: 322, 323, 324, 325, 326, 327, 328, 330, 331, 332. Closed unmerged: 329 (measured, no gain).
+- Open, mine: PR 333 (dark-mode contrast, Worker 34.14; Worker 34.16 was verifying it with the dark scan
+  when PM34 handed off). Merge only after Brian sees the before/after table in the PR body.
+- Priorities speed (decision 182): Fender ~26 s on production. Remaining wait is AI run reads. Next: Watson
+  proposes storing the Priorities order when a run publishes (asked for Thu 3 Dec); after 314 merges, a worker
+  removes duplicate run reads in AiHistoryContext; a Ledlenser run-rows function needs Brian + Watson.
+- D-12 any-brand method (decision 178, docs/proposals/d12-repeatable-miscategorization.md): next build is
+  Check 1 (shelf check) added on top of rule-file flags, Opus ~$25. Title read via Toolbelt after Watson's
+  launch work (read view, stored-answer table, fill job; asked in Slack 1 Dec).
+- New launch row R-21 (Watson): every retailer price check saves and links the page it read; Watson asked for
+  today's no-page share. R-11 and A-06 CURRENT (decisions 176-177).
+- Standing rules added today: one loading ring for every pending figure (PendingFigure; rule test);
+  theme from lib/theme (no ?theme links); staff-only UI uses useStaffViewer; light-mode scan
+  scripts/light-mode-scan.mjs; "Machine limits" under Cost rules.
+- Watson (back Thu 3 Dec) owns: 291 + 315 (R-09/R-10; 291 needs a merge in lib/canvasData.ts after 327), R-10
+  step 4 (not before 7 Dec), 312 (D-09), 314 (client names out of page code; retarget to main; small merges
+  with 325, 331, 332 told to him), 318 (CSV speed), R-21, X-29 with Ryan. Also confirm the AI Search re-runs
+  after the 27 Nov Toolbelt outage (Fender 29 Nov, Ledlenser 27 and 30 Nov) and Run Details double counting.
+- X-35 (third-client test): approved, Opus ~$35, after 314 merges. X-36 (one layout rule): alone and last.
+- D-05 blocked: Amazon SP-API application (Marc). LATER explainer for phasing was given to Brian 1 Dec.
+- Isolation logins (IFAI_ISO_*) are in the cloud environment; no staff login for agents (never use Brian's).
+- Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci` (and `npx next typegen`
+  for tsc). Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Browser-heavy work: one at a time or its own cloud
+  session. Remove a worker's .claude/worktrees copy after its PR merges (one locked copy from 34.9 remains).
+- Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219; Marc 253; old 42, 110.
+- Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

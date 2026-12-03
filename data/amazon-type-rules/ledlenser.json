@@ -1,0 +1,102 @@
+{
+  "client_key": "ledlenser",
+  "status": "proposed",
+  "catalog_name": "product sheet",
+  "title_cut_words": ["bundle", "with", "for", "includes", "compatible", "+", ",", " - ", "("],
+  "kinds": [
+    {
+      "id": "flashlights",
+      "label": "flashlights and headlamps",
+      "amazon_types": ["FLASHLIGHT"],
+      "catalog_categories": ["Flashlights", "Headlamps", "Kids Lights", "Tactical Flashlights"],
+      "title_terms": ["flashlight", "torch", "headlamp", "head lamp", "headlight", "pen light", "penlight"],
+      "amazon_categories": [
+        "Handheld Flashlights", "Headlamps", "Tactical Flashlights", "Hands Free Flashlights", "Pen Lights",
+        "Headlights", "Diving Lights"
+      ]
+    },
+    {
+      "id": "area_lights",
+      "label": "area lights",
+      "amazon_types": ["ELECTRIC_LIGHT"],
+      "catalog_categories": ["Area Lights"],
+      "title_terms": ["floodlight", "area light"],
+      "amazon_categories": ["Job Site Lighting"]
+    },
+    {
+      "id": "work_lights",
+      "label": "work lights",
+      "amazon_types": ["FLASHLIGHT", "ELECTRIC_LIGHT"],
+      "catalog_categories": ["Worklights"],
+      "title_terms": ["work light"],
+      "amazon_categories": ["Job Site Lighting"]
+    },
+    {
+      "id": "lanterns",
+      "label": "lanterns",
+      "amazon_types": ["ELECTRIC_LANTERN"],
+      "catalog_categories": ["Lanterns"],
+      "title_terms": ["lantern"],
+      "amazon_categories": ["Electric Lanterns"]
+    },
+    {
+      "id": "power_banks",
+      "label": "power banks",
+      "amazon_types": ["POWER_BANK"],
+      "catalog_categories": ["Powerbanks"],
+      "title_terms": ["powerbank", "power bank"],
+      "amazon_categories": []
+    },
+    {
+      "id": "holsters",
+      "label": "holsters, pouches and clips",
+      "amazon_types": ["UTILITY_HOLSTER_POUCH", "CARRIER_BAG_CASE"],
+      "catalog_categories": [],
+      "title_terms": ["holster", "pouch", "case", "clip", "belt snap"],
+      "amazon_categories": ["Tool Holsters"]
+    },
+    {
+      "id": "charging",
+      "label": "chargers and cables",
+      "amazon_types": ["BATTERY_CHARGER", "CHARGING_ADAPTER", "ELECTRONIC_CABLE", "BATTERY"],
+      "catalog_categories": [],
+      "title_terms": ["charging station", "charger", "charging cable", "cable", "battery", "batteries"],
+      "amazon_categories": ["Battery Chargers", "USB Cables"]
+    },
+    {
+      "id": "headbands",
+      "label": "headbands",
+      "amazon_types": ["HAIRBAND", "BODY_STRAP"],
+      "catalog_categories": [],
+      "title_terms": ["headband"],
+      "amazon_categories": []
+    },
+    {
+      "id": "mounts",
+      "label": "mounts and adapters",
+      "amazon_types": ["MOUNT_BRACKET"],
+      "catalog_categories": [],
+      "title_terms": ["mount", "adapter"],
+      "amazon_categories": ["Mounting Hardware"]
+    },
+    {
+      "id": "filters",
+      "label": "filters and signal cones",
+      "amazon_types": ["CAMERA_LENS_FILTERS"],
+      "catalog_categories": [],
+      "title_terms": ["filter", "signal cone", "cone"],
+      "amazon_categories": []
+    },
+    {
+      "id": "accessories",
+      "label": "light accessories",
+      "amazon_types": [
+        "UTILITY_HOLSTER_POUCH", "CARRIER_BAG_CASE", "BATTERY_CHARGER", "CHARGING_ADAPTER", "ELECTRONIC_CABLE",
+        "BATTERY", "HAIRBAND", "BODY_STRAP", "MOUNT_BRACKET", "CAMERA_LENS_FILTERS"
+      ],
+      "catalog_categories": [],
+      "title_terms": ["accessories", "accessory"],
+      "amazon_categories": ["Lighting Parts & Accessories", "Lantern Accessories"]
+    }
+  ]
+}

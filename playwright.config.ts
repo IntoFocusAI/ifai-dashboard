@@ -54,7 +54,7 @@ export default defineConfig({
   projects: [
     {
       name: "chrome",
-      grepInvert: /@parity-/,
+      grepInvert: /@parity-|@isolation/,
       use: { ...devices["Desktop Chrome"], channel, viewport: { width: 1280, height: 720 } },
     },
     /* Client parity (parity chunk C8): collect every client's screens, then compare them. Run with
@@ -69,6 +69,13 @@ export default defineConfig({
       name: "parity-compare",
       grep: /@parity-compare/,
       dependencies: ["parity-collect"],
+      use: { ...devices["Desktop Chrome"], channel, viewport: { width: 1280, height: 720 } },
+    },
+    /* X-16 client isolation (e2e/client-isolation.spec.ts): signs in as its own single-client
+       accounts, so it runs only when asked: `npx playwright test --project=isolation`. */
+    {
+      name: "isolation",
+      grep: /@isolation/,
       use: { ...devices["Desktop Chrome"], channel, viewport: { width: 1280, height: 720 } },
     },
     {

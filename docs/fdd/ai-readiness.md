@@ -33,15 +33,15 @@
 - **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 91, commits b5c44d0 and 482b92d. Published on main at eb1d9a4. Page found was added by worker 20.8, pull request 112 (main f048e45), and wired from the bubble by worker 20.2, pull request 114 (main 403b307). On 3 Nov 2026 the spec check re-read 36 SKUs that Findability matched, so found rose from 608 to 644. Worker 21.3, pull request 119 (main 796ebd2), approved by Brian Magazu on 4 Nov 2026.
 - **Open decision:** None.
 
-**D-02 TARGET** · Launch
+**D-02 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Findability not on a cheap recurring schedule in product.
+- **Current:** Once a week, we recheck whether each product has its own page on the brand's website. Fender: running since 23 Nov 2026. Ledlenser rechecks about every 18 hours within its Spec Readiness check.
 - **Desired:** Weekly low-cost recheck; action lists for no-page / discontinued / unsellable bundle; explain why unmatched. No approved 80% goal.
 - **User value:** Official pages improve over time.
 - **Acceptance:** Schedule + explanations live; no false goal %.
-- **Evidence:** Not live.
+- **Evidence:** Fender's weekly Findability recheck has run since 23 Nov 2026; Ledlenser rechecks about every 18 hours within its Spec Readiness check. PR 313 (Watson, main 36533d7), merged by Brian Magazu on 1 Dec 2026 with a chevron on each count: four to-do lists on AI Readiness → Findability, each opening its listings in the usual table. Counts on 30 Nov 2026, Fender / Ledlenser: no page 97 / 75; page exists but doesn't list this SKU 78 / 18; discontinued 0 / 5; bundles with no brand-site page 178 / 5. Each unmatched listing is on exactly one list. A Not Matched listing's Explanation gives a plain reason with the pages tried. Additive views `canvas_spec_findability_reasons` (public and ledlenser) are live, applied 30 Nov 2026 by Brian Watson. `npm test` 1,371 pass in the PR. Wording from Brian Magazu, 30 Nov and 1 Dec 2026.
 - **Open decision:** None.
 
 **D-03 CURRENT** · Launch
@@ -74,7 +74,7 @@
 - **Desired:** Score components now approved in SC-01; additionalProperty stays in evidence. Cross-category required-spec lists still need Brian.
 - **User value:** Foundation score stays honest by category.
 - **Acceptance:** Category required-spec lists approved.
-- **Evidence:** Worker 25.2, pull request 165 (main 5477ac6), approved 11 Nov 2026: Amazon Specs reads "Required fields: guitar and instrument list (13 fields, placeholder)" for Fender and "lighting list" for Ledlenser, with every field in its tooltip. Stays REFINE: the lists are not approved, and Brian Magazu ruled on 11 Nov 2026 that no "placeholder" label ships at launch (decision 51). The rule must serve future clients, not only these two. Worker 28.3, PR 212 (main 23c652e), approved 17 Nov 2026 (decision 100): lists approved and the placeholder label removed; the two lumens fields count as one; ELECTRIC_LIGHT and ELECTRIC_LANTERN have no list, so those Ledlenser listings read Not available* on the Required fields line. Stays REFINE until the headline Specs Complete and Amazon attribute completeness count against the lists from one shared database table (decision 107, Watson).
+- **Evidence:** Worker 25.2, pull request 165 (main 5477ac6), approved 11 Nov 2026: Amazon Specs reads "Required fields: guitar and instrument list (13 fields, placeholder)" for Fender and "lighting list" for Ledlenser, with every field in its tooltip. Stays REFINE: the lists are not approved, and Brian Magazu ruled on 11 Nov 2026 that no "placeholder" label ships at launch (decision 51). The rule must serve future clients, not only these two. Worker 28.3, PR 212 (main 23c652e), approved 17 Nov 2026 (decision 100): lists approved and the placeholder label removed; the two lumens fields count as one; ELECTRIC_LIGHT and ELECTRIC_LANTERN have no list, so those Ledlenser listings read Not available* on the Required fields line. Stays REFINE until the headline Specs Complete and Amazon attribute completeness count against the lists from one shared database table (decision 107, Watson). 30 Nov 2026: stays REFINE, blocked on Amazon SP-API access (Marc owns the application; it is with Amazon). Method approved by Brian Magazu on 30 Nov 2026: the required fields are the customer-facing attributes Amazon requires or recommends for the listing's product type, read from Amazon's Product Type Definitions (getDefinitionsProductType, about 60 types across both clients) into the shared amazon_required_fields table. No SP-API credential or table reads those definitions yet; the data check is in PR 304's body.
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: Fender uses the guitar and instrument list; Ledlenser uses the lighting spec fields loaded by Brian Watson. Both stay marked placeholder, and Amazon Specs names the list it used.
 
 **D-06 CURRENT** · Launch
@@ -121,13 +121,13 @@
 - **Evidence:** Live. Brian Magazu approved worker 19.3 on 3 Nov 2026. Pull request 103, commit 2f163be, main 32f8a47.
 - **Open decision:** None.
 
-**D-12 TARGET** · Launch
+**D-12 CURRENT** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decision 110)
 
-- **Current:** No check for listings filed under the wrong Amazon product type or category. An accessory filed as an electric guitar is judged against the guitar field list and shows many missing fields that do not apply.
-- **Desired:** Flag listings whose Amazon product type or category does not match what the product is (from its title, its brand-site page, and the client's own catalog), as a finding with evidence. A flagged listing is judged against the right field list, or reads Not available* until it is refiled.
+- **Current:** Amazon Specs has a Potentially Miscategorized finding table (Listing, Level, Filed as, Likely right type, Why with evidence links; search, N of M rows, Download CSV) with the count "N likely, M possible of T listings". The plan carries one item, Refile potentially miscategorized listings.
+- **Desired:** Amazon Specs names each Potentially Miscategorized listing, one Amazon files under the wrong product type or category, from the client's catalog first, then the listing title, then the listing's catalog peers, so the client knows which listings to refile. A miscategorized listing counts against the field list for the type it is filed under, as Amazon judges it.
 - **User value:** Wrong filing hides products from the right AI and shopping searches; fixing it is a cheap win, and specs figures stop blaming the brand for fields that do not apply.
-- **Acceptance:** Each flagged listing shows its current type, the likely right type, and why. Specs Complete leaves flagged listings out of the wrong list.
-- **Evidence:** Brian Magazu saw an accessory listed in the electric guitar category, missing guitar fields.
+- **Acceptance:** Each flagged listing shows its current type, the likely right type, why, and Likely or Possible; flagged listings stay judged on the list for the type they are filed under. A listing filed as a different type than most listings in its catalog category (5 or more listings) is flagged at least Possible, naming the peer evidence. Same feature for every client with a rule file.
+- **Evidence:** Brian Magazu saw an accessory listed in the electric guitar category, missing guitar fields. Workers 33.3, 33.8, 33.10 and 33.15, PR 304 (main 86dbbaa), approved 30 Nov 2026: Amazon Specs flags Potentially Miscategorized listings at two levels (Fender 13 likely, 18 possible of 1,098; Ledlenser 13 likely, 11 possible of 196), each with level, current type, likely right type, why, and evidence links. Flagged listings stay judged on the list for the type they are filed under (Brian's reversal of 30 Nov: a miscategorized product should count against the wrong field list). The catalog-peer signal (a type more than half of a catalog category's 5 or more listings use; the rules file takes precedence) adds peer evidence to 15 Fender and 2 Ledlenser flags and no new flags on today's data; unit tests show it flags an outlier. The plan item Refile potentially miscategorized listings ranks Fender #18 and Ledlenser #7 in the central order (Action Items, Roadmap Days 31 to 60; Priorities shows it for Ledlenser, #7); it can be set aside or marked done. Additive migration 20261130120000_listing_catalog_category_view.sql (two read views, 670 Fender and 134 Ledlenser rows) applied to production on 30 Nov 2026 by the PM33 agent after Brian approved it. Amazon-category grouping as a further Possible source is LATER (see the LATER register). Unit tests: scripts/amazon-specs-category-mismatch.test.ts.
 - **Open decision:** None.
