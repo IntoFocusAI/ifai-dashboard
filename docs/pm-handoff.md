@@ -197,38 +197,38 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM34 handed off 1 Dec 2026; PM35 is on. Launch scope 91 of 100 CURRENT (Launch and Launch aid only rows, LATER
-  excluded). Badge 34.15. Decisions 175-195 in docs/pm23-decisions.md. Close-outs: PR 323, the PM34 close-out PR,
-  and PM35 close-out 1.
-- **PM35 (3 Dec):** Brian wants LATER work that does not touch Watson's PRs. Watson merges his own PRs when ready
-  (decision 195). Workers: 35.1 ST-04 spec (PR 339, decisions in 192), 35.2 C-05 spec, 35.3 Done estimate
-  (additive migration, apply after review). X-30 splits into one LATER row per store (Shopify first; Marc's
-  connector plan awaits Brian). ST-10 stays (decision 185). Launch scope 91 of 100 after R-19 moved to LATER.
-- New LATER rows ST-01 to ST-10 (story layer, docs/fdd/story-layer.md, PR 334, added by Brian's planning
-  agent). Read that file first; Brian decides which to start.
-- Merged by PM34: 322 to 328, 330 to 333 (333 on 2 Dec, main cd34e47). Closed unmerged: 329. Merged by PM35: 285
-  (Worker 32.9's dollar proposals, a dated record the estimate code cites). Open, mine: none.
-- Priorities speed (decision 182): Fender ~26 s on production. Remaining wait is AI run reads. Next: Watson
-  proposes storing the Priorities order when a run publishes (asked for Thu 3 Dec); after 314 merges, a worker
-  removes duplicate run reads in AiHistoryContext; a Ledlenser run-rows function needs Brian + Watson.
-- D-12 any-brand method (decision 178, docs/proposals/d12-repeatable-miscategorization.md): next build is
-  Check 1 (shelf check) added on top of rule-file flags, Opus ~$25. Title read via Toolbelt after Watson's
-  launch work (read view, stored-answer table, fill job; asked in Slack 1 Dec).
-- New launch row R-21 (Watson): every retailer price check saves and links the page it read; Watson asked for
-  today's no-page share. R-11 and A-06 CURRENT (decisions 176-177).
-- Standing rules added today: one loading ring for every pending figure (PendingFigure; rule test);
-  theme from lib/theme (no ?theme links); staff-only UI uses useStaffViewer; light-mode scan
-  scripts/light-mode-scan.mjs; "Machine limits" under Cost rules.
-- Watson (back Thu 3 Dec) owns: 291 + 315 (R-09/R-10; 291 needs a merge in lib/canvasData.ts after 327), R-10
-  step 4 (not before 7 Dec), 312 (D-09), 314 (client names out of page code; retarget to main; small merges
-  with 325, 331, 332 told to him), 318 (CSV speed), R-21, X-29 with Ryan. Also confirm the AI Search re-runs
-  after the 27 Nov Toolbelt outage (Fender 29 Nov, Ledlenser 27 and 30 Nov) and Run Details double counting.
-- X-35 (third-client test): approved, Opus ~$35, after 314 merges. X-36 (one layout rule): alone and last.
-- D-05 blocked: Amazon SP-API application (Marc). LATER explainer for phasing was given to Brian 1 Dec.
-- Isolation logins (IFAI_ISO_*) are in the cloud environment; no staff login for agents (never use Brian's).
-- Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci` (and `npx next typegen`
-  for tsc). Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Browser-heavy work: one at a time or its own cloud
-  session. Remove a worker's .claude/worktrees copy after its PR merges. Each PM session is a fresh container, so
-  a worktree left by an earlier PM is gone with that container.
-- Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219; Marc 253; old 42, 110.
+- PM35 handed off 3 Dec 2026; PM36 is on. Launch scope 91 of 102 CURRENT (Launch and Launch aid only rows, LATER
+  excluded). Badge 34.15. Decisions 175-203 in docs/pm23-decisions.md. Check that log before asking Brian
+  anything: he does not want approved items brought back. Watson merges his own PRs (decision 195).
+- **Biggest issue: "wins" are wrong.** Worker 35.5's audit (docs/data-foundations-audit.md, PR 348): in 103 of 186
+  sampled answers (55%) the brand counted as named first is not the brand the answer recommends, almost always
+  in the client's favour. Fixes are new Launch rows: A-12 (record every brand each answer names and the brand
+  it recommends; rivals come from the answers, not the hand-typed list kept in three copies) and A-13 (engine
+  errors never stored or counted as answers; 7% of sampled rows were error text). Next: Brian approves the
+  audit's "recommends" rule; pick owners (A-12 a Toolbelt step like the site-type classifier; A-13 touches
+  Watson's collectors); Ryan costs A-12. Hold the ST-04 (339) and C-05 builds until A-12 lands.
+- **Open, mine:**
+  - 339 ST-04 headline spec: on hold until A-12.
+  - 344 Done estimate (Worker 35.3): table APPLIED to production 3 Dec (version 20261203200837). Run its e2e
+    specs (the worker could not sign in), then mark ready and merge. Later: load-order.txt and changelog rows
+    once Watson's 271/277/315/238 settle. Not on the sandbox/mirror/claude copies (sandbox lacks
+    private.can_read_set_aside_client; the claude copy is not enabled on the Toolbelt assistant).
+- **PM36 first:** Marc Savy replied in Brian's Slack DM (D0BSZRGUJAK, after 3 Dec 20:09 UTC) about which
+  DataForSEO and SerpApi accounts and plans we hold. Read it, then run the X-38/X-39 sample test (under $5;
+  docs/store-data-services-survey.md). Fender is on TikTok Shop via retailers; Ledlenser is not.
+- Merged 3 Dec: 342 (store rows X-30/X-37/X-38/X-39), 343 (C-05 spec), 346 (survey), 347 (/clarify skill),
+  348 (audit), 349, 350 (A-12, A-13).
+- Fender's catalog is electric guitars only; 29 of 59 Fender questions (amps, acoustics, basses) have little
+  or no catalog behind them. Brian wants questions and catalog aligned before adding matchup questions;
+  widening the catalog needs a cost.
+- One-client-only features are a red flag for Brian (audit section 2): the Prompts editor and Battery Builder
+  save to Fender's table only; Ledlenser has a read-only list; each client has its own collector copies.
+- Watson still owes Brian (DM): stored Priorities order, R-21 no-page share, AI Search re-runs after the 27 Nov
+  outage, D-12 title-read date. N-07 is his (PR 345).
+- Held until Brian says: X-35 third-client test, D-12 Check 1, A-02, R-06, A-07.
+- Not ours: Watson 345, 337, 318, 315, 297, 294, 277, 276, 271, 238, 219; Marc 253; old 42.
+- `/clarify` (.claude/skills/clarify): Brian uses it to ask for a terse, plain-language re-explanation.
+- Ops: `gh pr create` is blocked, use REST. Fresh worktrees need `npm ci` (and `npx next typegen` for tsc).
+  Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Toolbelt (FenderTest MCP) reaches the collectors (wrench_list)
+  and production read/apply (get_project_url shows qftczrlksczfimnzfiov). Isolation logins IFAI_ISO_* only.
 - Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

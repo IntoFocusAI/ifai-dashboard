@@ -120,3 +120,25 @@
 - **Acceptance:** Only staff can read or save; each client's list holds only domains its own answers cite; a saved type sticks.
 - **Evidence:** Workers 26.12 and 27.1, pull request 189 (main 8e8cb99), approved and merged by Brian Magazu 13 Nov 2026. Database functions site_types_to_review and site_type_override applied to production 12 Nov 2026 by PM26 after Brian Magazu approved. Fender lists 14 cited sites (14 of 14 rows); Ledlenser reads "No sites need review for Ledlenser."; counts use the last 30 days; client users see no menu item and a forwarded link shows "This page is for IntoFocus staff". Staff view verified by e2e and local screenshots only, since previews have no sign-in; recheck as staff, including saving a type, once Watson restores sign-in.
 - **Open decision:** None.
+
+**A-12 TARGET** · Launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 203)
+
+- **Current:** Each stored answer records only one brand, chosen by most mentions and limited to a hand-typed competitor list kept in three copies (client settings, `ledlenser.client_config`, the battery collector). A rival outside the list can never be recorded: 11 of 60 rival picks in Worker 35.5's sample fell outside it (Milwaukee, Roland, Marshall), and Ledlenser "wins" 262 of 285 answers on l18 because Milwaukee cannot be recorded. The brand counted as named first is not the brand the answer recommends in 103 of 186 sampled answers (55%), almost always in the client's favour.
+- **Desired:** Rivals come from the answers: every brand any answer names is recorded, whether it leads or not, plus the brand the answer recommends ("no clear pick" when it recommends none or several equally). Every "named first" or "wins" figure counts the recommended brand. The hand-typed list stays only as a fallback until the stored brands cover it.
+- **User value:** Win rates and rival lists match what AI actually tells shoppers, for every client.
+- **Acceptance:** A step reads stored answer text and writes the recommended brand and all named brands per answer (additive table, no collector change), for both clients, backfilled 30 days and run after each battery run. Brian approves the "recommends" rule (docs/data-foundations-audit.md, PR 348) before it ships. A person spot-checks 20 answers against the step's reading. Figures switch only when the step covers the window.
+- **Evidence:** Worker 35.5 audit, PR 348 (3 Dec 2026). Decisions 200, 201, 203.
+- **Open decision:** Who builds the step (Toolbelt wrench, as the site-type classifier). The cost (Ryan Moore).
+
+**A-13 TARGET** · Launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 203)
+
+- **Current:** 14 of 200 sampled stored answers (7%) are API error text ("no credits remaining", "maximum concurrent chats") saved as answers, all on the API lanes, counted as "no clear leader". They pad every total.
+- **Desired:** An engine error is never stored or counted as an answer. Collectors save it as an error call, the dashboard leaves error calls out of every count, and existing error rows are marked so figures drop them.
+- **User value:** Totals and shares count only real AI answers.
+- **Acceptance:** A guard rejects or flags any stored answer whose text matches known error patterns, for both clients; a daily check alerts #data-alerts if any slips through; a test covers the dashboard excluding error calls; existing error rows in the last 90 days are found and excluded.
+- **Evidence:** Worker 35.5 audit, PR 348 (3 Dec 2026).
+- **Open decision:** Owner (the collectors are Brian Watson's). Whether past error cells are re-run.
