@@ -1,17 +1,16 @@
 /* The client rule files for the Amazon Specs category mismatch (D-12): one JSON file per client in
-   data/amazon-type-rules/, named by client_key. A browser bundle cannot list a folder, so each
-   file is imported here by name. A client with no file has no rules, and the finding is not shown.
-   validateKindRules lists every problem in a file, so a bad file fails the tests with a clear
-   message. */
+   data/amazon-type-rules/, named by client_key, listed in lib/findability/amazon-type-rule-files.ts.
+   A client with no file has no rules, and the finding is not shown. validateKindRules lists every
+   problem in a file, so a bad file fails the tests with a clear message.
 
-import fender from "../../data/amazon-type-rules/fender.json" with { type: "json" };
-import ledlenser from "../../data/amazon-type-rules/ledlenser.json" with { type: "json" };
+   The browser build holds no rule file ("#amazon-type-rules", package.json "imports"). The
+   dashboard layout hands the browser the rules of the clients its viewer may open
+   (seedBrowserKindRules); a signed-out visitor gets none (X-16). */
+
+import { RULE_FILES } from "#amazon-type-rules";
 import type { ProductKindRules } from "@/lib/findability/category-mismatch";
 
-const FILES: ReadonlyArray<{ source: string; raw: unknown }> = [
-  { source: "data/amazon-type-rules/fender.json", raw: fender },
-  { source: "data/amazon-type-rules/ledlenser.json", raw: ledlenser },
-];
+const FILES: ReadonlyArray<{ source: string; raw: unknown }> = RULE_FILES;
 
 const LIST_FIELDS = ["amazon_types", "catalog_categories", "title_terms", "amazon_categories"] as const;
 
@@ -65,6 +64,17 @@ function ruleFiles(): Map<string, ProductKindRules> {
 /** The client's rules, or null when the client has no rule file. */
 export function kindRulesFor(clientKey: string): ProductKindRules | null {
   return ruleFiles().get(clientKey) ?? null;
+}
+
+/** The rules of these clients, for the dashboard layout to hand the browser. Server only. */
+export function kindRulesForClients(clientKeys: readonly string[]): ProductKindRules[] {
+  return clientKeys.map((key) => kindRulesFor(key)).filter((rules): rules is ProductKindRules => rules !== null);
+}
+
+/** Browser: the rules of the clients this viewer may open, from the dashboard layout. */
+export function seedBrowserKindRules(rules: readonly ProductKindRules[]): void {
+  if (typeof window === "undefined") return;
+  cache = new Map(rules.map((file) => [file.client_key, file]));
 }
 
 /** Every rule file with its path, for tests. */

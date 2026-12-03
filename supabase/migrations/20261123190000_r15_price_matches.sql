@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 19:11 UTC by an agent for Brian Watson (PR 283).
+--
 -- R-15: price matches for suppressed listings. Plan: docs/r15-price-match-plan.md, approved by
 -- Brian Magazu on 23 Nov 2026 with changes (Slack DM D0BTDQQDVJB, reply 1795459311.475879):
 -- withheld listings with a benchmark only; exact landed or item price; search on benchmark change

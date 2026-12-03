@@ -10,11 +10,14 @@
    A client whose vertical has no file reads only the shared sites and its own settings (owned
    domains, competitor domains), never another vertical's list. Stored site types
    (public.canvas_site_types) answer before any list here. Adding a vertical: write
-   data/reference/<vertical>.json and add it to VERTICALS below. */
+   data/reference/<vertical>.json and add it to lib/ai-search/reference-files.ts.
 
+   A vertical's list names its client brands' own sites, so the browser build holds none of them
+   ("#reference-files", package.json "imports"). The dashboard layout hands the browser the lists
+   of the clients its viewer may open (seedBrowserReferences); a signed-out visitor gets none (X-16). */
+
+import { VERTICAL_FILES } from "#reference-files";
 import allVerticals from "../../data/reference/all-verticals.json" with { type: "json" };
-import lighting from "../../data/reference/lighting.json" with { type: "json" };
-import musicInstruments from "../../data/reference/music_instruments.json" with { type: "json" };
 
 /** The site kinds a reference file lists. Brand websites are listed separately with their brand. */
 export const REFERENCE_SITE_CLASSES = ["retailer", "editorial", "community", "video", "reference"] as const;
@@ -29,10 +32,8 @@ export type ReferenceFile = {
 
 const SHARED = allVerticals as ReferenceFile;
 
-const VERTICALS: Readonly<Record<string, ReferenceFile>> = {
-  lighting: lighting as ReferenceFile,
-  music_instruments: musicInstruments as ReferenceFile,
-};
+/** Server: every vertical's list. Browser: only what the dashboard layout seeded. */
+let VERTICALS: Readonly<Record<string, ReferenceFile>> = VERTICAL_FILES as Readonly<Record<string, ReferenceFile>>;
 
 /** The reference file for a vertical, or null when the vertical has no list. */
 export function verticalReference(vertical: string | null | undefined): ReferenceFile | null {
@@ -43,6 +44,22 @@ export function verticalReference(vertical: string | null | undefined): Referenc
 /** Verticals with a reference file. */
 export function referenceVerticals(): string[] {
   return Object.keys(VERTICALS);
+}
+
+/** The lists of these verticals only, for the browser of a viewer who may open clients in them. */
+export function referenceFilesFor(verticals: readonly string[]): Record<string, ReferenceFile> {
+  const out: Record<string, ReferenceFile> = {};
+  for (const v of verticals) {
+    const file = verticalReference(v);
+    if (file) out[v] = file;
+  }
+  return out;
+}
+
+/** Browser only: the vertical lists the server handed this page (lib/client/ClientSettingsSeed.tsx). */
+export function seedBrowserReferences(files: Readonly<Record<string, ReferenceFile>>): void {
+  if (typeof window === "undefined") return;
+  VERTICALS = { ...files };
 }
 
 /** One kind's domains for a vertical: the shared sites, then the vertical's own. */

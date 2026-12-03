@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (SQL editor; PR 273).
+--
 -- Review login for workers, PMs and e2e tests: review-bot@intofocus.ai as Org User on every client.
 --
 -- Asked for by Brian Magazu's PM31 (Slack DM, 23 Nov 2026,

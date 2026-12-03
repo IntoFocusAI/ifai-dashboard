@@ -154,9 +154,9 @@ test("Retail Overview offers the control from the Buy Box read and stores it in 
   assert.match(control, /type="checkbox"/);
   assert.match(control, /data-amazon-retail-always/);
   assert.match(control, /AMAZON_RETAIL_ALWAYS_INCLUDED/);
-  assert.match(control, /CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP/);
+  assert.match(control, /controlledBuyBoxPlaceholderTooltip\(\)/);
   assert.match(control, /data-ifai-tooltip-title="Controlled Buy Box"/);
-  assert.match(control, /data-ifai-tooltip-desc=\{CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP\}/);
+  assert.match(control, /data-ifai-tooltip-desc=\{controlledBuyBoxPlaceholderTooltip\(\)\}/);
   assert.match(control, /className="ifai-term"/);
   assert.match(control, /authorizedSellersSavedLine/);
   assert.match(control, /AUTHORIZED_SELLERS_BROWSER_LINE/);

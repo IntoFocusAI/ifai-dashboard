@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (TDD changelog 23 Nov 2026, PR 263).
+--
 -- Login roles, part 2 of 2: Org Leads manage only Org Users; only staff edit organizations;
 -- staff rows tidied.
 --

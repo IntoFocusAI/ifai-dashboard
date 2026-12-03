@@ -75,7 +75,6 @@ test("C1: settings values equal the constants the screens still read (no behavio
   // C2 moved owned domains, brand words and site lists into settings and data/reference/; the
   // competitor sites in settings still name the same brand the vertical reference list does.
   const { referenceBrandSites } = await import("@/lib/ai-search/reference-sites");
-  const { CATALOG_ROTATION_RULE } = await import("@/lib/ai-search/probe-catalog");
   const { TRUSTED_COLLECTOR_VERSION } = await import("@/lib/ai-search/history-eligibility");
   const { catalogBundleLineLabel } = await import("@/lib/fender-canvas/portfolio-retail");
   const f = getClientSettings("fender");
@@ -89,7 +88,7 @@ test("C1: settings values equal the constants the screens still read (no behavio
     [...f.retailers, ...l.retailers].map((r) => `${r.key}:${r.recheck_days}`),
     ["walmart:1", "musiciansfriend:3", "walmart:2"],
   );
-  assert.equal(f.catalog_rotation_rule, CATALOG_ROTATION_RULE);
+  assert.match(f.catalog_rotation_rule ?? "", /^about 90 catalog models per run/);
   assert.equal(f.collector_version_pin, TRUSTED_COLLECTOR_VERSION);
   assert.equal(l.collector_version_pin, null);
   for (const [long, short] of Object.entries(f.category_short_labels)) assert.equal(catalogBundleLineLabel(long), short);

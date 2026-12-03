@@ -4,8 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useSearchParams } from "next/navigation";
 import { clientWindowSnapshots, latestPublishedDay } from "@/lib/ai-search/default-window";
 import { displayedAiRead } from "@/lib/ai-search/displayed-read";
-import { compareRuns, utcDay, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
-import { historyFixtureSnapshot, historyFixtureSummaries } from "@/lib/ai-search/history-fixtures";
+import { compareRuns, runSummaryOf, utcDay, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
+import { storedRunFrom, useStoredRunCopy } from "@/lib/ai-search/useStoredRunCopy";
 import {
   DEFAULT_HISTORY_MODE,
   historyControlLabel,
@@ -48,6 +48,8 @@ type AiHistoryValue = {
   bounds: { from: string | null; to: string | null };
   /** Catalog runs the selected window adds. Empty for a single run. */
   windowRuns: HistoryRunSummary[];
+  /** A run from the stored copy (`?ai-history=fixture`), or null when it is not loaded or not held. */
+  fixtureSnapshot: (runId: string) => AiSearchSnapshot | null;
   viewMonth: () => void;
   viewRun: (runId: string) => void;
   /** Shows the published run the map already read, without another database read. */
@@ -73,10 +75,17 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     key: "",
     trend: { phase: "idle" },
   });
-  const fixtureRuns = useMemo(() => historyFixtureSummaries(), []);
+  // The stored copy comes from the server, and only to a viewer who may open its client.
+  const storedCopy = useStoredRunCopy(source === "fixture");
+  const fixtureRuns = useMemo(
+    () => (storedCopy.phase === "ready" ? storedCopy.snapshots.map((snapshot) => runSummaryOf(snapshot.run)) : []),
+    [storedCopy],
+  );
+  const fixtureSnapshot = useCallback((runId: string) => storedRunFrom(storedCopy, runId), [storedCopy]);
   const catalog = useMemo<CatalogState>(
-    () => (source === "fixture" ? { phase: "ready", runs: fixtureRuns } : liveCatalog),
-    [fixtureRuns, liveCatalog, source],
+    () =>
+      source === "fixture" ? (storedCopy.phase === "ready" ? { phase: "ready", runs: fixtureRuns } : { phase: "loading" }) : liveCatalog,
+    [fixtureRuns, liveCatalog, source, storedCopy.phase],
   );
   const publishedDay =
     current.phase === "ready" ? utcDay(current.snapshot.run.published_at ?? current.snapshot.run.completed_at) : null;
@@ -116,7 +125,7 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
   const viewRun = useCallback((runId: string) => {
     setMode({ kind: "run", runId });
     if (source === "fixture") {
-      const snapshot = historyFixtureSnapshot(runId);
+      const snapshot = fixtureSnapshot(runId);
       setSelected(
         snapshot
           ? { phase: "ready", snapshot }
@@ -127,7 +136,7 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     setSelected({ phase: "loading" });
     const client = getCanvasSupabase();
     void afterSiteTypes(client, () => loadHistorySnapshot(client as never, runId)).then(setSelected);
-  }, [source]);
+  }, [fixtureSnapshot, source]);
 
   const viewPublished = useCallback(() => {
     if (current.phase !== "ready") return;
@@ -167,12 +176,12 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     if (catalog.phase === "error") return { phase: "error", message: catalog.message };
     if (!readsWindowRemotely(source, trusted.length)) {
       const snapshots = trusted
-        .map((run) => (source === "fixture" ? historyFixtureSnapshot(run.audit_run_id) : null))
+        .map((run) => (source === "fixture" ? fixtureSnapshot(run.audit_run_id) : null))
         .filter((snapshot): snapshot is AiSearchSnapshot => snapshot != null);
       return { phase: "ready", snapshots };
     }
     return null;
-  }, [catalog, current.phase, mode, windowEnd, source, windowRuns]);
+  }, [catalog, current.phase, fixtureSnapshot, mode, windowEnd, source, windowRuns]);
   const trend = useMemo<TrendLoad>(() => {
     const loaded = localTrend ?? (remoteTrend.key === trendKey ? remoteTrend.trend : { phase: "loading" });
     if (mode.kind !== "month" || loaded.phase !== "ready") return loaded;
@@ -237,6 +246,7 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
       windowEnd,
       bounds: windowBounds(mode, windowEnd),
       windowRuns,
+      fixtureSnapshot,
       viewMonth,
       viewRun,
       viewPublished,
@@ -247,6 +257,7 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     [
       catalog,
       current,
+      fixtureSnapshot,
       mode,
       windowEnd,
       publishedRunId,
