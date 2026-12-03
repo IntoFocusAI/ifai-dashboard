@@ -96,6 +96,14 @@ and to every worker.
 - **Context hygiene.** Read files by range (`grep -n`, `sed -n`), not whole.
   Edit files; do not rewrite whole files. Check screenshots by script; read
   an image only when a script cannot decide.
+- **PM context (PM36, 3 Dec 2026).** PM35 and PM36 hit 40%+ after a few asks.
+  The PM sends Slack reads, Toolbelt checks and long docs to a Sonnet helper
+  that returns three lines; never dump raw tool or service lists. Do not
+  re-check what the FDD or a survey already settles; the worker finds out.
+  Slack reads: set `oldest` to today, concise, limit 5. Opening a PR
+  subscribes the session automatically and every bot comment then wakes the
+  PM: right after any PR opens (the PM's or a worker's), call
+  unsubscribe_pr_activity for it and recheck it by hand.
 - **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
   one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
   Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
