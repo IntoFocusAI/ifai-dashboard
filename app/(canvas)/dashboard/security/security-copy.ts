@@ -22,12 +22,12 @@ export type SecuritySection = {
 
 export const SECURITY_PAGE = {
   title: "Security",
-  lead: "The data-handling rules IntoFocus follows today.",
+  lead: "How IntoFocus protects your brand's data. Everything on this page is in place today.",
   backLabel: "Back to dashboard",
   sections: [
     {
-      id: "in-place",
-      heading: "In place now",
+      id: "who-can-see",
+      heading: "Who can see your data",
       status: "live",
       items: [
         {
@@ -36,18 +36,75 @@ export const SECURITY_PAGE = {
         },
         {
           text: "Each login sees only its own brand's data.",
+          detail: "IntoFocus staff can see every brand.",
+        },
+        {
+          text: "There are three kinds of login: Org User, Org Lead and IntoFocus staff.",
+          detail: "Org Users use their brand's dashboard. Org Leads can also add and remove Org Users. Only staff can add an Org Lead.",
+        },
+        {
+          text: "Org Leads can add people only to their own organization, and only as Org Users.",
+          detail: "A Lead cannot make anyone a Lead or remove another Lead. The server checks this, and the database enforces it too.",
+        },
+        {
+          text: "A removed login sees no brand data.",
+          detail: "The database checks a login's membership on every request, not only when it signs in.",
+        },
+      ],
+    },
+    {
+      id: "protection",
+      heading: "How your data is protected",
+      status: "live",
+      items: [
+        {
+          text: "The database itself keeps brands apart, on every client table and view.",
           detail:
-            "The database enforces this on every client table and view. Automated tests sign in as each kind of login and check that no other brand's products, prompts or websites appear. IntoFocus staff can see every brand.",
+            "Each row is checked against your login before it is returned (row-level security), so the separation does not depend on the dashboard's screens getting it right.",
+        },
+        {
+          text: "Without a login, the database gives out no brand data.",
+          detail: "The public key a browser uses cannot read or change any brand's data, or run the dashboard's save actions.",
+        },
+        {
+          text: "No secret keys ship in the browser bundle.",
+          detail:
+            "The browser holds only the public key. The one server key that can manage users stays on the server, and makes a change only after checking that you are staff or a Lead of that organization.",
         },
         {
           text: "Your browser receives only your own brand's settings.",
           detail: "Signed out, it receives none.",
         },
         {
-          text: "No secret keys ship in the browser bundle.",
-          detail: "The browser uses only the public key.",
+          text: "No brand's data is built into the shared browser code.",
+          detail: "Brand data reaches your browser only from the server, after your login is checked.",
+        },
+        {
+          text: "Your password is not stored by IntoFocus.",
+          detail: "Passwords are kept and checked by our sign-in service. New users choose their own password from an invite link.",
         },
         { text: "IntoFocus's internal notes never appear in your evidence views." },
+      ],
+    },
+    {
+      id: "checks",
+      heading: "How we check it",
+      status: "live",
+      items: [
+        {
+          text: "Automated database tests run on every proposed database change.",
+          detail:
+            "They build a private copy of the database with made-up brands, sign in as every kind of login, and fail if anyone can read a brand that is not theirs. They never touch live client data.",
+        },
+        {
+          text: "Every proposed change to the dashboard runs the automated test suite.",
+          detail: "It includes a check that fails if any change would put a brand's data in the shared browser code.",
+        },
+        {
+          text: "Browser tests sign in with test logins for two brands.",
+          detail:
+            "They open every page, panel and download as one brand and confirm nothing from the other brand appears on screen, in the data or in downloads. They also confirm an Org Lead cannot see or add users in another brand.",
+        },
       ],
     },
   ] satisfies SecuritySection[],
