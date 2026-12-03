@@ -9,6 +9,22 @@ activated on 23 Nov 2026 and removed from here.
 
 Activate with `wrench_update` (scriptContent = the file, setActive true), then run each once with `dryRun: true` on a few ASINs.
 
+## Rollback copy: Ledlenser spec readiness site pacing (3 Dec 2026, D-09)
+
+`ledlenser_spec_readiness_audit.v6.js` is the version that was active before v7 to v9 (Ledlenser workspace,
+74cb4763). From 2 Dec ledlenserusa.com showed a bot check on the second search page loaded in one browser
+session, and returned HTTP 429 to the in-page `/products/<handle>.js` variant lookups.
+
+- v7: every ledlenserusa.com page load goes through one limiter (2 at a time, 2 s apart); variant lookups
+  are 300 ms apart; on a bot-check page all workers pause 20 s (then 45 s), and the search is retried in a
+  new session while time remains.
+- v8: each search after the first runs in a new browser session. This alone stopped the bot-check pages.
+- v9: the trail adds `search(q):variants_unread N/M (codes)` when result products could not be read.
+
+Matching, outcomes and writes are unchanged. Roll back by re-saving the v6 file with `wrench_update`
+(setActive true). Still open: the 429 on variant lookups, so listings whose products cannot be read are
+filed as Not found instead of Blocked.
+
 ## Rollback copies: connect retry (24 Nov 2026)
 
 Twice on 23 Nov a scheduled run failed in 0.3 s with `MCP server "…" (Supabase (IntoFocus AI)) could not
