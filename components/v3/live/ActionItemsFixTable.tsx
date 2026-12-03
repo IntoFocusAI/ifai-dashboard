@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import { ResizableTable, type RetailColumn } from "@/components/v3/live/ResizableTable";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
 import { PlanAction, PlanEvidence, PlanFigure, PlanStatus } from "@/components/v3/live/RoadmapPlanParts";
+import { PlanNeedHelp } from "@/components/v3/live/need-help/PlanNeedHelp";
 import { FixRowEstimate } from "@/components/v3/live/estimates/EstimateLineFigure";
 import { useClientEstimates } from "@/components/v3/live/estimates/useClientEstimates";
 import { useEstimatePeriodDays } from "@/components/v3/live/estimates/useEstimatePeriod";
@@ -120,6 +121,9 @@ export function ActionItemsFixTable({ plan: basePlan, today }: { plan: readonly 
             </td>
             <td>
               <PlanStatus item={item} />
+              <div className="fix-need-help">
+                <PlanNeedHelp item={item} />
+              </div>
             </td>
             <td className="plan-cell-sub" data-fix-phase="">
               {phaseLabel(item.phase)}
