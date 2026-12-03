@@ -172,7 +172,7 @@ test("an outcome outside the five reads Other result with no invented definition
   const other = notFoundReasons(buildPageFoundEvidence([spec("B0BLOCKED1", false)]).rows, {
     phase: "ready",
     dealerBundleLoaded: false,
-    rows: [finding("B0BLOCKED1", "blocked", { counts_as_blocked: true })],
+    rows: [finding("B0BLOCKED1", "something_new")],
   }).get("B0BLOCKED1")!;
   assert.deepEqual(other.findability, { kind: "outcome", bucket: "other", label: "Other result", definition: null });
 });

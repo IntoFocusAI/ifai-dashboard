@@ -1,4 +1,5 @@
-import type { FindabilityRow } from "@/lib/findability/outcomes";
+import { findabilityOutcome, type FindabilityRow } from "@/lib/findability/outcomes";
+import { newestAttemptAt } from "@/lib/findability/unchecked-reason";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import { activeClientSettings } from "@/lib/client/active-client";
 
@@ -25,9 +26,40 @@ export const FINDABILITY_COLUMNS = [
   "counts_as_timeout",
   "counts_as_parse_failure",
   "counts_as_unsupported",
+  "counts_as_attempted",
+  "latest_failure",
   "last_success_url",
   "prior_success_latest_completed_not_found",
 ].join(",");
+
+/**
+ * D-09 context view added by supabase/migrations/20261130160000_findability_unchecked_reasons.sql:
+ * the catalog date and the collector's newest skip per listing. Optional; joined by ASIN.
+ */
+export const UNCHECKED_CONTEXT_VIEW = "canvas_findability_unchecked_context";
+export const UNCHECKED_CONTEXT_COLUMNS = "asin,catalog_added_at,latest_skip_reason,latest_skip_detail,latest_skip_at";
+
+type UncheckedContext = Pick<
+  FindabilityRow,
+  "catalog_added_at" | "latest_skip_reason" | "latest_skip_detail" | "latest_skip_at"
+>;
+
+function uncheckedContextMap(rows: unknown[]): Map<string, UncheckedContext> {
+  const map = new Map<string, UncheckedContext>();
+  for (const value of rows) {
+    if (!value || typeof value !== "object") continue;
+    const row = value as Record<string, unknown>;
+    if (typeof row.asin !== "string" || !row.asin) continue;
+    const str = (key: string) => (typeof row[key] === "string" ? (row[key] as string) : null);
+    map.set(row.asin, {
+      catalog_added_at: str("catalog_added_at"),
+      latest_skip_reason: str("latest_skip_reason"),
+      latest_skip_detail: str("latest_skip_detail"),
+      latest_skip_at: str("latest_skip_at"),
+    });
+  }
+  return map;
+}
 
 export const DEALER_BUNDLE_COLUMNS = "asin,is_bundle";
 
@@ -99,6 +131,8 @@ function asRow(value: unknown): FindabilityRow | null {
     counts_as_timeout: row.counts_as_timeout ?? null,
     counts_as_parse_failure: row.counts_as_parse_failure ?? null,
     counts_as_unsupported: row.counts_as_unsupported ?? null,
+    counts_as_attempted: typeof row.counts_as_attempted === "boolean" ? row.counts_as_attempted : null,
+    latest_failure: row.latest_failure ?? null,
     last_success_url: row.last_success_url ?? null,
     prior_success_latest_completed_not_found: row.prior_success_latest_completed_not_found ?? null,
     ...(typeof row.on_brand_sheet === "boolean" ? { on_brand_sheet: row.on_brand_sheet } : {}),
@@ -156,7 +190,18 @@ export async function loadFindabilityRead(client: FindabilityClient): Promise<Fi
       if (columns === FINDABILITY_COLUMNS) throw error;
       stored = await readAll(client, "canvas_spec_findability", FINDABILITY_COLUMNS);
     }
-    const rows = stored.map(asRow).filter((row): row is FindabilityRow => row != null);
+    const parsed = stored.map(asRow).filter((row): row is FindabilityRow => row != null);
+    const newest = newestAttemptAt(parsed);
+    // D-09 context is optional: before its migration is applied the read fails and is skipped.
+    let context: Map<string, UncheckedContext> | null = null;
+    if (parsed.some((row) => findabilityOutcome(row) === "not_checked")) {
+      try {
+        context = uncheckedContextMap(await readAll(client, UNCHECKED_CONTEXT_VIEW, UNCHECKED_CONTEXT_COLUMNS));
+      } catch {
+        context = null;
+      }
+    }
+    const rows = parsed.map((row) => ({ ...row, ...(context?.get(row.asin) ?? {}), newest_check_at: newest }));
     let bundles: Map<string, boolean> | null = null;
     try {
       bundles = dealerBundleMap(await readAll(client, "canvas_retail_listings", DEALER_BUNDLE_COLUMNS));

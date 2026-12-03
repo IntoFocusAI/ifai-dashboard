@@ -114,7 +114,7 @@ test("the link target opens the outcome table that holds the row", () => {
   assert.deepEqual(findabilityRowTarget(READY, "B0NOPAGE01"), { asin: "B0NOPAGE01", bucket: "completed_not_found" });
   assert.deepEqual(findabilityRowTarget(READY, "B0FAMILY01"), { asin: "B0FAMILY01", bucket: "official_family_page" });
   assert.deepEqual(findabilityRowTarget(READY, "B0UNCHECK1"), { asin: "B0UNCHECK1", bucket: "not_checked" });
-  assert.deepEqual(findabilityRowTarget(READY, "B0BLOCKED1"), { asin: "B0BLOCKED1", bucket: "other" });
+  assert.deepEqual(findabilityRowTarget(READY, "B0BLOCKED1"), { asin: "B0BLOCKED1", bucket: "not_checked" });
   assert.equal(findabilityRowTarget(READY, "B0NOROW001"), null);
   assert.equal(findabilityRowTarget(READY, null), null);
   assert.equal(findabilityRowTarget({ phase: "loading" }, "B0NOPAGE01"), null);

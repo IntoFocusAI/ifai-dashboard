@@ -16,6 +16,13 @@ export const ADDITIONAL_REVIEW_RUN_IDS = [OCTOBER_11_RUN_ID, EARLIER_OCTOBER_12_
 
 export const REVIEW_RUN_IDS = [OCTOBER_11_RUN_ID, EARLIER_OCTOBER_12_RUN_ID, PUBLISHED_OCTOBER_12_RUN_ID] as const;
 
+/** The client whose runs the stored copy holds. Only its viewers can load the copy (stored-run-copy-action.ts). */
+export const STORED_RUN_COPY_CLIENT = "fender";
+
+export function isReviewRunId(runId: string | null | undefined): boolean {
+  return runId != null && (REVIEW_RUN_IDS as readonly string[]).includes(runId);
+}
+
 export const STORED_RUN_COPY_LABEL =
   "Copy of the stored runs, captured for review before the history views are applied. Not a live database read.";
 

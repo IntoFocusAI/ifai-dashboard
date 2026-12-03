@@ -18,7 +18,7 @@ import {
   presentExplanation,
   productKindLabel,
   confidenceTooltip,
-  uncheckedReason,
+  uncheckedReasonDetail,
 } from "@/lib/findability/copy";
 import {
   FINDABILITY_WRAP_COLUMNS,
@@ -149,8 +149,14 @@ function ListingCell({
         </td>
       );
     case "reason": {
-      const reason = uncheckedReason(row);
-      return <td data-findability-reason={reason}>{reason}</td>;
+      const reason = uncheckedReasonDetail(row);
+      return (
+        <td data-findability-reason={reason.label} data-findability-reason-code={reason.code}>
+          <FigureTip title={reason.label} desc={reason.detail || null} testId="findability-unchecked-reason">
+            {reason.label}
+          </FigureTip>
+        </td>
+      );
     }
     case "category":
       return <td>{row.category?.trim() || "Not recorded"}</td>;

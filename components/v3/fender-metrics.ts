@@ -1,4 +1,5 @@
 import type { CanvasMetric } from "@/lib/canvas-sdk";
+import { brandName, brandSite } from "@/lib/brand-copy";
 import { enterprisePotentialEstimate, phaseOneLiftEstimate } from "@/lib/fender-canvas/analyst-estimates";
 
 /**
@@ -120,9 +121,13 @@ export const FENDER_METRICS = {
   machineReadableSpecs: {
     id: "machine-readable-specs",
     spokeId: "specs",
-    label: "fender.com Spec Block",
+    get label() {
+      return `${brandSite()} Spec Block`;
+    },
     value: "Loading",
-    detail: "Reading the fender.com product pages",
+    get detail() {
+      return `Reading the ${brandSite()} product pages`;
+    },
     tone: "neutral",
     subTab: "Brand-Site Specs",
     provenance: "live",
@@ -132,7 +137,9 @@ export const FENDER_METRICS = {
     spokeId: "specs",
     label: "Pages Missing a Spec Block",
     value: "Loading",
-    detail: "Reading the fender.com product pages",
+    get detail() {
+      return `Reading the ${brandSite()} product pages`;
+    },
     tone: "warning",
     subTab: "Brand-Site Specs",
     provenance: "live",
@@ -150,7 +157,9 @@ export const FENDER_METRICS = {
   strongestCategorySov: {
     id: "strongest-category-sov",
     spokeId: "competitors",
-    label: "Strongest category for Fender",
+    get label() {
+      return `Strongest category for ${brandName()}`;
+    },
     value: "Loading",
     detail: "Reading the AI runs in the selected period",
     tone: "neutral",
