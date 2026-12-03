@@ -52,7 +52,7 @@
 - **Desired:** Launch stays inside the approved question battery. Competitor-specific comparison is LATER, high priority.
 - **User value:** Launch does not promise charts it cannot feed.
 - **Acceptance:** No competitor-specific comparison module in launch.
-- **Evidence:** Battery path CURRENT for rates; comparison LATER. 1 Dec 2026: ST-06 (story-layer.md) is the first slice of this comparison.
+- **Evidence:** Battery path CURRENT for rates; comparison LATER. 1 Dec 2026: ST-06 (story-layer.md) is the first slice of this comparison. 3 Dec 2026: direction approved (decision 193): a Head to head tab in Competitive Radar with a rival picker, who AI names first in matchup questions by engine, the reasons the answers give, and N of M; the map is unchanged; more matchup questions later, costed by Ryan Moore. Spec: Worker 35.2.
 - **Open decision:** None.
 
 **C-06 LATER** · After launch

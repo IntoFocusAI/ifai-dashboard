@@ -422,7 +422,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Approved for now by Brian Magazu on 4 Nov 2026; it needs Ryan and Brian Watson's review before launch. Worker 21.7, pull request 124 (main 617ef7b). Two draft lines were left off because checks showed they were not true: Fender data is in the public browser files, and two set-aside views accepted writes from the public key. Brian Watson applied the grant fix on 4 Nov 2026 (pull request 125).
 - **Open decision:** None. Decided 4 Nov 2026: list only real constraints, mark single sign-on, audit export, and agreement wording as not decided, and say nothing about fees.
 
-**X-20 TARGET** · Operating
+**X-20 CURRENT** · Operating
 
 **Status source:** Explicit meeting
 
@@ -430,7 +430,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** Project Manager agents own the current FDD, TDD, and supporting Sheets. They read them before delegating and update affected sections after verified work. They distinguish proposed, approved, implemented, and verified. Each document keeps a change log with date, change, reason, and task/PR/commit. At the beginning of every affected FDD/TDD update, set a plain-text first line: “Documentation version: \<approved PM/Worker version\>” (example: Documentation version 8.7 for work approved by Project Manager 8 from Worker 8.7). Project Manager N's workers are N.1, N.2, N.3 in delegation order. The documentation version is that worker label. PM7 ended at 7.5. The approved documentation line is 16.4, covering workers 16.1 through 16.4. The prior lines are 15.3, covering the Out of Stock tab (R-17) from commit 95ed0de, 15.2, covering worker 15.2, 14.4, covering workers 13.1 through 14.4, 12.8, covering workers 12.1 through 12.8, 11.7, covering workers 11.5 through 11.7, 11.4, covering workers 11.1 through 11.4, and 10.5, covering workers 9.1 through 10.5. Do not continue 7.x after 7.5, and do not continue another Project Manager's sequence. Increment that visible line on every approved update. Google history remains for recovery; restoring a whole file requires approval. Named Google versions are optional, not required. Flag Git only if documentation must follow code branches.
 - **User value:** Documentation stays the source of truth.
 - **Acceptance:** Every affected update changes the first-line documentation version and adds a change-log row. The version matches the approved PM/Worker release label when one exists.
-- **Evidence:** Documentation version 16.4 records workers 16.1 through 16.4, approved by Brian Magazu on 28 Oct 2026 on pull request 76 and published on main at 677f077. Documentation version 15.3 records the Out of Stock tab (R-17) from commit 95ed0de, at Brian Magazu's request on 28 Oct 2026. There is no worker label on that commit. Documentation version 12.8 records workers 12.1 through 12.8, approved by Brian Magazu on 27 Oct 2026. Documentation version 15.2 records worker 15.2, approved by Brian Magazu on 28 Oct 2026 on pull request 72. Documentation version 14.4 records workers 13.1 through 14.4, approved by Brian Magazu on 28 Oct 2026 on pull request 71. Workers 11.5 through 11.7 remain the prior line. Named Google versions remain optional. Confirmed done in Build by Marc Savy on 2026-10-28. From 9 Nov 2026, Project Manager agents follow How to run the work in docs/pm-handoff.md: one planning message, each view built to its final form in one pull request, an Auditor on GPT-5.6 Sol High before Brian Magazu reviews, then the closeout. Brian's decisions for the PM23 build are in docs/pm23-decisions.md (pull request 147, main 026f3be).
+- **Evidence:** Documentation version 16.4 records workers 16.1 through 16.4, approved by Brian Magazu on 28 Oct 2026 on pull request 76 and published on main at 677f077. Documentation version 15.3 records the Out of Stock tab (R-17) from commit 95ed0de, at Brian Magazu's request on 28 Oct 2026. There is no worker label on that commit. Documentation version 12.8 records workers 12.1 through 12.8, approved by Brian Magazu on 27 Oct 2026. Documentation version 15.2 records worker 15.2, approved by Brian Magazu on 28 Oct 2026 on pull request 72. Documentation version 14.4 records workers 13.1 through 14.4, approved by Brian Magazu on 28 Oct 2026 on pull request 71. Workers 11.5 through 11.7 remain the prior line. Named Google versions remain optional. Confirmed done in Build by Marc Savy on 2026-10-28. From 9 Nov 2026, Project Manager agents follow How to run the work in docs/pm-handoff.md: one planning message, each view built to its final form in one pull request, an Auditor on GPT-5.6 Sol High before Brian Magazu reviews, then the closeout. Brian's decisions for the PM23 build are in docs/pm23-decisions.md (pull request 147, main 026f3be). 3 Dec 2026: CURRENT (Brian Magazu, decision 189). The FDD and TDD live in the repo since 10 Nov 2026, with the register script, both change logs and the version line (34.15); a unit test holds the header badge to the FDD and TDD version lines. PR 338 brought the TDD back in line with the register; at Brian Magazu's request ([Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK), item 6) scripts/documentation-version.test.ts now also fails when the TDD's Version or Companion field, or the FDD's Version field, differs from the FDD's first-line version.
 - **Open decision:** None.
 
 **X-06 LATER** · After launch
@@ -446,11 +446,44 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 
 **X-30 LATER** · After launch
 
-**Status source:** Meeting (high priority)
+**Status source:** Meeting (high priority). Split into one row per store by Brian Magazu, 3 Dec 2026 (decision 196).
 
-- **Current:** Amazon-centered commerce sources; Musician’s Friend client-specific.
-- **Desired:** Google and TikTok Shop are intended default commerce sources with Amazon. Large clients may add industry sources.
-- **User value:** Commerce coverage matches the market.
-- **Acceptance:** Not in launch build; tracked as high-priority LATER.
-- **Evidence:** Not live.
-- **Open decision:** None.
+- **Current:** Catalog Health is Amazon-centered: listings, Buy Box, stock, specs, A+ content and missed sales come from Amazon data (Keepa, SmartScout). Other stores appear only as MAP price checks (R-10 retailer rows, such as Walmart and Musician's Friend).
+- **Desired:** Every store a brand sells through is measured the way Amazon is, where the data allows: listed or not, specs filled, rich content (the A+ equivalent), in stock, price against MAP, who sells it, and the sales the brand misses. Each store is its own row: X-37 Shopify (the brand's own store), X-38 Google Shopping, X-39 TikTok Shop. Other stores get a row when the team asks. First approach, to put to the team for feedback: no new map bubble. Catalog Health covers all stores, with a store switch (Amazon, brand store, Google, TikTok) on the tabs where a measure exists, and Not available* where it does not. One new tab, "Where you're sold", lists products against stores: listed, price against MAP, in stock, and who sells it. A new store feeds MAP as one more retailer row (R-10).
+- **User value:** The client sees its whole shelf, not only Amazon, and where sales are lost on each store.
+- **Acceptance:** Set per store row. Every store figure names its source and last check, with N of M. No client name in code (X-35).
+- **Evidence:** Not live. Brian Magazu, 3 Dec 2026: one LATER row per store; Shopify is likely first; the store switch and the "Where you're sold" tab are the first approach. The scope is the store side. Michaelene Cadiz has been asked whether she also means visibility inside each platform's own AI search.
+- **Open decision:** Anything Michaelene Cadiz wants beyond the store side. The order of stores after Shopify.
+
+**X-37 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196); Marc Savy's Shopify connector plan, 3 Dec 2026.
+
+- **Current:** The brand's own site is checked page by page (Findability, Brand-Site Specs). No Shopify data is read. Dollar estimates use a public placeholder for the brand's sales (H-09).
+- **Desired:** With the client's permission, IntoFocus reads the brand's Shopify store through Shopify's API. Marc Savy's plan: a private, unlisted Shopify app. The account expert sends an install link, and the client approves read-only access to orders, products and inventory. Order history loads once, then stays current through Shopify's change notifications and a nightly check. Uninstalling stops the sync and deletes the access token. Uses: the brand store in Catalog Health (X-30: listed, specs, rich content, in stock, price); the brand's real sales in place of the placeholder for dollar estimates (H-09; formulas approved under decision 111); the sales stage of fix results (ST-10); the split of sales on and off Amazon.
+- **User value:** Estimates and results rest on the brand's own sales, and the brand's own store is checked the way Amazon is.
+- **Acceptance:** An install gives read-only access and nothing more. One client's store data is never visible to another client; Brian Watson signs off tenant isolation and token storage. Uninstalling stops the sync and deletes the token. Ledlenser's store is the test store. No client name in code (X-35).
+- **Evidence:** Not built. Marc Savy, 3 Dec 2026: "Shopify Connector: Build Plan and Schema" (https://claude.ai/artifact/LpK5SThXbxgqDHVjC7MQgT). Brian Magazu, 3 Dec 2026: access needs only the client's permission, so Ledlenser's store should be available for testing; Fender's only if Fender becomes a client.
+- **Open decision:** Who builds it (Marc Savy with Claude, or another owner). Whether to start Shopify's app setup and access request now, since Shopify's review time is outside IntoFocus's control. Decided (decision 198): stored orders keep amounts, dates and products only, no customer details.
+
+**X-38 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196).
+
+- **Current:** No Google Shopping data. Google appears only as an AI engine in AI Search.
+- **Desired:** For each listing, what Google Shopping shows: whether the product appears, which sellers offer it, at what price against MAP, whether it is in stock, and its rating. Store-side checks like Amazon's where Google exposes them, and missed sales where Brian approves a formula. Sources to compare first: paid shopping-data services, the search-data services already in Toolbelt, and the client's Google Merchant Center with its permission.
+- **User value:** The client sees its shelf on Google Shopping, which AI assistants draw on.
+- **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample for both clients before any collector is built. Every figure names its source and last check.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy; paid services are acceptable, as Keepa and SmartScout already are.
+- **Open decision:** Which source. Who builds the collector (Brian Watson or Toolbelt).
+
+**X-39 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196).
+
+- **Current:** No TikTok Shop data.
+- **Desired:** For brands that sell on TikTok Shop: listed or not, price against MAP, in stock, who sells it, and store-side checks like Amazon's where TikTok exposes them. Sources to compare first: the brand's TikTok Shop seller account with its permission, and paid third-party services.
+- **User value:** Brands that sell on TikTok Shop see that shelf beside Amazon's.
+- **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample before any collector is built. The row applies only to clients that sell on TikTok Shop.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy.
+- **Open decision:** Which source. Which clients sell on TikTok Shop.

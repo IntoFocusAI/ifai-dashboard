@@ -81,7 +81,7 @@ Implementation guide for the Functional Design Document.
 >
 > • Catalog Health spoke with seller-type label (R-01/R-02).
 >
-> Actuation records (SC-03) are CURRENT from 23 Nov 2026: staff sign-in is live (PR 265) and the #operations webhook is set. The Partner-led authorized-seller list saved in this browser is R-18 CURRENT. A per-client database list is R-19 TARGET, held until the first real Partner-led client (Brian Magazu, 9 Nov 2026, decision 12) and until the rest of the launch build is complete (decision 46); when stored, it takes precedence.
+> Actuation records (SC-03) are CURRENT from 23 Nov 2026: staff sign-in is live (PR 265) and the #operations webhook is set. The Partner-led authorized-seller list saved in this browser is R-18 CURRENT. A per-client database list is R-19 LATER, After launch: it starts when the first Partner-led client signs (Brian Magazu, 3 Dec 2026, decision 186); when stored, it takes precedence.
 >
 > • Observation rows for retailers (R-10); calculation container for R-06/R-09.
 >
@@ -285,7 +285,7 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 |---|---|
 | X-21/X-22/X-23 | Canvas shells + hub slot feed + tooltip removal |
 | H-06/H-07/H-05 | Summary IA + Opportunity drill-downs. H-03 is CURRENT: Summary Briefing shows the AI Consensus score in the findings row, and the result sentence is the tooltip on that title. H-07 is CURRENT. |
-| SC-01 / SC-02 / SC-04 / SC-03 / R-18 | Score service is live for Foundation, Commerce, and Consensus. Actuation records are CURRENT (staff sign-in live 23 Nov 2026). The Partner-led authorized-seller control saved in this browser is R-18 CURRENT. A per-client database list is R-19 TARGET, held until the first real Partner-led client (decisions 12 and 46). |
+| SC-01 / SC-02 / SC-04 / SC-03 / R-18 | Score service is live for Foundation, Commerce, and Consensus. Actuation records are CURRENT (staff sign-in live 23 Nov 2026). The Partner-led authorized-seller control saved in this browser is R-18 CURRENT. A per-client database list is R-19 LATER, After launch (decision 186). |
 | R-01/R-06/R-09/R-15/R-16/R-17 | Catalog Health + calc + assistant + uploads + out-of-stock estimate |
 | A-02/A-03/A-05/A-09/A-10 | Run pipeline + API engine views and switch + Run Details + fact-check method + alerts + citation rank |
 | D-07/D-08/D-01/D-02 | Amazon Specs and Brand-Site Specs are live. Findability last-checked is X-12 CURRENT. The Amazon Specs hero share uses stored field totals. D-04 is CURRENT. The findability schedule is D-02 CURRENT (weekly Fender recheck since 23 Nov 2026). D-10 and D-11 are CURRENT. D-09 is REFINE: the Unchecked table leads with a stored reason, and the count is not generally zero. |
@@ -325,6 +325,11 @@ Short notes for rows the sections above do not cover. Each says what it is, wher
 - What it is: a way to flag Potentially Miscategorized listings that needs no per-client rule file (decision 178).
 - Where in code: today's flags come from the rule files `data/amazon-type-rules/*.json` and the catalog-peer views (migration 20261130120000). The method is `docs/proposals/d12-repeatable-miscategorization.md`. Check 1 (the shelf check) ships next, on top of the rule-file flags. Check 2 (a stored title read) runs as a Toolbelt job after Watson builds its read view, stored-answer table and fill job. The proposal's measurement script, `scripts/proposals/d12-repeatable-method.ts`, is not wired into the app.
 - Data source: the client's listings, their Amazon categories and titles, and the catalog category when the client gave one.
+
+**X-37 Shopify connector (LATER, planned).**
+- What it is: read-only access to a client's Shopify store, with its permission, for orders, products and inventory (decision 196).
+- Where in code: not built. Marc Savy's plan (https://claude.ai/artifact/LpK5SThXbxgqDHVjC7MQgT): a private, unlisted Shopify app installed from a link the account expert sends; a one-time order-history load, then Shopify change notifications plus a nightly check; uninstalling stops the sync and deletes the access token. Tables are proposed in that plan and would arrive as additive migrations.
+- Data source (planned): the client's Shopify Admin API. Tenant isolation and token storage need Brian Watson's sign-off. Ledlenser is the test store.
 
 **X-16 Isolation tests (CURRENT).**
 - What it is: tests that each client login sees no other client's domains, ASINs or prompts (with a staff client switch and the exports), and that an Org Lead cannot list or invite another org's users. Brian Magazu's condition, 30 Nov 2026.

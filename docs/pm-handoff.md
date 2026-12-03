@@ -40,7 +40,7 @@ greater than the PM number in State. Your workers are that number .1, .2,
    to start (a PR, file or doc) and, if blocked, why and on whom.
 
 Preserve every DECISION and LATER row unless Brian changes it. The header
-title follows FDD X-26. X-20 stays TARGET.
+title follows FDD X-26.
 
 ## Cost rules (Brian Magazu, 10 Nov 2026)
 
@@ -186,9 +186,9 @@ never by a main path that does not exist yet.
 The brand book, `docs/brand/IntoFocus_AI_Brand_Book_V2.pdf`, is a standard
 below the FDD. Where the two conflict, ask Brian.
 
-Held, until he says otherwise: A-02, R-06, A-07, N-07,
-LATER rows. Dollar formulas are unparked (decision 111; see AGENTS.md). R-19 is held until the rest of the
-launch build is complete (decision 46). X-15 and X-16 are released
+Held, until he says otherwise: A-02, R-06, A-07. LATER rows start only when Brian
+picks them (3 Dec: ST-04, C-05, the Done estimate for S-03, and X-30 research). Dollar formulas are unparked
+(decision 111; see AGENTS.md). R-19 is LATER (decision 186). N-07 is Watson's (decision 187). X-15 and X-16 are released
 (decision 105; Watson is building them). Brian owns all on-screen wording
 (decision 108). Every client gets the same views from one template; no
 code may branch on a client name (X-35, decision 105).
@@ -197,11 +197,13 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM34 handed off 1 Dec 2026; PM35 is on. Launch scope 91 of 101 CURRENT (Launch and Launch aid only rows, LATER
-  excluded). Badge 34.15. Decisions 175-185 in docs/pm23-decisions.md. Close-outs: PR 323, the PM34 close-out PR,
+- PM34 handed off 1 Dec 2026; PM35 is on. Launch scope 91 of 100 CURRENT (Launch and Launch aid only rows, LATER
+  excluded). Badge 34.15. Decisions 175-195 in docs/pm23-decisions.md. Close-outs: PR 323, the PM34 close-out PR,
   and PM35 close-out 1.
-- **PM35 (3 Dec):** read in; no workers started. Brian is bringing new work from an exec-team meeting and wants
-  work that does not need Watson while Watson catches up. ST-10 stays (decision 185); ST priority not set.
+- **PM35 (3 Dec):** Brian wants LATER work that does not touch Watson's PRs. Watson merges his own PRs when ready
+  (decision 195). Workers: 35.1 ST-04 spec (PR 339, decisions in 192), 35.2 C-05 spec, 35.3 Done estimate
+  (additive migration, apply after review). X-30 splits into one LATER row per store (Shopify first; Marc's
+  connector plan awaits Brian). ST-10 stays (decision 185). Launch scope 91 of 100 after R-19 moved to LATER.
 - New LATER rows ST-01 to ST-10 (story layer, docs/fdd/story-layer.md, PR 334, added by Brian's planning
   agent). Read that file first; Brian decides which to start.
 - Merged by PM34: 322 to 328, 330 to 333 (333 on 2 Dec, main cd34e47). Closed unmerged: 329. Merged by PM35: 285
