@@ -19,7 +19,7 @@
 - **Desired:** Done-Together replaces Done-for-You and Done-with-You. Brand inputs always required. Ownership is contractual. Each action has “Need help?” requesting a conversation. No in-product assignment toggle.
 - **User value:** Help is available without fake ownership switches.
 - **Acceptance:** Need help? opens a conversation request; no DIY/DWY/DFY toggles.
-- **Evidence:** Not live. 1 Dec 2026: ST-07 (story-layer.md) is the expert card and the naming rule that extend this row.
+- **Evidence:** Built, not live. Draft PR (branch watson/n07-need-help), 3 Dec 2026, assigned to Brian Watson by Brian Magazu: a "Need help?" button on every Priorities card, Action Items fix row and Roadmap item opens a short form with an optional note. The server action `requestHelp` (lib/need-help/need-help-action.ts) checks the sign-in and that the login may open the client, then posts the client, the person's name and email, the action's title and dashboard link, and the note to #operations through the Slack webhook in `NEED_HELP_SLACK_WEBHOOK_URL`, with an email to the account expert as fallback (Resend: `NEED_HELP_FALLBACK_EMAIL`, `NEED_HELP_EMAIL_FROM`, `RESEND_API_KEY`). One request per action per person every 5 minutes. No owner or tier toggles are added. Unit tests: scripts/need-help.test.ts. Not live until the webhook is set in Netlify and tested on a deploy preview. 1 Dec 2026: ST-07 (story-layer.md) is the expert card and the naming rule that extend this row.
 - **Open decision:** None.
 
 **N-02 CURRENT** · Launch aid only

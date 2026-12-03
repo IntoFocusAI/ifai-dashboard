@@ -1,0 +1,38 @@
+/* N-07 Need help? dialog. Reuses the set-aside form fields; the dialog is in the top layer, so it
+   opens the same from a table cell, a Roadmap item or a Priorities card. */
+.need-help-dialog {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  width: min(440px, calc(100vw - 32px));
+}
+
+.need-help-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.need-help-dialog .set-aside-form {
+  margin: 0;
+  border: 0;
+  max-width: none;
+}
+
+.need-help-sent {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success-green);
+}
+
+.need-help-sending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Action Items fix table: under the row's status. */
+.fix-need-help {
+  margin-top: 6px;
+}
