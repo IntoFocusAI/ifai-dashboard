@@ -105,6 +105,8 @@ and to every worker.
   PM: right after any PR opens (the PM's or a worker's), call
   unsubscribe_pr_activity for it and recheck it by hand. The subscription
   can land after the unsubscribe; if a subscription notice arrives, unsubscribe again.
+  Slack: when Brian asks to send, send and give the link, not a draft;
+  shared channels with other companies (#ext-intofocus) only take drafts (decision 207).
 - **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
   one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
   Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy

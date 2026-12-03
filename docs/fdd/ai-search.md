@@ -99,16 +99,16 @@
 - **Evidence:** Omitted. Brian Magazu decided on 11 Nov 2026 to drop the model-column hover; the Run Details model column has none (checked 11 Nov 2026, PM26).
 - **Open decision:** None. Decided by Brian Magazu on 11 Nov 2026: no hover text (decision 81).
 
-**A-08 CURRENT** · Launch
+**A-08 TARGET** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Prompt set not client-editable.
+- **Current:** Prompt set not client-editable. Staff can add and edit Fender's questions only (Prompts editor and Battery Builder save to Fender's table); Ledlenser's list is read-only and changes need a migration.
 - **Desired:** Versioned client-editable prompt library (governed).
 - **User value:** Questions stay controlled and current.
 - **Acceptance:** Edits versioned; history compares like with like.
 - **Evidence:** Worker 24.4, pull request 151 (main f1df1f5): the Prompts screen shows each prompt's stored change history through the read-only function public.ai_prompt_edits_list (migration 20261109233000), applied to production on 10 Nov 2026 with Brian Magazu's approval and checked live that day. Decision 99 (16 Nov 2026): every client gets the same view-only Prompts list (search, N of M, CSV); edits and history are off the client screen; prompt building is staff-only. Workers 27.10 and 27.12, PR 206 (main c518c2f); view ledlenser.canvas_ai_prompts applied 16 Nov by PM27.
-- **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: the Prompts screen shows each prompt's change history through one additive database read, applied after approval. Ledlenser's prompt list stays read-only.
+- **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: the Prompts screen shows each prompt's change history through one additive database read, applied after approval. Ledlenser's prompt list stays read-only. Reversed 3 Dec 2026 (decision 206): every client's question list is staff-editable through the same Prompts editor and Battery Builder, with no client-name branches (X-35). Owner: Watson (offered in #operations 3 Dec), plus a first Ledlenser battery.
 
 **A-11 CURRENT** · Launch
 
