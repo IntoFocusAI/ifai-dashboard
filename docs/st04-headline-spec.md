@@ -5,11 +5,11 @@ Nothing here is built. This is the template table Brian approves before ST-04 is
 shape of `docs/briefing-narrative-spec.md`. Figures below were read from live data on 3 Dec 2026
 (section "Live-data check").
 
-## Decisions (Brian Magazu, 3 Dec 2026; decision 192)
+## Decisions (Brian Magazu, 3 Dec 2026; decisions 192 and 197)
 
 These answer the open questions at the end of this spec and override any text below that differs. The build follows them.
 
-1. **Minimum per group: 10 answers** (today's `MIN_COMPARABLE_RESOLVED`), not 30. Show the data and let the viewer judge it. The extra 10-point margin floor is dropped: a clear loss or win uses today's Behind and On track statuses from `category-standing.ts`. The "Early read" state H1 applies only when no group reaches 10 answers.
+1. **Minimum per group: 10 answers** (today's `MIN_COMPARABLE_RESOLVED`), not 30. Show the data and let the viewer judge it. The extra 10-point margin floor is dropped: a clear loss or win uses today's Behind and On track statuses from `category-standing.ts`. The "Early read" state H1 applies only when no group reaches 10 answers. Confirmed by Brian (decision 197): no 10-point rule; he may revisit after seeing it. The "How this is chosen" tooltip, H6's "under 10" wording and the edge-case tests below change to match: 10 answers, and Behind or On track instead of a 10-point gap.
 2. **Group words:** a shopper phrase per category in client settings (for example "acoustic guitar shoppers"), with "{Label} shoppers" as the default.
 3. **Brand word:** name the sub-brands the counts include (for example "Fender/Squier").
 4. **Figures in the headline:** none. The group chips under it carry the counts.
