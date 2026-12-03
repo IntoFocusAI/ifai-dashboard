@@ -464,7 +464,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **User value:** Estimates and results rest on the brand's own sales, and the brand's own store is checked the way Amazon is.
 - **Acceptance:** An install gives read-only access and nothing more. One client's store data is never visible to another client; Brian Watson signs off tenant isolation and token storage. Uninstalling stops the sync and deletes the token. Ledlenser's store is the test store. No client name in code (X-35).
 - **Evidence:** Not built. Marc Savy, 3 Dec 2026: "Shopify Connector: Build Plan and Schema" (https://claude.ai/artifact/LpK5SThXbxgqDHVjC7MQgT). Brian Magazu, 3 Dec 2026: access needs only the client's permission, so Ledlenser's store should be available for testing; Fender's only if Fender becomes a client.
-- **Open decision:** Who builds it (Marc Savy with Claude, or another owner). Whether to start Shopify's app setup and access request now, since Shopify's review time is outside IntoFocus's control. Whether stored orders keep customer details (recommendation: no; keep amounts, dates and products only).
+- **Open decision:** Who builds it (Marc Savy with Claude, or another owner). Whether to start Shopify's app setup and access request now, since Shopify's review time is outside IntoFocus's control. Decided (decision 198): stored orders keep amounts, dates and products only, no customer details.
 
 **X-38 LATER** · After launch
 
