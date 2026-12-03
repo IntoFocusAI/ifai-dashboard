@@ -16,12 +16,12 @@ import { LoadingMark } from "@/components/v3/live/LoadingMark";
  * says so in one plain line above the table.
  */
 export function ActionItemsPanel({ read, bundle }: { read: RetailCanvasRead; bundle: CanvasBundle | null }) {
-  const { plan, sources, settled } = useRoadmapPlan(read, bundle);
+  const { plan, sources, settled, origin } = useRoadmapPlan(read, bundle);
   const [today] = useState(() => new Date());
   const empty = sources.phase === "ready" ? emptyPlanLine(plan) : null;
 
   return (
-    <div className="content-box" data-fix-list="" data-fix-sources={sources.phase}>
+    <div className="content-box" data-fix-list="" data-fix-sources={sources.phase} data-fix-origin={origin.kind}>
       <div className="content-box-title">
         <span
           className="ifai-term"

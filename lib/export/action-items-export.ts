@@ -47,10 +47,13 @@ import {
   priorRunIds,
   sourceRunsRead,
   type FocusWindowsRead,
+  type RoadmapPlanInput,
   type RoadmapPlanRead,
 } from "@/lib/fender-canvas/roadmap-plan-read";
 import { focusWindowRuns, previousWindowEnd } from "@/lib/fender-canvas/roadmap-window";
 import { loadStockLossRows } from "@/lib/fender-canvas/stock-loss";
+import { readSavedPriorities } from "@/lib/priorities/saved-read";
+import { priorityFocusKey, usableStoredPlan, type StoredPrioritiesRead } from "@/lib/priorities/store";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import { loadFindabilityRead, type FindabilityClient } from "@/lib/findability/queries";
@@ -117,6 +120,18 @@ export async function loadActionItemsPlan(
   input: ActionItemsReads,
   focus: PlanFocus = staffFocus(),
 ): Promise<RoadmapPlanRead> {
+  return assembleRoadmapPlan(await loadActionItemsInputs(input, focus));
+}
+
+/**
+ * Every input the plan is assembled from, read as loadActionItemsPlan reads them. The saved
+ * Priorities list (lib/priorities/refresh.ts) keeps the slow AI parts of this and rebuilds the
+ * list hourly from them with fresh retail, stock and catalog reads.
+ */
+export async function loadActionItemsInputs(
+  input: ActionItemsReads,
+  focus: PlanFocus = staffFocus(),
+): Promise<RoadmapPlanInput> {
   const reads = onceEach(input);
   // The date-pill window is the slowest read and only the source runs wait for it.
   const windowRead = reads.window();
@@ -155,7 +170,7 @@ export async function loadActionItemsPlan(
   const ai: AiSearchRead = win.phase === "ready" ? win.read : { phase: "error", message: win.message };
   const aiStale = ai.phase === "ready" && win.phase === "ready" ? windowPartial(win, current) : null;
   const [sources, windows] = await Promise.all([sourceRuns(win, ai), windowsRead]);
-  return assembleRoadmapPlan({ retail, bundle, findability, ai, aiStale, stock, sources, windows, focus });
+  return { retail, bundle, findability, ai, aiStale, stock, sources, windows, focus };
 }
 
 /**
@@ -422,7 +437,7 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /** The fix list as a download: every row in Action Items order, cells as the screen reads them. */
-export function actionItemsExportSource(read: RoadmapPlanRead, today: Date, asOf: string, focus: PlanFocus): ExportSource {
+export function actionItemsExportSource(read: Pick<RoadmapPlanRead, "plan">, today: Date, asOf: string, focus: PlanFocus): ExportSource {
   const findings = read.plan.filter((item) => item.kind === "finding").length;
   const actions = read.plan.length - findings;
   return {
@@ -441,9 +456,30 @@ export async function loadActionItemsSource(scope: Record<string, unknown> | nul
   try {
     const focus = staffFocus(activeClient().roadmapFocusCategory);
     const selection = parseAiSelectionScope(scope?.ai) ?? DEFAULT_SCOPE;
-    const [read, asOf] = await Promise.all([loadActionItemsPlan(liveActionItemsReads(selection), focus), loadDashboardAsOf()]);
-    return { ok: true, source: actionItemsExportSource(read, new Date(), asOf.asOf, focus) };
+    const asOf = loadDashboardAsOf();
+    const read = await actionItemsPlanForDownload(selection, focus);
+    return { ok: true, source: actionItemsExportSource(read, new Date(), (await asOf).asOf, focus) };
   } catch {
     return { ok: false, message: "The fix list could not be read. Try again." };
   }
+}
+
+/**
+ * The saved Priorities list when it was built for this selection and the published run live now
+ * (lib/priorities/store.ts); otherwise the live plan, as before. One small read decides.
+ */
+export async function actionItemsPlanForDownload(
+  selection: AiSelectionScope,
+  focus: PlanFocus,
+  saved: () => Promise<StoredPrioritiesRead> = () => readSavedPriorities(),
+  live: () => Promise<Pick<RoadmapPlanRead, "plan">> = () => loadActionItemsPlan(liveActionItemsReads(selection), focus),
+): Promise<Pick<RoadmapPlanRead, "plan">> {
+  const stored = usableStoredPlan(await saved(), {
+    mode: selection.mode,
+    windowEnd: selection.windowEnd,
+    engines: selection.engines,
+    source: "live",
+    focusKey: priorityFocusKey(focus),
+  });
+  return stored ? stored.read : live();
 }

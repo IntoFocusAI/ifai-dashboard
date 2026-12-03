@@ -6,6 +6,8 @@ import { catalogLoadState, useApiRunCatalog, useApiSnapshots } from "@/component
 import { useFindability } from "@/components/v3/live/findability/FindabilityContext";
 import { useStockLossRead } from "@/components/v3/live/useMinimalMetricReads";
 import { useSummaryAiRead, useSummaryAiStale } from "@/components/v3/live/useSummaryAiRead";
+import { useEngineGroupChoice } from "@/components/v3/live/ai-search/engine-group-store";
+import { useSavedPriorities } from "@/components/v3/live/useSavedPriorities";
 import { readPublishedRun, useFocusWindows } from "@/components/v3/live/useFocusWindows";
 import { engineGroupRead } from "@/lib/ai-search/engine-group-read";
 import { compareRuns, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
@@ -23,11 +25,15 @@ import {
 import { PLAN_PENDING, planSettled } from "@/lib/fender-canvas/plan-settled";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
+import { chooseRoadmapPlan, priorityFocusKey, usableStoredPlan, type PlanOrigin } from "@/lib/priorities/store";
 
 export type { RoadmapPlanRead, SourceRunsRead };
 
-/** The plan read, plus whether every read it ranks has settled. Until then the list is PLAN_PENDING. */
-export type SettledRoadmapPlan = RoadmapPlanRead & { settled: boolean };
+/**
+ * The plan read, plus whether every read it ranks has settled. Until then the list is the saved
+ * Priorities list when one fits the selection (origin "saved"), else PLAN_PENDING.
+ */
+export type SettledRoadmapPlan = RoadmapPlanRead & { settled: boolean; origin: PlanOrigin };
 
 const LOADING: AiSearchRead = { phase: "loading" };
 
@@ -128,8 +134,16 @@ export function useRoadmapPlan(
   const stock = useStockLossRead();
   const sources = useSourceRuns(useRunWithApi(useNewestWindowRun()));
   const windows = useFocusWindows();
+  const savedRead = useSavedPriorities();
+  const { mode, source } = useAiHistory();
+  const [engines] = useEngineGroupChoice();
+  // The saved list only for the default selection; a moved date pill or engine switch reads live.
+  const saved = useMemo(
+    () => usableStoredPlan(savedRead, { mode, windowEnd: null, engines, source, focusKey: priorityFocusKey(focus) }),
+    [engines, focus, mode, savedRead, source],
+  );
 
-  return useMemo(() => {
+  const live = useMemo(() => {
     // No ranking until every source it ranks has loaded: a partial ranking shows a different #1
     // for a few seconds, then settles. A failed read counts as settled and keeps its handling.
     if (!planSettled({ retail, bundle, findability, ai, stock, sources, windows })) {
@@ -138,4 +152,6 @@ export function useRoadmapPlan(
     }
     return { ...assembleRoadmapPlan({ retail, bundle, findability, ai, aiStale, stock, sources, windows, focus }), settled: true };
   }, [ai, aiStale, bundle, findability, focus, retail, sources, stock, windows]);
+  // The saved list shows first; the live reads keep loading and replace it once they settle.
+  return useMemo(() => chooseRoadmapPlan(live, saved), [live, saved]);
 }
