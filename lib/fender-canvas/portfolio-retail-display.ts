@@ -150,7 +150,7 @@ export function headlineSurface(read: RetailCanvasRead): HeadlineSurface {
       countLabel: null,
       missingMessage:
         read.phase === "loading"
-          ? "The retail headline is still loading from the stored catalog and offer read."
+          ? "The retail headline is loading from the stored catalog and offer read."
           : "The retail read could not be loaded from the stored catalog.",
       tab: RETAIL_OVERVIEW_TAB,
       commandTab: RETAIL_OVERVIEW_TAB,
@@ -405,7 +405,7 @@ export function retailBubbleFaces(read: RetailCanvasRead): {
   catalog: RetailBubbleFace;
 } {
   if (read.phase === "loading") {
-    const desc = "The retail reading is still loading.";
+    const desc = "The retail reading is loading.";
     return {
       main: catalogHealthMainFace(read),
       suppressed: waitingFace("Suppressed Listings", "Suppressed Listings", ["Loading"], desc, "confirmed high-price"),

@@ -1,7 +1,8 @@
 "use client";
 
+import { HeroLoadingMark } from "@/lib/canvas-sdk/HeroLoadingMark";
 import { HeroFigureText } from "@/lib/canvas-sdk/HeroFigureText";
-import { heroStatus, satelliteHeroLayout } from "@/lib/canvas-sdk/hero-fit";
+import { heroStatus, isLoadingHeroValue, satelliteHeroLayout } from "@/lib/canvas-sdk/hero-fit";
 import type { NodeStatus } from "@/lib/canvas-sdk/types";
 
 const ROW_CLASS = {
@@ -30,10 +31,15 @@ export function SatelliteHeroFace({
   const shown = heroStatus(status, value);
   const { rows } = satelliteHeroLayout(title, value, label, shown != null);
   const statusClass = shown ? ` status-${status}` : "";
+  const loading = isLoadingHeroValue(value);
+  const firstValueRow = rows.findIndex((row) => row.kind === "value" || row.kind === "valueText");
   return (
     <g className="node-face node-hero satellite-hero">
       {rows.map((row, index) =>
-        row.kind === "value" && shown ? (
+        loading && (row.kind === "value" || row.kind === "valueText") ? (
+          // The ring takes the place of the word; its row keeps the word's size, so nothing moves.
+          index === firstValueRow ? <HeroLoadingMark key={`${row.kind}-${index}`} baseline={row.baseline} fontSize={row.size} /> : null
+        ) : row.kind === "value" && shown ? (
           <HeroFigureText
             key={`${row.kind}-${index}`}
             value={row.text}

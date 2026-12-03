@@ -22,6 +22,7 @@ import {
 import { schemaPageHref } from "@/lib/fender-canvas/spec-table-sort";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import { brandSite } from "@/lib/brand-copy";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const PAGE = 20;
 const ASIN_PREVIEW = 3;
@@ -57,33 +58,14 @@ function sortValue(page: SpecPage, columnId: string): SortInput {
   return null;
 }
 
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
-}
-
 function Listings({ asins }: { asins: string[] }) {
   const shown = asins.slice(0, ASIN_PREVIEW);
   const rest = asins.length - shown.length;
   return (
     <span style={{ display: "inline-flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
-      {shown.map((asin) => {
-        const href = amazonHref(asin);
-        return href ? (
-          <a
-            key={asin}
-            className="listing-link channel-tag channel-amz"
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className="asin-chip">{asin}</span>
-          </a>
-        ) : (
-          <span key={asin} className="asin-chip">
-            {asin}
-          </span>
-        );
-      })}
+      {shown.map((asin) => (
+        <AsinLink key={asin} asin={asin} className="listing-link channel-tag channel-amz" />
+      ))}
       {rest > 0 ? <span style={{ fontSize: 11, color: "var(--text-muted)" }}>+{formatInt(rest)}</span> : null}
     </span>
   );

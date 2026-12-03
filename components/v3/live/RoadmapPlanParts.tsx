@@ -5,6 +5,7 @@ import "@/components/v3/live/resizable-table.css";
 import { useEffect, useRef, useState } from "react";
 import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 import type { CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { DOWNLOAD_FAILED } from "@/components/v3/live/TableToolbar";
@@ -16,12 +17,14 @@ import { activeClient, activeClientKey, clientStorageKey, defaultClientKey } fro
 import { loadDashboardAsOf } from "@/lib/export/as-of";
 import { ROADMAP_EXPORT_TABLE, ownersFromStore, roadmapCsv, roadmapSetAsideKey, type RoadmapOwners } from "@/lib/export/roadmap-csv";
 import { exportFileName } from "@/lib/export/tables";
+import { landOnPlanItem } from "@/lib/fender-canvas/plan-landing";
 import { staffFocus } from "@/lib/fender-canvas/roadmap-focus";
 import { SetAsideForm } from "@/lib/set-aside/SetAsideForm";
 import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { targetAnswers } from "@/lib/fender-canvas/roadmap-actuation";
 import { planFigure, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** Cited pages listed under a source action (21e). */
 const PAGE_LIMIT = 10;
@@ -42,7 +45,7 @@ export function PlanFigure({ item }: { item: PlanItem }) {
         }}
       >
         <PartialFigureMark partial={item.partial} testId={`plan-${item.id}`}>
-          {item.loading ? BRIEFING_LOADING : percent}
+          {item.loading ? <PendingFigure value={BRIEFING_LOADING} /> : percent}
         </PartialFigureMark>
       </span>
       {ratio ? (
@@ -79,6 +82,8 @@ export function PlanAction({ item }: { item: PlanItem }) {
         </p>
       ) : null}
       <p className="plan-action" data-fix-action="">
+        {item.loading ? <PendingRing /> : null}
+        {item.loading ? " " : null}
         <DefinedCopy text={item.action} />
       </p>
       <PlanTargets item={item} />
@@ -168,7 +173,10 @@ export function PlanEvidence({ item }: { item: PlanItem }) {
         data-ifai-open={item.open.spokeId}
         data-ifai-tab={item.open.tab}
         data-ifai-evidence={focus ? formatEvidence(focus) : undefined}
-        onClickCapture={focus ? () => setEvidenceFocus(focus) : undefined}
+        onClickCapture={() => {
+          landOnPlanItem(item.id);
+          if (focus) setEvidenceFocus(focus);
+        }}
         data-fix-open=""
       >
         Open {item.open.tab} →

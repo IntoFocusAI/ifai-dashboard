@@ -150,7 +150,7 @@ export function CanvasShell({ spec, children }: Props) {
     setUserMenuOpen: s.setUserMenuOpen,
     setProfileOpen: s.setProfileOpen,
   });
-  const { userMenuOpen, profileOpen, lightTheme, promptsOpen } = s;
+  const { userMenuOpen, profileOpen, lightTheme, themeReady, promptsOpen } = s;
   const { tourLauncherDismissed, setTourLauncherDismissed, tourLauncherExiting, onOverviewChromePartExitComplete } = chrome;
   const { iomMapExiting, iomMapEntering, iomRailExiting, iomPanelClosing, columnScrollFade, columnScrollKey } = layout;
   const { drilldownWidth, shownDrilldownWidth } = layout;
@@ -235,6 +235,7 @@ export function CanvasShell({ spec, children }: Props) {
       className={`ifai-canvas${iom ? " theme-iom" : ""}${lightTheme ? " light-theme" : ""}${graphColumnLayout ? " column-layout" : ""}${iomMapExiting ? " iom-map-exiting" : ""}${iomMapEntering ? " iom-map-entering" : ""}${iomPanelClosing ? " iom-panel-closing" : ""}${panelOpen && panelLayout !== "hidden" && !tourOverlayVisible ? " panel-open" : ""}${(columnLayout || (panelLayout === "wide" && !tourOverlayVisible)) ? " panel-expanded" : ""}${panelLayout === "hidden" && !tourOverlayVisible ? " panel-hidden" : ""}${tourOverlayVisible ? " tour-running" : ""}${views.isMinimal ? " view-minimal" : ""}`}
       style={
         {
+          ...(themeReady ? {} : { visibility: "hidden" }),
           "--drilldown-width": `${drilldownWidth}px`,
           "--drilldown-panel-width": `${shownDrilldownWidth}px`,
           ...(iom ? { "--iom-graph-rail-width": `${IOM_GRAPH_RAIL_PX}px` } : {}),

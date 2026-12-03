@@ -20,6 +20,7 @@ import { exploreListingSortValue } from "@/lib/fender-canvas/listing-table-sort"
 import { MAP_LISTING_COLUMN_WIDTH } from "@/lib/fender-canvas/retail-column-layout";
 import type { CanvasRetailListingRow } from "@/lib/fender-canvas/types";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 /** The filter in plain words, written into the download. Null with no filter. */
 function filterLabel(filter: Filter): string | null {
@@ -33,10 +34,6 @@ type Filter = {
   violationsOnly?: boolean;
   bundlesOnly?: boolean;
 };
-
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
-}
 
 function moneyColumn(id: string, name: string, width = 108): RetailColumn {
   return { id, name, label: name, width, minWidth: 96, className: "money", sort: "number" };
@@ -200,25 +197,14 @@ export function FenderListingsTable() {
             const facts = new Map(
               listingChannelFacts(row).map((fact) => [fact.key, fact]),
             );
-            const exploreHref = storedHttpUrl(row.product_url) ?? amazonHref(row.asin);
+            const exploreHref = storedHttpUrl(row.product_url);
             return (
               <tr key={row.asin}>
                 <td className="listing-col">
                   <ListingName name={label} />
                 </td>
                 <td className="asin-col">
-                  {exploreHref ? (
-                    <a
-                      className="listing-link channel-tag channel-amz"
-                      href={exploreHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span className="asin-chip">{row.asin}</span>
-                    </a>
-                  ) : (
-                    <span className="asin-chip">{row.asin}</span>
-                  )}
+                  <AsinLink asin={row.asin} href={exploreHref} className="listing-link channel-tag channel-amz" />
                 </td>
                 <td>{partner}</td>
                 <td className="money">{row.map_price != null ? formatUsd(row.map_price) : pendingLabel()}</td>

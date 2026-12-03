@@ -27,6 +27,7 @@ import {
   listingContextLine,
   variantSkuLine,
 } from "@/lib/findability/table-columns";
+import { mismatchReason } from "@/lib/findability/mismatch-reason";
 import { CLIENT_TABLE_PAGE_SIZE } from "@/lib/fender-canvas/full-result-sort";
 import { formatInt } from "@/lib/fender-canvas/format";
 import {
@@ -35,6 +36,7 @@ import {
   type FindabilityBucket,
   type FindabilityRow,
 } from "@/lib/findability/outcomes";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const VARIANT_SKU_TOOLTIP = {
   title: "Official page",
@@ -50,6 +52,12 @@ const CONFIDENCE_TOOLTIP = {
 const CHECKED_TOOLTIP = {
   title: "Checked",
   description: "When this listing's official-page check last ran, in UTC, with the page's HTTP status when one is stored.",
+} as const;
+
+const EXPLANATION_TOOLTIP = {
+  title: "Explanation",
+  description:
+    "For a matched page: which option matched. For a listing with no matched page: why, from what the recheck tried. Hover the reason to see each page tried.",
 } as const;
 
 function bundleColumn(bundleLoaded: boolean): RetailColumn {
@@ -70,7 +78,7 @@ function outcomeColumns(bundleLoaded: boolean): readonly RetailColumn[] {
     { ...clientColumn("page", "Official page", "text", 170, 140), headerTooltip: VARIANT_SKU_TOOLTIP },
     { ...clientColumn("confidence", "Confidence", "text", 116, 100), headerTooltip: CONFIDENCE_TOOLTIP },
     { ...clientColumn("checked", "Checked", "date", 112, 100), headerTooltip: CHECKED_TOOLTIP },
-    clientColumn("explanation", "Explanation", "text", 190, 150),
+    { ...clientColumn("explanation", "Explanation", "text", 190, 150), headerTooltip: EXPLANATION_TOOLTIP },
     bundleColumn(bundleLoaded),
   ];
 }
@@ -96,10 +104,6 @@ function columnsFor(outcome: FindabilityBucket, bundleLoaded: boolean): readonly
 function SubLine({ text }: { text: string }) {
   if (!text) return null;
   return <span className="findability-cell-sub">{text}</span>;
-}
-
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
 }
 
 function OfficialPageCell({ row }: { row: FindabilityRow }) {
@@ -131,20 +135,12 @@ function ListingCell({
   bucket: FindabilityBucket;
 }) {
   switch (columnId) {
-    case "asin": {
-      const href = amazonHref(row.asin);
+    case "asin":
       return (
         <td className="asin-col">
-          {href ? (
-            <a className="listing-link" href={href} target="_blank" rel="noopener noreferrer">
-              <span className="asin-chip">{row.asin}</span>
-            </a>
-          ) : (
-            <span className="asin-chip">{row.asin}</span>
-          )}
+          <AsinLink asin={row.asin} />
         </td>
       );
-    }
     case "title":
       return (
         <td>
@@ -182,8 +178,17 @@ function ListingCell({
           <SubLine text={httpStatusLine(row, bucket)} />
         </td>
       );
-    case "explanation":
-      return <td>{presentExplanation(row)}</td>;
+    case "explanation": {
+      const reason = mismatchReason(row);
+      if (!reason) return <td>{presentExplanation(row)}</td>;
+      return (
+        <td data-findability-mismatch-reason="true">
+          <FigureTip title="Why no page matched" desc={reason.detail || null}>
+            {reason.text}
+          </FigureTip>
+        </td>
+      );
+    }
     case "bundle":
       return <td>{dealerBundleLabel(row.dealer_bundle)}</td>;
     default:
@@ -196,9 +201,12 @@ export function FindabilityTable({
   outcome,
   bundleLoaded,
   landAsin = null,
+  todo = null,
 }: {
   rows: readonly FindabilityRow[];
   outcome: FindabilityBucket;
+  /** The to-do list on screen, when the table shows one (sent with Download CSV). */
+  todo?: string | null;
   /** False when the retail read behind Dealer bundle did not load; the header tooltip says so. */
   bundleLoaded: boolean;
   /** A listing linked from Brand-Site Specs. Its page opens and its row is highlighted. */
@@ -212,13 +220,13 @@ export function FindabilityTable({
     (row) => row.asin,
     CLIENT_TABLE_PAGE_SIZE,
   );
-  const exportScope = useMemo(() => ({ outcome }), [outcome]);
+  const exportScope = useMemo(() => (todo ? { outcome, todo } : { outcome }), [outcome, todo]);
   const landed = useLandOnFindabilityRow(landAsin, rows, CLIENT_TABLE_PAGE_SIZE, population.setPage);
   const shownFrom = rows.length === 0 ? 0 : population.page * CLIENT_TABLE_PAGE_SIZE + 1;
   const shownTo = Math.min(rows.length, (population.page + 1) * CLIENT_TABLE_PAGE_SIZE);
 
   return (
-    <div id="findability-listings">
+    <div id={todo ? "findability-todo-listings" : "findability-listings"}>
       <ResizableTable
         tableId="findability-listings"
         columns={columns}

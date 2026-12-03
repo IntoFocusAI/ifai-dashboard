@@ -30,7 +30,7 @@
 | R-02 | How each seller model is drawn? | Decided 9 Nov 2026: label only. |
 | R-13 | Bundle population on screen? | Decided 4 Nov 2026: bundles with a live offer, and the screen says so. |
 | A-04 | Raw/canonical URLs inline or drawer? | Drawer only. |
-| A-07 | Model-column hover copy? | “not recorded” is enough. |
+| A-07 | Model-column hover copy? | “Not available*” is enough. |
 | D-05 | Required marketplace specs by category? | Decided 9 Nov 2026: guitar list for Fender, lighting fields for Ledlenser, both marked placeholder. |
 | D-06 | A+ source and dollar effect? | Decided 10 Nov 2026: closed on the content shares; no dollar figure for now. |
 | N-03 | Client-editable assumptions later? | Decided 9 Nov 2026: LATER. |
@@ -50,11 +50,13 @@
 | C-05 | Competitor-specific comparison beyond the question battery (high priority). |
 | C-06 | Battlecard avatars / podium. |
 | N-06 | Gamification. |
-| X-26 | Removing PM/Worker versioning from the title. |
 | — | Guided viewing order after the six home answers are solid. |
 | — | User-editable assumptions. |
 | — | Whether seller type should change scores rather than scoring against the assigned model. |
 | Deep dive | Durvet-style density beyond approved direction. |
+| D-12 | HIGH PRIORITY (30 Nov 2026): a repeatable miscategorization method for any industry with no per-client setup, including comparing listings by Amazon category (it found a left-handed Jazzmaster filed as a part). Today each client needs a rule file. Method approved in principle 1 Dec 2026 (decision 178; docs/proposals/d12-repeatable-miscategorization.md): the shelf check ships added to today's flags; the stored title read runs through Toolbelt after Watson's launch work; rule files retire only when a pilot matches them. |
+| H-09 | Fender all-channel sales base against the tracked catalog's scope. Option: $250M (about a quarter of $1B), declined for now on 30 Nov 2026 (decision 152). |
+| H-09 | Ledlenser USA's real annual US sales figure at onboarding, to replace the $11M placeholder (decision 151). |
 
 | — | A chart of how much of the estimated gap has closed since tracking began (Action Items). |
 |---|---|
@@ -65,6 +67,16 @@
 | N-09 | Ask IntoFocus prompt in Minimal. |
 | X-10 | Excel and PDF exports. |
 | S-03 | Roadmap Progress tab. |
+| ST-01 | Today column: open at load with a Summary Today; hover cards explain a figure rather than repeat it; the slide stays; layout spike first. |
+| ST-02 | Trend chip against the prior 30 days, colour by meaning, threshold is the figure's own wobble. |
+| ST-03 | Buyer groups from Battery Builder tags, 2 to 4 per client, chosen by the spread rule with three guards. |
+| ST-04 | Headline engine ("AI sends {group} to {rival}") and sentence-first cards and tab leads. |
+| ST-05 | Why page: five sources with verdicts; In AI's own words. |
+| ST-06 | What the rival does that you don't: guides, stock, specs (first slice of C-05). |
+| ST-07 | Ask your expert card; per-account expert; a person is always shown as a person. |
+| ST-08 | Ask IntoFocus assistant: four capabilities, guardrails, evaluation set (reopens N-09). |
+| ST-09 | Dollar ledger: Won back to date and Open this week. |
+| ST-10 | Fix results: confirmed date, reading stages, untouched-question comparison (needed by ST-09). |
 
 # 18. Traceability appendix
 
@@ -81,7 +93,7 @@ Feature IDs are shared with the Technical Design Document. Verification reflects
 | R-19 | TARGET | R-18 browser control | Not built. Direction recorded 2 Nov 2026. |
 | N-07 | TARGET | Contract ownership model | Not deployed |
 | N-05 | CURRENT | Current findings | Approved 29 Oct 2026. Pull request 80. Interactive ROI is gone. |
-| A-02 | TARGET | 306-call runs | 3 repeats since 3 Nov 2026 (collector v15). API engines and the switch live: PRs 129 and 134. |
+| A-02 | CURRENT | 306-call runs | 3 repeats since 3 Nov 2026 (collector v15). API engines and the switch live: PRs 129 and 134. A missing model reads Not available*; runs below target are marked Partial (30 Nov 2026). |
 | X-20 | TARGET | PM agent practice | Change log started in v1.1 |
 | S-03 | DECISION | Brian | Open |
 | D-09 | REFINE | Findability cycle | Live. PR 97, commits b124a27 and 4fa1258, main 716e910. Unchecked is not generally zero. |

@@ -8,6 +8,7 @@ import {
   accessFromRpcRows,
   chooseClient,
   dashboardSearchFor,
+  redirectSearchFor,
   type ClientAccess,
 } from "@/lib/auth/client-access";
 import {
@@ -192,4 +193,10 @@ test("emails are trimmed, lowercased and checked", () => {
   assert.equal(normalizeEmail("  Jane@Fender.com "), "jane@fender.com");
   assert.equal(normalizeEmail("not an email"), null);
   assert.equal(normalizeEmail(null), null);
+});
+
+test("a refused ?client= never redirects to a bare /dashboard (Netlify keeps the old query: loop)", () => {
+  assert.equal(redirectSearchFor({ client: "ledlenser" }, "fender", "fender"), "?client=fender");
+  assert.equal(redirectSearchFor({ client: "ledlenser", spoke: "retail" }, "fender", "fender"), "?spoke=retail");
+  assert.equal(redirectSearchFor({ client: "fender" }, "ledlenser", "fender"), "?client=ledlenser");
 });

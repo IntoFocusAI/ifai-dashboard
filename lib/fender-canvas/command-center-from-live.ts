@@ -7,6 +7,8 @@ import type { AiSearchRead } from "@/lib/ai-search/types";
 import { markPartial } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
+import type { ClientEstimates } from "@/lib/estimates/live-inputs";
+import { priorityTrail } from "@/lib/fender-canvas/priority-trail";
 import { countFigure, DOLLAR_LIFT_SENTENCE, monthlyFigure, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
 import { emptyPlanLine, firstMove, inPriorities, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import { bulletCounts } from "@/lib/fender-canvas/listing-content";
@@ -93,16 +95,20 @@ export function planFigureLine(item: PlanItem): string {
  * One Priorities card from a plan item: the task, why it ranks where it does, and the finding
  * behind it. A grouped item lists its members after its figure.
  */
-export function priorityFromPlan(item: PlanItem): PriorityItem {
+export function priorityFromPlan(item: PlanItem, est: ClientEstimates | null = null): PriorityItem {
   const kept = KEPT_IDS[item.id];
   const lead = planFigureLine(item);
   const members = item.members?.length ? `. ${item.members.map((member) => `${member.label} (${member.ratio})`).join("; ")}` : "";
   const money = monthlyFigure(item.inputs);
+  // X-11: the monthly dollar opens its inputs and formula, as the item's Action Items dollar does.
+  const trail = money ? priorityTrail(item, est) : null;
   return {
     id: priorityId(item.id),
     title: item.title,
     why: item.reason,
-    ...(money?.rangeTip ? { whyFigure: { text: money.text, rangeTip: money.rangeTip, asteriskTip: money.asterisk ? AI_SLICE_PLACEHOLDER_TIP : null } } : {}),
+    ...(money && (money.rangeTip || trail)
+      ? { whyFigure: { text: money.text, rangeTip: money.rangeTip, asteriskTip: money.asterisk ? AI_SLICE_PLACEHOLDER_TIP : null, trail } }
+      : {}),
     impact: `${lead}${members}`,
     severity: PRIORITY_SEVERITY[item.inputs.severity ?? severityOf(item.tone)],
     spokeId: item.open.spokeId,
@@ -121,8 +127,8 @@ export const PRIORITIES_CAP = 10;
  * are the plan's ranks, so the map cards read their rank from it. Priorities shows the first
  * PRIORITIES_CAP; the deck's fix slide shows the first five with a stored reading.
  */
-export function priorityItems(plan: readonly PlanItem[]): PriorityItem[] {
-  return plan.filter(inPriorities).map(priorityFromPlan);
+export function priorityItems(plan: readonly PlanItem[], est: ClientEstimates | null = null): PriorityItem[] {
+  return plan.filter(inPriorities).map((item) => priorityFromPlan(item, est));
 }
 
 /**
@@ -175,7 +181,8 @@ export function buildLiveCommandCenter(
     // The read leads with the list's first item, then the AI run line.
     const lead = firstMoveLine(plan);
     const summary = [lead ?? emptyPlanLine(plan), aiLine].filter(Boolean).join(" ");
-    return { ...base, summary, desc: PRIORITIES_DESC, items: priorityItems(plan).slice(0, PRIORITIES_CAP) };
+    const est = bundle.estimates?.phase === "ready" ? bundle.estimates.estimates : null;
+    return { ...base, summary, desc: PRIORITIES_DESC, items: priorityItems(plan, est).slice(0, PRIORITIES_CAP) };
   }
   return {
     ...base,

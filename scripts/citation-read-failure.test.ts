@@ -24,7 +24,7 @@ test("a failed period names the selection and offers the published run once it h
     assert.equal(copy.offerPublished, false, phase);
   }
   assert.equal(citationFailureCopy("period", "error").next, "The published run did not load either.");
-  assert.equal(citationFailureCopy("period", null).next, "The published run is still loading.");
+  assert.equal(citationFailureCopy("period", null).next, "The published run is loading.");
 });
 
 test("a failed published run points to the date menu when there is one", () => {

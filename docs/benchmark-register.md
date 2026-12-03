@@ -30,11 +30,24 @@ Basis: "Published source" means the range comes from the cited work. "IntoFocus 
 | ai_relative_gap_cap | Cap on the relative gap to target (no brand is credited with more than doubling its AI-shaped sales) | 100% | 100% | 100% | IntoFocus assumption | None | n/a (no source) | 18 Nov 2026 |
 | brand_pages_source_share | Share of AI sources the brand's own pages can hold. Also used by the exact-pages and outreach slices (items 2 and 5, approved 30 Nov 2026) | 15% | 15% | 15% | IntoFocus assumption (plan target) | [McKinsey](https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/new-front-door-to-the-internet-winning-in-the-age-of-ai-search); [Yext, 9 Oct 2025](https://www.yext.com/about/news-media/ai-citations-release) (added 30 Nov 2026: "First-party websites generated 2.9M citations (44%)"; vendor, location-style questions) | McKinsey could not open; Yext verified | 30 Nov 2026 |
 | brand_site_first_year_capture | Share captured in the first year once the official page exists | 25% | 50% | 100% | IntoFocus assumption | [Google Search Central](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) | Verified (shows an effect, does not size it) | 18 Nov 2026 |
+| family_page_credit | How much of an exact page a product-line ("family") page counts as, in the exact-pages slice (item 2): a listing whose only brand-site match is a product-line page is half covered | 50% | 50% | 50% | IntoFocus assumption, set by Brian Magazu, 30 Nov 2026 (decision 111 formulas) | None | n/a (no source) | 30 Nov 2026 |
 | online_sales_share | Share of the brand's sales made online (when the client has not given it) | 6.1% | 17.1% | 30% | Published source for low and mid; high is an IntoFocus assumption | [US Census via FRED](https://fred.stlouisfed.org/series/ECOMPCTSA); [Marketplace Pulse](https://www.marketplacepulse.com/articles/amazon-and-shopify-are-now-half-of-us-e-commerce); eMarketer (could not open) | Verified | 18 Nov 2026 |
 | earned_media_context | Context for the outreach slice (item 5): earned coverage and AI visibility. No value enters the formula | n/a | n/a | n/a | Published sources; direction only | [Ahrefs, 26 May 2025](https://ahrefs.com/blog/ai-overview-brand-correlation/) (brand mentions 0.664 against backlinks 0.218; correlation only); [Aggarwal et al., KDD 2024](https://arxiv.org/abs/2311.09735) ("up to 40%", content the brand controls). Muck Rack, What Is AI Reading? (could not open; left out) | Verified (abstract for Aggarwal) | 30 Nov 2026 |
 | rank_curve_methods | Sales-rank method sources (shape of the rank-to-sales relation) | n/a | n/a | n/a | Published shape; figures are IntoFocus calibration | Chevalier and Goolsbee, QME 2003 ([doi](https://doi.org/10.1023/A:1024634613982)); Brynjolfsson, Hu, Smith, Management Science 2003 | Could not open (abstract only) | 18 Nov 2026 |
 | rank_curve:Musical Instruments | Units per 30 in-stock days by sales rank, 7 rank bands (Fender, 653 listings, 17 Nov 2026) | n/a | n/a | n/a | IntoFocus calibration on SmartScout data | IntoFocus calibration | n/a (our own data) | 18 Nov 2026 |
 | rank_curve:Tools & Home Improvement and Sports & Outdoors | Units per 30 in-stock days by sales rank, 3 rank bands (Ledlenser, 54 listings, 17 Nov 2026) | n/a | n/a | n/a | IntoFocus calibration on SmartScout data | IntoFocus calibration | n/a (our own data) | 18 Nov 2026 |
+
+## Brand sales bases
+
+Each client's annual sales in every channel, the base for Enterprise Potential and the two AI slices (exact pages, outreach). The value lives in the client's settings (`data/clients/<client>.json`, `revenue_inputs`), not in code; a test (`scripts/benchmark-register.test.ts`) keeps the mid here equal to the settings. A public placeholder carries the asterisk and is replaced by the client's own figure at onboarding.
+
+| ID | What it is | Low | Mid | High | Basis | Sources | Verdict | Last checked |
+|---|---|---|---|---|---|---|---|---|
+| brand_revenue:fender | Fender Musical Instruments Corp., annual sales, global, all channels | $1B | $1B | $1B | Public placeholder (CEO quote, a 2022 forward-looking figure) | [Fortune, 21 Oct 2022](https://fortune.com/2022/10/21/guitar-industry-fender-ceo-credits-diversity-players-pandemic-revival/) ("We're pushing a billion dollars in annual sales") | Verified (company-wide; no split by region) | 30 Nov 2026 |
+| brand_revenue:ledlenser | Ledlenser USA, annual US sales: a 10% / 15% / 20% US share of about $75M global revenue (mid $11M, rounded) | $7.5M | $11M | $15M | Public placeholder, set by Brian Magazu, 30 Nov 2026; replaces $75M global | Global: Implisense, Ledlenser GmbH & Co. KG ([link](https://implisense.com/en/companies/ledlenser-gmbh-co-kg-solingen-DE5F681JSF26), EUR 65M to 68M, read Nov 2026). Germany 25% of group revenue, growth expected in the US and UK: Highlight, 12 Feb 2024 (CEO Michael Reuter). US entity cross-checks: Apollo (about $7M), ZoomInfo (about $17.3M). US online store about US$1.0M in 2022: LION Digital case study | Judgment (no audited US figure is public) | 30 Nov 2026 |
+
+- **Fender note (Brian Magazu, 30 Nov 2026):** the tracked catalog covers only Fender and Squier electric guitar categories, perhaps a quarter of FMIC's total sales. The $1B base is company-wide and stays unchanged; scaling it to the tracked catalog's share is an open option for Brian.
+- **Ledlenser note:** the client is Ledlenser USA today. If Ledlenser global becomes the client, the base is a settings change only.
 
 **Verdicts (23 published sources):** Verified 11 · Verified with correction 7 · Not supported 0 · Could not open 5. One new source was added (Adobe, September 2026) because the 90% figure was not on the page we cited. Our own calibration (`intofocusCalibration`) is not a web source and is not counted.
 
@@ -119,6 +132,12 @@ Today: 8% of sales are shaped by an AI answer (4% unbranded + 4% branded), with 
 9. Context sources for the outreach slice (item 5): Ahrefs (May 2025) and Aggarwal et al. (KDD 2024), both verified, direction only. Muck Rack could not be opened and is left out.
 
 The out-of-stock change (item 1, Option A) uses no benchmark: each listing's own measured days and sales.
+
+## Changes of 30 Nov 2026, second round (Brian Magazu, decision 111 formulas; applied by Worker 33.12)
+
+10. New `FAMILY_PAGE_CREDIT`, **50%**. In the exact-pages slice (item 2), a listing whose only brand-site match is a product-line page counts as half covered: half its sales enter the sales-weighted share of listings with no exact page. Before, it counted as not covered.
+11. Ledlenser's brand sales base from $75M (global) to **$11M** (Ledlenser USA, the middle of $7.5M to $15M), a settings change in `data/clients/ledlenser.json`. See Brand sales bases above.
+12. Fender's base stays $1B, with the tracked-catalog note above.
 
 ## Text fixes for the proposal (docs/dollar-estimates-proposal.md)
 

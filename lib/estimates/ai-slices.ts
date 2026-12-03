@@ -8,8 +8,8 @@
 //     all-channel sales x (line 8 + line 9 as shares of sales) x the share of AI sources planned for
 //     the brand's own pages (15%) x the sales-weighted share of checked listings with no exact page
 //     x the share captured in the first year (25% / 50% / 100%).
-//     A product-line ("family") page counts as no exact page (today's rule; the half-page question
-//     is open with Brian).
+//     A listing whose only brand-site match is a product-line ("family") page counts as half
+//     covered: its sales count at 50% in the missing share (Brian Magazu, 30 Nov 2026).
 //
 //   Outreach to buying-guide sites (item 5): the approved AI Actuation line (line 11) split by
 //   publication.
@@ -27,7 +27,7 @@ import { callOutcome } from "@/lib/ai-search/run-metrics";
 import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { findabilityOutcome, type FindabilityRow } from "@/lib/findability/outcomes";
 import { aiEstimatesFor } from "./ai-gap-read";
-import { AI_BRANDED_SHARE, AI_RECOMMENDATION_CONVERSION, AI_UNBRANDED_SHARE, BRAND_PAGES_SOURCE_SHARE, BRAND_SITE_FIRST_YEAR_CAPTURE, EARNED_MEDIA_CONTEXT_SOURCES } from "./benchmarks";
+import { AI_BRANDED_SHARE, AI_RECOMMENDATION_CONVERSION, AI_UNBRANDED_SHARE, BRAND_PAGES_SOURCE_SHARE, BRAND_SITE_FIRST_YEAR_CAPTURE, EARNED_MEDIA_CONTEXT_SOURCES, FAMILY_PAGE_CREDIT } from "./benchmarks";
 import { ENTERPRISE_PLACEHOLDER_LABEL, type BrandRevenueInput } from "./enterprise";
 import { add, benchmarkInput, uniqueSources, ZERO } from "./line";
 import type { ClientEstimates } from "./live-inputs";
@@ -62,13 +62,20 @@ export const rivalLedSources: (snapshot: AiSearchSnapshot) => RivalLedSources = 
   return { total, answers: answers.size, publications, asOf: (snapshot.run.completed_at ?? snapshot.run.published_at ?? "").slice(0, 10) || null };
 });
 
-/** The sales-weighted share of checked listings with no exact official page. A family page counts as none. */
+/**
+ * The sales-weighted share of checked listings with no exact official page. A listing whose only
+ * match is a product-line (family) page counts as half covered (FAMILY_PAGE_CREDIT).
+ */
 export type MissingPagesShare = {
   checked: number;
+  /** Checked listings with no exact page, family-page listings included. */
   missing: number;
+  /** Of those, listings whose only match is a family page. */
+  family: number;
   /** Checked listings with annual sales above $0, and their sales. */
   withSales: number;
   sales: number;
+  /** Sales of listings with no exact page, a family-page listing's at half. */
   missingSales: number;
   /** missingSales / sales, 0 to 1; null when no checked listing has sales. */
   share: number | null;
@@ -76,19 +83,21 @@ export type MissingPagesShare = {
 
 export function missingPagesShare(rows: readonly FindabilityRow[], est: Pick<ClientEstimates, "inputs" | "ctx">): MissingPagesShare {
   const byAsin = new Map(est.inputs.map((listing) => [listing.asin, listing]));
-  const out: MissingPagesShare = { checked: 0, missing: 0, withSales: 0, sales: 0, missingSales: 0, share: null };
+  const out: MissingPagesShare = { checked: 0, missing: 0, family: 0, withSales: 0, sales: 0, missingSales: 0, share: null };
   for (const row of rows) {
     const outcome = findabilityOutcome(row);
     if (outcome === "not_checked") continue;
     out.checked += 1;
-    const missing = outcome !== "exact_official_product";
-    if (missing) out.missing += 1;
+    if (outcome !== "exact_official_product") out.missing += 1;
+    if (outcome === "official_family_page") out.family += 1;
+    // How much of the listing's sales lacks an exact page: all of it, or half for a family page.
+    const gap = outcome === "exact_official_product" ? 0 : outcome === "official_family_page" ? 1 - FAMILY_PAGE_CREDIT.mid : 1;
     const listing = byAsin.get(row.asin);
     const annual = listing ? (resolveListingSales(listing, est.ctx).annual?.range.mid ?? 0) : 0;
     if (!(annual > 0)) continue;
     out.withSales += 1;
     out.sales += annual;
-    if (missing) out.missingSales += annual;
+    out.missingSales += annual * gap;
   }
   out.share = out.sales > 0 ? out.missingSales / out.sales : null;
   return out;
@@ -201,12 +210,21 @@ export function estimateExactPages(
       title: "Publish exact official brand-site pages",
       means: "Added sales in a year, in every channel, if every checked product had its own exact page on the brand's site for AI assistants to read and cite. A share of the AI Search gaps, never added to Phase 1.",
       formula:
-        "Brand sales in every channel x the AI Search gaps as a share of sales x the share of AI sources planned for the brand's own pages x the sales-weighted share of checked listings with no exact page x the share captured in the first year. The low figure uses the lows and the high figure the highs.",
+        "Brand sales in every channel x the AI Search gaps as a share of sales x the share of AI sources planned for the brand's own pages x the sales-weighted share of checked listings with no exact page x the share captured in the first year. A product-line page counts as half a page, so a listing whose only match is a product-line page adds half its sales to the share. The low figure uses the lows and the high figure the highs.",
       inputs: [
         ...baseInputs(revenue, rates, asOf),
         benchmarkInput(k),
-        { key: "listings_no_exact_page", label: "Checked listings with no exact official page (a family page counts as none)", value: pages ? `${fmt(pages.missing)} of ${fmt(pages.checked)}` : null, unit: "text", kind: "collected", source: "canvas_spec_findability.latest_state", asOf },
-        { key: "sales_weighted_share", label: "The same, weighted by Amazon sales", value: share != null ? pct(share) : null, unit: "text", kind: "derived", source: "canvas_spec_findability x Amazon sales, measured plus estimated", asOf },
+        {
+          key: "listings_no_exact_page",
+          label: "Checked listings with no exact official page",
+          value: pages ? `${fmt(pages.missing)} of ${fmt(pages.checked)}, ${fmt(pages.family)} of them with a product-line page` : null,
+          unit: "text",
+          kind: "collected",
+          source: "canvas_spec_findability.latest_state",
+          asOf,
+        },
+        benchmarkInput(FAMILY_PAGE_CREDIT),
+        { key: "sales_weighted_share", label: "The same, weighted by Amazon sales (a product-line page counts as half a page)", value: share != null ? pct(share) : null, unit: "text", kind: "derived", source: "canvas_spec_findability x Amazon sales, measured plus estimated", asOf },
         benchmarkInput(c),
       ],
       confidenceReason:
@@ -214,13 +232,13 @@ export function estimateExactPages(
       mostImprovedBy: "The brand's sales in every channel (onboarding question 1), and which products belong on its site (question 6).",
       notes: [
         "A slice of the AI Search gaps (Unbranded Discovery plus Branded Consideration). It is never added to Phase 1 or to the outreach figure.",
-        "A product-line (family) page counts as no exact page.",
+        "A product-line page counts as half a page: the listing is half covered.",
         "Brand-site sales of products shoppers cannot find there stay Not available* until onboarding gives brand-site sales.",
       ],
     },
     range,
     revenue,
-    [...AI_BENCHMARKS, k, c],
+    [...AI_BENCHMARKS, k, FAMILY_PAGE_CREDIT, c],
     { total: pages?.checked ?? 0, measured: pages?.withSales ?? 0, estimated: 0, notAvailable: 0, reportedNoSales: 0, partial: false, tooltip: null, sentence: pages ? `${fmt(pages.withSales)} of ${fmt(pages.checked)} checked listings carry Amazon sales and set the weighting` : "" },
   );
 }

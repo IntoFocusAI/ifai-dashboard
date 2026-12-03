@@ -54,7 +54,8 @@ test.describe("AI Search Visibility", () => {
 
     await page.locator("[data-graph-node-id='spoke-aeo']").focus();
     const slots = page.locator("[data-hub-slots]");
-    await expect(slots.locator("[data-hub-slot='gap']")).toContainText(/Fender led \d+ of \d+/);
+    // X-22: the worst status figure on the common base, N of all resolved AI answers.
+    await expect(slots.locator("[data-hub-slot='gap']")).toContainText(/of [\d,]+ (resolved AI )?answers/);
     await expect(slots).not.toContainText("Overall AI Win Rate");
   });
 

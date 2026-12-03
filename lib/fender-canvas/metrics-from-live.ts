@@ -37,7 +37,7 @@ function suppressedListingsMetric(retail: RetailCanvasRead): CanvasMetric {
     return {
       ...base,
       value: "Loading",
-      detail: "The Suppressed Listings read is still loading.",
+      detail: "",
       tone: "warning",
     };
   }
@@ -89,7 +89,7 @@ function mapViolationsMetric(retail: RetailCanvasRead): CanvasMetric {
     return {
       ...base,
       value: "Loading",
-      detail: "The MAP listing read is still loading.",
+      detail: "",
       tone: "warning",
     };
   }

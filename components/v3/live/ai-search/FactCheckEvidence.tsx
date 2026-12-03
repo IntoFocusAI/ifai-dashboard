@@ -5,7 +5,8 @@ import { mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
-import { answerCopy, useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
+import { AnswerCopy } from "@/components/v3/live/ai-search/AnswerCopy";
+import { useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
 import { PROBE_STATE_LABELS, evidenceQuote, type ProbeEvidence } from "@/lib/ai-search/drift";
 import {
   AMAZON_DIFFERS_TITLE,
@@ -18,7 +19,7 @@ import { specFieldLabel } from "@/lib/ai-search/probe-catalog";
 import { cleanPrompt, engineLabel, formatRunTime } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow } from "@/lib/ai-search/types";
 import { formatInt } from "@/lib/fender-canvas/format";
-import { amazonHref } from "@/lib/fender-canvas/stock-loss";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 import { brandName } from "@/lib/brand-copy";
 
 const label = { fontSize: 11, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--text-subtle)" } as const;
@@ -53,7 +54,6 @@ export function FactCheckEvidence({
   const result = probe ? PROBE_STATE_LABELS[probe.state] : "Result not recorded";
 
   const catalog = probe?.catalog ? probe : null;
-  const listing = catalog?.asin ? amazonHref(catalog.asin) : null;
 
   return (
     <div data-ai-fact-check-evidence>
@@ -107,7 +107,7 @@ export function FactCheckEvidence({
           </span>
         ) : (
           <span style={{ whiteSpace: "pre-wrap" }} data-ai-answer>
-            {answerCopy(answer, "No answer text was stored for this call.")}
+            <AnswerCopy answer={answer} empty="No answer text was stored for this call." />
           </span>
         )}
       </Step>
@@ -130,7 +130,7 @@ export function FactCheckEvidence({
               <>
                 <tr data-ai-fact-asin>
                   <td>ASIN</td>
-                  <td>{listing ? <ExternalLink href={listing}>{catalog.asin}</ExternalLink> : catalog.asin}</td>
+                  <td>{catalog.asin ? <AsinLink asin={catalog.asin} bare /> : null}</td>
                 </tr>
                 <tr><td>{brandName()} SKU</td><td>{catalog.sku ?? "Not recorded"}</td></tr>
                 <tr><td>Spec checked</td><td>{specFieldLabel(catalog.specField) ?? "Not recorded"}</td></tr>

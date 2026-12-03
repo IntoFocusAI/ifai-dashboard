@@ -184,6 +184,8 @@ const SIGNAL_TASK: Record<string, string> = {
   "signal:out_of_stock": "Restock or correct the out-of-stock listings",
   "signal:missing_specs": "Fill the missing Amazon spec fields",
   "signal:fact_contradictions": "Review the answers the fact check flagged",
+  // D-12 (action-items-mismatch-row.ts).
+  "signal:category_mismatch": "Refile potentially miscategorized listings",
 };
 
 /**
