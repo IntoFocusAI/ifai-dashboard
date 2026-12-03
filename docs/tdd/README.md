@@ -81,7 +81,7 @@ Implementation guide for the Functional Design Document.
 >
 > • Catalog Health spoke with seller-type label (R-01/R-02).
 >
-> Actuation records (SC-03) are CURRENT from 23 Nov 2026: staff sign-in is live (PR 265) and the #operations webhook is set. The Partner-led authorized-seller list saved in this browser is R-18 CURRENT. A per-client database list is R-19 LATER, After launch: it starts when the first Partner-led client signs (Brian Magazu, 9 Nov 2026, decision 12; moved to LATER 3 Dec 2026); when stored, it takes precedence.
+> Actuation records (SC-03) are CURRENT from 23 Nov 2026: staff sign-in is live (PR 265) and the #operations webhook is set. The Partner-led authorized-seller list saved in this browser is R-18 CURRENT. A per-client database list is R-19 LATER, After launch: it starts when the first Partner-led client signs (Brian Magazu, 3 Dec 2026, decision 186); when stored, it takes precedence.
 >
 > • Observation rows for retailers (R-10); calculation container for R-06/R-09.
 >
@@ -285,7 +285,7 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 |---|---|
 | X-21/X-22/X-23 | Canvas shells + hub slot feed + tooltip removal |
 | H-06/H-07/H-05 | Summary IA + Opportunity drill-downs. H-03 is CURRENT: Summary Briefing shows the AI Consensus score in the findings row, and the result sentence is the tooltip on that title. H-07 is CURRENT. |
-| SC-01 / SC-02 / SC-04 / SC-03 / R-18 | Score service is live for Foundation, Commerce, and Consensus. Actuation records are CURRENT (staff sign-in live 23 Nov 2026). The Partner-led authorized-seller control saved in this browser is R-18 CURRENT. A per-client database list is R-19 LATER, After launch, until the first Partner-led client signs (decision 12; Brian Magazu, 3 Dec 2026). |
+| SC-01 / SC-02 / SC-04 / SC-03 / R-18 | Score service is live for Foundation, Commerce, and Consensus. Actuation records are CURRENT (staff sign-in live 23 Nov 2026). The Partner-led authorized-seller control saved in this browser is R-18 CURRENT. A per-client database list is R-19 LATER, After launch (decision 186). |
 | R-01/R-06/R-09/R-15/R-16/R-17 | Catalog Health + calc + assistant + uploads + out-of-stock estimate |
 | A-02/A-03/A-05/A-09/A-10 | Run pipeline + API engine views and switch + Run Details + fact-check method + alerts + citation rank |
 | D-07/D-08/D-01/D-02 | Amazon Specs and Brand-Site Specs are live. Findability last-checked is X-12 CURRENT. The Amazon Specs hero share uses stored field totals. D-04 is CURRENT. The findability schedule is D-02 CURRENT (weekly Fender recheck since 23 Nov 2026). D-10 and D-11 are CURRENT. D-09 is REFINE: the Unchecked table leads with a stored reason, and the count is not generally zero. |

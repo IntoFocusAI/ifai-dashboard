@@ -19,7 +19,7 @@
 - **Desired:** Done-Together replaces Done-for-You and Done-with-You. Brand inputs always required. Ownership is contractual. Each action has “Need help?” requesting a conversation. No in-product assignment toggle.
 - **User value:** Help is available without fake ownership switches.
 - **Acceptance:** Need help? opens a conversation request; no DIY/DWY/DFY toggles.
-- **Evidence:** Not live. 1 Dec 2026: ST-07 (story-layer.md) is the expert card and the naming rule that extend this row.
+- **Evidence:** Not live. 1 Dec 2026: ST-07 (story-layer.md) is the expert card and the naming rule that extend this row. 3 Dec 2026: released from the held list; Brian Watson owns the whole feature. Requests go to #operations through a Slack webhook, with an email to the account expert as fallback (Brian Magazu for now) (decision 187).
 - **Open decision:** None.
 
 **N-02 CURRENT** · Launch aid only

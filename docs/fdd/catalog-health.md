@@ -258,7 +258,7 @@ A stored client list replaces the browser list for Controlled Buy Box. With no s
 
 **Evidence**
 
-Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control. Moved to LATER, After launch, by Brian Magazu on 3 Dec 2026: it starts when the first Partner-led client signs ([Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK)).
+Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control. 3 Dec 2026: moved to LATER, After launch; it starts when the first Partner-led client signs (Brian Magazu, decision 186; [Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK)).
 
 **Open decision**
 
