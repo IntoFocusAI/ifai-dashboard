@@ -20,7 +20,7 @@ FDD = ROOT / "docs" / "fdd"
 ROW = re.compile(r"^\*\*([A-Z]{1,2}-\d+) (CURRENT|REFINE|TARGET|DECISION|LATER)\*\*\s*·\s*(.+?)\s*$")
 ORDER = ["cross-dashboard.md", "summary.md", "catalog-health.md", "ai-search.md",
          "ai-readiness.md", "competitive-radar.md", "action-items.md", "roadmap.md",
-         "minimal.md", "launch-and-registers.md"]
+         "story-layer.md", "minimal.md", "launch-and-registers.md"]
 
 
 def rows():

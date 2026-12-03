@@ -1,12 +1,12 @@
 "use client";
 
 import "@/components/v3/live/page-found.css";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { AmazonSpecRowsRead } from "@/components/v3/live/FenderSpecPanel";
+import type { AmazonSpecsMismatch } from "@/components/v3/live/useAmazonSpecsMismatch";
 import { FigureTip, PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt } from "@/lib/fender-canvas/format";
-import { loadAmazonProductTypes, type AmazonProductTypesRead } from "@/lib/findability/amazon-product-types";
 import {
   noListTooltip,
   productTypeCoverageLabel,
@@ -27,20 +27,6 @@ import {
 
 /** Categories named before the rest fold behind "N more categories". */
 const SHOWN_CATEGORIES = 4;
-
-function useAmazonProductTypes(): AmazonProductTypesRead {
-  const [read, setRead] = useState<AmazonProductTypesRead>({ phase: "loading" });
-  useEffect(() => {
-    let cancelled = false;
-    void loadAmazonProductTypes().then((result) => {
-      if (!cancelled) setRead(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return read;
-}
 
 function Term({
   title,
@@ -171,10 +157,12 @@ function CategoryFallback({ lists, others }: { lists: CategoryRequiredList[]; ot
  * Names the required fields Amazon Specs judges (D-05): the list for each listing's Amazon product
  * type, with how many of those fields the spec check records. Listings whose product type has no
  * list, or every listing when the product types cannot be read, keep the top 10 by fill rate in
- * their category.
+ * their category. Listings flagged Potentially Miscategorized (D-12) stay judged on
+ * the list for the type they are filed under, as Amazon judges them. The product types come from the
+ * Amazon Specs mismatch read, so the tab reads them once.
  */
-export function AmazonSpecsRequiredFields({ read }: { read: AmazonSpecRowsRead }) {
-  const productTypes = useAmazonProductTypes();
+export function AmazonSpecsRequiredFields({ read, mismatch }: { read: AmazonSpecRowsRead; mismatch: AmazonSpecsMismatch }) {
+  const { productTypes } = mismatch;
   const rows = read.phase === "ready" ? read.rows : null;
   const split = useMemo(() => {
     if (!rows || productTypes.phase === "loading") return null;

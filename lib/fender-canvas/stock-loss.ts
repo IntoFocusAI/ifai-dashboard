@@ -18,6 +18,7 @@
  */
 
 import type { PieDiscData } from "@/lib/ai-search/citation-pies";
+import { amazonProductUrl } from "@/lib/amazon-url";
 import type { PartialFigure } from "@/lib/fender-canvas/canvas-reads";
 import { combineStale, mergePartial, RECHECK_DAYS, rowsStale } from "@/lib/fender-canvas/row-stale";
 import { getCanvasSupabase } from "../supabase/canvas-client";
@@ -429,7 +430,7 @@ export function keepaHref(asin: string): string | null {
 }
 
 export function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
+  return amazonProductUrl(asin);
 }
 
 const dayFormat = new Intl.DateTimeFormat("en-US", {

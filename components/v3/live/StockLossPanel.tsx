@@ -27,6 +27,7 @@ import {
 } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const NO_ACTIVE_OFFER_TIP = "The retail read found no active offer on this listing.";
 
@@ -256,7 +257,7 @@ export function StockLossPanel() {
                         >
                           <td>
                             <ListingName name={row.title ?? row.asin} />
-                            <span className="asin-chip">{row.asin}</span>
+                            <AsinLink asin={row.asin} />
                             {noActiveOffer(row) ? (
                               <span
                                 {...figureTipAttrs("No active offer", NO_ACTIVE_OFFER_TIP, "no-active-offer")}

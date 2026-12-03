@@ -25,9 +25,14 @@ export const FINDABILITY_COLUMNS = [
   "counts_as_timeout",
   "counts_as_parse_failure",
   "counts_as_unsupported",
+  "last_success_url",
+  "prior_success_latest_completed_not_found",
 ].join(",");
 
 export const DEALER_BUNDLE_COLUMNS = "asin,is_bundle";
+
+/** Read from canvas_spec_findability_reasons (migration 20261130170000). Optional. */
+export const MISMATCH_REASON_COLUMNS = "asin,tried_pages,closest_page_url";
 
 const PAGE = 1000;
 const MAX_PAGES = 20;
@@ -94,6 +99,8 @@ function asRow(value: unknown): FindabilityRow | null {
     counts_as_timeout: row.counts_as_timeout ?? null,
     counts_as_parse_failure: row.counts_as_parse_failure ?? null,
     counts_as_unsupported: row.counts_as_unsupported ?? null,
+    last_success_url: row.last_success_url ?? null,
+    prior_success_latest_completed_not_found: row.prior_success_latest_completed_not_found ?? null,
     ...(typeof row.on_brand_sheet === "boolean" ? { on_brand_sheet: row.on_brand_sheet } : {}),
   };
 }
@@ -113,6 +120,22 @@ function dealerBundleMap(rows: unknown[]): Map<string, boolean> {
     const row = value as { asin?: unknown; is_bundle?: unknown };
     if (typeof row.asin !== "string" || !row.asin) continue;
     if (typeof row.is_bundle === "boolean") map.set(row.asin, row.is_bundle);
+  }
+  return map;
+}
+
+type MismatchReasonFields = { tried_pages: string | null; closest_page_url: string | null };
+
+function reasonMap(rows: unknown[]): Map<string, MismatchReasonFields> {
+  const map = new Map<string, MismatchReasonFields>();
+  for (const value of rows) {
+    if (!value || typeof value !== "object") continue;
+    const row = value as { asin?: unknown; tried_pages?: unknown; closest_page_url?: unknown };
+    if (typeof row.asin !== "string" || !row.asin) continue;
+    map.set(row.asin, {
+      tried_pages: typeof row.tried_pages === "string" ? row.tried_pages : null,
+      closest_page_url: typeof row.closest_page_url === "string" ? row.closest_page_url : null,
+    });
   }
   return map;
 }
@@ -146,7 +169,20 @@ export async function loadFindabilityRead(client: FindabilityClient): Promise<Fi
           dealer_bundle: bundles.has(row.asin) ? bundles.get(row.asin)! : null,
         }))
       : rows;
-    return { phase: "ready", rows: withContext, dealerBundleLoaded: bundles != null };
+    let reasons: Map<string, MismatchReasonFields> | null = null;
+    try {
+      reasons = reasonMap(await readAll(client, "canvas_spec_findability_reasons", MISMATCH_REASON_COLUMNS));
+    } catch {
+      // The reasons view is optional: until it exists each row keeps its stored explanation.
+      reasons = null;
+    }
+    const withReasons = reasons
+      ? withContext.map((row) => {
+          const reason = reasons.get(row.asin);
+          return reason ? { ...row, ...reason } : row;
+        })
+      : withContext;
+    return { phase: "ready", rows: withReasons, dealerBundleLoaded: bundles != null };
   } catch (error) {
     return {
       phase: "error",

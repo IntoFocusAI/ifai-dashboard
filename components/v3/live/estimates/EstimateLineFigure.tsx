@@ -21,6 +21,7 @@ import type { BuyBoxCauseSplit } from "@/lib/fender-canvas/buy-box-cause";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { PARTIAL_MARK, READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { formatMoneyShort } from "@/lib/fender-canvas/format";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 let titles: Map<EstimateLineId, EstimateResult> | null = null;
 
@@ -78,7 +79,7 @@ export function MidButton({ line, range, className }: { line: EstimateResult; ra
 
 /** Loading, a failed read, Not available*, or nothing when the line touches no listing. */
 export function Placeholder({ read, figure }: { read: ClientEstimatesRead; figure: LineListingsEstimate | null }) {
-  if (read.phase === "loading") return <span data-estimate-loading="">{BRIEFING_LOADING}</span>;
+  if (read.phase === "loading") return <span data-estimate-loading=""><PendingFigure value={BRIEFING_LOADING} /></span>;
   if (read.phase === "error") return <NotAvailable desc={ESTIMATES_READ_FAILED} testId="estimate-read-failed" />;
   if (figure?.status === "not_available") return <NotAvailable desc={figure.tip ?? NOT_AVAILABLE_LISTINGS_TIP} testId="estimate-no-sales-figure" />;
   return null;

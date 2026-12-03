@@ -22,38 +22,38 @@
 - **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 79, commit 021ba89. Published on main at 60afa6f.
 - **Open decision:** None.
 
-**A-02 TARGET** · Launch
+**A-02 CURRENT** · Launch
 
 **Status source:** Explicit meeting
 
-- **Current:** Collector v15 (3 Nov 2026): 3 repeats per question per engine on ChatGPT, Gemini, and Perplexity, which was 306 calls per run with fixed fact checks and 549 with the catalog rotation. Wave 2 (p38 to p67, applied 11 Nov 2026, pull request 155) makes 64 active prompts, 61 of them fixed: 819 calls per run with the catalog rotation from the 12 Nov 2026 run. The API job asks the same 61 fixed questions (915 calls at 3 repeats on 5 engines). Perplexity requests go one question at a time to stop its timeouts. ChatGPT model is still blank. Brian Watson's API job (openai_api, gemini_api, claude_api, grok_api, crescent_api) is published beside the search engines with an All · Without API · API only switch, All by default, on every AI Search tab. Ledlenser's API runs have the same views in its schema and the switch works for every client (pull request 184, migration 20261111222737, 11 Nov 2026). The map's AI Search figures are the published run plus its matching API run. An API run counts when it finished completed or partial, asked the battery's fixed questions, and has answers; only repeats 1 to 3 count. Rotating fact checks stay battery-only. Perplexity has been effectively down since about 8 AM ET on 3 Nov 2026.
+- **Current:** Collector v15 (3 Nov 2026): 3 repeats per question per engine on ChatGPT, Gemini, and Perplexity, which was 306 calls per run with fixed fact checks and 549 with the catalog rotation. Wave 2 (p38 to p67, applied 11 Nov 2026, pull request 155) makes 64 active prompts, 61 of them fixed: 819 calls per run with the catalog rotation from the 12 Nov 2026 run. The API job asks the same 61 fixed questions (915 calls at 3 repeats on 5 engines). Perplexity requests go one question at a time to stop its timeouts. ChatGPT model is still blank and reads "Not available*". Brian Watson's API job (openai_api, gemini_api, claude_api, grok_api, crescent_api) is published beside the search engines with an All · Without API · API only switch, All by default, on every AI Search tab. Ledlenser's API runs have the same views in its schema and the switch works for every client (pull request 184, migration 20261111222737, 11 Nov 2026). The map's AI Search figures are the published run plus its matching API run. An API run counts when it finished completed or partial, asked the battery's fixed questions, and has answers; only repeats 1 to 3 count. Rotating fact checks stay battery-only. Perplexity has been effectively down since about 8 AM ET on 3 Nov 2026.
 - **Desired:** TARGET run volume: 3 calls per question per engine = 306 calls/run on current questions, ChatGPT, Gemini, Perplexity, one language. Record ChatGPT model. Add engines only with a cap: the question set times 3 repeats. Default month only after trustworthy recurring runs. Run Details compares like with like. Brian Magazu set 3 repeats on 3 Nov 2026. Results from Brian Watson’s API job (ChatGPT API, Gemini API, Claude API, Grok API, Crescent) are to be published beside the search engines, all shown by default with an All, Without API, and API only switch.
 - **User value:** Consensus is stable enough to sell.
-- **Acceptance:** Published runs meet volume or are marked below target; model always recorded or “not recorded”.
-- **Evidence:** Applied on production on 3 Nov 2026 (22:13 UTC) after run 8d6746f6 published; logged in pull request 115. Runs before it made 2,040 calls (20 repeats). Worker 21.8: pull request 129 (main 4fdcf7e) and pull request 134 (main 875cfd7), approved by Brian Magazu on 4 Nov 2026. The views come from migration 20261104160000, applied on production at 21:30 UTC on 4 Nov 2026 by the FenderTest agent after Brian's approval. The catalog rotation was switched on at 13:27 UTC on 4 Nov 2026 (log: pull request 126). A-02 stays TARGET until the ChatGPT model is recorded.
+- **Acceptance:** Published runs meet volume or are marked Partial (below target); a missing model always reads “Not available*”.
+- **Evidence:** Applied on production on 3 Nov 2026 (22:13 UTC) after run 8d6746f6 published; logged in pull request 115. Runs before it made 2,040 calls (20 repeats). Worker 21.8: pull request 129 (main 4fdcf7e) and pull request 134 (main 875cfd7), approved by Brian Magazu on 4 Nov 2026. The views come from migration 20261104160000, applied on production at 21:30 UTC on 4 Nov 2026 by the FenderTest agent after Brian's approval. The catalog rotation was switched on at 13:27 UTC on 4 Nov 2026 (log: pull request 126). 30 Nov 2026, Brian Magazu: a missing model reads "Not available*" (decision of 16 Nov 2026, PR 195, main 9f13a05), and runs below target are marked Partial; the Acceptance is reworded to match and A-02 is CURRENT. PR 305 (Worker 33.5, "not recorded") was closed unmerged. Worker 33.5's signed-in check of 30 Nov 2026 on both clients: the ChatGPT model is blank on every run, and every published run short of its expected calls carries a Partial tag (run state partial). A-02 is released from Brian's held list.
 - **Open decision:** None.
 
 **A-03 CURRENT** · Launch
 
 **Status source:** Explicit meeting
 
-- **Current:** Tab title is Run Details. The old simulations slug opens it. An empty model cell is exactly “not recorded”. Non-fact-check rows show “n/a” in the Fact check column, and Checked rows begin with the date rather than the word “checked”. The AI summary tab stays Run Summary.
-- **Desired:** Rename Simulations → Run Details. Keep model column; show “not recorded” when absent. Use “n/a” when a Run Details row was not a fact check. Keep the main AI summary tab named Run Summary.
+- **Current:** Tab title is Run Details. The old simulations slug opens it. An empty model cell reads “Not available*”. Non-fact-check rows show “n/a” in the Fact check column, and Checked rows begin with the date rather than the word “checked”. The AI summary tab stays Run Summary.
+- **Desired:** Rename Simulations → Run Details. Keep model column; show “Not available*” when absent. Use “n/a” when a Run Details row was not a fact check. Keep the main AI summary tab named Run Summary.
 - **User value:** Operators know they are reading run evidence.
 - **Acceptance:** No client-visible Simulations tab title.
 - **Evidence:** Run Details and the simulations alias were desktop-verified 21 Oct 2026, commit 1fdbfc0 (PR 43). The Fact check and Checked cell cleanup was desktop-verified 22 Oct 2026 on commits 031d89c and 10ede0c (PR 44): shopping rows and their drawer show “n/a”; fact-check rows keep their actual result; timestamps have no “checked” prefix; sorting and row opening still work. “not recorded” is unit-tested; these passes did not open a live row whose stored model was blank. Model-column hover remains A-07 and was not decided. Run Summary was not renamed to Summary, so it does not collide with the hub.
 - **Open decision:** None.
 
-**A-04 REFINE** · Launch
+**A-04 CURRENT** · Launch
 
 **Status source:** Explicit
 
 - **Current:** Citation tables dense; raw/canonical inline.
-- **Desired:** More table space; consider drawer for raw/canonical (still open).
+- **Desired:** More table space; the canonical address sits in the cited link's tooltip (decision 175).
 - **User value:** Evidence is readable.
 - **Acceptance:** Primary columns fit without horizontal noise.
-- **Evidence:** Verified Oct 20.
-- **Open decision:** Raw/canonical inline or drawer only?
+- **Evidence:** Verified Oct 20. Worker 34.2, PR 322 (main dd5f274), merged 1 Dec 2026: the inline grey "Canonical:" line is gone; the canonical URL shows in the link's custom tooltip on hover and keyboard focus when it differs from the cited URL (88% of Fender and 86% of Ledlenser rows in the first 1,525 loaded).
+- **Open decision:** None.
 
 **A-05 CURRENT** · Launch
 
@@ -66,15 +66,15 @@
 - **Evidence:** Approved by Brian Magazu on 3 Nov 2026. Worker 20.4, pull request 106, main fff5dd2. Worker 24.4, pull request 151 (main f1df1f5), merged 10 Nov 2026: every engine choice keeps the rotating catalog fact checks its engines asked, Product Fact Checks leads with N of M catalog products checked, and tooltips name the engines covered. Worker 24.8, pull request 158 (main 77e4c7e), merged 10 Nov 2026: the one-row lead (PM24-3, decision 42).
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: every engine choice, All included, counts the rotating catalog questions and leads with N of M catalog products checked. Only ChatGPT, Gemini, and Perplexity ask the rotating questions; the tooltip says which engines a figure covers.
 
-**A-06 TARGET** · Launch
+**A-06 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Owned vs earned citation share partially shown.
-- **Desired:** Owned vs earned visuals; citation pies TARGET. IntoFocus-only checkboxes DECISION.
+- **Current:** AI Search Citations shows the share of cited links to brand-owned sites, answers that cited a brand-owned page, and cited links ranked by type of site, all from the published run.
+- **Desired:** Owned vs earned visuals. Ranked share bars replace the citation pies. The IntoFocus-only checkboxes are dropped (decision 176).
 - **User value:** Citation quality is obvious.
 - **Acceptance:** Visuals use the published run only.
-- **Evidence:** Partial satellite share CURRENT.
+- **Evidence:** Live on main (CitationExecutiveGrid: owned share bars and the source-mix ranked bars). Brian Magazu closed it on 1 Dec 2026 with no build (decision 176). Which sites count as owned comes from each client's settings (PR 311).
 - **Open decision:** None.
 
 **A-10 CURRENT** · Launch

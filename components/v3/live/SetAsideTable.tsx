@@ -9,6 +9,7 @@ import { formatInt } from "@/lib/fender-canvas/format";
 import { SET_ASIDE_CHECKS, activeSetAsideClientKey } from "@/lib/set-aside/keys";
 import { ReopenForm } from "@/lib/set-aside/SetAsideForm";
 import { formatSetAsideDate, outcomeLabel, useSetAsides, type SetAsideRow } from "@/lib/set-aside/set-aside";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 /* Listing-level Done and Set aside for any check table (worker 18.5).
 
@@ -148,7 +149,7 @@ function entityDisplay(row: SetAsideRow) {
   if (row.entity_type === "asin") {
     return (
       <>
-        <span className="asin-chip">{row.entity_key}</span> {row.entity_label ?? ""}
+        <AsinLink asin={row.entity_key} /> {row.entity_label ?? ""}
       </>
     );
   }
