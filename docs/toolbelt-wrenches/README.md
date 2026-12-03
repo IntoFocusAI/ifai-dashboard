@@ -4,7 +4,12 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
-None pending. The last drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were
+Pending: `d12_title_read.js` (FDD D-12, Check 2 title read). New wrench for the Fender workspace;
+it reads both clients from production. Not created until migration 20261203220000 is applied and the
+model spend is agreed with Marc and Ryan. Create with `wrench_create`, run once with `dryRun: true` and
+`maxListings: 25`, then schedule it through a workflow (240 s timeout).
+
+The previous drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were
 activated on 23 Nov 2026 and removed from here.
 
 Activate with `wrench_update` (scriptContent = the file, setActive true), then run each once with `dryRun: true` on a few ASINs.
