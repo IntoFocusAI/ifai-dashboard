@@ -433,7 +433,7 @@ questions are Branded Consideration questions, moves that rate (open question 9)
 
 ## Build plan
 
-One worker on Opus 5.5 (rules for detection and reason sentences are judgment work), one pull request,
+One worker on the default view-build model (rules for detection and reason sentences are judgment work), one pull request,
 after Brian approves this spec. Projected cost about $40.
 
 | File | Change | Size |
