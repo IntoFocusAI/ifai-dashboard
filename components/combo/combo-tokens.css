@@ -1,0 +1,144 @@
+/* Combo dashboard tokens. The mockup's Stripe-like palette (Geist, navy/ice accent, slate
+   neutrals) blended with the canvas status colors. Scoped to .combo-root so /dashboard is
+   untouched. Dark is the default, as on the canvas; [data-combo-theme="light"] flips it. */
+.combo-root {
+  --c-font-sans: var(--font-geist, "Geist"), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --c-font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --c-radius: 12px;
+  --c-radius-sm: 8px;
+  --c-gap: 16px;
+  --c-page-max: 1180px;
+
+  --c-bg: #070b14;
+  --c-surface: #0b1220;
+  --c-surface-2: #141e33;
+  --c-surface-hover: #141e33;
+  --c-ink: #f8fafc;
+  --c-body: #aeb8c7;
+  --c-caption: #8b95a7;
+  --c-hairline: #334155;
+  --c-border: #334155;
+  --c-accent: #a7d8f0;
+  --c-accent-ink: #070b14;
+  --c-accent-tint: rgba(167, 216, 240, 0.12);
+  /* Status colors are the map's (brand book pp. 10-11) so a figure reads the same in both views. */
+  --c-good: var(--status-good);
+  --c-good-tint: var(--status-good-tint);
+  --c-warn: var(--status-okay);
+  --c-warn-tint: var(--status-okay-tint);
+  --c-bad: var(--status-bad);
+  --c-bad-tint: var(--status-bad-tint);
+  --c-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  background: var(--c-bg);
+  color: var(--c-body);
+  font-family: var(--c-font-sans);
+  min-height: 100vh;
+}
+
+.combo-root[data-combo-theme="light"] {
+  --c-bg: #f6f8fa;
+  --c-surface: #ffffff;
+  --c-surface-2: #f3f5f8;
+  --c-surface-hover: #eef2f6;
+  --c-ink: #0b1220;
+  --c-body: #334155;
+  --c-caption: #475569;
+  --c-hairline: #e4e9ee;
+  --c-border: #c9d4df;
+  --c-accent: #194257;
+  --c-accent-ink: #ffffff;
+  --c-accent-tint: #d4ebf7;
+  --c-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Shared primitives every Combo page may use. */
+.combo-page {
+  max-width: var(--c-page-max);
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+.combo-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-hairline);
+  border-radius: var(--c-radius);
+  box-shadow: var(--c-shadow);
+  padding: 20px;
+}
+.combo-eyebrow {
+  font: 500 11px/1.4 var(--c-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-caption);
+}
+.combo-h1 { font: 600 26px/1.25 var(--c-font-sans); color: var(--c-ink); margin: 0; letter-spacing: -0.01em; }
+.combo-h2 { font: 600 16px/1.35 var(--c-font-sans); color: var(--c-ink); margin: 0; }
+.combo-num { font-family: var(--c-font-sans); font-variant-numeric: tabular-nums; color: var(--c-ink); }
+.combo-link { color: var(--c-accent); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.combo-link:hover { text-decoration: underline; }
+.combo-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 13px/1 var(--c-font-sans);
+  padding: 8px 12px; border-radius: var(--c-radius-sm);
+  border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-ink); cursor: pointer;
+}
+.combo-btn:hover { background: var(--c-surface-hover); }
+.combo-btn-primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
+
+.combo-root .combo-link { color: var(--c-accent); }
+.combo-root :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+/* Quiet header button and icon-only button. */
+.combo-btn-quiet { border-color: transparent; background: transparent; color: var(--c-body); }
+.combo-btn-quiet:hover, .combo-btn-quiet.is-active { background: var(--c-surface-hover); color: var(--c-ink); }
+.combo-btn-icon { padding: 8px; }
+a.combo-btn { text-decoration: none; }
+
+/* ---------------------------------------------------------------------------------------------
+   The map's color tokens, defined on the Combo root so map components (the client switcher, the
+   data-freshness label, panel bodies, the account menu, the shared tooltip, StatusMark) read
+   correctly without the map's .ifai-canvas layout. Values copied from canvas-sdk.css.
+   --------------------------------------------------------------------------------------------- */
+.combo-root.canvas-vars {
+  --brand-page: #070b14; --brand-card: #0b1220; --brand-hover: #141e33;
+  --ice-100: #d4ebf7; --ice-300: #a7d8f0; --ice-500: #4e97bc; --ice-600: #307191; --ice-800: #194257;
+  --platinum: #c9d4df; --platinum-band: #e4e9ee;
+  --brand-headline: #f8fafc; --brand-body: #aeb8c7; --brand-caption: #8b95a7; --brand-border: #64748b;
+  --status-bad-main: #cc5b63; --status-bad-deep: #6e1f2a; --status-bad-night: #230f14; --status-bad-ink: #8c232f;
+  --status-okay-main: #d4b66f; --status-okay-deep: #7f6420; --status-okay-night: #262010; --status-okay-ink: #6e5617;
+  --status-good-main: #6ab792; --status-good-deep: #17583f; --status-good-night: #0e2420; --status-good-ink: #1f6b4f;
+  --status-bad: var(--status-bad-main); --status-okay: var(--status-okay-main); --status-good: var(--status-good-main);
+  --status-bad-tint: var(--status-bad-night); --status-okay-tint: var(--status-okay-night); --status-good-tint: var(--status-good-night);
+  --chart-measured: var(--ice-500); --chart-second: var(--ice-600); --chart-rest: #334155;
+  --surface-0: var(--brand-page); --surface-1: var(--brand-card); --surface-1-hover: var(--brand-hover); --surface-2: var(--brand-card);
+  --radius-card: 14px; --radius-button: 999px; --shadow-soft: none; --shadow-light-card: none;
+  --bg-primary: var(--surface-0); --bg-surface: var(--surface-1); --bg-surface-hover: var(--surface-1-hover);
+  --bg-card: var(--surface-2); --bg-glass: var(--brand-card);
+  --text-main: var(--brand-headline); --text-muted: var(--brand-body); --text-subtle: var(--brand-caption);
+  --border-color: rgba(100, 116, 139, 0.38); --border-dark: var(--brand-border); --border-glow: rgba(167, 216, 240, 0.35);
+  --primary-black: var(--brand-headline);
+  --danger-red: var(--status-bad); --danger-bg: var(--status-bad-tint); --danger-border: rgba(204, 91, 99, 0.45); --danger-text: var(--status-bad);
+  --success-green: var(--status-good); --success-bg: var(--status-good-tint); --success-border: rgba(106, 183, 146, 0.45); --success-text: var(--status-good);
+  --warning-amber: var(--status-okay); --warning-bg: var(--status-okay-tint); --warning-border: rgba(212, 182, 111, 0.45); --warning-text: var(--status-okay);
+  --accent: var(--ice-300); --accent-ink: var(--brand-page);
+  --accent-purple: var(--accent); --accent-cyan: var(--accent); --accent-fender: var(--accent);
+  --font-sans: var(--font-geist), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --metric-overline-size: 11px; --metric-overline-weight: 500; --metric-overline-tracking: 0.08em;
+  --metric-label-size: 11px; --metric-label-weight: 500;
+  --metric-value-size: 23px; --metric-value-weight: 600; --metric-value-tracking: -0.02em;
+  --metric-detail-size: 12px; --metric-detail-weight: 400;
+  --metric-provenance-size: 11px; --metric-provenance-weight: 500; --metric-provenance-tracking: 0.08em;
+}
+.combo-root.canvas-vars[data-combo-theme="light"] {
+  --status-bad: var(--status-bad-ink); --status-okay: var(--status-okay-ink); --status-good: var(--status-good-ink);
+  --status-bad-tint: #f9f1f2; --status-okay-tint: #f8f5ec; --status-good-tint: #eef6f2;
+  --chart-rest: var(--platinum);
+  --bg-primary: #fff; --bg-surface: #ffffff; --bg-surface-hover: var(--platinum-band); --bg-card: #f9fafb; --bg-glass: #fff;
+  --text-main: #0b1220; --text-muted: #334155; --text-subtle: #475569;
+  --border-color: #dfe5eb; --border-dark: #c9d4df; --border-glow: rgba(25, 66, 87, 0.3);
+  --primary-black: #0b1220;
+  --danger-border: rgba(140, 35, 47, 0.35); --success-border: rgba(31, 107, 79, 0.35); --warning-border: rgba(110, 86, 23, 0.35);
+  --accent: var(--ice-800); --accent-ink: #fff;
+  --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.12);
+}

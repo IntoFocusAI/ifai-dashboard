@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { AiHistoryProvider, useAiHistory, useDisplayedAiSearch } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { AiSearchProvider, useAiSearchRead } from "@/components/v3/live/ai-search/AiSearchContext";
 import { useMapAiSearch } from "@/components/v3/live/ai-search/useApiEngineLoad";
@@ -19,7 +19,7 @@ import { authorizedPartnersFromSave } from "@/lib/fender-canvas/authorized-selle
 import { useAuthorizedSellers } from "@/lib/fender-canvas/authorized-sellers-store";
 import { buildFenderCanvasSpec } from "@/lib/fender-canvas/build-canvas-spec";
 import { IntelligenceCanvas } from "@/lib/canvas-sdk";
-import type { CanvasUserMenu } from "@/lib/canvas-sdk/types";
+import type { CanvasSpec, CanvasUserMenu } from "@/lib/canvas-sdk/types";
 import type { SwitcherClient } from "@/lib/auth/client-access";
 import type { AiSearchRead } from "@/lib/ai-search/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
@@ -70,7 +70,9 @@ function FenderBrandCanvasBody({
   aiSearch,
   findability,
   switcherClients,
+  renderSpec,
 }: {
+  renderSpec?: (spec: CanvasSpec) => ReactNode;
   userMenu?: CanvasUserMenu;
   viewerId?: string;
   switcherClients?: SwitcherClient[];
@@ -142,7 +144,7 @@ function FenderBrandCanvasBody({
   return (
     <FindabilityProvider read={findability}>
       <AiSearchProvider read={displayedAiSearch}>
-        <IntelligenceCanvas spec={spec} />
+        {renderSpec ? renderSpec(spec) : <IntelligenceCanvas spec={spec} />}
       </AiSearchProvider>
     </FindabilityProvider>
   );
@@ -152,11 +154,14 @@ export function FenderBrandCanvas({
   userMenu,
   viewerId,
   switcherClients,
+  renderSpec,
 }: {
   userMenu?: CanvasUserMenu;
   viewerId?: string;
   /** Brands the viewer may switch to. Fewer than two hides the switcher. */
   switcherClients?: SwitcherClient[];
+  /** Another layout for the same spec (the Combo dashboard). Omit for the canvas. */
+  renderSpec?: (spec: CanvasSpec) => ReactNode;
 }) {
   const { bundle, loading, stale, error } = useFenderCanvasData();
   const retail = usePortfolioRetailSnapshot();
@@ -193,6 +198,7 @@ export function FenderBrandCanvas({
         userMenu={userMenu}
         viewerId={viewerId}
         switcherClients={switcherClients}
+        renderSpec={renderSpec}
         bundle={bundle}
         loading={loading}
         stale={stale}

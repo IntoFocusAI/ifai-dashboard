@@ -1,0 +1,217 @@
+/* Combo spoke pages. The page root also carries `ifai-canvas theme-iom panel-expanded` so the
+   canvas panel content keeps its tokens and scoped rules. These rules undo the canvas root's
+   full-screen box and point its surface, text, hairline and font tokens at the Combo tokens.
+   Status colors stay the canvas's own. Nothing here matches the canvas at /dashboard: every
+   selector starts at .combo-spoke. */
+
+.combo-root .ifai-canvas.theme-iom.combo-spoke {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--c-body);
+  font-family: var(--c-font-sans);
+  line-height: 1.5;
+
+  --font-sans: var(--c-font-sans);
+  --font-mono: var(--c-font-mono);
+  --brand-page: var(--c-bg);
+  --brand-card: var(--c-surface);
+  --brand-hover: var(--c-surface-hover);
+  --bg-primary: var(--c-bg);
+  --bg-surface: var(--c-surface);
+  --bg-surface-hover: var(--c-surface-hover);
+  --bg-card: var(--c-surface-2);
+  --bg-glass: var(--c-surface);
+  --text-main: var(--c-ink);
+  --text-muted: var(--c-body);
+  --text-subtle: var(--c-caption);
+  --border-color: var(--c-hairline);
+  --border-dark: var(--c-border);
+  --radius-card: var(--c-radius);
+}
+
+/* ---- Header ---- */
+.combo-spoke-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  font: 400 13px/1.4 var(--c-font-sans);
+  color: var(--c-caption);
+}
+.combo-spoke-crumb .combo-link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.combo-spoke-crumb-here { color: var(--c-ink); }
+
+.combo-spoke-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+.combo-spoke-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--c-hairline);
+  border-radius: 999px;
+}
+.combo-spoke .combo-h1 { font-size: 28px; }
+.combo-spoke-desc {
+  max-width: 72ch;
+  font: 400 14px/1.55 var(--c-font-sans);
+  color: var(--c-body);
+}
+.combo-spoke-accessory { width: 100%; max-width: 72ch; }
+
+/* Category Battlecards opens on its hero pies, so the Radar sentence hides there (as in the canvas). */
+.combo-spoke:has([data-ai-battlecards-tab]) .combo-spoke-desc:has(> [data-ai-competitor-desc]) {
+  display: none;
+}
+
+/* ---- Stat strip: the spoke's three hub signals ---- */
+.combo-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--c-gap);
+  margin: 0 0 24px;
+}
+.combo-spoke .combo-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  text-align: left;
+  color: var(--c-body);
+}
+.combo-stat-link { cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.combo-stat-link:hover { border-color: var(--c-border); background: var(--c-surface-hover); }
+.combo-stat-link:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.combo-stat-figure-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.combo-stat-figure {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.combo-stat-figure.tone-danger { color: var(--status-bad); }
+.combo-stat-figure.tone-warning { color: var(--status-okay); }
+.combo-stat-figure.tone-success { color: var(--status-good); }
+.combo-stat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px/1.3 var(--c-font-sans);
+  color: var(--c-caption);
+}
+.combo-stat-label { font: 500 13px/1.4 var(--c-font-sans); color: var(--c-ink); }
+.combo-stat-label.ifai-term { border-bottom: 1px dotted currentColor; }
+.combo-stat-detail { font: 400 12.5px/1.45 var(--c-font-sans); color: var(--c-caption); }
+.combo-stat-note { font: 500 11px/1.4 var(--c-font-mono); color: var(--c-caption); }
+.combo-stat-chart { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.combo-stat-bar {
+  display: block;
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-caption) 28%, transparent);
+  overflow: hidden;
+}
+.combo-stat-bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--c-accent); }
+.combo-stat-chart-text { font: 500 11.5px/1.3 var(--c-font-mono); color: var(--c-caption); font-variant-numeric: tabular-nums; }
+.combo-stat-go { margin-top: auto; padding-top: 4px; font: 500 12.5px/1.3 var(--c-font-sans); color: var(--c-accent); }
+
+/* ---- Tabs ---- */
+.combo-spoke-tabs {
+  display: flex;
+  gap: 4px 22px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--c-hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.combo-spoke-tabs::-webkit-scrollbar { display: none; }
+.combo-spoke-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 10px 0 12px;
+  border: 0;
+  background: none;
+  font: 500 14px/1.3 var(--c-font-sans);
+  color: var(--c-caption);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.combo-spoke-tab:hover { color: var(--c-ink); }
+.combo-spoke-tab.active { color: var(--c-ink); }
+.combo-spoke-tab.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+.combo-spoke-tab:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 4px; }
+.combo-spoke-tab[data-new-tab]::after {
+  content: "New";
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font: 600 10.5px/1.6 var(--c-font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  color: var(--c-accent);
+  box-shadow: inset 0 0 0 1px var(--c-accent);
+}
+
+/* ---- Body: the canvas panel content inside a Combo card ---- */
+.combo-spoke .combo-spoke-card { padding: 0; min-width: 0; }
+.combo-root .ifai-canvas.combo-spoke .drilldown-body.combo-spoke-body {
+  flex: none;
+  min-width: 0;
+  overflow: visible;
+  padding: 24px 28px 28px;
+}
+
+/* The IOM theme paints these cards a fixed navy and only some panels (retail, AI Search,
+   readiness, findability) flip them in light theme, so others (e.g. Action Items' fix list)
+   stayed dark on a light page. Here every plain card sits on the Combo surface in both themes;
+   status-tinted cards (.critical / .warning / .ok) keep the canvas's tint. */
+.combo-root .ifai-canvas.theme-iom.combo-spoke :is(.metric-card-sm, .content-box, .action-card):not(.critical, .warning, .ok) {
+  background: var(--c-surface-2);
+  border-color: var(--c-hairline);
+  color: var(--c-body);
+}
+
+/* ---- Footer ---- */
+.combo-spoke-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--c-hairline);
+}
+.combo-spoke-missing { padding: 48px 0; color: var(--c-body); }
+
+@media (max-width: 760px) {
+  .combo-stat-strip { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .combo-spoke .combo-h1 { font-size: 22px; }
+  .combo-root .ifai-canvas.combo-spoke .drilldown-body.combo-spoke-body { padding: 16px; }
+  /* Competitor Wins: a long cited-page link pushed its owner name past the card at phone width. */
+  .combo-spoke .ai-why-not-pages li { flex-wrap: wrap; min-width: 0; }
+  .combo-spoke .ai-why-not-pages li > a { min-width: 0; overflow-wrap: anywhere; }
+}
