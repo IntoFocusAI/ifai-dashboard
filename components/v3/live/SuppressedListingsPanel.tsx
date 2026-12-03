@@ -53,6 +53,7 @@ import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-disp
 import { buyBoxHero, heroFigureColor, heroFigureTone } from "@/lib/fender-canvas/retail-overview-lead";
 import type { CanvasFreshnessRow } from "@/lib/fender-canvas/types";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 
 
 // The outside-price column wraps a little sooner here, so the estimate column fits at 1280 wide.
@@ -136,7 +137,7 @@ function SuppressedListingsLead({ read }: { read: RetailCanvasRead }) {
         data-suppressed-listings-lead=""
         style={HERO_CARD_STYLE}
       >
-        <span className="ai-lead-figure"><LoadingMark label="Loading the Buy Box reading" /></span>
+        <span className="ai-lead-figure"><PendingRing label="Loading the Buy Box reading" /></span>
       </div>
     );
   }

@@ -632,3 +632,21 @@ closeout of each view. Open items are marked OPEN and are not built.
 166. D-05 method (30 Nov): required fields are the customer-facing
     attributes Amazon requires or recommends for the listing's product
     type. Blocked on Amazon SP-API access (Marc owns the application).
+167. X-16 approved (1 Dec 2026): PR 303, four isolation tests pass.
+168. PR 311 merged (1 Dec 2026) after Brian's staff and single-client checks.
+169. D-02 merged by Brian (1 Dec 2026) with chevrons on the four Findability lists (PR 313).
+170. X-11 (1 Dec 2026): every headline dollar opens its trail, including the map cards.
+171. Map hover cards hold until loaded (1 Dec 2026).
+172. X-35 approved to start after PR 314 merges (1 Dec 2026).
+173. A-04, A-06 and R-11 stay held, to be discussed with PM34 before any build (1 Dec 2026).
+174. Priorities load speed is PM34's first build item (1 Dec 2026).
+175. A-04 (1 Dec 2026): the canonical address moves from the inline grey line into the citation link's tooltip (Worker 34.2).
+176. A-06 (1 Dec 2026): CURRENT with no build. Ranked share bars replace the pies; the IntoFocus-only checkboxes are dropped. Which sites count as owned comes from client settings.
+177. R-11 (1 Dec 2026): CURRENT, on condition that every retailer price check saves and links the page it read. Tracked as new row R-21 (TARGET, Launch, Watson).
+178. D-12 repeatable miscategorization method (1 Dec 2026): approved in principle (shelf check plus stored title read; docs/proposals/d12-repeatable-miscategorization.md, PR 326). The shelf check ships added to today's rule-file flags (no flag dropped or downgraded). The title read runs through Toolbelt as an agent job, with spend managed by Marc and Ryan (Apexti); Watson builds the listing read view, the stored-answer table and the fill job after his launch work. Rule files retire only when a pilot matches or beats them. A title read with no shelf is Possible; single-shelf wording "the product type or the Amazon category is off"; shelf counts are never pooled across clients.
+179. Estimate trail wording (1 Dec 2026): heading "Calculation"; derived-input label "Calculated" (PR 328).
+180. Loading rule (1 Dec 2026): every pending figure shows the shared animated ring; the word "Loading" appears only with the ring; "still loading" is never used. Enforced by scripts/pending-figure-rule.test.ts (PR 331).
+181. Ring sizes and satellite resizing while loading: left as they are for now (1 Dec 2026).
+182. Priorities speed (1 Dec 2026): PR 327 merged (Fender about 42-46 s to about 26 s on production); PR 329 (AI read limit 4 to 8) closed unmerged after measurement (no Fender gain). Next: Watson proposes storing the Priorities order when an AI run publishes; duplicate AI run reads removed after PR 314.
+183. X-26 (1 Dec 2026): the version label shows to IntoFocus staff only (PR 325).
+184. Light and dark mode (1 Dec 2026): light mode fixed across every view (PR 324, scan scripts/light-mode-scan.mjs); the theme choice is remembered app-wide (PR 332); dark-mode contrast fixes in PR 333.

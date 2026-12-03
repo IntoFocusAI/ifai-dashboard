@@ -32,6 +32,7 @@ import {
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import { specHero } from "@/lib/fender-canvas/retail-overview-lead";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 const BLOCK_STYLE = { margin: "0 0 8px", lineHeight: 1.5 } as const;
 const NO_AI_ANSWERS_TIP = "No AI answers to unbranded questions in this date range.";
@@ -119,7 +120,7 @@ function Block({
 }
 
 function AnswerBlock({ input, brand, phase, partial }: { input: NarrativeInput; brand: string; phase: string; partial: PartialFigure | null }) {
-  if (phase === "loading") return <p style={BLOCK_STYLE} data-briefing-block="answer">{ESTIMATE_LOADING}</p>;
+  if (phase === "loading") return <p style={BLOCK_STYLE} data-briefing-block="answer"><PendingFigure value={ESTIMATE_LOADING} /></p>;
   if (phase !== "ready") {
     return (
       <p style={BLOCK_STYLE} data-briefing-block="answer">
@@ -140,7 +141,7 @@ function AnswerBlock({ input, brand, phase, partial }: { input: NarrativeInput; 
 function WorthBlock({ bundle, brand }: { bundle: CanvasBundle; brand: string }) {
   const read = bundle.estimates;
   const monthly = read?.phase === "ready" ? estimateMonthlyPotential(read.estimates.phase1) : null;
-  if (!read || read.phase === "loading") return <p style={BLOCK_STYLE} data-briefing-block="worth">{ESTIMATE_LOADING}</p>;
+  if (!read || read.phase === "loading") return <p style={BLOCK_STYLE} data-briefing-block="worth"><PendingFigure value={ESTIMATE_LOADING} /></p>;
   const range = monthly?.status === "estimated" ? monthly.range : null;
   const block = worthBlock(range);
   const after = block.notAvailable ? (

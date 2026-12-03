@@ -96,6 +96,16 @@ and to every worker.
 - **Context hygiene.** Read files by range (`grep -n`, `sed -n`), not whole.
   Edit files; do not rewrite whole files. Check screenshots by script; read
   an image only when a script cannot decide.
+- **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
+  one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
+  Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
+  workers at once (a page scan plus timing runs) crashed the browser on 1 Dec.
+  Run memory-heavy work one at a time, or start it in its own cloud session
+  (create_session; a fresh machine, same token cost; you see only its pull
+  request and reply). Each worker leaves a repo copy under `.claude/worktrees`
+  (about 0.7 GB each, growing with the repo): after a worker's pull request
+  merges or closes, remove its copy (`git worktree remove`), keeping any copy
+  a running worker still uses.
 
 ## How to run the work
 
@@ -176,7 +186,7 @@ never by a main path that does not exist yet.
 The brand book, `docs/brand/IntoFocus_AI_Brand_Book_V2.pdf`, is a standard
 below the FDD. Where the two conflict, ask Brian.
 
-Held, until he says otherwise: A-06, A-02, R-06, R-11, A-04, A-07, N-07,
+Held, until he says otherwise: A-02, R-06, A-07, N-07,
 LATER rows. Dollar formulas are unparked (decision 111; see AGENTS.md). R-19 is held until the rest of the
 launch build is complete (decision 46). X-15 and X-16 are released
 (decision 105; Watson is building them). Brian owns all on-screen wording
@@ -187,32 +197,36 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM32 handed off 30 Nov 2026; next is PM33. FDD launch scope: 78 of 100 rows CURRENT (R-06, R-07
-  CURRENT 30 Nov). Close-out PR 299 merged: decisions 130-147, evidence, badge 32.18. Watson's PR 270
-  proposes X-15 and SC-03 CURRENT (needs Brian).
-- Merged by PM32: 272 review login, 279 AGENTS price-match wording, 268 central ranking, 269
-  separators, 282 retail card bands, 266 Briefing narrative, 286 Buy Box dollars (R-06/R-07), 288
-  spec label + loading gate, 284/287 handoff rules. Review-bot sign-in works (scripts/review-*.mjs).
-- Open, ours: 285 dollar proposals (docs). Brian approved items 1, 2, 4, 5 and held 3; see PR body.
-  Build next with Worker 32.14 (Opus): out-of-stock 30/90-day fix (Option A, incl. coverage 256 vs 533
-  rows), brand-site pages (range), bullets (1% per missing bullet, 0.6-1.6%, joins Phase 1), outreach
-  split of line 11 by publication. All-channel base uses the existing $1B / $75M placeholders.
-- Decision for Brian (ask first): Priorities ranks reach first, so Fender's Buy Box item ($30K/month)
-  falls outside the top 10. Should a large monthly dollar figure lift an item into the top 10?
-- Queue after 32.14: Priorities load speed (Fender ~30-40 s before the list shows); count alignment
-  (Ledlenser A+ catalog 220 vs Buy Box base 212; active offers 1,004/1,005/1,006); 19 Nov leftovers
-  (deck/Summary dollars green, Action Items CSV rows); X-11 audit; D-12 rule spec; X-36 layout (alone,
-  last); gap-audit recs 4-8, "No MAP" setting, E5-E7. Brian's 19 Nov meeting feedback if it arrives.
-- LATER (Brian): all-channel sales base. Tracked catalogs are narrower than the whole-company
-  placeholders and data is US Amazon only; Enterprise Potential has the same issue. Small Buy Box and
-  dollar figures for Ledlenser need the brand's own Amazon sales by listing (onboarding).
-- BEFORE LAUNCH: walk Brian through the out-of-stock estimate fix once 32.14 ships (B0F8J9ZH6F case).
-- Watson owns (do not take back): R-10 steps 3-4 (PR 291 open, 281), R-09 duration, R-15 (283 merged;
-  Brian has not reviewed it on screen: give him review steps and propose CURRENT), D-05 (214 merged),
-  D-02/D-09, X-15/X-16 (270 proposes X-15 and SC-03 CURRENT), X-29 with Ryan. His R-15 asks answered
-  23 Nov in the DM thread. AGENTS.md DB rule changes in Watson's PR 295 (additive needs no approval).
-- Not ours: Watson 297, 295, 294, 291, 281, 277, 276, 271, 270, 238, 219; Marc 253; old 42.
-- Held: A-06, R-11, A-04, N-07; R-19 to launch. Blocked: X-35 (X-16), R-10/R-15 Watson.
-- Netlify: on 23 Nov PR 288 previews failed at function upload (Netlify HTTP 500, not a build error);
-  a new commit cleared it. If it recurs, ask Brian to click "Clear cache and deploy site".
+- PM34 handed off 1 Dec 2026; next is PM35. Launch scope 91 of 101 CURRENT. Badge 34.15. Decisions 175-184
+  in docs/pm23-decisions.md. Close-outs: PR 323 and the PM34 close-out PR.
+- **PM35: do not start work on arrival.** Read in, confirm you are ready, and wait for Brian. He is updating
+  the FDD (new LATER items, with a planning agent) and will either discuss next steps or hand you tasks.
+  Do not propose a Phase 0 plan or start workers until he does.
+- New LATER rows ST-01 to ST-10 (story layer, docs/fdd/story-layer.md, PR 334, added by Brian's planning
+  agent). Read that file first; Brian decides which to start.
+- Merged by PM34: 322, 323, 324, 325, 326, 327, 328, 330, 331, 332. Closed unmerged: 329 (measured, no gain).
+- Open, mine: PR 333 (dark-mode contrast, Worker 34.14; Worker 34.16 was verifying it with the dark scan
+  when PM34 handed off). Merge only after Brian sees the before/after table in the PR body.
+- Priorities speed (decision 182): Fender ~26 s on production. Remaining wait is AI run reads. Next: Watson
+  proposes storing the Priorities order when a run publishes (asked for Thu 3 Dec); after 314 merges, a worker
+  removes duplicate run reads in AiHistoryContext; a Ledlenser run-rows function needs Brian + Watson.
+- D-12 any-brand method (decision 178, docs/proposals/d12-repeatable-miscategorization.md): next build is
+  Check 1 (shelf check) added on top of rule-file flags, Opus ~$25. Title read via Toolbelt after Watson's
+  launch work (read view, stored-answer table, fill job; asked in Slack 1 Dec).
+- New launch row R-21 (Watson): every retailer price check saves and links the page it read; Watson asked for
+  today's no-page share. R-11 and A-06 CURRENT (decisions 176-177).
+- Standing rules added today: one loading ring for every pending figure (PendingFigure; rule test);
+  theme from lib/theme (no ?theme links); staff-only UI uses useStaffViewer; light-mode scan
+  scripts/light-mode-scan.mjs; "Machine limits" under Cost rules.
+- Watson (back Thu 3 Dec) owns: 291 + 315 (R-09/R-10; 291 needs a merge in lib/canvasData.ts after 327), R-10
+  step 4 (not before 7 Dec), 312 (D-09), 314 (client names out of page code; retarget to main; small merges
+  with 325, 331, 332 told to him), 318 (CSV speed), R-21, X-29 with Ryan. Also confirm the AI Search re-runs
+  after the 27 Nov Toolbelt outage (Fender 29 Nov, Ledlenser 27 and 30 Nov) and Run Details double counting.
+- X-35 (third-client test): approved, Opus ~$35, after 314 merges. X-36 (one layout rule): alone and last.
+- D-05 blocked: Amazon SP-API application (Marc). LATER explainer for phasing was given to Brian 1 Dec.
+- Isolation logins (IFAI_ISO_*) are in the cloud environment; no staff login for agents (never use Brian's).
+- Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci` (and `npx next typegen`
+  for tsc). Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Browser-heavy work: one at a time or its own cloud
+  session. Remove a worker's .claude/worktrees copy after its PR merges (one locked copy from 34.9 remains).
+- Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219; Marc 253; old 42, 110.
 - Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

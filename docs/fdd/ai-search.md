@@ -37,23 +37,23 @@
 
 **Status source:** Explicit meeting
 
-- **Current:** Tab title is Run Details. The old simulations slug opens it. An empty model cell is exactly “not recorded”. Non-fact-check rows show “n/a” in the Fact check column, and Checked rows begin with the date rather than the word “checked”. The AI summary tab stays Run Summary.
-- **Desired:** Rename Simulations → Run Details. Keep model column; show “not recorded” when absent. Use “n/a” when a Run Details row was not a fact check. Keep the main AI summary tab named Run Summary.
+- **Current:** Tab title is Run Details. The old simulations slug opens it. An empty model cell reads “Not available*”. Non-fact-check rows show “n/a” in the Fact check column, and Checked rows begin with the date rather than the word “checked”. The AI summary tab stays Run Summary.
+- **Desired:** Rename Simulations → Run Details. Keep model column; show “Not available*” when absent. Use “n/a” when a Run Details row was not a fact check. Keep the main AI summary tab named Run Summary.
 - **User value:** Operators know they are reading run evidence.
 - **Acceptance:** No client-visible Simulations tab title.
 - **Evidence:** Run Details and the simulations alias were desktop-verified 21 Oct 2026, commit 1fdbfc0 (PR 43). The Fact check and Checked cell cleanup was desktop-verified 22 Oct 2026 on commits 031d89c and 10ede0c (PR 44): shopping rows and their drawer show “n/a”; fact-check rows keep their actual result; timestamps have no “checked” prefix; sorting and row opening still work. “not recorded” is unit-tested; these passes did not open a live row whose stored model was blank. Model-column hover remains A-07 and was not decided. Run Summary was not renamed to Summary, so it does not collide with the hub.
 - **Open decision:** None.
 
-**A-04 REFINE** · Launch
+**A-04 CURRENT** · Launch
 
 **Status source:** Explicit
 
 - **Current:** Citation tables dense; raw/canonical inline.
-- **Desired:** More table space; consider drawer for raw/canonical (still open).
+- **Desired:** More table space; the canonical address sits in the cited link's tooltip (decision 175).
 - **User value:** Evidence is readable.
 - **Acceptance:** Primary columns fit without horizontal noise.
-- **Evidence:** Verified Oct 20.
-- **Open decision:** Raw/canonical inline or drawer only?
+- **Evidence:** Verified Oct 20. Worker 34.2, PR 322 (main dd5f274), merged 1 Dec 2026: the inline grey "Canonical:" line is gone; the canonical URL shows in the link's custom tooltip on hover and keyboard focus when it differs from the cited URL (88% of Fender and 86% of Ledlenser rows in the first 1,525 loaded).
+- **Open decision:** None.
 
 **A-05 CURRENT** · Launch
 
@@ -66,15 +66,15 @@
 - **Evidence:** Approved by Brian Magazu on 3 Nov 2026. Worker 20.4, pull request 106, main fff5dd2. Worker 24.4, pull request 151 (main f1df1f5), merged 10 Nov 2026: every engine choice keeps the rotating catalog fact checks its engines asked, Product Fact Checks leads with N of M catalog products checked, and tooltips name the engines covered. Worker 24.8, pull request 158 (main 77e4c7e), merged 10 Nov 2026: the one-row lead (PM24-3, decision 42).
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: every engine choice, All included, counts the rotating catalog questions and leads with N of M catalog products checked. Only ChatGPT, Gemini, and Perplexity ask the rotating questions; the tooltip says which engines a figure covers.
 
-**A-06 TARGET** · Launch
+**A-06 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Owned vs earned citation share partially shown.
-- **Desired:** Owned vs earned visuals; citation pies TARGET. IntoFocus-only checkboxes DECISION.
+- **Current:** AI Search Citations shows the share of cited links to brand-owned sites, answers that cited a brand-owned page, and cited links ranked by type of site, all from the published run.
+- **Desired:** Owned vs earned visuals. Ranked share bars replace the citation pies. The IntoFocus-only checkboxes are dropped (decision 176).
 - **User value:** Citation quality is obvious.
 - **Acceptance:** Visuals use the published run only.
-- **Evidence:** Partial satellite share CURRENT.
+- **Evidence:** Live on main (CitationExecutiveGrid: owned share bars and the source-mix ranked bars). Brian Magazu closed it on 1 Dec 2026 with no build (decision 176). Which sites count as owned comes from each client's settings (PR 311).
 - **Open decision:** None.
 
 **A-10 CURRENT** · Launch

@@ -9,6 +9,7 @@ import { useMetricSlots, type MetricSlotIds } from "@/lib/canvas-sdk/metric-slot
 import { metricTermAttrs } from "@/lib/canvas-sdk/metric-term";
 import type { CanvasMinimalMetric } from "@/lib/canvas-sdk/minimal-view-types";
 import type { CanvasMetricWidgets, SpokeContent } from "@/lib/canvas-sdk/types";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 type Props = {
   config: CanvasMetricWidgets;
@@ -76,7 +77,7 @@ export function MetricWidgets({ config, spokes, onOpenMetric }: Props) {
                   className={`metric-widget-value tone-${tone ?? "neutral"}${metric.value.length > 14 ? " is-longer" : ""}${missing ? " ifai-term" : ""}`}
                   {...metricTermAttrs(metric.value, missing)}
                 >
-                  {metric.value}
+                  <PendingFigure value={metric.value} />
                 </strong>
                 {status ? <StatusMark status={status} /> : null}
                 <span className="metric-widget-detail">{metric.detail}</span>

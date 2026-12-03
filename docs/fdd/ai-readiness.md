@@ -33,15 +33,15 @@
 - **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 91, commits b5c44d0 and 482b92d. Published on main at eb1d9a4. Page found was added by worker 20.8, pull request 112 (main f048e45), and wired from the bubble by worker 20.2, pull request 114 (main 403b307). On 3 Nov 2026 the spec check re-read 36 SKUs that Findability matched, so found rose from 608 to 644. Worker 21.3, pull request 119 (main 796ebd2), approved by Brian Magazu on 4 Nov 2026.
 - **Open decision:** None.
 
-**D-02 TARGET** · Launch
+**D-02 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Once a week, we recheck whether each product has its own page on the brand's website. Fender: running since 23 Nov 2026. Ledlenser: no weekly recheck yet.
+- **Current:** Once a week, we recheck whether each product has its own page on the brand's website. Fender: running since 23 Nov 2026. Ledlenser rechecks about every 18 hours within its Spec Readiness check.
 - **Desired:** Weekly low-cost recheck; action lists for no-page / discontinued / unsellable bundle; explain why unmatched. No approved 80% goal.
 - **User value:** Official pages improve over time.
 - **Acceptance:** Schedule + explanations live; no false goal %.
-- **Evidence:** Fender's weekly Findability recheck has run since 23 Nov 2026. Ledlenser has none yet. Still not built: the to-do lists from the recheck (products with no page, discontinued products, bundles that can't be sold) and the on-screen reason a product didn't match a page. Stays TARGET: one client covered, and the to-do lists don't exist yet. Wording from Brian Magazu, 30 Nov 2026.
+- **Evidence:** Fender's weekly Findability recheck has run since 23 Nov 2026; Ledlenser rechecks about every 18 hours within its Spec Readiness check. PR 313 (Watson, main 36533d7), merged by Brian Magazu on 1 Dec 2026 with a chevron on each count: four to-do lists on AI Readiness → Findability, each opening its listings in the usual table. Counts on 30 Nov 2026, Fender / Ledlenser: no page 97 / 75; page exists but doesn't list this SKU 78 / 18; discontinued 0 / 5; bundles with no brand-site page 178 / 5. Each unmatched listing is on exactly one list. A Not Matched listing's Explanation gives a plain reason with the pages tried. Additive views `canvas_spec_findability_reasons` (public and ledlenser) are live, applied 30 Nov 2026 by Brian Watson. `npm test` 1,371 pass in the PR. Wording from Brian Magazu, 30 Nov and 1 Dec 2026.
 - **Open decision:** None.
 
 **D-03 CURRENT** · Launch

@@ -2,6 +2,7 @@
 
 import "@/lib/canvas-sdk/canvas-sdk.css";
 import { useCallback, useRef } from "react";
+import { ThemedMain } from "@/components/theme/ThemedMain";
 import { EstimateTrailTrigger } from "@/components/v3/live/estimates/EstimateTrailTrigger";
 import { NodeTooltip, type NodeTooltipHandle } from "@/lib/canvas-sdk/NodeTooltip";
 import { useDefinitionTooltips } from "@/lib/canvas-sdk/useDefinitionTooltips";
@@ -9,7 +10,7 @@ import type { EstimateResult } from "@/lib/estimates/types";
 
 /** The two fixtures behind triggers, with the shared custom tooltip wired as the canvas wires it. */
 /** The fixtures come from the server page, so they are in no browser bundle (X-16). */
-export function EstimateTrailCheck({ light, high, low }: { light: boolean; high: EstimateResult; low: EstimateResult }) {
+export function EstimateTrailCheck({ high, low }: { high: EstimateResult; low: EstimateResult }) {
   const tooltipRef = useRef<NodeTooltipHandle>(null);
   const show = useCallback((target: Element) => {
     const title = target.getAttribute("data-ifai-tooltip-title")?.trim() || target.textContent?.trim() || "";
@@ -28,8 +29,8 @@ export function EstimateTrailCheck({ light, high, low }: { light: boolean; high:
   useDefinitionTooltips({ enabled: true, isBlocked: never, onShow: show, onHide: hide });
 
   return (
-    <main
-      className={`ifai-canvas${light ? " light-theme" : ""}`}
+    <ThemedMain
+      className="ifai-canvas"
       style={{ minHeight: "100dvh", padding: 32, background: "var(--bg-primary)", color: "var(--text-main)" }}
       data-estimate-trail-check=""
     >
@@ -42,6 +43,6 @@ export function EstimateTrailCheck({ light, high, low }: { light: boolean; high:
         </li>
       </ul>
       <NodeTooltip ref={tooltipRef} />
-    </main>
+    </ThemedMain>
   );
 }

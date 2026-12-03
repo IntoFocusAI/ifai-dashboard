@@ -24,6 +24,7 @@ import {
   planGapCandidates,
   planReach,
 } from "@/lib/fender-canvas/hub-slot-picks";
+import { isPlanPending } from "@/lib/fender-canvas/plan-settled";
 import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
 export type SuppressedSlotRead = RetailReading<SuppressionDetail | null> | "loading" | "error";
@@ -41,6 +42,8 @@ export type HubSlotInput = {
   plan?: readonly PlanItem[] | null;
   /** The analyst estimates, AI lines joined from the date-pill window. Null while they read. */
   estimates?: ClientEstimates | null;
+  /** True while the analyst estimates read is still loading (a failed read is settled). */
+  estimatesLoading?: boolean;
 };
 
 /** A queue item with its place in the central order (1 = do this first). */
@@ -124,7 +127,7 @@ function retailPair(reading: SuppressedSlotRead): [HubSlot, HubSlot] {
       role: "gap",
       figure: failed ? "Unavailable" : "Loading",
       label: "Suppressed listings",
-      detail: failed ? "The retail read did not succeed." : "The retail read is still loading.",
+      detail: failed ? "The retail read did not succeed." : "",
       note: "",
       tone: "warning",
       chart: null,
@@ -264,7 +267,7 @@ function aiPair(ai: AiSearchRead): [HubSlot, HubSlot] {
   if (ai.phase !== "ready") {
     const [figure, detail] =
       ai.phase === "loading"
-        ? ["Loading", "The published AI run is still loading."]
+        ? ["Loading", ""]
         : ai.phase === "error"
           ? ["Unavailable", "The published AI run did not load."]
           : ["No run", "No AI run has been published."];
@@ -519,6 +522,33 @@ const joinLines = (...parts: Array<string | null | undefined>) =>
     .join(" ") || null;
 
 /**
+ * True while any input a card's pick depends on is still arriving: the plan (every read it ranks),
+ * the estimates, and the AI slices that join once the AI answers and official-page reads land.
+ * The map holds the cards until this clears, so each shows its final figure once (Worker 33.20).
+ */
+export function hubSlotInputsPending(input: HubSlotInput): { plan: boolean; estimates: boolean } {
+  const plan = isPlanPending(input.plan);
+  const slicesWait = !!input.estimates && input.ai.phase === "ready" && input.findability.phase === "loading";
+  const aiLinesWait = input.estimates?.ai?.phase === "loading";
+  return { plan, estimates: plan || !!input.estimatesLoading || slicesWait || !!aiLinesWait };
+}
+
+/** A card held until its pick is final: the existing loading form (figure, label, detail), no chart, no trail. */
+function heldSlot(own: HubSlot): HubSlot {
+  return slot({
+    role: own.role,
+    figure: "Loading",
+    label: own.role === "opportunity" ? "Analyst estimate" : own.role === "action" ? "Next action" : "Performance gap",
+    detail: "",
+    note: "",
+    tone: "neutral",
+    chart: null,
+    spokeId: own.spokeId,
+    subTab: own.subTab,
+  });
+}
+
+/**
  * Three slots for each of the four data bubbles (decision 126). The gap and the opportunity are
  * picked from the bubble's own plan items and estimate lines (hub-slot-picks.ts); a bubble with
  * none keeps its own live card. The action is the bubble's best-ranked item.
@@ -551,6 +581,7 @@ export function buildHubSlots(input: HubSlotInput): Record<string, HubSlotFeed> 
 
   const plan = input.plan ?? [];
   const est = input.estimates ?? null;
+  const pending = hubSlotInputsPending(input);
   const reach = planReach(plan);
   const aiFresh = input.ai.phase === "ready" ? `AI answers, latest run ${summarizeRun(input.ai.snapshot).completedAt}.` : null;
   const checked =
@@ -571,9 +602,9 @@ export function buildHubSlots(input: HubSlotInput): Record<string, HubSlotFeed> 
       opportunity: dollarPick ? joinLines(dollarPick.rangeTip, estFresh, dollarPick.asteriskTip) : ownFresh.opportunity,
       action: ownFresh.action,
     };
-    const gap = gapPick ? gapSlot(gapPick, statusWord) : ownGap;
-    const opportunity = dollarPick ? opportunitySlot(dollarPick) : ownOpportunity;
-    return feed(bubbleId, title, [gap, opportunity, action], panelTip(fresh));
+    const gap = pending.plan ? heldSlot(ownGap) : gapPick ? gapSlot(gapPick, statusWord) : ownGap;
+    const opportunity = pending.estimates ? heldSlot(ownOpportunity) : dollarPick ? opportunitySlot(dollarPick) : ownOpportunity;
+    return feed(bubbleId, title, [gap, opportunity, pending.plan ? heldSlot(action) : action], panelTip(fresh));
   };
 
   const listings: Freshness = { gap: listingFresh, opportunity: listingFresh, action: listingFresh };

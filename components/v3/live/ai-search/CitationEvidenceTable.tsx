@@ -7,6 +7,7 @@ import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTabl
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { EmptyRows, mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
+import { canonicalTip } from "@/components/v3/live/ai-search/citation-canonical-tip";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
 import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import { SOURCE_CLASS_LABELS, type CitationEvidence } from "@/lib/ai-search/citations";
@@ -24,6 +25,19 @@ const COLUMNS = [
   clientColumn("link", "Cited link", "text", 240, 140),
   clientColumn("domain", "Site and type", "text", 160, 110),
 ];
+
+/* The canonical address rides in the link's tooltip (hover or keyboard focus), only when it differs from the raw one.
+   The link is already focusable, so the wrapper adds no tab stop. */
+function CitedLink({ row }: { row: CitationEvidence }) {
+  const link = <ExternalLink href={row.rawUrl}>{row.title ?? row.canonicalUrl}</ExternalLink>;
+  const tip = canonicalTip(row);
+  if (!tip) return link;
+  return (
+    <span className="ifai-term" data-ifai-tooltip-title="Canonical" data-ifai-tooltip-desc={tip}>
+      {link}
+    </span>
+  );
+}
 
 const citationKey = (row: CitationEvidence) => row.key;
 
@@ -92,9 +106,8 @@ export function CitationEvidenceTable({
                 </td>
                 <td style={{ overflowWrap: "anywhere" }}>{engineLabel(row.engine)}<div style={mutedText}><ModelName model={row.model} /></div></td>
                 <td style={{ wordBreak: "break-all" }}>
-                  <ExternalLink href={row.rawUrl}>{row.title ?? row.canonicalUrl}</ExternalLink>
+                  <CitedLink row={row} />
                   <div style={mutedText}>Raw: {row.rawUrl}</div>
-                  {row.canonicalUrl !== row.rawUrl ? <div style={mutedText}>Canonical: {row.canonicalUrl}</div> : null}
                 </td>
                 <td style={{ overflowWrap: "anywhere" }}>{row.domain}<div style={mutedText}>{SOURCE_CLASS_LABELS[row.sourceClass]}</div></td>
               </tr>

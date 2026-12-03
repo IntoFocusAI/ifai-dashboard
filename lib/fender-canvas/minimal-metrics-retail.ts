@@ -48,7 +48,7 @@ function lostSalesEntry(source: RevenueSource): MinimalEntry {
     offered: (ctx) => ctx.stockLoss.phase !== "ready" || Boolean(yearOfLostSales(ctx)?.bySource.some((entry) => entry.source === source)),
     read: (ctx) => {
       const estimate = `${name} sales and Keepa out-of-stock days`;
-      if (ctx.stockLoss.phase === "loading") return { ...loadingFigure("The stock history is still loading."), estimate };
+      if (ctx.stockLoss.phase === "loading") return { ...loadingFigure("The stock history is loading."), estimate };
       const year = yearOfLostSales(ctx);
       const total = year?.bySource.find((entry) => entry.source === source)?.total;
       if (!year || total == null) return { ...missingFigure("The stock history could not be loaded."), estimate };

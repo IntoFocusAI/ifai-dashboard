@@ -174,7 +174,7 @@ export function UserMenuDropdown({
           {/* Leaving the page unmounts the menu. Closing it here would make the canvas URL
               sync replace the route with /dashboard and cancel the navigation. */}
           <Link
-            href={lightTheme ? `${SECURITY_PATH}?theme=light` : SECURITY_PATH}
+            href={SECURITY_PATH}
             role="menuitem"
             className="user-menu-item user-menu-item-link"
           >
@@ -184,7 +184,7 @@ export function UserMenuDropdown({
 
           {canManageUsers ? (
             <Link
-              href={lightTheme ? `${MANAGE_USERS_PATH}?theme=light` : MANAGE_USERS_PATH}
+              href={MANAGE_USERS_PATH}
               role="menuitem"
               className="user-menu-item user-menu-item-link"
               data-manage-users-link=""
@@ -194,8 +194,8 @@ export function UserMenuDropdown({
             </Link>
           ) : null}
 
-          <SitesToReviewMenuLink lightTheme={lightTheme} />
-          <ActuationRecordsMenuLink lightTheme={lightTheme} />
+          <SitesToReviewMenuLink />
+          <ActuationRecordsMenuLink />
 
           {showThemeToggle && onThemeToggle ? (
             <button

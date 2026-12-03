@@ -15,7 +15,7 @@ function countLine(
   failed: string,
 ): string {
   if (read.phase === "loading") {
-    return "The listing read is still loading, so this plan does not state a count.";
+    return "The listing read is loading, so this plan does not state a count.";
   }
   if (read.phase === "error" || !reading || reading.status === "unavailable" || reading.issueCount == null) {
     return failed;

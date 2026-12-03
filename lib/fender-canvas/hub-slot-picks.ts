@@ -23,6 +23,7 @@ import type { EstimateLineId, EstimateResult } from "@/lib/estimates/types";
 import { FIX_ROW_LINES, fixRowEstimate } from "@/lib/fender-canvas/action-items-fix-list";
 import { partialFigureTip } from "@/lib/fender-canvas/canvas-reads";
 import { formatInt, formatMoneyShort, formatMoneySpan } from "@/lib/fender-canvas/format";
+import { priorityTrail } from "@/lib/fender-canvas/priority-trail";
 import { severityOf, SEVERITY_ORDER, type ItemCount, type ReachUnit } from "@/lib/fender-canvas/priority-rank";
 import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
@@ -157,6 +158,8 @@ export type OpportunityCandidate = {
   coverage: { priced: number; total: number } | null;
   /** The monthly range around the middle figure, "Range: $939 to $75.1K a month", for the panel tooltip. */
   rangeTip: string | null;
+  /** The per-month trail of the plan item behind the figure; null for an estimate line no item carries. */
+  trail?: EstimateResult | null;
 };
 
 const monthlyRangeTip = (low: number, high: number) => `Range: ${formatMoneySpan(low, high)} a month`;
@@ -181,6 +184,8 @@ function estimateLines(est: ClientEstimates | null): EstimateResult[] {
 export function opportunityCandidates(plan: readonly PlanItem[], est: ClientEstimates | null, spokeId: string): OpportunityCandidate[] {
   const lines = estimateLines(est);
   const lineOf = (id: EstimateLineId | undefined) => (id ? lines.find((line) => line.lineId === id) ?? null : null);
+  // The same trail the item's Priorities card opens (X-11); a read with no per-listing prices has none.
+  const trailOf = (item: PlanItem) => (item.inputs.monthlyRange || est?.byListing ? priorityTrail(item, est) : null);
   const carried = new Set(plan.map((item) => FIX_ROW_LINES[item.id]).filter(Boolean));
   const fromItems = plan.flatMap((item): OpportunityCandidate[] => {
     const monthly = item.inputs.monthly;
@@ -197,6 +202,7 @@ export function opportunityCandidates(plan: readonly PlanItem[], est: ClientEsti
           asteriskTip: sliced.asterisk ? AI_SLICE_PLACEHOLDER_TIP : null,
           coverage: null,
           rangeTip: monthlyRangeTip(sliced.low, sliced.high),
+          trail: trailOf(item),
         },
       ];
     }
@@ -205,7 +211,7 @@ export function opportunityCandidates(plan: readonly PlanItem[], est: ClientEsti
     // The Buy Box figure is its 30-day known mid, with no yearly range behind it.
     const range = line && line.lineId !== "buy_box" ? ((est?.byListing ? fixRowEstimate(item.id, est)?.range : null) ?? line.range) : null;
     const rangeTip = range ? monthlyRangeTip(range.low / MONTHS_PER_YEAR, range.high / MONTHS_PER_YEAR) : null;
-    return [{ monthly, label: line?.trail.title ?? item.title, asterisk, asteriskTip: asterisk ? asteriskTip : null, coverage: coverageOf(line), rangeTip }];
+    return [{ monthly, label: line?.trail.title ?? item.title, asterisk, asteriskTip: asterisk ? asteriskTip : null, coverage: coverageOf(line), rangeTip, trail: trailOf(item) }];
   });
   const fromLines = lines.flatMap((line): OpportunityCandidate[] => {
     if (LINE_SPOKE[line.lineId] !== spokeId || carried.has(line.lineId)) return [];
@@ -224,7 +230,7 @@ export function pickOpportunity(candidates: readonly OpportunityCandidate[]): Op
 
 /**
  * The dollar card: the figure in the upside green with no status mark (decision 127), "analyst
- * estimate" on the context line, and the listings it is priced on. Opens Revenue Estimates.
+ * estimate" on the context line, and the listings it is priced on. A plan item opens its per-month trail, as its Priorities card does; any other estimate line opens Revenue Estimates.
  */
 export function opportunitySlot(pick: OpportunityCandidate): HubSlot {
   const priced = pick.coverage ? ` Priced on ${formatInt(pick.coverage.priced)} of ${formatInt(pick.coverage.total)} listings.` : "";
@@ -240,5 +246,6 @@ export function opportunitySlot(pick: OpportunityCandidate): HubSlot {
     chart: null,
     spokeId: ESTIMATE_OPEN.spokeId,
     subTab: ESTIMATE_OPEN.subTab,
+    trail: pick.trail ?? null,
   };
 }

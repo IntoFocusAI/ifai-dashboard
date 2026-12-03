@@ -24,9 +24,8 @@ export default async function SitesToReviewPage({ searchParams }: { searchParams
   const [session, params] = await Promise.all([getCommandSession().catch(() => null), searchParams]);
   const raw = params[CLIENT_PARAM];
   const client = isClientKey(raw) ? raw : "fender";
-  const light = params.theme === "light";
-  if (!session?.isIntoFocusAdmin) return <StaffOnlyNotice client={client} light={light} />;
+  if (!session?.isIntoFocusAdmin) return <StaffOnlyNotice client={client} />;
 
   const read = await loadSitesToReview(client);
-  return <SitesToReviewView client={client} read={read} light={light} />;
+  return <SitesToReviewView client={client} read={read} />;
 }

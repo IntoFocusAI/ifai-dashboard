@@ -10,6 +10,7 @@ import type { BuilderPreset } from "@/lib/battery-builder/presets";
 import { renderPrompt, type Attributes, type Slot } from "@/lib/battery-builder/render";
 import { DASHBOARD_PATH } from "@/lib/auth/dashboard-path";
 import { activeClient } from "@/lib/client/active-client";
+import { ThemedMain } from "@/components/theme/ThemedMain";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { DetailRow, type Detail } from "./DetailRow";
 import { QuestionList } from "./QuestionList";
@@ -38,7 +39,6 @@ function errorText(e: unknown): string {
 /** `presets` come from the staff-only server page, so the client's starting points are in no browser bundle (X-16). */
 export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] }) {
   const params = useSearchParams();
-  const light = params.get("theme") === "light";
   const client = activeClient();
   const backHref = `${DASHBOARD_PATH}${params.toString() ? `?${params.toString()}` : ""}`;
 
@@ -192,12 +192,12 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
 
   if (!client.promptsEditable) {
     return (
-      <main className={`bb-page profile-modal-theme-canvas${light ? " is-light" : ""}`}>
+      <ThemedMain className="bb-page profile-modal-theme-canvas" lightClass="is-light">
         <article className="bb-card">
           {header}
           <p className="bb-lead">{client.brandName} prompts are not edited from the dashboard.</p>
         </article>
-      </main>
+      </ThemedMain>
     );
   }
 
@@ -217,7 +217,7 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
   );
 
   return (
-    <main className={`bb-page profile-modal-theme-canvas${light ? " is-light" : ""}`}>
+    <ThemedMain className="bb-page profile-modal-theme-canvas" lightClass="is-light">
       <article className="bb-card">
         {header}
 
@@ -306,6 +306,6 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
           </button>
         </footer>
       </article>
-    </main>
+    </ThemedMain>
   );
 }
