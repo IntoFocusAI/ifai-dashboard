@@ -35,6 +35,25 @@ export type HistoryRunSummary = {
   completed_at: string | null;
 };
 
+/** A stored run's summary row, as the history catalog lists it. */
+export function runSummaryOf(run: Omit<HistoryRunSummary, "is_published"> & { is_published?: boolean | null }): HistoryRunSummary {
+  return {
+    audit_run_id: run.audit_run_id,
+    run_kind: run.run_kind ?? "ai_simulation",
+    run_state: run.run_state,
+    collector_version: run.collector_version,
+    prompt_set_hash: run.prompt_set_hash,
+    expected_calls: run.expected_calls,
+    attempted_calls: run.attempted_calls,
+    answered_calls: run.answered_calls,
+    error_calls: run.error_calls,
+    is_published: run.is_published ?? false,
+    published_at: run.published_at,
+    started_at: run.started_at,
+    completed_at: run.completed_at,
+  };
+}
+
 /** Published completed or partial runs from the client's trusted collector that attempted the full recorded battery. */
 export function isTrustworthyRun(run: HistoryRunSummary): boolean {
   if (run.run_kind != null && run.run_kind !== "ai_simulation") return false;

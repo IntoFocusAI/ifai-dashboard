@@ -1,4 +1,12 @@
+import { brandSite } from "@/lib/brand-copy";
 import type { CommandCenterSpec } from "@/lib/canvas-sdk/types";
+import { activeClientSettings } from "@/lib/client/active-client";
+
+/** "Amazon, Walmart, and Musician's Friend": Amazon and the client's checked retailers, from its settings. */
+function priceChannels(): string {
+  const names = ["Amazon", ...activeClientSettings().retailers.map((r) => r.name)];
+  return names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
 
 /**
  * Offline fallback when the canvas read has not loaded.
@@ -24,8 +32,12 @@ export const fenderCommandCenter: CommandCenterSpec = {
     },
     {
       id: "schema-coverage",
-      title: "fender.com pages are missing machine-readable specs",
-      why: "Brand-Site Specs shows which fender.com product pages carry a spec block that AI engines can read as product data.",
+      get title() {
+        return `${brandSite()} pages are missing machine-readable specs`;
+      },
+      get why() {
+        return `Brand-Site Specs shows which ${brandSite()} product pages carry a spec block that AI engines can read as product data.`;
+      },
       severity: "high",
       spokeId: "specs",
       subTab: "Brand-Site Specs",
@@ -34,7 +46,9 @@ export const fenderCommandCenter: CommandCenterSpec = {
     {
       id: "map-leakage",
       title: "Below-MAP listings load with the retail read",
-      why: "The MAP Leakage tab states how many stored prices are below MAP. When that reading is partial, it also states what is still missing. Amazon, Walmart, and Musician's Friend appear only when this read stored a price for that channel.",
+      get why() {
+        return `The MAP Leakage tab states how many stored prices are below MAP. When that reading is partial, it also states what is still missing. ${priceChannels()} appear only when this read stored a price for that channel.`;
+      },
       impact: "The summary and the listing rows are the rows returned by the latest retail listing read.",
       severity: "high",
       spokeId: "ecommerce",

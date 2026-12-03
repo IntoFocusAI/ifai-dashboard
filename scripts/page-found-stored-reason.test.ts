@@ -78,6 +78,9 @@ test("the tried pages become a short count in the tooltip, never a list", () => 
   const legacy = storedNotFoundReason("not_found_on_fender.com")!;
   assert.equal(pagesCheckedNote(legacy), null);
   assert.equal(storedReasonTooltip(legacy), STORED_REASONS.no_matching_model.definition);
+  // The legacy code is matched by shape, so no brand site is written into browser code (X-16).
+  assert.equal(storedNotFoundReason("not_found_on_example-brand.co.uk")?.code, "no_matching_model");
+  assert.equal(storedNotFoundReason("not_found_on_"), null);
   for (const value of Object.values(LIVE)) {
     const stored = storedNotFoundReason(value)!;
     for (const text of [stored.label, storedReasonTooltip(stored)]) {

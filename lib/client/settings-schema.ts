@@ -126,6 +126,34 @@ export type ClientSettings = {
    * when too few listings are tracked to calibrate one (lib/estimates/benchmarks.ts RANK_CURVES).
    */
   amazon_rank_category?: string | null;
+  /**
+   * The client's AI Search question list as its battery table stores it (decision 89), for
+   * history gaps and question roles. Held here, not in the code, so a browser gets only the lists
+   * of the clients its viewer may open (X-16). Omitted means no list.
+   */
+  prompt_battery?: ClientBatteryPrompt[];
+};
+
+/** Question roles a battery may store (ledlenser.ai_prompts.analytical_intent). */
+export const STORED_QUESTION_ROLES = [
+  "unbranded_discovery",
+  "brand_associated_discovery",
+  "branded_consideration",
+  "shopping_guidance",
+  "product_fact",
+] as const;
+export type StoredQuestionRole = (typeof STORED_QUESTION_ROLES)[number];
+
+/** One question in a client's battery. */
+export type ClientBatteryPrompt = {
+  key: string;
+  text: string;
+  category: string;
+  kind: "commercial" | "probe";
+  /** When the prompt joined the battery. Omitted means wave 1. */
+  wave?: 2;
+  /** The role the battery table stores for this question. Omitted when it stores none. */
+  stored_role?: StoredQuestionRole;
 };
 
 export class ClientSettingsError extends Error {
@@ -172,8 +200,9 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "category_short_labels",
   "briefing_note",
   "amazon_rank_category",
+  "prompt_battery",
 ];
-const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "amazon_rank_category"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "amazon_rank_category", "prompt_battery"]);
 
 type Problems = string[];
 type Obj = Record<string, unknown>;
@@ -263,6 +292,25 @@ function shortLabels(o: Obj, out: Problems): void {
   if (!isObj(v) || !Object.values(v).every(isText)) out.push("category_short_labels must map each label to a non-empty string");
 }
 
+function promptBattery(o: Obj, out: Problems): void {
+  const v = o.prompt_battery;
+  if (!Array.isArray(v)) return void out.push("prompt_battery must be a list");
+  const keys = new Set<string>();
+  v.forEach((p, i) => {
+    if (!isObj(p)) return void out.push(`prompt_battery[${i}] must be an object`);
+    for (const f of ["key", "text", "category"]) {
+      if (!isText(p[f])) out.push(`prompt_battery[${i}].${f} must be a non-empty string`);
+    }
+    if (p.kind !== "commercial" && p.kind !== "probe") out.push(`prompt_battery[${i}].kind must be commercial or probe`);
+    if (p.wave !== undefined && p.wave !== 2) out.push(`prompt_battery[${i}].wave must be 2 or left out`);
+    if (p.stored_role !== undefined && !(STORED_QUESTION_ROLES as readonly string[]).includes(p.stored_role as string)) {
+      out.push(`prompt_battery[${i}].stored_role must be one of ${STORED_QUESTION_ROLES.join(", ")}`);
+    }
+    if (keys.has(p.key as string)) out.push(`prompt_battery key ${String(p.key)} is used more than once`);
+    keys.add(p.key as string);
+  });
+}
+
 /**
  * Checks one settings record and returns it typed. Throws ClientSettingsError naming the file and
  * every problem. `source` names the file in the message ("data/clients/fender.json").
@@ -304,6 +352,7 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   dataSources(raw, out);
   revenueInputs(raw, out);
   shortLabels(raw, out);
+  if ("prompt_battery" in raw && raw.prompt_battery !== undefined) promptBattery(raw, out);
   if (out.length > 0) throw new ClientSettingsError(source, out);
   return raw as unknown as ClientSettings;
 }
