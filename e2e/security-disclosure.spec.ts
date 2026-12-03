@@ -69,12 +69,13 @@ test.describe("Security disclosure", () => {
 
     const section = (name: string) => page.getByRole("region", { name });
     await expect(section("In place now").locator("li")).toHaveText([
+      /You must log in to see the dashboard\.\s*Signed out, the dashboard shows only the login screen/,
+      /Each login sees only its own brand's data\.\s*The database enforces this/,
+      /Your browser receives only your own brand's settings\.\s*Signed out, it receives none\./,
       /No secret keys ship in the browser bundle\.\s*The browser uses only the public key\./,
       "IntoFocus's internal notes never appear in your evidence views.",
     ]);
-    await expect(section("Planned").locator("li")).toHaveText([
-      /Separating client data by brand\s*Planned before a second client joins\./,
-    ]);
+    await expect(section("Planned")).toHaveCount(0);
     await expect(section("Not decided yet").locator("li")).toHaveText([
       "Single sign-on (SSO)",
       "Audit export",

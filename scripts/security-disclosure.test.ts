@@ -39,32 +39,33 @@ test("the security page claims no certification or control it cannot point to", 
   }
 });
 
-test("the security page shows exactly the approved claims, with planned and undecided items labeled", () => {
+test("the security page shows exactly the approved claims, with undecided items labeled", () => {
   const byId = Object.fromEntries(SECURITY_PAGE.sections.map((s) => [s.id, s]));
   assert.deepEqual(
     SECURITY_PAGE.sections.map((s) => [s.heading, s.status]),
     [
       ["In place now", "live"],
-      ["Planned", "planned"],
       ["Not decided yet", "undecided"],
     ],
   );
   assert.deepEqual(
     byId["in-place"].items.map((i) => i.text),
     [
+      "You must log in to see the dashboard.",
+      "Each login sees only its own brand's data.",
+      "Your browser receives only your own brand's settings.",
       "No secret keys ship in the browser bundle.",
       "IntoFocus's internal notes never appear in your evidence views.",
     ],
   );
-  assert.deepEqual(byId.planned.items.map((i) => i.text), ["Separating client data by brand"]);
-  assert.match(byId.planned.items[0].detail ?? "", /^Planned before a second client joins\.$/);
+  assert.equal(byId.planned, undefined, "nothing is listed as planned");
   assert.deepEqual(byId.undecided.items.map((i) => i.text), [
     "Single sign-on (SSO)",
     "Audit export",
     "Data-processing agreement wording",
   ]);
   const live = byId["in-place"].items.flatMap((i) => [i.text, i.detail ?? ""]).join(" ");
-  assert.doesNotMatch(live, /brand|SSO|single sign-on|audit export|data-processing/i);
+  assert.doesNotMatch(live, /SSO|single sign-on|audit export|data-processing/i);
 });
 
 test("security copy follows the dashboard copy rules", () => {

@@ -22,7 +22,7 @@ export type SecuritySection = {
 
 export const SECURITY_PAGE = {
   title: "Security",
-  lead: "The data-handling rules IntoFocus follows today, what's planned, and what isn't decided yet.",
+  lead: "The data-handling rules IntoFocus follows today, and what isn't decided yet.",
   backLabel: "Back to dashboard",
   sections: [
     {
@@ -31,21 +31,23 @@ export const SECURITY_PAGE = {
       status: "live",
       items: [
         {
+          text: "You must log in to see the dashboard.",
+          detail: "Signed out, the dashboard shows only the login screen, and the database returns no client data.",
+        },
+        {
+          text: "Each login sees only its own brand's data.",
+          detail:
+            "The database enforces this on every client table and view. Automated tests sign in as each kind of login and check that no other brand's products, prompts or websites appear. IntoFocus staff can see every brand.",
+        },
+        {
+          text: "Your browser receives only your own brand's settings.",
+          detail: "Signed out, it receives none.",
+        },
+        {
           text: "No secret keys ship in the browser bundle.",
           detail: "The browser uses only the public key.",
         },
         { text: "IntoFocus's internal notes never appear in your evidence views." },
-      ],
-    },
-    {
-      id: "planned",
-      heading: "Planned",
-      status: "planned",
-      items: [
-        {
-          text: "Separating client data by brand",
-          detail: "Planned before a second client joins.",
-        },
       ],
     },
     {
