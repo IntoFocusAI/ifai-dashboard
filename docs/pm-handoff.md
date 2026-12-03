@@ -103,7 +103,8 @@ and to every worker.
   Slack reads: set `oldest` to today, concise, limit 5. Opening a PR
   subscribes the session automatically and every bot comment then wakes the
   PM: right after any PR opens (the PM's or a worker's), call
-  unsubscribe_pr_activity for it and recheck it by hand.
+  unsubscribe_pr_activity for it and recheck it by hand. The subscription
+  can land after the unsubscribe; if a subscription notice arrives, unsubscribe again.
 - **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
   one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
   Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
@@ -182,7 +183,8 @@ says nothing about IntoFocus fees. Do not build delegation or paid tiers.
 Let the data speak: caveats go in tooltips. Call Brian Watson "Watson" and
 Brian Magazu "Brian" (decision 63). Custom tooltips only. Database
 changes follow "Database changes" in AGENTS.md. Merge only pull requests
-Brian approves. Every review request ends with a "This PR contains" box
+Brian approves. If he already approved the content (a decision, a rule, a
+build), merge once checks pass without asking him again (decision 205). Every review request ends with a "This PR contains" box
 listing everything in the pull request and "Nothing else". If Brian approves
 every item in it and raises nothing new, that counts as "merge N": merge once
 Unit tests pass on the current head and it merges cleanly with main (update
