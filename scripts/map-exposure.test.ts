@@ -172,10 +172,9 @@ test("the exposure is labeled analyst estimate and never lost revenue", () => {
     "components/v3/live/MapChannelPanel.tsx",
     "lib/export/map-export.ts",
   ].map(read);
-  for (const source of sources) {
-    assert.doesNotMatch(source, /lost revenue|lost sales/i);
-    assert.doesNotMatch(source, /duration/i, "no duration column until MAP history is stored");
-  }
+  for (const source of sources) assert.doesNotMatch(source, /lost revenue|lost sales/i);
+  // Duration (R-09) is its own column from map-duration.ts; the exposure figures never use it.
+  for (const source of [sources[0], sources[3]]) assert.doesNotMatch(source, /duration/i);
   const lib = read("lib/fender-canvas/map-exposure.ts");
   // The one mention is the comment that rules the label out.
   assert.equal((lib.match(/lost revenue/gi) ?? []).length, 1);
