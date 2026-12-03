@@ -1,5 +1,8 @@
--- NOT APPLIED. Worker 35.3, 3 Dec 2026. The PM applies it after review (additive; Brian Magazu
--- approved this change on 3 Dec 2026). Record here when and by whom it was applied.
+-- APPLIED to production 3 Dec 2026 by PM35 (Claude), Brian Magazu's go (decision 202), with Toolbelt
+-- apply_migration: version 20261203200837, name done_estimate_snapshots. Applied without the begin/commit
+-- lines (apply_migration runs in its own transaction). Post-apply check returned f, t, f, t, t as expected.
+-- Not applied to the SANDBOX, MIRROR or CLAUDE copies: SANDBOX lacks private.can_read_set_aside_client
+-- (1.6 lockdown), and the CLAUDE copy is not enabled on the Toolbelt assistant. Worker 35.3 wrote it.
 --
 -- What it adds: the dollar estimate a to-do carried at the moment someone marked it Done.
 -- Done records (public.issue_set_asides, FDD N-08) store who, when and a note, but the dashboard
