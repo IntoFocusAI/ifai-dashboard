@@ -40,11 +40,10 @@ export default async function ActuationRecordsPage({ searchParams }: { searchPar
   ]);
   const raw = params[CLIENT_PARAM];
   const client = isClientKey(raw) ? raw : "fender";
-  const light = params.theme === "light";
   if (!session?.isIntoFocusAdmin && !preview) {
-    return <StaffOnlyNotice client={client} light={light} title="Actuation records" />;
+    return <StaffOnlyNotice client={client} title="Actuation records" />;
   }
 
   const [read, targets] = await Promise.all([loadActuationRecords(client), loadActuationTargets(client)]);
-  return <ActuationRecordsView client={client} read={read} targets={targets} light={light} today={isoDay(new Date())} />;
+  return <ActuationRecordsView client={client} read={read} targets={targets} today={isoDay(new Date())} />;
 }

@@ -30,7 +30,7 @@
 - **Desired:** Recommendation to preserve: omit Strategy Roadmap for launch because Action Items carries the work and Summary carries targets. If retained, replace current tabs with Next 90 Days and Progress. Do not invent tier workflows.
 - **User value:** Launch chrome stays honest.
 - **Acceptance:** Brian chooses omit vs Next 90 Days / Progress.
-- **Evidence:** Empty tabs verified Oct 20. Removed 4 Nov 2026 (worker 21.5, pull request 122). Brian Magazu's direction the same day is to rebuild the roadmap as a plan of activity (S-02). Worker 25.6, pull request 171, approved 11 Nov 2026: one tab, 30-60-90 Days.
+- **Evidence:** Empty tabs verified Oct 20. Removed 4 Nov 2026 (worker 21.5, pull request 122). Brian Magazu's direction the same day is to rebuild the roadmap as a plan of activity (S-02). Worker 25.6, pull request 171, approved 11 Nov 2026: one tab, 30-60-90 Days. 1 Dec 2026: ST-09 (story-layer.md) gives a Progress tab its won-back and open figures.
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: keep the Roadmap with one tab, 30-60-90 Days, built as S-02. A Progress tab is LATER.
 
 **S-04 CURRENT** · If roadmap retained
@@ -44,13 +44,13 @@
 - **Evidence:** Worker 25.6, pull request 171, approved 11 Nov 2026, for Fender and Ledlenser.
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: the owner sentence reads IntoFocus's recommended plan for the brand.
 
-**S-05 TARGET** · Launch
+**S-05 CURRENT** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decision 110)
 
-- **Current:** 30-60-90 Days assigns phases by type: listing fixes to days 1 to 30, catalog and site content to days 31 to 60, outreach programs to days 61 to 90. Ledlenser shows 11 items in days 31 to 60 and 1 in days 61 to 90. No export; no way to set an item aside.
+- **Current:** 30-60-90 Days assigns phases by type: listing fixes to days 1 to 30, catalog and site content to days 31 to 60, outreach programs to days 61 to 90. Each column holds at most half the items. Every item has a Set aside button (and Done), and Download CSV exports the visible plan.
 - **Desired:** Phases are balanced by effort, dependency and impact, so each column holds a sensible share of work for any client, this month or a year from now. Each item can be set aside (the same set-aside as Action Items, N-08), and the plan exports as CSV.
 - **User value:** A plan the client can actually staff, share and edit down.
 - **Acceptance:** For Fender and Ledlenser, no column holds more than half the items when there are 6 or more; set-aside items leave the plan and can be restored; the CSV lists every visible item with its phase, owner, finding and evidence link.
-- **Evidence:** Brian Magazu's review of Ledlenser's Roadmap, 17 Nov 2026. Worker 32.5, PR 268 (main 2ef2c07), 23 Nov 2026: half cap met (decision 133). Fender 9 / 9 / 9, Ledlenser 6 / 6 / 4 on the signed-in preview at 3a74d20. Set-aside and CSV export remain open, so the row stays TARGET.
+- **Evidence:** Brian Magazu's review of Ledlenser's Roadmap, 17 Nov 2026. Worker 32.5, PR 268 (main 2ef2c07), 23 Nov 2026: half cap met (decision 133). Fender 9 / 9 / 9, Ledlenser 6 / 6 / 4 on the signed-in preview at 3a74d20. Worker 33.2, PR 302 (main dfbea7a), 30 Nov 2026: each Roadmap item can be set aside with reason, note and name; it leaves the plan and the lead count, the columns re-rank under the half cap (Fender 9 / 9 / 9 to 9 / 9 / 8, Ledlenser 5 / 5 / 5 to 5 / 5 / 4) and Reopen in the history restores it; Download CSV lists every visible item with phase, owner, finding and evidence link (Fender 26 rows, Ledlenser 14 = the items on screen); signed-in e2e roadmap-set-aside 2 of 2. Worker 33.6, PR 307 (main e5328bf): every to-do on Priorities and the Roadmap can be set aside or marked done (queueItemKey, lib/set-aside/keys.ts; before, only Buy Box and MAP ids passed the database check); one record per item shared by both lists. Approved by Brian Magazu on 30 Nov 2026, so the row is CURRENT.
 - **Open decision:** None.

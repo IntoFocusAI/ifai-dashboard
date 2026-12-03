@@ -3,6 +3,7 @@
 import "@/lib/canvas-sdk/canvas-sdk.css";
 import "@/components/staff/sites-to-review.css";
 import Link from "next/link";
+import { ThemedMain } from "@/components/theme/ThemedMain";
 import { useCallback, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import { SitesToReviewTable } from "@/components/staff/SitesToReviewTable";
@@ -17,19 +18,14 @@ import { formatInt } from "@/lib/fender-canvas/format";
 const THRESHOLD_TIP =
   "The classifier said how sure it was from 0 to 1. Under the review threshold (0.7, stored in site_type_settings) the site lands here. Your choice is saved as a staff override, which the classifier never changes.";
 
-function withTheme(href: string, light: boolean): string {
-  if (!light) return href;
-  return `${href}${href.includes("?") ? "&" : "?"}theme=light`;
-}
-
 /** Fender and Ledlenser, as full page loads so the list is read again for the brand picked. */
-function ClientSwitch({ client, light }: { client: ClientKey; light: boolean }) {
+function ClientSwitch({ client }: { client: ClientKey }) {
   return (
     <div className="segmented-control" role="group" aria-label="Client">
       {listClientKeys().map((key) => (
         <a
           key={key}
-          href={withTheme(clientHref(key, SITES_TO_REVIEW_PATH), light)}
+          href={clientHref(key, SITES_TO_REVIEW_PATH)}
           className={`segmented-btn${key === client ? " active" : ""}`}
           aria-current={key === client ? "page" : undefined}
           data-sites-review-client={key}
@@ -44,11 +40,9 @@ function ClientSwitch({ client, light }: { client: ClientKey; light: boolean }) 
 export function SitesToReviewView({
   client,
   read,
-  light,
 }: {
   client: ClientKey;
   read: SitesToReviewRead;
-  light: boolean;
 }) {
   const tooltipRef = useRef<NodeTooltipHandle>(null);
   const show = useCallback((target: Element) => {
@@ -71,7 +65,7 @@ export function SitesToReviewView({
   const count = read.ok ? read.rows.length : null;
 
   return (
-    <main className={`ifai-canvas sites-review-page${light ? " light-theme" : ""}`} data-sites-review={client}>
+    <ThemedMain className="ifai-canvas sites-review-page" data-sites-review={client}>
       <div className="sites-review-card">
         <header className="sites-review-header">
           <div>
@@ -84,8 +78,8 @@ export function SitesToReviewView({
                 {read.windowLabel}
               </span>
             ) : null}
-            <ClientSwitch client={client} light={light} />
-            <Link href={withTheme(clientHref(client, DASHBOARD_PATH), light)} className="sites-review-back">
+            <ClientSwitch client={client} />
+            <Link href={clientHref(client, DASHBOARD_PATH)} className="sites-review-back">
               <ArrowLeft size={14} aria-hidden />
               <span>Back to dashboard</span>
             </Link>
@@ -126,6 +120,6 @@ export function SitesToReviewView({
         )}
       </div>
       <NodeTooltip ref={tooltipRef} />
-    </main>
+    </ThemedMain>
   );
 }

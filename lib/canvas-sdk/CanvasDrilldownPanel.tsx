@@ -1,6 +1,8 @@
 "use client";
 
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 import { CommandCenter } from "@/lib/canvas-sdk/CommandCenter";
+import { isPendingFigure } from "@/lib/pending-figure";
 import type { CanvasSpecWithViews } from "@/lib/canvas-sdk/canvas-views";
 import type { CanvasShellState } from "@/lib/canvas-sdk/useCanvasShellState";
 import { ChevronLeft, Compass, Maximize2, Minimize2, X } from "lucide-react";
@@ -84,7 +86,15 @@ export function CanvasDrilldownPanel({
                 ) : spoke?.descSlot ? (
                   <p className="drilldown-desc">{spoke.descSlot}</p>
                 ) : spoke?.desc?.trim() ? (
-                  <p className="drilldown-desc">{spoke.desc}</p>
+                  <p className="drilldown-desc">
+                    {isPendingFigure(spoke.desc) ? (
+                      <>
+                        <PendingRing label="Loading" /> {spoke.desc}
+                      </>
+                    ) : (
+                      spoke.desc
+                    )}
+                  </p>
                 ) : null}
                 {!showingCommand && spoke?.headerAccessory ? spoke.headerAccessory : null}
               </div>

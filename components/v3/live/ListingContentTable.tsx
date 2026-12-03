@@ -20,6 +20,8 @@ import {
   type ListingContentSummary,
 } from "@/lib/fender-canvas/listing-content";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
+import { AsinLink } from "@/components/v3/live/AsinLink";
+import { amazonProductUrl } from "@/lib/amazon-url";
 
 const PAGE = 20;
 
@@ -54,10 +56,6 @@ function sortValue(row: ListingContentRow, columnId: string): SortInput {
   if (columnId === "aplus") return contentStateLabel(row.aplus_state);
   if (columnId === "video") return contentStateLabel(row.video_state);
   return null;
-}
-
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
 }
 
 function Pager({ page, total, onPage }: { page: number; total: number; onPage: (page: number) => void }) {
@@ -134,7 +132,7 @@ export function ListingContentTable({
             </tr>
           ) : (
             slice.map((row) => {
-              const href = amazonHref(row.asin);
+              const href = amazonProductUrl(row.asin);
               return (
                 <Fragment key={row.asin}>
                 <tr data-content-row={row.asin}>
@@ -142,18 +140,7 @@ export function ListingContentTable({
                     <strong>{row.title?.trim() || "Listing"}</strong>
                   </td>
                   <td className="asin-col">
-                    {href ? (
-                      <a
-                        className="listing-link channel-tag channel-amz"
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span className="asin-chip">{row.asin}</span>
-                      </a>
-                    ) : (
-                      <span className="asin-chip">{row.asin}</span>
-                    )}
+                    <AsinLink asin={row.asin} className="listing-link channel-tag channel-amz" />
                   </td>
                   <td>{row.bullet_count == null ? "" : formatInt(row.bullet_count)}</td>
                   <td>{row.image_count == null ? "" : formatInt(row.image_count)}</td>

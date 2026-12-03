@@ -16,6 +16,7 @@ import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-disp
 import { ownedAnswersFromAi } from "@/lib/fender-canvas/actuation-e1";
 import { planWithAplus } from "@/lib/fender-canvas/action-items-aplus-row";
 import { bulletsFromBundle } from "@/lib/fender-canvas/action-items-bullets-row";
+import { mismatchFromBundle } from "@/lib/fender-canvas/action-items-mismatch-row";
 import { tallyCommercial } from "@/lib/ai-search/run-metrics";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { monitoredListingsTotal } from "@/lib/fender-canvas/monitored-listings";
@@ -190,7 +191,7 @@ export function assembleRoadmapPlan(input: RoadmapPlanInput): RoadmapPlanRead {
     estimates,
     reach: reachTotals(retail, ai),
     slices,
-    extra: [bulletsFromBundle(bundle, estimates)].filter((item) => item != null),
+    extra: [bulletsFromBundle(bundle, estimates), mismatchFromBundle(bundle)].filter((item) => item != null),
   });
   // The A+ row joins the one ranking here, so Priorities, the map, and the deck see it too.
   const plan = withLatestRunTips(planWithAplus(built, estimates),sources.phase === "ready" ? (sources.snapshots[0] ?? null) : null, signals);

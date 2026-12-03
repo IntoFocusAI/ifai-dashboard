@@ -27,6 +27,7 @@ import {
 import { joinList } from "@/lib/fender-canvas/roadmap-sources";
 import { columnCounts, roadmapItems, roadmapSetAsideKey, setAsideCount, withoutSetAsides } from "@/lib/export/roadmap-csv";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** The set-aside record is on the Priorities check (lib/export/roadmap-csv.ts). */
 export const ROADMAP_SET_ASIDE_NAME = "the Roadmap";
@@ -39,7 +40,7 @@ export function roadmapOwnerSentence(): string {
 }
 
 function LeadFigure({ figure }: { figure: PlanFindingsFigure }) {
-  if (figure.phase === "loading") return <>{BRIEFING_LOADING}</>;
+  if (figure.phase === "loading") return <PendingFigure value={BRIEFING_LOADING} />;
   if (figure.phase === "missing") {
     return (
       <FigureTip title={BRIEFING_COUNT_MISSING} desc="No current finding has a stored reading." testId="roadmap-lead">

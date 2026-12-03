@@ -2,7 +2,8 @@
 
 import { mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
-import { answerCopy, useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
+import { AnswerCopy } from "@/components/v3/live/ai-search/AnswerCopy";
+import { useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
 import type { CitationEvidence } from "@/lib/ai-search/citations";
 import { answerLookupId, whyNotBrand } from "@/lib/ai-search/why-not-brand";
 import type { AiCallRow } from "@/lib/ai-search/types";
@@ -39,9 +40,7 @@ export function WhyNotFender({ row, pages }: { row: AiCallRow; pages: CitationEv
       <details>
         <summary>Stored answer</summary>
         <p style={{ ...mutedText, whiteSpace: "pre-wrap", margin: "4px 0 0" }} data-ai-why-answer>
-          {answer.status === "ready" && view.answer
-            ? view.answer
-            : answerCopy(answer, "No answer text was stored for this call.")}
+          <AnswerCopy answer={answer} empty="No answer text was stored for this call." ready={view.answer} />
         </p>
       </details>
     </div>

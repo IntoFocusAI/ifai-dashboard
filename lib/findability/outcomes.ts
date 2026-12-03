@@ -60,6 +60,17 @@ export type FindabilityRow = {
   newest_check_at?: string | null;
   /** Brand-led clients only: the listing is on the brand's product sheet. Undefined for Fender. */
   on_brand_sheet?: boolean | null;
+  /** The page matched on the last successful check, kept when a later check finds none. */
+  last_success_url?: string | null;
+  /** A page matched on an earlier check and the latest check finished without one. */
+  prior_success_latest_completed_not_found?: boolean | null;
+  /**
+   * What the recheck tried (browser_outcome), from canvas_spec_findability_reasons.
+   * Undefined when that view did not load; null when the check stored nothing.
+   */
+  tried_pages?: string | null;
+  /** The closest page the recheck read but did not accept (resolved_url), from the same view. */
+  closest_page_url?: string | null;
 };
 
 export type SheetSplitPart = { confirmed: number; total: number };

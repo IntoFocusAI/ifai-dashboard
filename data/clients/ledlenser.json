@@ -50,12 +50,12 @@
   "prompts_editable": false,
   "roadmap_focus_category": null,
   "revenue_inputs": {
-    "annual_sales_usd": 75000000,
+    "annual_sales_usd": 11000000,
     "basis": "public_placeholder",
-    "source_title": "Implisense, Ledlenser GmbH & Co. KG",
+    "source_title": "US share of Ledlenser global revenue (Highlight, 12 Feb 2024; Implisense; Apollo; ZoomInfo; LION Digital case study)",
     "source_url": "https://implisense.com/en/companies/ledlenser-gmbh-co-kg-solingen-DE5F681JSF26",
-    "source_date": "Read Nov 2026",
-    "scope": "about EUR 65M to 68M from published accounts, global, year unclear"
+    "source_date": "30 Nov 2026",
+    "scope": "US sales, about $11M a year, the middle of $7.5M to $15M: a 10% to 20% US share of about $75M global revenue. Replaced by the client's own figure at onboarding"
   },
   "catalog_rotation_rule": null,
   "amazon_rank_category": "Tools & Home Improvement and Sports & Outdoors",
