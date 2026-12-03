@@ -107,6 +107,10 @@ test.describe("command center", () => {
       fn: "mark_issue_done",
       body: { p_check_key: "command_center_queue", p_entity_key: "buybox-suppression", p_name: "Test Person" },
     });
+    // Worker 35.3: the Done also saves the estimate the item showed (or no_estimate), after the Done.
+    await expect
+      .poll(() => setAsides.calls.find((call) => call.fn === "save_done_estimate_snapshot")?.body)
+      .toMatchObject({ p_check_key: "command_center_queue", p_entity_key: "buybox-suppression", p_benchmark_version: expect.stringMatching(/^bm-[0-9a-f]{8}$/) });
     await expect(page.locator(".cc-cleared summary")).toContainText("1 done · 0 set aside");
     await page.locator(".cc-cleared summary").click();
     await expect(page.locator(".cc-cleared")).toContainText("Done · Walmart price fixed — Test Person");

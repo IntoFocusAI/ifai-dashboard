@@ -303,6 +303,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                     ...input,
                     entityKey: queueItemKey(item.id),
                     entityLabel: item.title,
+                    estimate: item.whyFigure?.trail ?? null,
                   });
                   if (result.ok) setFormFor(null);
                   return result;

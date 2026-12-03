@@ -65,8 +65,13 @@ for (const client of CLIENTS) {
     await expect(item(asideId)).toHaveCount(1);
     await expect(panel.locator(".cc-item")).toHaveCount(before - 2);
 
-    const writes = setAsides.calls.filter((call) => call.fn !== "reopen_set_aside");
+    const writes = setAsides.calls.filter((call) => call.fn === "set_aside_issue" || call.fn === "mark_issue_done");
     expect(writes.length).toBe(3);
+    // Worker 35.3: each Done also saves the estimate the item showed, under the same key.
+    const doneKey = String(writes[1]!.body.p_entity_key);
+    await expect
+      .poll(() => setAsides.calls.filter((call) => call.fn === "save_done_estimate_snapshot").map((call) => String(call.body.p_entity_key)))
+      .toEqual([doneKey]);
     for (const call of writes) expect(String(call.body.p_entity_key), `${call.fn} key`).toMatch(KEY);
     const lines = [asideId, doneId, thirdId].map((id, index) => `${client.name} ${id} -> ${String(writes[index]!.body.p_entity_key)} (${writes[index]!.fn})`);
     writeFileSync(info.outputPath(`${client.name.toLowerCase()}-keys.txt`), lines.join("\n"));
