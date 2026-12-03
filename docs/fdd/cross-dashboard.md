@@ -446,11 +446,44 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 
 **X-30 LATER** · After launch
 
-**Status source:** Meeting (high priority)
+**Status source:** Meeting (high priority). Split into one row per store by Brian Magazu, 3 Dec 2026 (decision 196).
 
-- **Current:** Amazon-centered commerce sources; Musician’s Friend client-specific.
-- **Desired:** Google and TikTok Shop are intended default commerce sources with Amazon. Large clients may add industry sources.
-- **User value:** Commerce coverage matches the market.
-- **Acceptance:** Not in launch build; tracked as high-priority LATER.
-- **Evidence:** Not live.
-- **Open decision:** None.
+- **Current:** Catalog Health is Amazon-centered: listings, Buy Box, stock, specs, A+ content and missed sales come from Amazon data (Keepa, SmartScout). Other stores appear only as MAP price checks (R-10 retailer rows, such as Walmart and Musician's Friend).
+- **Desired:** Every store a brand sells through is measured the way Amazon is, where the data allows: listed or not, specs filled, rich content (the A+ equivalent), in stock, price against MAP, who sells it, and the sales the brand misses. Each store is its own row: X-37 Shopify (the brand's own store), X-38 Google Shopping, X-39 TikTok Shop. Other stores get a row when the team asks. First approach, to put to the team for feedback: no new map bubble. Catalog Health covers all stores, with a store switch (Amazon, brand store, Google, TikTok) on the tabs where a measure exists, and Not available* where it does not. One new tab, "Where you're sold", lists products against stores: listed, price against MAP, in stock, and who sells it. A new store feeds MAP as one more retailer row (R-10).
+- **User value:** The client sees its whole shelf, not only Amazon, and where sales are lost on each store.
+- **Acceptance:** Set per store row. Every store figure names its source and last check, with N of M. No client name in code (X-35).
+- **Evidence:** Not live. Brian Magazu, 3 Dec 2026: one LATER row per store; Shopify is likely first; the store switch and the "Where you're sold" tab are the first approach. The scope is the store side. Michaelene Cadiz has been asked whether she also means visibility inside each platform's own AI search.
+- **Open decision:** Anything Michaelene Cadiz wants beyond the store side. The order of stores after Shopify.
+
+**X-37 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196); Marc Savy's Shopify connector plan, 3 Dec 2026.
+
+- **Current:** The brand's own site is checked page by page (Findability, Brand-Site Specs). No Shopify data is read. Dollar estimates use a public placeholder for the brand's sales (H-09).
+- **Desired:** With the client's permission, IntoFocus reads the brand's Shopify store through Shopify's API. Marc Savy's plan: a private, unlisted Shopify app. The account expert sends an install link, and the client approves read-only access to orders, products and inventory. Order history loads once, then stays current through Shopify's change notifications and a nightly check. Uninstalling stops the sync and deletes the access token. Uses: the brand store in Catalog Health (X-30: listed, specs, rich content, in stock, price); the brand's real sales in place of the placeholder for dollar estimates (H-09; formulas approved under decision 111); the sales stage of fix results (ST-10); the split of sales on and off Amazon.
+- **User value:** Estimates and results rest on the brand's own sales, and the brand's own store is checked the way Amazon is.
+- **Acceptance:** An install gives read-only access and nothing more. One client's store data is never visible to another client; Brian Watson signs off tenant isolation and token storage. Uninstalling stops the sync and deletes the token. Ledlenser's store is the test store. No client name in code (X-35).
+- **Evidence:** Not built. Marc Savy, 3 Dec 2026: "Shopify Connector: Build Plan and Schema" (https://claude.ai/artifact/LpK5SThXbxgqDHVjC7MQgT). Brian Magazu, 3 Dec 2026: access needs only the client's permission, so Ledlenser's store should be available for testing; Fender's only if Fender becomes a client.
+- **Open decision:** Who builds it (Marc Savy with Claude, or another owner). Whether to start Shopify's app setup and access request now, since Shopify's review time is outside IntoFocus's control. Decided (decision 198): stored orders keep amounts, dates and products only, no customer details.
+
+**X-38 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196).
+
+- **Current:** No Google Shopping data. Google appears only as an AI engine in AI Search.
+- **Desired:** For each listing, what Google Shopping shows: whether the product appears, which sellers offer it, at what price against MAP, whether it is in stock, and its rating. Store-side checks like Amazon's where Google exposes them, and missed sales where Brian approves a formula. Sources to compare first: paid shopping-data services, the search-data services already in Toolbelt, and the client's Google Merchant Center with its permission.
+- **User value:** The client sees its shelf on Google Shopping, which AI assistants draw on.
+- **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample for both clients before any collector is built. Every figure names its source and last check.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy; paid services are acceptable, as Keepa and SmartScout already are.
+- **Open decision:** Which source. Who builds the collector (Brian Watson or Toolbelt).
+
+**X-39 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196).
+
+- **Current:** No TikTok Shop data.
+- **Desired:** For brands that sell on TikTok Shop: listed or not, price against MAP, in stock, who sells it, and store-side checks like Amazon's where TikTok exposes them. Sources to compare first: the brand's TikTok Shop seller account with its permission, and paid third-party services.
+- **User value:** Brands that sell on TikTok Shop see that shelf beside Amazon's.
+- **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample before any collector is built. The row applies only to clients that sell on TikTok Shop.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy.
+- **Open decision:** Which source. Which clients sell on TikTok Shop.
