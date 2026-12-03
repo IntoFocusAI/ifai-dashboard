@@ -146,8 +146,7 @@ test("lead buckets are FINDABILITY_OUTCOMES order; Other only when above zero", 
     row({ asin: "E1", latest_state: "exact_official_product", counts_as_confirmed: true }),
     row({
       asin: "B1",
-      latest_state: "blocked",
-      counts_as_blocked: true,
+      latest_state: "something_new",
       counts_as_unchecked: false,
     }),
   ]);
