@@ -98,14 +98,26 @@ const TRAILING_ENGINE_TAG = new RegExp(
   "i",
 );
 
+/**
+ * Cleaned prompts by stored text. A run asks a few hundred questions thousands of times, and the
+ * engine-tag pattern is the costliest step of a server download, so each wording is cleaned once.
+ */
+const cleanedPrompts = new Map<string, string>();
+const CLEANED_PROMPTS_MAX = 20000;
+
 /** The stored prompt without any engine tag a collector appended. */
 export function cleanPrompt(prompt: string | null | undefined): string {
-  let text = (prompt ?? "").trim();
+  const raw = prompt ?? "";
+  const known = cleanedPrompts.get(raw);
+  if (known !== undefined) return known;
+  let text = raw.trim();
   for (let i = 0; i < 3; i += 1) {
     const next = text.replace(TRAILING_ENGINE_TAG, "").trim();
     if (next === text) break;
     text = next;
   }
+  if (cleanedPrompts.size >= CLEANED_PROMPTS_MAX) cleanedPrompts.clear();
+  cleanedPrompts.set(raw, text);
   return text;
 }
 

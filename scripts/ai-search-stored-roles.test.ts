@@ -61,3 +61,14 @@ test("Fender stores no role and keeps the text rules", () => {
   assert.equal(questionRole(commercial("Fender vs Yamaha for a beginner guitarist")), "branded_consideration");
   assert.equal(questionRole(commercial("Is Ledlenser a good flashlight brand?")), "other");
 });
+
+test("a role worked out for one brand is never reused for another (roles are cached by brand and wording)", () => {
+  const prompt = commercial("Is Ledlenser a good flashlight brand?");
+  for (const round of [1, 2]) {
+    resetActiveClientForTests("ledlenser");
+    assert.equal(questionRole(prompt), "branded_consideration", `Ledlenser, round ${round}`);
+    resetActiveClientForTests("fender");
+    assert.equal(questionRole(prompt), "other", `Fender, round ${round}`);
+  }
+  assert.equal(questionRole({ ...prompt, prompt_kind: "probe" }), "probe", "a probe stays a probe whatever its wording");
+});

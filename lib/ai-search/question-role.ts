@@ -59,15 +59,32 @@ const CONSIDERATION = /\bvs\.?\b|\bversus\b|\bcomparison\b|\bis\b.+\bgood\b/i;
 /** Asks what to buy, without naming the contenders. */
 const DISCOVERY = /\bbest\b|\balternative\b/i;
 
+/**
+ * Roles by brand and wording. Tallies ask a row's role once per role (eight times), for thousands
+ * of rows; the answer depends only on the brand and the text, so each is worked out once.
+ */
+const knownRoles = new Map<string, QuestionRole>();
+const KNOWN_ROLES_MAX = 20000;
+
 export function questionRole(row: {
   prompt_kind?: string | null;
   prompt?: string | null;
 }): QuestionRole {
   if (row.prompt_kind === "probe") return "probe";
+  const key = `${activeClientKey()}\u0000${row.prompt ?? ""}`;
+  const known = knownRoles.get(key);
+  if (known) return known;
+  const role = roleOfText(row.prompt);
+  if (knownRoles.size >= KNOWN_ROLES_MAX) knownRoles.clear();
+  knownRoles.set(key, role);
+  return role;
+}
+
+function roleOfText(prompt: string | null | undefined): QuestionRole {
   // A battery that stores each prompt's role is the truth for that client (Ledlenser).
-  const stored = storedQuestionRole(activeClientKey(), cleanPrompt(row.prompt));
+  const stored = storedQuestionRole(activeClientKey(), cleanPrompt(prompt));
   if (stored) return stored;
-  const text = row.prompt ?? "";
+  const text = prompt ?? "";
   if (PRODUCT_FACT.test(text)) return "product_fact";
   if (SHOPPING_GUIDANCE.test(text)) return "shopping_guidance";
   const named = BRAND.test(text);
