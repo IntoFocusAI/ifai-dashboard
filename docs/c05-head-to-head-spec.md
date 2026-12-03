@@ -7,17 +7,17 @@ Competitive Radar where the viewer picks a rival and sees, in matchup questions,
 engine, with the reasons the answers give and N of M. The map stays the same. Figures below were read
 from live data on 3 Dec 2026 (section 2).
 
-## Decisions (Brian Magazu, 3 Dec 2026; decision 200)
+## Decisions (Brian Magazu, 3 Dec 2026; decisions 200 and 201)
 
 These answer the open questions at the end of this spec and override any text below that differs.
 
 1. **Tab position:** fourth, after Engine Comparison.
 2. **Share base:** answers with a clear leader; "no clear leader" shown beside it.
 3. **Status mark:** On track, Tied and Behind, from the Battlecards lead rule.
-4. **Bubble hero:** open. The tab itself opens with its own lead sentence and hero figure (section 3). The question is only about the Competitive Radar bubble on the main map.
-5. **Milwaukee (l18):** open. Brian: no person should have to approve a rival; a rival a question or answer names should appear on its own. See decision 200.
-6. **Named first versus the answer's pick:** ship with today's count and explain it in the tooltip.
-7. **Added questions and run size:** open, pending a plain-language explanation.
+4. **Bubble hero:** keep today's map-bubble hero (decision 201). The tab itself opens with its own lead sentence and hero figure (section 3).
+5. **Milwaukee (l18):** no settings edit. The head-to-head rule takes the rival from the question's other side, so a rival the question names counts without anyone adding it; the client's `competitors` list is a fallback only (decisions 200 and 201). Brian wants hand-typed lists retired where data can replace them.
+6. **Named first versus the answer's pick:** ship with today's count and explain it in the tooltip. After the tab ships, a separate step reads stored answer text and records the brand each answer picks and every brand it names; no collector change (decision 201).
+7. **Added questions and run size:** on hold. Brian wants the questions aligned with the catalog first (Fender's catalog is electric only, yet questions cover acoustics). The tab ships on today's matchup questions.
 8. **Rival picker:** rivals with a matchup question, plus rivals named first in 10 or more no-brand answers.
 9. **Branded Consideration:** added matchups count toward it; the question-set change is marked.
 
