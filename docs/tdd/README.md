@@ -326,6 +326,15 @@ Short notes for rows the sections above do not cover. Each says what it is, wher
 - Where in code: today's flags come from the rule files `data/amazon-type-rules/*.json` and the catalog-peer views (migration 20261130120000). The method is `docs/proposals/d12-repeatable-miscategorization.md`. Check 1 (the shelf check) ships next, on top of the rule-file flags. Check 2 (a stored title read) runs as a Toolbelt job after Watson builds its read view, stored-answer table and fill job. The proposal's measurement script, `scripts/proposals/d12-repeatable-method.ts`, is not wired into the app.
 - Data source: the client's listings, their Amazon categories and titles, and the catalog category when the client gave one.
 
+**A-12 answer brands (Launch, planned).** A Toolbelt step reads `answer_text` of stored AI Search answers and writes, per answer, the recommended brand (or no clear pick) and every brand named, to a new additive table keyed to the answer row, for both clients. Collectors are unchanged. Dashboard "named first" and "wins" figures read the recommended brand once the step covers the window; the hand-typed competitor list becomes a fallback. Rule for "recommends": docs/data-foundations-audit.md.
+
+**A-13 engine errors are not answers (Launch, planned).** Error text returned by an engine (for example "no credits remaining") is stored as an error call, never as an answer; the dashboard excludes error calls from every count; a daily check alerts #data-alerts when stored answer text matches known error patterns.
+
+**X-37 Shopify connector (LATER, planned).**
+- What it is: read-only access to a client's Shopify store, with its permission, for orders, products and inventory (decision 196).
+- Where in code: not built. Marc Savy's plan (https://claude.ai/artifact/LpK5SThXbxgqDHVjC7MQgT): a private, unlisted Shopify app installed from a link the account expert sends; a one-time order-history load, then Shopify change notifications plus a nightly check; uninstalling stops the sync and deletes the access token. Tables are proposed in that plan and would arrive as additive migrations.
+- Data source (planned): the client's Shopify Admin API. Tenant isolation and token storage need Brian Watson's sign-off. Ledlenser is the test store.
+
 **X-16 Isolation tests (CURRENT).**
 - What it is: tests that each client login sees no other client's domains, ASINs or prompts (with a staff client switch and the exports), and that an Org Lead cannot list or invite another org's users. Brian Magazu's condition, 30 Nov 2026.
 - Where in code: `e2e/client-isolation.spec.ts` (run with `npx playwright test --project=isolation`), accounts in `e2e/isolation-accounts.ts`; database test `supabase/tests/client_isolation.test.sql`.

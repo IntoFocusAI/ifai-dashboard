@@ -158,5 +158,12 @@ export async function mockSetAsides(page: Page): Promise<SetAsideMock> {
     return json(route, row);
   });
 
+  // Worker 35.3: the estimate snapshot saved after a Done. Recorded, never sent to the real function.
+  await page.route("**/rest/v1/rpc/save_done_estimate_snapshot", (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    state.calls.push({ fn: "save_done_estimate_snapshot", body });
+    return json(route, { id: `snapshot-${next++}`, ...body });
+  });
+
   return state;
 }
