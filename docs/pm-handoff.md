@@ -100,9 +100,10 @@ and to every worker.
   The PM sends Slack reads, Toolbelt checks and long docs to a Sonnet helper
   that returns three lines; never dump raw tool or service lists. Do not
   re-check what the FDD or a survey already settles; the worker finds out.
-  Slack reads: set `oldest` to today, concise, limit 5. Worker briefs say
-  "Do not subscribe to PR activity; report back instead." If a PR wakes the
-  PM with bot comments, unsubscribe and recheck it by hand.
+  Slack reads: set `oldest` to today, concise, limit 5. Opening a PR
+  subscribes the session automatically and every bot comment then wakes the
+  PM: right after any PR opens (the PM's or a worker's), call
+  unsubscribe_pr_activity for it and recheck it by hand.
 - **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
   one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
   Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
