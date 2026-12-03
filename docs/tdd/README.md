@@ -10,10 +10,10 @@ Implementation guide for the Functional Design Document.
 
 | **Field** | **Value** |
 |---|---|
-| Version | 24.4 |
-| Date | November 10, 2026 |
-| Companion | Functional Design Document 23.1. Feature IDs match. |
-| Code verified | Worker 23.1 was approved by Brian Magazu on 9 Nov 2026 and merged to main by PM23 (pull request 148, main c8561cb; DOCUMENTATION_VERSION 23.1 on pull request 150). Workers 21.1 through 21.8 were approved by Brian Magazu on 4 Nov 2026 and merged to main by PM21 (last merge e0f91e3; DOCUMENTATION_VERSION 21.8 on pull request 136). Workers 20.2 and 20.4 through 20.9 were approved on 3 Nov 2026 and merged to main by PM20 (main fff5dd2; DOCUMENTATION_VERSION 20.9 on pull request 116, commit 9cb465f). Worker 20.3 (pull request 110) is open. Worker 20.1 was approved on 3 Nov 2026 on pull request 105, commits 4ae1cce and a51c107. DOCUMENTATION_VERSION is 20.1. Workers 19.1 through 19.5 were approved on 3 Nov 2026 and published on main at aa6f29c. Workers 18.1 through 18.4 were approved on 29 Oct 2026 and published on main at 167de76. Worker 18.1 is pull request 89, commit 39a79c0, main 48875fe. Worker 18.2 is pull request 91, commits b5c44d0 and 482b92d, main eb1d9a4. Worker 18.3 is pull request 90, commits 7eecc0c and 295bcc0, main 86a5d91. Worker 18.4 is pull request 92, commits 7bf55cf and b5c6ce2, main 65e2c79. Header label commit 193ca85, main 167de76. Documentation version 18.4. X-08, D-07, D-08, R-14, SC-01, SC-02, and SC-04 are CURRENT. SC-03 stays TARGET. R-18 is TARGET. Workers 17.6 through 17.9 were approved on 29 Oct 2026 and published on main at d91bffa. Worker 17.6 is pull request 84, commits 6d87cee and a189b3f. Worker 17.7 is pull request 88, commit 921c81e. Worker 17.8 is pull request 86, commit ed72d84. Worker 17.9 is pull request 85, commit b0c368e. Header label commit 29441ce. Documentation version 17.9. N-01, X-31, S-01, and X-28 are CURRENT. S-02 stays TARGET. Workers 17.2 through 17.5 were approved on 29 Oct 2026. Worker 17.2 is pull request 79, commit 021ba89, main 60afa6f. Worker 17.3 is pull request 82, commit 429ed30, main 4cb03ee. Worker 17.4 is pull request 81, commit b25aeb8, main 85e076b. Worker 17.5 is pull request 80, commit 457f790, main b2aa735. Header label commit de85d24, main 27c0109. Documentation version 17.5. A-09, D-01, X-05, and N-05 are CURRENT. Worker 17.1 is pull request 78, commits d2cb887 and 43d7b59, published on main at 2cb2a5a on 29 Oct 2026. Documentation version 17.1. Header title IntoFocus AI Consensus Control. Version label 17.1. X-26 CURRENT. Workers 16.1 through 16.4 are pull request 76, published on main at 677f077 on 28 Oct 2026. Pull requests 74, 75, and 77 merged with that pull request. Documentation version 16.4. Out of Stock (R-17) is commit 95ed0de on main, recorded as documentation version 15.3 on 28 Oct 2026. No worker label. Prior line: main commit 7af49b0, PR 72 merged 28 Oct 2026 (preview commit 48814d1). Worker 15.2. Prior line: main commit 3b333ae, PR 71 merged 28 Oct 2026 (preview commit 8e70ae5). Workers 13.1 through 14.4. Prior line: main commit dd32396, PR 67 merged 27 Oct 2026 (worker commit fe4c0c4). Production https://ifai-dashboard.netlify.app/dashboard. Workers 12.1 through 12.8. Next.js 16 App Router. Route /dashboard. Prior line: main 345a755, PR 58, workers 11.5 through 11.7. Earlier line: main 874c9cb, workers 11.1 through 11.4, PRs 50, 51, 52, and 53. Earlier line: PR 46, commit d9911c9, workers 9.1 through 10.5, approved 26 Oct 2026. |
+| Version | 34.15 (the documentation version in lib/fender-canvas/build-canvas-spec.tsx and docs/pm-handoff.md; moved into the repo at 24.4) |
+| Date | December 1, 2026 (PM34 close-out); stale lines caught up 3 Dec 2026 |
+| Companion | Functional Design Document 34.15. Feature IDs match. Row statuses: ../fdd/register.md. |
+| Code verified | History, as of 9 Nov 2026 (later approvals are in changelog.md): Worker 23.1 was approved by Brian Magazu on 9 Nov 2026 and merged to main by PM23 (pull request 148, main c8561cb; DOCUMENTATION_VERSION 23.1 on pull request 150). Workers 21.1 through 21.8 were approved by Brian Magazu on 4 Nov 2026 and merged to main by PM21 (last merge e0f91e3; DOCUMENTATION_VERSION 21.8 on pull request 136). Workers 20.2 and 20.4 through 20.9 were approved on 3 Nov 2026 and merged to main by PM20 (main fff5dd2; DOCUMENTATION_VERSION 20.9 on pull request 116, commit 9cb465f). Worker 20.3 (pull request 110) is open. Worker 20.1 was approved on 3 Nov 2026 on pull request 105, commits 4ae1cce and a51c107. DOCUMENTATION_VERSION is 20.1. Workers 19.1 through 19.5 were approved on 3 Nov 2026 and published on main at aa6f29c. Workers 18.1 through 18.4 were approved on 29 Oct 2026 and published on main at 167de76. Worker 18.1 is pull request 89, commit 39a79c0, main 48875fe. Worker 18.2 is pull request 91, commits b5c44d0 and 482b92d, main eb1d9a4. Worker 18.3 is pull request 90, commits 7eecc0c and 295bcc0, main 86a5d91. Worker 18.4 is pull request 92, commits 7bf55cf and b5c6ce2, main 65e2c79. Header label commit 193ca85, main 167de76. Documentation version 18.4. X-08, D-07, D-08, R-14, SC-01, SC-02, and SC-04 are CURRENT. SC-03 stays TARGET. R-18 is TARGET. Workers 17.6 through 17.9 were approved on 29 Oct 2026 and published on main at d91bffa. Worker 17.6 is pull request 84, commits 6d87cee and a189b3f. Worker 17.7 is pull request 88, commit 921c81e. Worker 17.8 is pull request 86, commit ed72d84. Worker 17.9 is pull request 85, commit b0c368e. Header label commit 29441ce. Documentation version 17.9. N-01, X-31, S-01, and X-28 are CURRENT. S-02 stays TARGET. Workers 17.2 through 17.5 were approved on 29 Oct 2026. Worker 17.2 is pull request 79, commit 021ba89, main 60afa6f. Worker 17.3 is pull request 82, commit 429ed30, main 4cb03ee. Worker 17.4 is pull request 81, commit b25aeb8, main 85e076b. Worker 17.5 is pull request 80, commit 457f790, main b2aa735. Header label commit de85d24, main 27c0109. Documentation version 17.5. A-09, D-01, X-05, and N-05 are CURRENT. Worker 17.1 is pull request 78, commits d2cb887 and 43d7b59, published on main at 2cb2a5a on 29 Oct 2026. Documentation version 17.1. Header title IntoFocus AI Consensus Control. Version label 17.1. X-26 CURRENT. Workers 16.1 through 16.4 are pull request 76, published on main at 677f077 on 28 Oct 2026. Pull requests 74, 75, and 77 merged with that pull request. Documentation version 16.4. Out of Stock (R-17) is commit 95ed0de on main, recorded as documentation version 15.3 on 28 Oct 2026. No worker label. Prior line: main commit 7af49b0, PR 72 merged 28 Oct 2026 (preview commit 48814d1). Worker 15.2. Prior line: main commit 3b333ae, PR 71 merged 28 Oct 2026 (preview commit 8e70ae5). Workers 13.1 through 14.4. Prior line: main commit dd32396, PR 67 merged 27 Oct 2026 (worker commit fe4c0c4). Production https://ifai-dashboard.netlify.app/dashboard. Workers 12.1 through 12.8. Next.js 16 App Router. Route /dashboard. Prior line: main 345a755, PR 58, workers 11.5 through 11.7. Earlier line: main 874c9cb, workers 11.1 through 11.4, PRs 50, 51, 52, and 53. Earlier line: PR 46, commit d9911c9, workers 9.1 through 10.5, approved 26 Oct 2026. |
 | Data verified | Retail Overview, Findability, and Summary Briefing leads were checked on the approved preview on 27 Oct 2026. Run Details, Product Fact Checks, and Citation Ecosystem leads, and the shared table fit, were checked on the approved previews the same day. The map shows the published run and its matching API run. AI Search and Competitive Radar use the last 30 UTC days. Catalog Health detail tabs were checked on the approved preview on 28 Oct 2026. AI Readiness heroes, the missing-fields chevron, and the fender.com Yes link were checked on the approved preview the same day. The Out of Stock tab (R-17) was recorded from commit 95ed0de and the hourly stock views on 28 Oct 2026. This closeout did not open a new preview. |
 | Purpose | Tell implementers what is true now, what the target architecture is, and which FDD decisions block formulas or schema. |
 
@@ -35,7 +35,7 @@ Implementation guide for the Functional Design Document.
 >
 > • Login required (X-15 CURRENT, 23 Nov 2026, PR 265 main a17b271). The guest path and Skip Login are removed. Roles come only from command.organization_memberships: Staff (active intofocus_admin on the platform org), Org Lead (org_admin), Org User (org_viewer). Canvas reads send the signed-in user's access token so RLS applies; the CSV export route requires a login and serves only a client that login may open.
 >
-> • Hard-coded retailer channels remain (amazon/walmart/musicians-friend).
+> • Retailer prices now exist as rows (R-10 step 1, migration 20261123170000; step 2, the collectors in docs/toolbelt-wrenches also write retail_price_observations on every check). The screens have not moved yet: they still read the hard-coded wmt\_\* / mf\_\* columns until step 3 (PR 291, open) merges; step 4 removes the columns (not before 7 Dec 2026). R-10 stays TARGET.
 >
 > • AI run immutable once published. The battery asks 3 repeats per question per engine (306 calls, 549 with the catalog rotation, on since 13:27 UTC 4 Nov 2026). Wave 2 (migration 20261111205426, applied 11 Nov 2026) makes 64 active prompts, 61 fixed: 819 calls with the rotation from the 12 Nov run. Ledlenser's API job (ledlenser_subchat_v1) is read through ledlenser.canvas_ai_api_* (20261111222737). Brian Watson's API job asks the active fixed prompts (fender_ai_subchat_collector v13), so it goes from 465 calls (31 questions) to 915 (61 questions) at 3 repeats on 5 engines. ChatGPT model often blank.
 >
@@ -47,7 +47,7 @@ Implementation guide for the Functional Design Document.
 >
 > • The six main bubbles and every satellite have no explanatory hover text (X-23 CURRENT, H-02 CURRENT). Panels keep custom definition tooltips. Workers 16.1 through 16.4, pull request 76, main 677f077.
 >
-> • Hover or focus on a main bubble opens three signal slots and slides the map clear of them. Slots stay until a click outside. X-22 stays TARGET until those slots are confirmed as the largest gap, the largest opportunity, and the highest-priority action.
+> • Hover or focus on a main bubble opens three signal slots and slides the map clear of them. Slots stay until a click outside. X-22 is CURRENT (PM33 close-out, 30 Nov 2026): the slots show the largest gap, the largest opportunity, and the highest-priority action from the central ranking.
 >
 > • Every main bubble and every satellite shows one hero figure and a short label, sized to fit inside its circle. The Summary bubble shows the logo and the title only. AI Readiness satellites open Findability, Machine Readability, and Amazon A+ Matrix. Competitive Radar satellites open Competitor Wins and Engine Comparison. A satellite repeats its main bubble's figure only when that tab has no next-best figure. The client dashboard does not present the catalog SKU count or the division count. Workers 16.1 through 16.4, pull request 76. The Run Summary trend chart is at the top and can be collapsed. Spoke panels keep the one-line description and do not render the badge, the duplicate title, or the AI Search header stat boxes (workers 9.5, 10.1, and 10.5).
 >
@@ -55,7 +55,7 @@ Implementation guide for the Functional Design Document.
 >
 > • Catalog Health tabs are Retail Overview, Suppressed Listings, MAP Leakage, Catalog Governance, and Out of Stock (R-17, commit 95ed0de). Out of Stock reads public.canvas_listing_sales_loss and public.canvas_listing_stock_episodes. Those views read command.mv_listing_sales_loss and command.mv_listing_stock_episodes. pg_cron job refresh_stock_loss refreshes both at minute 17 of every hour. Day windows count back from that refresh, so a row can be up to an hour behind. The browser reads the public views with the anon key. The materialized views are not granted to anon. A live listing is an electric-catalog row with a current price above zero. The table includes a live listing with at least one out-of-stock day or no-Buy-Box day in the last 365 Keepa days. Out of stock is a Keepa day with no new price. No Buy Box is a Keepa day with a new price and no Buy Box price. A day with no Keepa row is unknown, is not counted, and ends a stretch. The sales rate prefers SmartScout 12-month revenue divided by in-stock days in that year when revenue is above zero and in-stock days are at least 30. Otherwise it uses SmartScout revenue for the last 30 days divided by in-stock days in those 30 when that revenue is above zero and in-stock days are at least 7. Estimated lost sales is that rate times out-of-stock days in the last 365 days, rounded to the cent. The no-Buy-Box upper bound is the same rate times no-Buy-Box days and is not added to lost sales. A null rate is shown as Not estimated, never zero. Rows sort by estimated lost sales, then by out-of-stock days. Opening a row lists the inputs, the dated stretches, and links to the Keepa chart and the Amazon listing. This figure is not the R-06 80% suppression model. Phase 1 and enterprise dollar figures stay analyst estimates with their formulas still unopened.
 >
-> • Documentation version 18.4. ResizableTable sort marks are directional chevrons. Suppressed Listings omits the Buy Box column and the Source column. AI Readiness tabs are Findability, Amazon Specs, Brand-Site Specs, and Amazon A+ Matrix. Amazon Specs does not show a brand-site percentage. Brand-Site Specs does not show an Amazon percentage. Catalog Governance Specs complete opens Amazon Specs. consensus-scores.ts scores AI Foundation, AI Commerce, and AI Consensus. A missing component is dropped and the remaining weights rescale. It is never zero. Active products available and AI Actuation are omitted. The Partner-led authorized names on screen are a placeholder: Amazon Retail, Austin Bazaar, and GearTree. A score under 40 is danger, 40 through 70 is warning, and above 70 is success. Out of Stock leads with the summed estimated lost sales. The Estimate tooltip holds the population and the rate rule. DOCUMENTATION_VERSION is 18.4. R-18 is not built.
+> • Recorded at documentation version 18.4 (history): ResizableTable sort marks are directional chevrons. Suppressed Listings omits the Buy Box column and the Source column. AI Readiness tabs are Findability, Amazon Specs, Brand-Site Specs, and Amazon A+ Matrix. Amazon Specs does not show a brand-site percentage. Brand-Site Specs does not show an Amazon percentage. Catalog Governance Specs complete opens Amazon Specs. consensus-scores.ts scores AI Foundation, AI Commerce, and AI Consensus. A missing component is dropped and the remaining weights rescale. It is never zero. Active products available and AI Actuation are omitted. The Partner-led authorized names on screen are a placeholder: Amazon Retail, Austin Bazaar, and GearTree. A score under 40 is danger, 40 through 70 is warning, and above 70 is success. Out of Stock leads with the summed estimated lost sales. The Estimate tooltip holds the population and the rate rule. DOCUMENTATION_VERSION is 18.4. R-18 is not built.
 >
 > • On main (worker 18.6, pull request 100, merged 3 Nov 2026): Out of Stock moves to public.canvas_listing_sales_loss_v2 and public.canvas_listing_offer_state_v2, over command.mv_listing_sales_loss_v2 and command.mv_listing_offer_state_v2, refreshed by pg_cron job refresh_stock_loss_v2 at minute 37 of every hour. The population is electric-catalog rows with a current price above zero or a retail-map row, so listings with no active offer are included. The rate is SmartScout 12-month revenue over in-stock days in the last 365 when revenue is above zero and in-stock days are at least 30, otherwise last-30-day revenue over in-stock days in the last 30 when at least 7. Estimated lost sales is that rate times out-of-stock days in the last 30, 90, and 365 days. Each row carries revenue_source, baseline_method, currency, the revenue window dates, and in_stock_days_used. A row without a rate carries awaiting_inputs_reason: no_keepa_history, no_sales_source, smartscout_reports_no_sales, or too_few_in_stock_days. There is no no-Buy-Box dollar and no 80%. Offer-state stretches carry Keepa sales-rank drops as activity only. The v1 views stay in place.
 >
@@ -81,7 +81,7 @@ Implementation guide for the Functional Design Document.
 >
 > • Catalog Health spoke with seller-type label (R-01/R-02).
 >
-> Actuation records (SC-03) are CURRENT from 23 Nov 2026: staff sign-in is live (PR 265) and the #operations webhook is set. The Partner-led authorized-seller list saved in this browser is R-18 CURRENT. A per-client database list is R-19 TARGET, before a second client, and takes precedence when it is stored.
+> Actuation records (SC-03) are CURRENT from 23 Nov 2026: staff sign-in is live (PR 265) and the #operations webhook is set. The Partner-led authorized-seller list saved in this browser is R-18 CURRENT. A per-client database list is R-19 TARGET, held until the first real Partner-led client (Brian Magazu, 9 Nov 2026, decision 12) and until the rest of the launch build is complete (decision 46); when stored, it takes precedence.
 >
 > • Observation rows for retailers (R-10); calculation container for R-06/R-09.
 >
@@ -194,7 +194,7 @@ Deterministic: counts, joins, freshness, publication, score arithmetic, suppress
 
 # 12. Jobs, failures, monitoring
 
-| **Job** | **Oct 21 observation** | **Target** |
+| **Job** | **Observation, as of 21 Oct 2026** | **Target** |
 |---|---|---|
 | featured_offer_keepa | 20:41 UTC; 1076 cursor | Keep full-pass claims honest |
 | buybox_seller_harvester | 20:46 UTC | Seller identity for SC-02 |
@@ -214,7 +214,7 @@ Deterministic: counts, joins, freshness, publication, score arithmetic, suppress
 >
 > • One intentional public key; service role server-only.
 >
-> • Writes before login (Done and set-aside, N-08) go through SECURITY DEFINER functions that validate every input. The tables stay closed to the public key. Require a session once auth is on (X-15). 1.6 Step 0a (20261118190000, applied 23 Nov 2026): EXECUTE on the three set-aside functions and the two prompt functions is revoked from PUBLIC and anon and kept for authenticated and service_role; the dashboard calls them with the signed-in session (lib/supabase/session-client.ts), and a signed-out save shows a sign-in message. Every new public view revokes all from anon and authenticated, then grants SELECT (20261104145317, 20261104152213, 20261104160000); the set-aside views were writable until Brian Watson applied 20261104152213 on 4 Nov 2026.
+> • Writes before login (Done and set-aside, N-08) go through SECURITY DEFINER functions that validate every input. The tables stay closed to the public key. Auth is on (X-15 CURRENT, 23 Nov 2026), so these writes now require a signed-in session. 1.6 Step 0a (20261118190000, applied 23 Nov 2026): EXECUTE on the three set-aside functions and the two prompt functions is revoked from PUBLIC and anon and kept for authenticated and service_role; the dashboard calls them with the signed-in session (lib/supabase/session-client.ts), and a signed-out save shows a sign-in message. Every new public view revokes all from anon and authenticated, then grants SELECT (20261104145317, 20261104152213, 20261104160000); the set-aside views were writable until Brian Watson applied 20261104152213 on 4 Nov 2026.
 >
 > • Audit: prompt edits, publication, MAP exceptions, Done, set-aside, and reopen (N-08), uploads, exports, Need help? requests.
 >
@@ -228,7 +228,7 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 
 > • Desktop-first (X-14). Custom tooltips keyboardable (X-07).
 >
-> • One type scale and one font family (X-27 REFINE). Decided 9 Nov 2026: Geist and Geist Mono, weights up to 600, colors and status colors from the IntoFocus AI Brand Book V2 in docs/brand (X-34), a flat map, and every data table sorting, searching, and downloading CSV (X-33). Nothing on the client dashboard smaller than 10px; labels and table chrome may sit at 10px; a sentence uses nearby body size; raised type causes no overlaps, wraps, or collisions (X-31 CURRENT). Inactive tabs are outline pills; the selected tab stays the filled pill (X-05 CURRENT).
+> • One type scale and one font family (X-27 CURRENT). Decided 9 Nov 2026: Geist and Geist Mono, weights up to 600, colors and status colors from the IntoFocus AI Brand Book V2 in docs/brand (X-34), a flat map, and every data table sorting, searching, and downloading CSV (X-33). Nothing on the client dashboard smaller than 10px; labels and table chrome may sit at 10px; a sentence uses nearby body size; raised type causes no overlaps, wraps, or collisions (X-31 CURRENT). Inactive tabs are outline pills; the selected tab stays the filled pill (X-05 CURRENT).
 >
 > • Bubble pulse per viewer (X-24) must not harm accessibility (prefer motion-safe).
 >
@@ -244,10 +244,10 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 | Featured Offer primary copy | → Buy Box + tooltip “Amazon also calls it the Featured Offer.” (X-19). Client copy done in 7.4. Do not rename featured_offer\_\* columns or the featured_offer_keepa job key. |
 | Simulations tab | → Run Details (A-03). Tab title done in 7.4. Empty model string is “not recorded”. File name SimulationsExplorer unchanged. |
 | Interactive ROI tab | → removed. Current findings was removed on 4 Nov 2026; Action Items is Urgent Interventions and Revenue Estimates (N-05). |
-| Example action/roadmap HTML | Urgent Interventions is Fixes in priority order (N-01 CURRENT). The roadmap has one tab, the five current findings (S-01 CURRENT). A plan of activity stays S-02 TARGET. |
+| Example action/roadmap HTML | Urgent Interventions is Fixes in priority order (N-01 CURRENT). The roadmap has one tab, the five current findings (S-01 CURRENT). The plan of activity is S-02 CURRENT. |
 | Estimate template fallbacks | Keep labels; never look measured |
 | Owner chips as ownership | Replace with Done-Together / Need help? (N-07) |
-| Title AEO Consensus Control | → IntoFocus AI Consensus Control + documentation version 23.1 (X-26 CURRENT) |
+| Title AEO Consensus Control | → IntoFocus AI Consensus Control + the current documentation version (DOCUMENTATION_VERSION, 34.15 on 1 Dec 2026) (X-26 CURRENT) |
 
 # 17. Test strategy
 
@@ -263,7 +263,7 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 >
 > • Signed-in review (worker 31.4, PR 272): scripts/review-login-core.mjs signs in through the real login form for e2e (e2e/review-global-setup.ts saves the git-ignored e2e/.auth/review.json) and scripts/review-screenshot.mjs; scripts/review-login.test.ts covers env and argument handling. Ranking tests: scripts/priority-rank.test.ts, one-count.test.ts, own-pages-count.test.ts, retail-bands.test.ts.
 >
-> • Brand and layout checks (Tooling Worker, PR 161): `npm run lint:brand` (scripts/lint-brand.mjs) flags font weights, native title tooltips, TSX files over 400 lines, and em dashes in client copy; 73 issues on main at 10 Nov 2026. e2e/overflow-1280.spec.ts checks that no page scrolls sideways at 1280 px and reports tables that scroll inside their panels.
+> • Brand and layout checks (Tooling Worker, PR 161): `npm run lint:brand` (scripts/lint-brand.mjs) flags font weights, native title tooltips, TSX files over 400 lines, and em dashes in client copy; 73 issues on main, as of 10 Nov 2026. e2e/overflow-1280.spec.ts checks that no page scrolls sideways at 1280 px and reports tables that scroll inside their panels.
 >
 > • e2e cleanup (worker 24.9, PR 159): AI Search tests wait up to AI_READ_MS (90 s) in e2e/fixtures. Temporarily loosened: the Battlecards pies 720 px height check and the history test's Scoring method changed marker; restore both, and lower AI_READ_MS, once the AI Search reads are faster.
 >
@@ -277,22 +277,61 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 | 80% without revenue inputs | False precision | Awaiting-inputs lane; source order decided 2 Nov 2026 |
 | Scores before coverage | Zeros look like failures | Rescale rule SC-\* |
 | HMR/local env hang | next dev HMR can block hydration. next start verified the 7.4 terminology pass. | Prefer API + e2e in CI |
-| Roadmap omit undecided | Wasted build | S-03 |
+| Roadmap omit (closed) | Was a risk of wasted build while undecided | S-03 decided by Brian Magazu 9 Nov 2026, CURRENT from 11 Nov 2026 (PRs 170, 171) |
 
 # 19. FDD-to-TDD traceability
 
 | **FDD** | **Technical home** |
 |---|---|
 | X-21/X-22/X-23 | Canvas shells + hub slot feed + tooltip removal |
-| H-06/H-07/H-05 | Summary IA + Opportunity drill-downs. H-03 is CURRENT: Summary Briefing shows the AI Consensus score in the findings row, and the result sentence is the tooltip on that title. H-07 stays REFINE. |
-| SC-01 / SC-02 / SC-04 / SC-03 / R-18 | Score service is live for Foundation, Commerce, and Consensus. Actuation records are CURRENT (staff sign-in live 23 Nov 2026). The Partner-led authorized-seller control saved in this browser is R-18 CURRENT. A per-client database list is R-19 TARGET. |
+| H-06/H-07/H-05 | Summary IA + Opportunity drill-downs. H-03 is CURRENT: Summary Briefing shows the AI Consensus score in the findings row, and the result sentence is the tooltip on that title. H-07 is CURRENT. |
+| SC-01 / SC-02 / SC-04 / SC-03 / R-18 | Score service is live for Foundation, Commerce, and Consensus. Actuation records are CURRENT (staff sign-in live 23 Nov 2026). The Partner-led authorized-seller control saved in this browser is R-18 CURRENT. A per-client database list is R-19 TARGET, held until the first real Partner-led client (decisions 12 and 46). |
 | R-01/R-06/R-09/R-15/R-16/R-17 | Catalog Health + calc + assistant + uploads + out-of-stock estimate |
 | A-02/A-03/A-05/A-09/A-10 | Run pipeline + API engine views and switch + Run Details + fact-check method + alerts + citation rank |
-| D-07/D-08/D-01/D-02 | Amazon Specs and Brand-Site Specs are live. Findability last-checked is X-12 CURRENT. The Amazon Specs hero share uses stored field totals. D-04 is CURRENT. The findability schedule stays D-02 TARGET. D-10 and D-11 are CURRENT. D-09 is REFINE: the Unchecked table leads with a stored reason, and the count is not generally zero. |
+| D-07/D-08/D-01/D-02 | Amazon Specs and Brand-Site Specs are live. Findability last-checked is X-12 CURRENT. The Amazon Specs hero share uses stored field totals. D-04 is CURRENT. The findability schedule is D-02 CURRENT (weekly Fender recheck since 23 Nov 2026). D-10 and D-11 are CURRENT. D-09 is REFINE: the Unchecked table leads with a stored reason, and the count is not generally zero. |
 | N-07/N-05/N-08 | Done-Together + digest + Done and set-aside history |
 | X-20/X-29 | Docs governance + security protocol content |
-| S-03 | No build until decision |
+| S-03 | Decided 9 Nov 2026; Roadmap 30-60-90 Days plan, CURRENT (PRs 170, 171) |
 
 | X-32 | Map interaction: hover isolation, native cursor, light effects, measure-map-hover script |
 |---|---|
 | X-13 | Per-read settle in canvasData, bundle.unavailable, failedReadTip |
+
+# 20. Pieces added since the move to the repo
+
+Short notes for rows the sections above do not cover. Each says what it is, where it lives in code, and where its data comes from. The status is the FDD register's.
+
+**X-35 Client settings and one template (TARGET).**
+- What it is: every client gets the same views. Differences come only from a settings record and the client's own data (decisions 105 and 106).
+- Where in code: one JSON file per client in `data/clients/` (`fender.json`, `ledlenser.json`), checked by `validateClientSettings` in `lib/client/settings-schema.ts`. Page code asks `activeClient()` or `activeClientSettings()` in `lib/client/active-client.ts`, never a client name. Since PR 311 (merged 1 Dec 2026) the server reads every file (`lib/client/registry-files.ts`), and the browser gets only the clients the signed-in viewer may open: `viewerClientSettings()` in `lib/client/viewer-clients.ts`, handed over by `ClientSettingsSeed` in `app/(canvas)/layout.tsx` (staff get all, a client login gets its own, a signed-out visitor gets none). PR 314 (open) moves the remaining client text and fixture data out of the browser build. Tests: `e2e/client-settings.spec.ts`, `e2e/client-parity.spec.ts`.
+- Data source: the repo files for now. Field names follow `ledlenser.client_config`, so a database table can replace the files later. The third-client test is approved and waits for PR 314.
+
+**X-36 One layout rule (TARGET).**
+- What it is: hero cards line up from the top left, notes fill the space beside them, and each tab's main table starts within the first screen at 1280 by 720 (decision 110).
+- Where in code: not built. It runs alone and last (docs/pm-handoff.md). The nearest existing check is `e2e/overflow-1280.spec.ts`.
+- Data source: none; layout only.
+
+**R-21 Saved page per price check (TARGET, planned).**
+- What it is: every retailer price check saves the page it read, and the price on screen links to it (decision 177).
+- Where in code: the collectors in `docs/toolbelt-wrenches/` (Walmart price audits, Musician's Friend checker) write a page address into the `url` column of `retail_price_observations` when they have one; R-21 makes that every check. The screens link from each row's `url` once R-10 step 3 (PR 291) merges. Not built; owned by Watson.
+- Data source: `command.retail_price_observations` and `ledlenser_private.retail_price_observations` (R-10, section 7).
+
+**D-05 Amazon required fields (REFINE; the database path is planned and waits on Amazon).**
+- What it is: the required-field list for each Amazon product type, used by Specs complete and attribute completeness.
+- Where in code: today the lists live in `lib/findability/amazon-field-lists.ts`. The shared table `public.amazon_required_fields` (migration 20261117150000, applied 30 Nov 2026 by Brian Watson; 39 rows, 2 product types) is not read by the dashboard yet. Seed test: `scripts/amazon-required-fields-migration.test.ts`.
+- Data source (planned): Amazon's Product Type Definitions (getDefinitionsProductType) through the Selling Partner API (SP-API), about 60 product types across both clients, loaded into that table (method approved by Brian Magazu 30 Nov 2026). Blocked until Amazon approves the SP-API application (Marc owns it).
+
+**D-12 Repeatable miscategorization method (approved in principle).**
+- What it is: a way to flag Potentially Miscategorized listings that needs no per-client rule file (decision 178).
+- Where in code: today's flags come from the rule files `data/amazon-type-rules/*.json` and the catalog-peer views (migration 20261130120000). The method is `docs/proposals/d12-repeatable-miscategorization.md`. Check 1 (the shelf check) ships next, on top of the rule-file flags. Check 2 (a stored title read) runs as a Toolbelt job after Watson builds its read view, stored-answer table and fill job. The proposal's measurement script, `scripts/proposals/d12-repeatable-method.ts`, is not wired into the app.
+- Data source: the client's listings, their Amazon categories and titles, and the catalog category when the client gave one.
+
+**X-16 Isolation tests (CURRENT).**
+- What it is: tests that each client login sees no other client's domains, ASINs or prompts (with a staff client switch and the exports), and that an Org Lead cannot list or invite another org's users. Brian Magazu's condition, 30 Nov 2026.
+- Where in code: `e2e/client-isolation.spec.ts` (run with `npx playwright test --project=isolation`), accounts in `e2e/isolation-accounts.ts`; database test `supabase/tests/client_isolation.test.sql`.
+- Data source: the live database, signed in as the test logins named in the environment variables `IFAI_ISO_FENDER_*`, `IFAI_ISO_LEDLENSER_*` and `IFAI_ISO_FENDER_LEAD_*` (memberships from migration 20261130150000, applied 30 Nov 2026 by Brian Watson). No staff password is stored for agents; the staff test uses a local `IFAI_STAFF_*` login. A test skips when its account is not set.
+
+**The benchmark register.**
+- What it is: every value and source the analyst estimates use (decision 111).
+- Where in code: `docs/benchmark-register.md` mirrors `lib/estimates/benchmarks.ts`. `scripts/benchmark-register.test.ts` fails if the two differ, and checks each client's brand sales base against its settings file.
+- Data source: the sources cited in each register row. Any change to a value or formula is proposed to Brian Magazu first.

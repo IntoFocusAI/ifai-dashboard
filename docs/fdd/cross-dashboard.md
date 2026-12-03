@@ -217,7 +217,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** Every client gets the same views from one template. Client differences come only from a client settings record (repo file now, database table with X-16) and the client's own data. No client inherits another client's sites, fields, wording or categories. A missing input shows the same layout with Not available*.
 - **User value:** A new client's dashboard is ready in hours, and every client sees the same product.
 - **Acceptance:** Adding a client takes a settings record and a logo, with no code change. An automated test loads a made-up third client (for example a fishing-rod brand) and fails if any guitar or flashlight wording, site or data appears, or if any view's layout differs from the other clients'.
-- **Evidence:** Audit by worker 28.8 (PR 217, main 5cb722d).
+- **Evidence:** Audit by worker 28.8 (PR 217, main 5cb722d). PR 311 (Watson, merged 1 Dec 2026): the browser gets only the settings of clients the signed-in viewer may open (none signed out). PR 314 (Watson, open): keeps each client's text and fixture data out of the browser build; the third-client test waits for it.
 - **Open decision:** None.
 
 **X-36 TARGET** · Launch
@@ -415,7 +415,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 
 **Status source:** Explicit meeting
 
-- **Current:** A Security page at /dashboard/security, linked from the user menu, lists what is in place now (no secret keys ship in the browser bundle; IntoFocus internal notes never appear in evidence views), what is planned (separating client data by brand), and what is not decided (single sign-on, audit export, data-processing agreement wording).
+- **Current:** A Security page at /dashboard/security, linked from the user menu, lists what is in place now (no secret keys ship in the browser bundle; IntoFocus internal notes never appear in evidence views), what is planned (separating client data by brand; this line is out of date, because brand separation has been live since 23 Nov 2026, X-16, and the page copy has not been updated yet), and what is not decided (single sign-on, audit export, data-processing agreement wording).
 - **Desired:** Publish a client-data security protocol that lists only real constraints and open controls, and never mentions IntoFocus fees or commercial terms. Ryan and Brian Watson review it before launch.
 - **User value:** Sales and clients can see the baseline.
 - **Acceptance:** Protocol lists only real constraints + open controls.

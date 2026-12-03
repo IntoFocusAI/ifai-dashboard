@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by a Claude agent on Brian Watson's behalf, after Brian Magazu cleared it (PR 244 comment).
+--
 -- Retailer price drop-off rule (Brian Magazu, DM 18 Nov 2026 12:00 ET).
 --
 -- A matched Walmart or Musician's Friend price is dropped after 2 straight passes in which the

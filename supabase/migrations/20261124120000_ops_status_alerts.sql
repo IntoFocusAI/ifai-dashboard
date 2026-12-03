@@ -1,3 +1,5 @@
+-- Applied to production 24 Nov 2026 02:17 UTC by Brian Watson (SQL editor; PR 293).
+--
 -- #status-alerts bot: state tables and the every-minute schedule for the `status-alerts` Edge Function.
 --
 -- Not dashboard work. It replaces the RSS app and Statuspage integrations in Slack #status-alerts

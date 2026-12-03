@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 22:43 UTC by an agent for Brian Watson (PR 289).
+--
 -- R-15 decision (a), Brian Magazu, 23 Nov 2026 (Slack DM D0BTDQQDVJB, p1795465123295929): capture
 -- the seller holding a withheld Amazon offer in the Buy Box read, for every client, so the
 -- partner-led next step can name who to ask ("Ask <seller>, the authorized seller holding this
