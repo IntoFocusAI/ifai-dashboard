@@ -1,6 +1,6 @@
 # R-10 plan: retailer prices as rows, and a retailer list per client
 
-Written 12 Nov 2026 by Brian Watson (with Claude) for Brian Magazu's review. Nothing here is built or applied yet.
+Written 12 Nov 2026 by Brian Watson (with Claude) for Brian Magazu's review. Steps 1 and 2 are live (tables applied; checkers writing rows since 23 Nov 2026). Steps 3 and 4 are not yet shipped.
 
 FDD row: **R-10 TARGET** · Launch ([catalog-health.md](fdd/catalog-health.md)). Acceptance: no new `wmt_*` / `mf_*` prefixes. New retailers do not need schema changes.
 
