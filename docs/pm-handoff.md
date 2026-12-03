@@ -202,21 +202,21 @@ Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
   LATER work that does not touch Watson's PRs.
 - Merged by PM35: 285, 340, 342 (X-30 umbrella; LATER rows X-37 Shopify, X-38 Google Shopping, X-39 TikTok Shop;
   Shopify orders keep no customer details, decision 198). Watson merged 291, 295, 314, 341.
-- **Open, mine, each waiting on Brian:**
-  - 339 ST-04 headline spec (decisions 192, 197: 10-answer minimum only, no 10-point rule). Needs final OK. The
-    "wins" finding below may change its headline.
-  - 343 C-05 head-to-head spec, complete (decisions 200-201). Merge, then build when Brian says. Rival comes from
-    the question text, not the settings list. Added matchup questions are on hold until questions match the catalog.
-  - 344 Worker 35.3: estimate saved at Done (S-03 groundwork). Migration reviewed, additive, NOT APPLIED. Needs
-    Brian's go to apply, and yes/no on backfill (recommend: count from apply day). Then run its e2e specs
-    (worker could not sign in), move the test into supabase/tests/load-order.txt and add changelog rows once
-    Watson's 271/277/315/238 settle.
-  - 346 Worker 35.4: Google Shopping / TikTok Shop data survey. Recommend: merge; Ryan confirms which DataForSEO
-    and SerpApi accounts/plans we hold; then a sample test (under $5); ask account experts whether either client
-    sells on TikTok Shop. Awaiting Brian's go.
-- **In progress:** Worker 35.5 data foundations audit (read-only; docs/data-foundations-audit.md, draft PR on
-  worker/35.5-data-foundations-audit): hand-typed lists, one-client-only features, questions vs catalog, and how
-  often "named first" (brand named most) differs from the answer's actual pick. Brian approved it 3 Dec.
+- **Open, mine:**
+  - 339 ST-04 headline spec: on hold until the "wins" fix lands (Brian, 3 Dec).
+  - 344 Worker 35.3 Done estimate: table APPLIED to production 3 Dec (decision 202). Before merging: run its
+    e2e specs (worker could not sign in), then mark ready and merge. Later: move the test into
+    supabase/tests/load-order.txt and add changelog rows once Watson's 271/277/315/238 settle.
+  - 348 Worker 35.5 data foundations audit: 55% of sampled answers (103 of 186) count a winner the answer
+    does not recommend, almost always in the brand's favour; competitor list is hand-typed in three copies;
+    29 of 59 Fender questions (amps, acoustics, basses) have little or no catalog; 7% of rows are API error
+    text saved as answers. Awaiting Brian on: approve the "recommends" rule, build the answer-reading step
+    first, tell Watson about error rows, catalog widening with cost. Hold ST-04 and C-05 builds until then.
+- Merged 3 Dec: 343 (C-05 spec), 346 (store data survey), 347 (handoff, /clarify skill). Marc asked in Slack DM
+  which DataForSEO/SerpApi accounts we hold; then a sample test under $5 (decision 202). Brian is the
+  account expert: ask him whether Fender or Ledlenser sells on TikTok Shop.
+- Brian: do not re-ask things he already approved; check docs/pm23-decisions.md first.
+- **In progress:** none.
 - **"Wins" fix (proposed, not approved):** a Toolbelt step reads stored answer_text and records the brand each
   answer recommends and every brand it names, in a new table (additive). Measure first (Worker 35.5), then
   backfill 30 days, then run after each battery run. Brian approves the definition of "recommends". No collector
