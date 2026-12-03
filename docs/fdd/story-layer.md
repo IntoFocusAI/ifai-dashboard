@@ -113,11 +113,11 @@ Amendments to existing rows when these land: N-09 Open decision points to ST-08'
 
 **ST-10 LATER** · After launch
 
-**Status source:** Added by Claude in the 1 Dec 2026 planning; not yet discussed with Brian. Needed by ST-09.
+**Status source:** Added by Claude in the 1 Dec 2026 planning. Brian Magazu, 3 Dec 2026 (decision 185): the row stays unless a later decision cuts it. Needed by ST-09.
 
 - **Current:** Done records carry a date (N-08). Daily listing checks and weekly runs exist. Nothing reads a fix's result before and after.
 - **Desired:** A fix marked done is checked daily. When the checks confirm it (for example in stock, or the Buy Box held by an authorized seller 14 days running) the confirmed date is stored and the action closes itself. Reading stages run from the confirmed date: fix check at 0 to 2 weeks; named first from 2 to 4 weeks; sales from about 30 days (needs the client's own sales through SP-API); full result at 60 to 90 days. No result is shown before 2 weeks. Each result is compared with questions no fix touched, so a market-wide shift is not counted as the brand's win. Needs the question-to-listing map (ST-03).
 - **User value:** The client sees proof that fixes work, read the same way every time.
 - **Acceptance:** Confirmation rules per fix type approved by Brian. A result before its stage reads "too early" with the date of the first read. The untouched comparison is shown beside every result. No sample results are ever shown to a live client.
-- **Evidence:** Not discussed. Proposed to make ST-09's observed results honest.
-- **Open decision:** Whether this row stands, and the confirmation rules per fix type.
+- **Evidence:** Proposed to make ST-09's observed results honest. Kept by Brian Magazu on 3 Dec 2026 (decision 185); priority not yet set.
+- **Open decision:** The confirmation rules per fix type.

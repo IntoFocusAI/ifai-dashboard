@@ -197,16 +197,15 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM34 handed off 1 Dec 2026; next is PM35. Launch scope 91 of 101 CURRENT. Badge 34.15. Decisions 175-184
-  in docs/pm23-decisions.md. Close-outs: PR 323 and the PM34 close-out PR.
-- **PM35: do not start work on arrival.** Read in, confirm you are ready, and wait for Brian. He is updating
-  the FDD (new LATER items, with a planning agent) and will either discuss next steps or hand you tasks.
-  Do not propose a Phase 0 plan or start workers until he does.
+- PM34 handed off 1 Dec 2026; PM35 is on. Launch scope 91 of 101 CURRENT (Launch and Launch aid only rows, LATER
+  excluded). Badge 34.15. Decisions 175-185 in docs/pm23-decisions.md. Close-outs: PR 323, the PM34 close-out PR,
+  and PM35 close-out 1.
+- **PM35 (3 Dec):** read in; no workers started. Brian is bringing new work from an exec-team meeting and wants
+  work that does not need Watson while Watson catches up. ST-10 stays (decision 185); ST priority not set.
 - New LATER rows ST-01 to ST-10 (story layer, docs/fdd/story-layer.md, PR 334, added by Brian's planning
   agent). Read that file first; Brian decides which to start.
-- Merged by PM34: 322, 323, 324, 325, 326, 327, 328, 330, 331, 332. Closed unmerged: 329 (measured, no gain).
-- Open, mine: PR 333 (dark-mode contrast, Worker 34.14; Worker 34.16 was verifying it with the dark scan
-  when PM34 handed off). Merge only after Brian sees the before/after table in the PR body.
+- Merged by PM34: 322 to 328, 330 to 333 (333 on 2 Dec, main cd34e47). Closed unmerged: 329. Merged by PM35: 285
+  (Worker 32.9's dollar proposals, a dated record the estimate code cites). Open, mine: none.
 - Priorities speed (decision 182): Fender ~26 s on production. Remaining wait is AI run reads. Next: Watson
   proposes storing the Priorities order when a run publishes (asked for Thu 3 Dec); after 314 merges, a worker
   removes duplicate run reads in AiHistoryContext; a Ledlenser run-rows function needs Brian + Watson.
@@ -227,6 +226,7 @@ Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 - Isolation logins (IFAI_ISO_*) are in the cloud environment; no staff login for agents (never use Brian's).
 - Ops: `gh pr create` is blocked (GraphQL), use REST. Fresh worktrees need `npm ci` (and `npx next typegen`
   for tsc). Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Browser-heavy work: one at a time or its own cloud
-  session. Remove a worker's .claude/worktrees copy after its PR merges (one locked copy from 34.9 remains).
+  session. Remove a worker's .claude/worktrees copy after its PR merges. Each PM session is a fresh container, so
+  a worktree left by an earlier PM is gone with that container.
 - Not ours: Watson 291, 312, 314, 315, 318 and older 297, 295, 294, 281, 277, 276, 271, 238, 219; Marc 253; old 42, 110.
 - Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

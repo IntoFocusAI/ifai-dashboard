@@ -649,4 +649,5 @@ closeout of each view. Open items are marked OPEN and are not built.
 181. Ring sizes and satellite resizing while loading: left as they are for now (1 Dec 2026).
 182. Priorities speed (1 Dec 2026): PR 327 merged (Fender about 42-46 s to about 26 s on production); PR 329 (AI read limit 4 to 8) closed unmerged after measurement (no Fender gain). Next: Watson proposes storing the Priorities order when an AI run publishes; duplicate AI run reads removed after PR 314.
 183. X-26 (1 Dec 2026): the version label shows to IntoFocus staff only (PR 325).
-184. Light and dark mode (1 Dec 2026): light mode fixed across every view (PR 324, scan scripts/light-mode-scan.mjs); the theme choice is remembered app-wide (PR 332); dark-mode contrast fixes in PR 333.
+184. Light and dark mode (1 Dec 2026): light mode fixed across every view (PR 324, scan scripts/light-mode-scan.mjs); the theme choice is remembered app-wide (PR 332); dark-mode contrast fixes in PR 333 (merged 2 Dec 2026, main cd34e47; dark failures 148 Fender and 146 Ledlenser to 0, light still 0).
+185. ST-10 (3 Dec 2026): the row stays unless a later decision cuts it. Its priority is not set; the confirmation rules per fix type are still open.
