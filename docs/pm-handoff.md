@@ -197,39 +197,38 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM35, 3 Dec 2026. Launch scope 91 of 100 CURRENT (Launch and Launch aid only rows, LATER excluded). Badge 34.15.
-  Decisions 175-201 in docs/pm23-decisions.md. Watson merges his own PRs when ready (decision 195); Brian wants
-  LATER work that does not touch Watson's PRs.
-- Merged by PM35: 285, 340, 342 (X-30 umbrella; LATER rows X-37 Shopify, X-38 Google Shopping, X-39 TikTok Shop;
-  Shopify orders keep no customer details, decision 198). Watson merged 291, 295, 314, 341.
+- PM35 handed off 3 Dec 2026; PM36 is on. Launch scope 91 of 102 CURRENT (Launch and Launch aid only rows, LATER
+  excluded). Badge 34.15. Decisions 175-203 in docs/pm23-decisions.md. Check that log before asking Brian
+  anything: he does not want approved items brought back. Watson merges his own PRs (decision 195).
+- **Biggest issue: "wins" are wrong.** Worker 35.5's audit (docs/data-foundations-audit.md, PR 348): in 103 of 186
+  sampled answers (55%) the brand counted as named first is not the brand the answer recommends, almost always
+  in the client's favour. Fixes are new Launch rows: A-12 (record every brand each answer names and the brand
+  it recommends; rivals come from the answers, not the hand-typed list kept in three copies) and A-13 (engine
+  errors never stored or counted as answers; 7% of sampled rows were error text). Next: Brian approves the
+  audit's "recommends" rule; pick owners (A-12 a Toolbelt step like the site-type classifier; A-13 touches
+  Watson's collectors); Ryan costs A-12. Hold the ST-04 (339) and C-05 builds until A-12 lands.
 - **Open, mine:**
-  - 339 ST-04 headline spec: on hold until the "wins" fix lands (Brian, 3 Dec).
-  - 344 Worker 35.3 Done estimate: table APPLIED to production 3 Dec (decision 202). Before merging: run its
-    e2e specs (worker could not sign in), then mark ready and merge. Later: move the test into
-    supabase/tests/load-order.txt and add changelog rows once Watson's 271/277/315/238 settle.
-  - 348 Worker 35.5 data foundations audit: 55% of sampled answers (103 of 186) count a winner the answer
-    does not recommend, almost always in the brand's favour; competitor list is hand-typed in three copies;
-    29 of 59 Fender questions (amps, acoustics, basses) have little or no catalog; 7% of rows are API error
-    text saved as answers. Awaiting Brian on: approve the "recommends" rule, build the answer-reading step
-    first, tell Watson about error rows, catalog widening with cost. Hold ST-04 and C-05 builds until then.
-- Merged 3 Dec: 343 (C-05 spec), 346 (store data survey), 347 (handoff, /clarify skill). Marc asked in Slack DM
-  which DataForSEO/SerpApi accounts we hold; then a sample test under $5 (decision 202). Brian is the
-  account expert: ask him whether Fender or Ledlenser sells on TikTok Shop.
-- Brian: do not re-ask things he already approved; check docs/pm23-decisions.md first.
-- **In progress:** none.
-- **"Wins" fix (proposed, not approved):** a Toolbelt step reads stored answer_text and records the brand each
-  answer recommends and every brand it names, in a new table (additive). Measure first (Worker 35.5), then
-  backfill 30 days, then run after each battery run. Brian approves the definition of "recommends". No collector
-  change; tell Watson.
-- **One-client-only red flag (Brian):** the Prompts editor and Battery Builder save to Fender's table only;
-  Ledlenser has a read-only list. Brian treats any one-client feature as a red flag. Worker 35.5 lists others.
-- Fender questions cover acoustics but the catalog we load is electric only. Brian wants them aligned before
-  adding questions.
-- Still expected from Watson (Brian's DM): stored Priorities order, R-21 no-page share, AI Search re-runs after
-  the 27 Nov outage, D-12 title-read date. N-07 is Watson's (PR 345).
-- Held until Brian says: X-35 third-client test (unblocked now 314 merged), D-12 Check 1, A-02, R-06, A-07.
+  - 339 ST-04 headline spec: on hold until A-12.
+  - 344 Done estimate (Worker 35.3): table APPLIED to production 3 Dec (version 20261203200837). Run its e2e
+    specs (the worker could not sign in), then mark ready and merge. Later: load-order.txt and changelog rows
+    once Watson's 271/277/315/238 settle. Not on the sandbox/mirror/claude copies (sandbox lacks
+    private.can_read_set_aside_client; the claude copy is not enabled on the Toolbelt assistant).
+- **PM36 first:** Marc Savy replied in Brian's Slack DM (D0BSZRGUJAK, after 3 Dec 20:09 UTC) about which
+  DataForSEO and SerpApi accounts and plans we hold. Read it, then run the X-38/X-39 sample test (under $5;
+  docs/store-data-services-survey.md). Fender is on TikTok Shop via retailers; Ledlenser is not.
+- Merged 3 Dec: 342 (store rows X-30/X-37/X-38/X-39), 343 (C-05 spec), 346 (survey), 347 (/clarify skill),
+  348 (audit), 349, 350 (A-12, A-13).
+- Fender's catalog is electric guitars only; 29 of 59 Fender questions (amps, acoustics, basses) have little
+  or no catalog behind them. Brian wants questions and catalog aligned before adding matchup questions;
+  widening the catalog needs a cost.
+- One-client-only features are a red flag for Brian (audit section 2): the Prompts editor and Battery Builder
+  save to Fender's table only; Ledlenser has a read-only list; each client has its own collector copies.
+- Watson still owes Brian (DM): stored Priorities order, R-21 no-page share, AI Search re-runs after the 27 Nov
+  outage, D-12 title-read date. N-07 is his (PR 345).
+- Held until Brian says: X-35 third-client test, D-12 Check 1, A-02, R-06, A-07.
 - Not ours: Watson 345, 337, 318, 315, 297, 294, 277, 276, 271, 238, 219; Marc 253; old 42.
+- `/clarify` (.claude/skills/clarify): Brian uses it to ask for a terse, plain-language re-explanation.
 - Ops: `gh pr create` is blocked, use REST. Fresh worktrees need `npm ci` (and `npx next typegen` for tsc).
-  Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Toolbelt collectors are wrenches in the FenderTest workspace
-  (wrench_list), readable from here. Isolation logins (IFAI_ISO_*) are in the cloud environment; never use Brian's.
+  Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Toolbelt (FenderTest MCP) reaches the collectors (wrench_list)
+  and production read/apply (get_project_url shows qftczrlksczfimnzfiov). Isolation logins IFAI_ISO_* only.
 - Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm

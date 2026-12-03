@@ -485,5 +485,5 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** For brands that sell on TikTok Shop: listed or not, price against MAP, in stock, who sells it, and store-side checks like Amazon's where TikTok exposes them. Sources to compare first: the brand's TikTok Shop seller account with its permission, and paid third-party services.
 - **User value:** Brands that sell on TikTok Shop see that shelf beside Amazon's.
 - **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample before any collector is built. The row applies only to clients that sell on TikTok Shop.
-- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy.
-- **Open decision:** Which source. Which clients sell on TikTok Shop.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy. Survey: docs/store-data-services-survey.md (PR 346). Brian's own search, 3 Dec 2026: Fender guitars are on TikTok Shop through retailers (Fender is partner-led and likely does not sell there directly); Ledlenser was not found.
+- **Open decision:** Which source. Third-party retailer listings are what Fender's view would measure.
