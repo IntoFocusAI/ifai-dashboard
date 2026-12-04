@@ -68,18 +68,29 @@ test.describe("Security disclosure", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Security" })).toBeVisible();
 
     const section = (name: string) => page.getByRole("region", { name });
-    await expect(section("In place now").locator("li")).toHaveText([
-      /No secret keys ship in the browser bundle\.\s*The browser uses only the public key\./,
-      "IntoFocus's internal notes never appear in your evidence views.",
+    await expect(section("Who can see your data").locator("li")).toHaveText([
+      /You must log in to see the dashboard\.\s*Signed out, the dashboard shows only the login screen/,
+      /Each login sees only its own brand's data\.\s*IntoFocus staff can see every brand\./,
+      /There are three kinds of login: Org User, Org Lead and IntoFocus staff\.\s*Org Users use/,
+      /Org Leads can add people only to their own organization, and only as Org Users\.\s*A Lead cannot/,
+      /A removed login sees no brand data\.\s*The database checks a login's membership on every request/,
     ]);
-    await expect(section("Planned").locator("li")).toHaveText([
-      /Separating client data by brand\s*Planned before a second client joins\./,
+    await expect(section("How your data is protected").locator("li")).toHaveText([
+      /The database itself keeps brands apart, on every client table and view\.\s*Each row is checked/,
+      /Without a login, the database gives out no brand data\.\s*The public key a browser uses cannot read or change/,
+      /No secret keys ship in the browser bundle\.\s*The browser holds only the public key\./,
+      /Your browser receives only your own brand's settings\.\s*Signed out, it receives none\./,
+      /No brand's data is built into the shared browser code\.\s*Brand data reaches your browser only from the server/,
+      /Your password is not stored by IntoFocus\.\s*Passwords are kept and checked by our sign-in service\./,
     ]);
-    await expect(section("Not decided yet").locator("li")).toHaveText([
-      "Single sign-on (SSO)",
-      "Audit export",
-      "Data-processing agreement wording",
+    await expect(section("How we check it").locator("li")).toHaveText([
+      /Automated database tests run on every proposed database change\.\s*They build a private copy/,
+      /Every proposed change to the dashboard runs the automated test suite\.\s*It includes a check/,
+      /Browser tests sign in with test logins for two brands\.\s*They open every page, panel and download/,
     ]);
+    await expect(section("In place now")).toHaveCount(0);
+    await expect(section("Planned")).toHaveCount(0);
+    await expect(section("Not decided yet")).toHaveCount(0);
 
     // Nothing on the page talks about fees or commercial terms.
     await expect(page.locator("main")).not.toContainText(/fee|pric|retainer|monthly|commercial|\$/i);
