@@ -68,26 +68,24 @@ test.describe("Security disclosure", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Security" })).toBeVisible();
 
     const section = (name: string) => page.getByRole("region", { name });
-    await expect(section("Who can see your data").locator("li")).toHaveText([
-      /You must log in to see the dashboard\.\s*Signed out, the dashboard shows only the login screen/,
-      /Each login sees only its own brand's data\.\s*IntoFocus staff can see every brand\./,
-      /There are three kinds of login: Org User, Org Lead and IntoFocus staff\.\s*Org Users use/,
-      /Org Leads can add people only to their own organization, and only as Org Users\.\s*A Lead cannot/,
-      /A removed login sees no brand data\.\s*The database checks a login's membership on every request/,
+    await expect(section("Access control").locator("li")).toHaveText([
+      /Authenticated access required\s*Every dashboard view, CSV export, and saved action requires an active account session\./,
+      /Role-based access control\s*Access is governed by three roles: Org User, Org Lead, and IntoFocus Staff\./,
+      /Immediate access revocation\s*Brand access is verified by the database on every request, not only at login\./,
+      /Managed authentication\s*Passwords are managed and verified by a dedicated authentication service/,
     ]);
-    await expect(section("How your data is protected").locator("li")).toHaveText([
-      /The database itself keeps brands apart, on every client table and view\.\s*Each row is checked/,
-      /Without a login, the database gives out no brand data\.\s*The public key a browser uses cannot read or change/,
-      /No secret keys ship in the browser bundle\.\s*The browser holds only the public key\./,
-      /Your browser receives only your own brand's settings\.\s*Signed out, it receives none\./,
-      /No brand's data is built into the shared browser code\.\s*Brand data reaches your browser only from the server/,
-      /Your password is not stored by IntoFocus\.\s*Passwords are kept and checked by our sign-in service\./,
+    await expect(section("Data isolation and architecture").locator("li")).toHaveText([
+      /Database-enforced tenant isolation\s*Row-level security enforces brand boundaries across every client table and view/,
+      /Transport and storage security\s*Traffic between your browser, the dashboard, and the database is encrypted in transit over HTTPS\/TLS\./,
+      /Authenticated data delivery and exports\s*Brand data, configuration, and CSV exports are delivered from the server only after verifying/,
+      /Server-side privilege boundaries\s*Browser sessions use non-administrative credentials scoped to the signed-in user\./,
     ]);
-    await expect(section("How we check it").locator("li")).toHaveText([
-      /Automated database tests run on every proposed database change\.\s*They build a private copy/,
-      /Every proposed change to the dashboard runs the automated test suite\.\s*It includes a check/,
-      /Browser tests sign in with test logins for two brands\.\s*They open every page, panel and download/,
+    await expect(section("Verification and testing").locator("li")).toHaveText([
+      /Automated database isolation tests\s*Every proposed database change runs an automated test suite against an isolated test database/,
+      /Automated application and build checks\s*Every proposed change to the dashboard runs automated tests, including checks that fail/,
+      /Multi-tenant browser testing\s*Automated browser tests sign in across separate test brands/,
     ]);
+    await expect(page.locator(".security-status-dot")).toHaveCount(3);
     await expect(section("In place now")).toHaveCount(0);
     await expect(section("Planned")).toHaveCount(0);
     await expect(section("Not decided yet")).toHaveCount(0);

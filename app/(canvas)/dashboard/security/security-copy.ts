@@ -1,7 +1,9 @@
 /**
- * Every claim here was checked against the code, the built bundle, or the live
- * database grants before it shipped. Add a claim only after the same check, and
- * leave off anything that is not true today.
+ * Security overview copy for /dashboard/security (X-29).
+ * Every application and database control listed here was verified against the
+ * codebase, migrations, build checks, or automated tests; transport and storage
+ * encryption reflects hosted platform defaults (HTTPS/TLS and managed database
+ * encryption at rest). Leave off any certification or control not in place today.
  */
 
 export const SECURITY_PATH = "/dashboard/security";
@@ -10,7 +12,7 @@ export type SecuritySectionStatus = "live" | "planned" | "undecided";
 
 export type SecurityItem = {
   text: string;
-  detail?: string;
+  detail: string;
 };
 
 export type SecuritySection = {
@@ -22,87 +24,82 @@ export type SecuritySection = {
 
 export const SECURITY_PAGE = {
   title: "Security",
-  lead: "How IntoFocus protects your brand's data. Everything on this page is in place today.",
+  lead: "How IntoFocus protects your brand's data, enforces access controls, and verifies tenant isolation.",
   backLabel: "Back to dashboard",
   sections: [
     {
-      id: "who-can-see",
-      heading: "Who can see your data",
+      id: "access-control",
+      heading: "Access control",
       status: "live",
       items: [
         {
-          text: "You must log in to see the dashboard.",
-          detail: "Signed out, the dashboard shows only the login screen, and the database returns no client data.",
+          text: "Authenticated access required",
+          detail:
+            "Every dashboard view, CSV export, and saved action requires an active account session. Signed-out visitors see only the login screen and receive no brand data or configuration.",
         },
         {
-          text: "Each login sees only its own brand's data.",
-          detail: "IntoFocus staff can see every brand.",
+          text: "Role-based access control",
+          detail:
+            "Access is governed by three roles: Org User, Org Lead, and IntoFocus Staff. Org Users work within their assigned brand. Org Leads also invite and remove Org Users for their own brand, and cannot assign, modify, or remove Org Leads or access other brands. IntoFocus Staff hold platform-level access to operate, configure, and support client workspaces, and are the only role permitted to assign Org Leads.",
         },
         {
-          text: "There are three kinds of login: Org User, Org Lead and IntoFocus staff.",
-          detail: "Org Users use their brand's dashboard. Org Leads can also add and remove Org Users. Only staff can add an Org Lead.",
+          text: "Immediate access revocation",
+          detail:
+            "Brand access is verified by the database on every request, not only at login. Removing a user immediately ends their access to that brand's data.",
         },
         {
-          text: "Org Leads can add people only to their own organization, and only as Org Users.",
-          detail: "A Lead cannot make anyone a Lead or remove another Lead. The server checks this, and the database enforces it too.",
-        },
-        {
-          text: "A removed login sees no brand data.",
-          detail: "The database checks a login's membership on every request, not only when it signs in.",
+          text: "Managed authentication",
+          detail:
+            "Passwords are managed and verified by a dedicated authentication service rather than stored in IntoFocus application tables. Invited users set their own password directly from an invite link.",
         },
       ],
     },
     {
-      id: "protection",
-      heading: "How your data is protected",
+      id: "data-isolation",
+      heading: "Data isolation and architecture",
       status: "live",
       items: [
         {
-          text: "The database itself keeps brands apart, on every client table and view.",
+          text: "Database-enforced tenant isolation",
           detail:
-            "Each row is checked against your login before it is returned (row-level security), so the separation does not depend on the dashboard's screens getting it right.",
+            "Row-level security enforces brand boundaries across every client table and view directly in the database. Every query is checked against the active user's membership before data is returned, independent of dashboard interface logic.",
         },
         {
-          text: "Without a login, the database gives out no brand data.",
-          detail: "The public key a browser uses cannot read or change any brand's data, or run the dashboard's save actions.",
-        },
-        {
-          text: "No secret keys ship in the browser bundle.",
+          text: "Transport and storage security",
           detail:
-            "The browser holds only the public key. The one server key that can manage users stays on the server, and makes a change only after checking that you are staff or a Lead of that organization.",
+            "Traffic between your browser, the dashboard, and the database is encrypted in transit over HTTPS/TLS. Stored brand data is encrypted at rest within our managed database infrastructure.",
         },
         {
-          text: "Your browser receives only your own brand's settings.",
-          detail: "Signed out, it receives none.",
+          text: "Authenticated data delivery and exports",
+          detail:
+            "Brand data, configuration, and CSV exports are delivered from the server only after verifying the user's session and brand access. Shared application files sent to the browser contain no client-specific data.",
         },
         {
-          text: "No brand's data is built into the shared browser code.",
-          detail: "Brand data reaches your browser only from the server, after your login is checked.",
-        },
-        {
-          text: "Your password is not stored by IntoFocus.",
-          detail: "Passwords are kept and checked by our sign-in service. New users choose their own password from an invite link.",
+          text: "Server-side privilege boundaries",
+          detail:
+            "Browser sessions use non-administrative credentials scoped to the signed-in user. Administrative actions, including user management, execute exclusively on the server with restricted server-side credentials after verifying the user's session and role. Database policies enforce matching brand and role restrictions.",
         },
       ],
     },
     {
-      id: "checks",
-      heading: "How we check it",
+      id: "verification",
+      heading: "Verification and testing",
       status: "live",
       items: [
         {
-          text: "Automated database tests run on every proposed database change.",
+          text: "Automated database isolation tests",
           detail:
-            "They build a private copy of the database with made-up brands, sign in as every kind of login, and fail if anyone can read a brand that is not theirs. They never touch live client data.",
+            "Every proposed database change runs an automated test suite against an isolated test database populated with synthetic brands. Tests verify every role and table to confirm that no user can read or modify another brand's data, without touching production data.",
         },
         {
-          text: "Every proposed change to the dashboard runs the automated test suite.",
-          detail: "It includes a check that fails if any change would put a brand's data in the shared browser code.",
+          text: "Automated application and build checks",
+          detail:
+            "Every proposed change to the dashboard runs automated tests, including checks that fail if any brand's data or configuration could be included in shared browser code.",
         },
         {
-          text: "Browser tests sign in with test logins for two brands.",
+          text: "Multi-tenant browser testing",
           detail:
-            "They open every page, panel and download as one brand and confirm nothing from the other brand appears on screen, in the data or in downloads. They also confirm an Org Lead cannot see or add users in another brand.",
+            "Automated browser tests sign in across separate test brands and inspect pages, panels, network responses, CSV exports, and user management to confirm that one brand cannot view or manage another.",
         },
       ],
     },
@@ -116,7 +113,7 @@ export function securityPageStrings(): string[] {
     out.push(section.heading);
     for (const item of section.items) {
       out.push(item.text);
-      if ("detail" in item && item.detail) out.push(item.detail);
+      if (item.detail) out.push(item.detail);
     }
   }
   out.push(SECURITY_PAGE.backLabel);

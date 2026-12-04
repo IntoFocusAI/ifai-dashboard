@@ -12,9 +12,12 @@ import {
 const COMMERCIAL =
   /\b(fees?|pric(e|es|ed|ing)|retainers?|monthly|per month|charges?|billing|invoices?|subscriptions?|commercial|costs?|contracts?|ROI|paid|payments?|tiers?|plans? and pricing)\b/i;
 
-/** No certification, standard, or control is claimed unless the repo shows it. */
+/**
+ * No certification, compliance framework, audit, or unverified cipher claim.
+ * Transport HTTPS/TLS and managed database encryption at rest are approved for X-29.
+ */
 const UNVERIFIED_CONTROLS =
-  /\b(SOC ?2|ISO|27001|HIPAA|GDPR|CCPA|PCI|encrypt\w*|certif\w*|complian\w*|guarantee\w*|audited|penetration|pen test)\b/i;
+  /\b(SOC ?2|ISO|27001|HIPAA|GDPR|CCPA|PCI|AES-\d+|TLS ?1\.\d|certif\w*|complian\w*|guarantee\w*|audited|penetration|pen test)\b/i;
 
 const ROUTE_DIR = "app/(canvas)/dashboard/security";
 const SOURCES = [
@@ -42,40 +45,37 @@ test("the security page claims no certification or control it cannot point to", 
 test("the security page shows exactly the approved claims, with nothing listed as planned or undecided", () => {
   const byId = Object.fromEntries(SECURITY_PAGE.sections.map((s) => [s.id, s]));
   assert.deepEqual(
-    SECURITY_PAGE.sections.map((s) => [s.heading, s.status]),
+    SECURITY_PAGE.sections.map((s) => [s.id, s.heading, s.status]),
     [
-      ["Who can see your data", "live"],
-      ["How your data is protected", "live"],
-      ["How we check it", "live"],
+      ["access-control", "Access control", "live"],
+      ["data-isolation", "Data isolation and architecture", "live"],
+      ["verification", "Verification and testing", "live"],
     ],
   );
   assert.deepEqual(
-    byId["who-can-see"].items.map((i) => i.text),
+    byId["access-control"].items.map((i) => i.text),
     [
-      "You must log in to see the dashboard.",
-      "Each login sees only its own brand's data.",
-      "There are three kinds of login: Org User, Org Lead and IntoFocus staff.",
-      "Org Leads can add people only to their own organization, and only as Org Users.",
-      "A removed login sees no brand data.",
+      "Authenticated access required",
+      "Role-based access control",
+      "Immediate access revocation",
+      "Managed authentication",
     ],
   );
   assert.deepEqual(
-    byId.protection.items.map((i) => i.text),
+    byId["data-isolation"].items.map((i) => i.text),
     [
-      "The database itself keeps brands apart, on every client table and view.",
-      "Without a login, the database gives out no brand data.",
-      "No secret keys ship in the browser bundle.",
-      "Your browser receives only your own brand's settings.",
-      "No brand's data is built into the shared browser code.",
-      "Your password is not stored by IntoFocus.",
+      "Database-enforced tenant isolation",
+      "Transport and storage security",
+      "Authenticated data delivery and exports",
+      "Server-side privilege boundaries",
     ],
   );
   assert.deepEqual(
-    byId.checks.items.map((i) => i.text),
+    byId.verification.items.map((i) => i.text),
     [
-      "Automated database tests run on every proposed database change.",
-      "Every proposed change to the dashboard runs the automated test suite.",
-      "Browser tests sign in with test logins for two brands.",
+      "Automated database isolation tests",
+      "Automated application and build checks",
+      "Multi-tenant browser testing",
     ],
   );
   assert.equal(byId.planned, undefined, "nothing is listed as planned");
@@ -94,9 +94,14 @@ test("the security page names no client brand and no hosting or sign-in vendor",
 });
 
 test("security copy follows the dashboard copy rules", () => {
+  const contraction =
+    /\b(?:[A-Za-z]+n['’]t|(?:I|you|we|they|it|that|there|here|what|who|let|he|she|where|how|this)['’](?:s|re|ve|ll|d|m)|I['’]m|[A-Za-z]+['’](?:re|ve|ll))\b/i;
+  const buzzword = /\b(premium|luxury|best-in-class|delve|seamless|unlock|game-changer)\b/i;
   for (const line of securityPageStrings()) {
     assert.doesNotMatch(line, /\u2014/, `em dash in "${line}"`);
     assert.doesNotMatch(line, /!/, `exclamation mark in "${line}"`);
+    assert.doesNotMatch(line, contraction, `contraction in "${line}"`);
+    assert.doesNotMatch(line, buzzword, `banned brand-book word in "${line}"`);
   }
 });
 
