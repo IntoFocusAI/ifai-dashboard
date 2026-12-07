@@ -159,4 +159,68 @@ end $$;
 reset role;
 reset session authorization;
 
+-- 20261207234500 (reader v3): escalation, rules version and reuse are stored with a reading, backend only.
+update command.ai_answer_readings
+set rules_version = 'rules-000000000001', input_hash = 'ih-1', escalated = true,
+    first_reading = '{"model":"claude-haiku-5-5","status":"read","pick":"no_clear_pick","certainty":"unsure"}',
+    model = 'claude-sonnet-5-5'
+where call_id = 'f-1';
+insert into command.ai_answer_readings (client_key, call_source, call_id, answer_hash, status, pick, recommended_brand, pick_rule,
+  model, reader_version, rules_version, input_hash, reused_from, credits)
+values ('fender', 'api_run', 'f-3', 'h1', 'read', 'brand', 'Yamaha', 2, 'claude-sonnet-5-5', 'v3', 'rules-000000000001', 'ih-1',
+  'fender/history_run/f-1', 0);
+do $$ begin
+  if (select count(*) from command.ai_answer_readings where input_hash = 'ih-1' and rules_version = 'rules-000000000001' and status = 'read') <> 2
+     or (select escalated from command.ai_answer_readings where call_id = 'f-2')
+     or (select first_reading->>'certainty' from command.ai_answer_readings where call_id = 'f-1') <> 'unsure' then
+    raise exception 'escalation, reuse or rules version not stored as written';
+  end if;
+  -- A rules change selects the rows read under other rules.
+  if (select count(*) from command.ai_answer_readings where status = 'read' and rules_version is distinct from 'rules-000000000002') <> 4 then
+    raise exception 'rows read under other rules are not selectable';
+  end if;
+  if has_column_privilege('authenticated', 'command.ai_answer_readings', 'first_reading', 'select')
+     or has_function_privilege('anon', 'public.ai_answer_reading_coverage_counted(text,timestamptz,timestamptz)', 'execute') then
+    raise exception 'v3 columns or the counted coverage gate are open to signed-in users or anon';
+  end if;
+end $$;
+
+-- The counted coverage gate counts only the types that count toward wins; other types are reported, never
+-- required. Expected values come from the backend view as owner.
+create temporary table expect_counted as
+select count(*) filter (where question_type in ('unbranded_discovery', 'branded_consideration', 'brand_associated_discovery')) as n,
+       count(*) filter (where question_type is null or question_type not in ('unbranded_discovery', 'branded_consideration', 'brand_associated_discovery')) as x
+from command.ai_answer_reader_calls
+where client_key = 'fender' and call_status = 'answered' and prompt_kind is distinct from 'probe';
+grant select on expect_counted to authenticated;
+delete from command.ai_answer_readings where answer_hash = 'h';
+insert into command.ai_answer_readings (client_key, call_source, call_id, answer_hash, status, reader_version, called_at)
+select client_key, call_source, call_id, 'h', 'empty', 'v3', called_at from command.ai_answer_reader_calls
+where client_key = 'fender' and call_status = 'answered' and prompt_kind is distinct from 'probe'
+  and question_type in ('unbranded_discovery', 'branded_consideration', 'brand_associated_discovery');
+
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select answered_counted from public.ai_answer_reading_coverage_counted('fender', '-infinity', 'infinity')) <> (select n from expect_counted)
+     or (select excluded from public.ai_answer_reading_coverage_counted('fender', '-infinity', 'infinity')) <> (select x from expect_counted) then
+    raise exception 'counted coverage totals do not match the backend view';
+  end if;
+  -- Every counted call has a reading and no other type does: the gate is met.
+  if (select answered_counted <> covered from public.ai_answer_reading_coverage_counted('fender', '-infinity', 'infinity')) then
+    raise exception 'unread shopping guidance or product fact calls block the counted gate';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+-- A Ledlenser admin gets nothing from Fender's gate.
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if (select answered_counted + excluded from public.ai_answer_reading_coverage_counted('fender', '-infinity', 'infinity')) <> 0 then
+    raise exception 'ledlenser admin counts fender calls';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
 rollback;

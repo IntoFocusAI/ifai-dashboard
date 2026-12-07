@@ -21,5 +21,6 @@ supabase/migrations/20261207160000_client_questions.sql
 supabase/migrations/20261207220000_ai_answer_readings.sql
 supabase/migrations/20261207230000_ai_current_run_client_check.sql
 supabase/migrations/20261207233000_ai_answer_readings_certainty.sql
+supabase/migrations/20261207234500_ai_answer_readings_escalation.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql

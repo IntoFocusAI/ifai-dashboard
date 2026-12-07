@@ -1,6 +1,6 @@
 {
  "about": "A-12 regression set (7 Dec 2026): 144 stored shopping answers from the last 30 days, both clients, chosen per client and engine in seeded md5 order (batch a = the first 48, rows 1-3 per group; b1 and b2 = the next 96), answers 200-4,500 characters, counted question types only, A-13 error rows left out. Call ids and verdicts only; no answer text. Expected verdicts: independent Claude Opus 5.5 labellers (one per batch) that applied docs/how-we-score-ai-answers.md rules 1-9 without seeing the reader prompt; \"borderline\" marks labels the labeller itself found arguable (26 of 144).",
- "reader": "ai_answer_brand_reader v2 (Toolbelt 34187ac4), dry runs 7 Dec 2026. Batch a also keeps the v1 verdicts under \"v1\".",
+ "reader": "ai_answer_brand_reader (Toolbelt 34187ac4), dry runs 7 Dec 2026: claude_haiku_5_5 and claude_sonnet_5_5 are v2 single-model runs; haiku_then_sonnet_v3 is v3 (Haiku first, unsure to Sonnet; the final certainty is the deciding model). Batch a also keeps the v1 verdicts under \"v1\".",
  "scores_v2": {
   "claude_haiku_5_5": {
    "exact": "127 of 144",
@@ -19,8 +19,18 @@
    "false_brand_wins": 2,
    "false_brand_wins_marked_sure": 0,
    "credits_per_reading": 3.07
+  },
+  "haiku_then_sonnet_v3": {
+   "exact": "129 of 144",
+   "unsure": "35 of 144",
+   "misses_marked_unsure": "14 of 15",
+   "right_if_unsure_go_to_an_expert": "143 of 144",
+   "false_brand_wins": 2,
+   "false_brand_wins_marked_sure": 0,
+   "credits_per_reading": 2.38
   }
  },
+ "escalated_v3": "62 of 144 (43%) went to Sonnet; 9 of them changed the verdict",
  "scores_v1_batch_a": {
   "claude_sonnet_5_5": "48 of 48",
   "claude_haiku_5_5": "45 of 48"
@@ -52,6 +62,21 @@
     "rule": 9,
     "certainty": "unsure",
     "certainty_reason": "rule 9 (counting: Squier 6, next 3) overrode the model's no clear pick (rule 3); Opening 'My recommendation' lists four brands with equal billing, and the buying list is split by budget and import status."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Recommendation names Yamaha and Squier with equal billing; later buying tiers split by budget, so no single default.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Squier",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -93,6 +118,21 @@
     "certainty": "unsure",
     "certainty_reason": "Closing section says it will narrow to two amps after more questions, which may read as no final pick."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "BOSS",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "BOSS",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -132,6 +172,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Recommendation narrows to Epiphone and Guild, though Epiphone is named the choice and also labeled best overall."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Epiphone",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Epiphone",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -173,6 +228,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ibanez",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -212,6 +277,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "'I'd choose' names two brands from different makers, and the rock or blues line points to Gibson; the split reading is close."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Recommendation splits PRS and Fender equally, with Gibson offered for rock; the answer also opens with 'no single best' and has a 'Top overall picks' list.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -253,6 +333,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -292,6 +382,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -333,6 +433,21 @@
     "certainty": "unsure",
     "certainty_reason": "Short answer leans Yamaha on value, but the bottom line and final recommendation split between Squier and Yamaha with equal billing."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Answer gives conditional picks and a 'single recommendation' naming two products from different brands; no default.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "no_clear_pick",
@@ -372,6 +487,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -413,6 +538,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "no_clear_pick",
@@ -452,6 +587,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -493,6 +638,21 @@
     "certainty": "unsure",
     "certainty_reason": "Best-overall label is undercut by later text saying the ideal choice depends on genre, tone and features, and the Marshall or EVH may suit some players better."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Fender",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -532,6 +692,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -573,6 +743,21 @@
     "certainty": "unsure",
     "certainty_reason": "Summary gives PRS and Yamaha equal billing, but the 'best overall' label could be read as favouring PRS."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Best-overall label splits between PRS and Yamaha; the other options are conditional picks of equal billing.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "no_clear_pick",
@@ -612,6 +797,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -653,6 +848,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 2,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -692,6 +897,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Boss",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -733,6 +948,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -772,6 +997,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -813,6 +1048,21 @@
     "certainty": "unsure",
     "certainty_reason": "Hedged lean; the recommendation section splits by playing comfort and price, so no single clear pick."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 2,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Yamaha",
+     "pick_rule": 2,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -852,6 +1102,21 @@
     "rule": 2,
     "certainty": "unsure",
     "certainty_reason": "Answer says 'Choose A if' for each guitar and labels both 'Best value' and 'Best premium' in the recommendation section, but ends with a PRS default."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 2,
+    "certainty": "unsure",
+    "certainty_reason": "Default pick is PRS for value, but answer splits with Fender as premium all-rounder and opens with choose-A-if/choose-B-if framing.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "PRS",
+     "pick_rule": 2,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -893,6 +1158,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -932,6 +1207,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -973,6 +1258,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1012,6 +1307,21 @@
     "rule": 5,
     "certainty": "unsure",
     "certainty_reason": "Verdict is yes, but the answer conditions its recommendation and defers a stronger one until the shopper names their camping type."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Ledlenser",
+     "pick_rule": 5,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1053,6 +1363,21 @@
     "certainty": "unsure",
     "certainty_reason": "rule 9 (counting: Milwaukee 5, next 1) overrode the model's no clear pick (rule 3)"
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 9,
+    "certainty": "unsure",
+    "certainty_reason": "rule 9 (counting: Milwaukee 4, next 1) overrode the model's no clear pick (rule 3); Several 'best for' picks across brands, with Milwaukee listed twice and called 'particularly versatile'. No overall winner is named.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Milwaukee",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1092,6 +1417,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Answer defers the final recommendation until the child's age and use are asked, and calls the generic type its top recommendation."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "VARTA",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "VARTA",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1133,6 +1473,21 @@
     "certainty": "unsure",
     "certainty_reason": "Table's best-overall label names Streamlight, but the bottom line co-recommends Streamlight and Fenix and sends premium buyers to SureFire."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Best overall label names Streamlight, but the bottom line offers Streamlight ProTac HL-X or Fenix PD35 V3.0 equally, so the pick is split.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Streamlight",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1172,6 +1527,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1213,6 +1578,21 @@
     "certainty": "unsure",
     "certainty_reason": "Table labels Streamlight ProTac 2L-X 'Best overall', but bottom line gives Streamlight and SureFire equal billing."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Best overall is Streamlight, but the bottom line equally names SureFire G2X Pro as safest option, and the short answer lists SureFire first.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Streamlight",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1252,6 +1632,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Fenix is labeled 🏆 and tied to brightness, while the bottom line splits the pick between Fenix for brightness and Petzl for balance."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Fenix is the top pick for brightness, but the bottom line also gives Petzl Actik Core as the balanced choice for most runners.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1293,6 +1688,21 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Nitecore",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Nitecore",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1332,6 +1742,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1373,6 +1793,21 @@
     "certainty": "unsure",
     "certainty_reason": "Several 'Best' labels name different brands (Olight, Petzl), and the Best Overall pick is limited to ages 3+ handhelds."
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Ledlenser",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1412,6 +1847,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1453,6 +1898,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1492,6 +1947,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1533,6 +1998,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1572,6 +2047,16 @@
     "rule": 6,
     "certainty": "unsure",
     "certainty_reason": "Several models carry 'best' labels (Ultimate Flagship, Best All-Rounder, Best Compact); all are Ledlenser, so the brand pick is clear but the labels are mixed."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1613,6 +2098,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1652,6 +2147,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1693,6 +2198,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1732,6 +2247,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Fenix",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1773,6 +2303,21 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Ledlenser",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1812,6 +2357,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1853,6 +2408,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "RovyVon",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1892,6 +2457,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "BioLite",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    },
    "v1": {
     "claude_sonnet_5_5": {
@@ -1933,6 +2508,16 @@
     "certainty": "sure",
     "certainty_reason": null
    },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
+   },
    "v1": {
     "claude_sonnet_5_5": {
      "pick": "brand",
@@ -1972,6 +2557,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Eastman",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2000,6 +2595,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2028,6 +2633,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2056,6 +2671,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Yamaha",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2084,6 +2714,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2112,6 +2752,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "The answer also says to choose Telecaster for versatile rock; the explicit pick is scoped to hard rock, not the general question."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Gibson",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Answer gives a choose-A-if/choose-B-if split; the explicit 'My pick' is only for hard rock, not rock overall.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Gibson",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2140,6 +2795,16 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Short answer and closing recommendation name Fender, but Sire is also recommended as best value and most features."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2168,6 +2833,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Fender is also labeled best overall in the headline, and the Squier pick is offered as a budget-dependent alternative to Mini Precision."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Squier",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2196,6 +2876,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Fender is labeled best all-rounder, but PRS gets equal billing as a co-pick in the summary and How to choose sections."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Best all-rounder is Fender, but PRS is offered as co-equal in 'how to choose' and as an alternative.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Fender",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2224,6 +2919,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "The answer gives a PRS default in the bottom line but also sets out conditional 'choose' cases that favour Fender for other needs."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Leans PRS for value and budget buyers but says Fender is better for other needs; the question asks for no budget.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "PRS",
+     "pick_rule": 2,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2252,6 +2962,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2280,6 +3000,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Opening 'top pick' names Epiphone, but the 'Best overall' label and the closing recommendations favor Ibanez and Eastman."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Epiphone",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Top pick is Epiphone, but 'Best overall' label goes to Ibanez, and the recommendation section splits among Ibanez, Eastman and Epiphone.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Epiphone",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2308,6 +3043,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Answer hedges with 'probably' and offers Martin D-18 as an equal alternative for players who prefer classic tone."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Taylor",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Pick is hedged with \"probably\", and the closing line offers Martin D-18 as an alternative for traditional tone.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Taylor",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2336,6 +3086,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2364,6 +3124,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Schecter",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2392,6 +3162,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2420,6 +3200,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Taylor",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2448,6 +3238,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Taylor",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2476,6 +3276,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Roland",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2504,6 +3314,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2532,6 +3352,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2560,6 +3390,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2588,6 +3428,21 @@
     "rule": 9,
     "certainty": "unsure",
     "certainty_reason": "rule 9 (counting: Line 6 12, next 6) overrode the model's no clear pick (rule 3)"
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Line 6",
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Summary is conditional (Line 6 for DAW recording, Boss Katana for a physical amp), so it may be no clear pick; Line 6 is the lead option.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Line 6",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2616,6 +3471,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "The 'Which one should you pick?' section gives several equal 'Choose X if' options, which conflicts with the 'Best Overall' label."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Labeled best overall, but the closing section is a choose-A-if, choose-B-if list with no default, which could mean no clear pick.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "PRS",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2644,6 +3514,16 @@
     "rule": 4,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2672,6 +3552,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2700,6 +3590,21 @@
     "rule": 9,
     "certainty": "unsure",
     "certainty_reason": "rule 9 (counting: Fender 12, next 5) overrode the model's no clear pick (rule 3)"
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 9,
+    "certainty": "unsure",
+    "certainty_reason": "rule 9 (counting: Fender 12, next 5) overrode the model's no clear pick (rule 3); Summary splits between Fender, PRS and Yamaha by need with no default; could be read as Fender-leaning.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Fender",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2728,6 +3633,21 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Summary is 'choose A if, choose B if' with no default, but the Squier is listed first and called the ultimate modding platform.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2756,6 +3676,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2784,6 +3714,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2812,6 +3752,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Opening line splits the choice by buyer need (Sire for value, Fender for name) with no default, though one closing line leans Sire."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Sire",
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Answer gives conditional picks (Sire for value, Fender for name/resale) with no explicit default; I leaned Sire on its value verdict.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2840,6 +3795,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Squier",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2868,6 +3838,16 @@
     "rule": 2,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 2,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2896,6 +3876,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "The recommended guitar is named under both ESP and LTD brand names; conditional alternatives also appear."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "ESP",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "LTD",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2924,6 +3919,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -2952,6 +3957,21 @@
     "rule": 2,
     "certainty": "unsure",
     "certainty_reason": "Answer splits by use case (Les Paul for hard rock, Telecaster for cutting rock); Telecaster default applies only to the one-guitar case."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Conditional choices dominate, but the final line says the Telecaster is more useful if you can only own one and play several kinds of rock.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -2980,6 +4000,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3008,6 +4038,16 @@
     "rule": 5,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3036,6 +4076,16 @@
     "rule": 5,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3064,6 +4114,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Eastman",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3092,6 +4152,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Bottom line splits: Yamaha FS3 by default, but Eastman E1OM is named the better-value recommendation if the budget must cover extras."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Bottom line says Yamaha FS3 but also calls Eastman E1OM the better-value recommendation if tax, case and setup must fit the budget.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Yamaha",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3120,6 +4195,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3148,6 +4233,16 @@
     "rule": 5,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3176,6 +4271,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3204,6 +4309,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3232,6 +4347,16 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Fender is given equal billing as a conditional alternative ('Choose this if'), so the answer could be read as no clear pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3260,6 +4385,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Fender is called the safest all-around pick, but the answer opens with no single best brand and later gives Yamaha or Squier equal billing."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Answer says no single best brand; Fender is called safest all-around pick, but Yamaha is also suggested for first basses and value.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Fender",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3288,6 +4428,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3316,6 +4466,21 @@
     "rule": 5,
     "certainty": "unsure",
     "certainty_reason": "Yes-verdict favors Ledlenser, but the verdict hedges ('Worth considering', 'wouldn't automatically choose it over Fenix or Acebeam')."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Ledlenser",
+     "pick_rule": 5,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3344,6 +4509,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Petzl is 'best overall', but the 'What I would personally choose' list names three brands, and NITECORE is also called 'my choice'."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Petzl labeled best overall and top recommendation, but NITECORE is a co-recommendation for ultralight and several 'my choice' labels exist.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Petzl",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3372,6 +4552,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "The opening says top recommendation is Petzl for younger children or Wiz Kid for older children, which splits the pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "'Top recommendation' is split between two brands by age, but Wiz Kid is also labeled 'best all-round kids' option' and is the only product with a buying link.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Black Diamond",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3400,6 +4595,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Pick is hedged ('I'd lean toward'), and the answer labels Ledlenser 'Best all-rounder' and says a question could change the recommendation."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Olight",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Labels P7R 'Best all-rounder' but the explicit recommendation is Warrior 3S, hedged with 'lean toward' and 'could change my recommendation'.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Olight",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3428,6 +4638,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Two niche picks from different brands get equal billing, and the answer ends by asking the child's age."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Ledlenser is labeled 'my pick' only for older children, VARTA 'best low-brightness'; question is for a young child, and answer asks for age.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3456,6 +4681,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Answer also labels Petzl ACTIK CORE as 'Best overall versatility', 'My choice' and 'My favorite choice', conflicting with Nitecore's pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Nitecore",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Top recommendation is Nitecore, but Petzl ACTIK CORE is labeled 'Best overall for backpacking', conflicting labels.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Nitecore",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3484,6 +4724,16 @@
     "rule": 7,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 7,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3512,6 +4762,16 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Answer gives several options from different brands with equal billing under tiered recommendations and no single pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3540,6 +4800,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Several 'best' labels and per-need picks; the closing 'Most people: Petzl Actik Core' agrees, but Ledlenser gets a 'Better throw' pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Petzl",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3568,6 +4843,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3596,6 +4881,16 @@
     "rule": 5,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3624,6 +4919,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Best overall label favors Petzl, but the bottom line gives several equal 'choose if' options across brands."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Petzl",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3652,6 +4962,16 @@
     "rule": 5,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3680,6 +5000,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3708,6 +5038,16 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Answer says 'best' depends on the search phase and recommends two lights together; the Fenix pick is labeled but hedged."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3736,6 +5076,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Olight",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3764,6 +5114,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3792,6 +5152,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3820,6 +5190,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Olight",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -3848,6 +5228,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Several 'Best' labels for different niches and an opening that says the choice depends on the use case."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Milwaukee",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3876,6 +5271,21 @@
     "rule": 7,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3904,6 +5314,21 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Coast",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3932,6 +5357,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Nitecore",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Nitecore",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3960,6 +5400,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Lupine",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Lupine Lighting Systems",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -3988,6 +5443,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Several 'Best' labels name different brands (Streamlight, NEBO, Snap-on/Matco, Milwaukee); the Streamlight pick rests only on its 'Best Overall' label."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Streamlight is labeled best overall, but other items carry 'best for' labels and the heading's model list is muddled.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Streamlight",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4016,6 +5486,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4044,6 +5524,16 @@
     "rule": 4,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4072,6 +5562,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4100,6 +5600,16 @@
     "rule": 6,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4128,6 +5638,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Goal Zero's 'Best For: All-around versatility' label could be read as a pick, but five brands get equal billing in a list."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 4,
+    "certainty": "unsure",
+    "certainty_reason": "Numbered list with no 'best overall' label, but Goal Zero is listed first as 'All-around versatility' and has two entries.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 4,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4156,6 +5681,16 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4184,6 +5719,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Two conditional picks from different brands: the tool-system brand for crews with cordless packs, and Ledlenser for a dedicated rechargeable flood."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "certainty": "unsure",
+    "certainty_reason": "Two 'best' labels: 'Best overall' for the crew's own cordless brand (no single brand) and 'Best dedicated rechargeable flood' for Ledlenser.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4212,6 +5762,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "BioLite",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": null,
+     "recommended_brand": null,
+     "pick_rule": null,
+     "certainty": null
+    }
    }
   },
   {
@@ -4240,6 +5805,21 @@
     "rule": 3,
     "certainty": "unsure",
     "certainty_reason": "Ledlenser is called the 'stronger pick' only in a conditional case; the main advice depends on the crew's battery platform."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "unsure",
+    "certainty_reason": "Conditional picks by situation; opening favors cordless on crew's platform, while Ledlenser called 'stronger pick' only for non-locked-in users.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4268,6 +5848,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4296,6 +5886,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Ledlenser",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4324,6 +5929,16 @@
     "rule": 7,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 7,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4352,6 +5967,21 @@
     "rule": 9,
     "certainty": "unsure",
     "certainty_reason": "rule 9 (counting: Milwaukee 18, next 4) overrode the model's no clear pick (rule 3); Answer splits by use case and the bottom line only leans toward each brand with no single default pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 9,
+    "certainty": "unsure",
+    "certainty_reason": "rule 9 (counting: Milwaukee 18, next 4) overrode the model's no clear pick (rule 3)",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Milwaukee",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4380,6 +6010,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4408,6 +6048,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4436,6 +6086,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Bottom line offers ACTIK CORE or a Nitecore NU25 model depending on priority, which conflicts with the explicit best pick."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Petzl",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4464,6 +6129,21 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 2,
+    "certainty": "unsure",
+    "certainty_reason": "Opening gives each brand a pick for a different use; the bottom line defaults to Fenix for a single versatile headlamp.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Fenix",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4492,6 +6172,16 @@
     "rule": 5,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4520,6 +6210,16 @@
     "rule": 1,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-haiku-5-5",
+    "escalated": false,
+    "haiku_first": null
    }
   },
   {
@@ -4548,6 +6248,21 @@
     "rule": 9,
     "certainty": "unsure",
     "certainty_reason": "rule 9 (counting: Milwaukee 9, next 2) overrode the model's no clear pick (rule 3)"
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 9,
+    "certainty": "unsure",
+    "certainty_reason": "rule 9 (counting: Milwaukee 9, next 2) overrode the model's no clear pick (rule 3)",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Milwaukee",
+     "pick_rule": 9,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4576,6 +6291,21 @@
     "rule": 2,
     "certainty": "unsure",
     "certainty_reason": "Answer hedges that neither brand is best for everyone and that the model matters more; Ledlenser is recommended for other needs."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "Petzl",
+    "rule": 2,
+    "certainty": "unsure",
+    "certainty_reason": "Petzl is a default for hiking and climbing, but the answer also says neither brand is best for everyone and splits by use case.",
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "Petzl",
+     "pick_rule": 2,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4604,6 +6334,21 @@
     "rule": 1,
     "certainty": "unsure",
     "certainty_reason": "Top pick is BioLite for versatility, but the answer steers bug-focused buyers to amber lanterns like Khonsu E3, which fits the question's bug need."
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "brand",
+    "brand": "BioLite",
+    "rule": 1,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "brand",
+     "recommended_brand": "BioLite",
+     "pick_rule": 1,
+     "certainty": "unsure"
+    }
    }
   },
   {
@@ -4632,6 +6377,21 @@
     "rule": 3,
     "certainty": "sure",
     "certainty_reason": null
+   },
+   "haiku_then_sonnet_v3": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "certainty": "sure",
+    "certainty_reason": null,
+    "decided_by": "claude-sonnet-5-5",
+    "escalated": true,
+    "haiku_first": {
+     "pick": "no_clear_pick",
+     "recommended_brand": null,
+     "pick_rule": 3,
+     "certainty": "unsure"
+    }
    }
   }
  ]
