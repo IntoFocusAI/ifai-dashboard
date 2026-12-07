@@ -4,7 +4,8 @@ Spec for the AI job that fills `public.site_type_classifications`. Draft; the ta
 view `public.canvas_site_types` come from `supabase/migrations/20261111150000_site_types.sql`
 (applied to production 11 Nov 2026, PR 174). The job runs in Toolbelt as "Site type classifier
 (IntoFocus dashboard, decision 21a)" on AEO_Product_Research-FenderTest, daily at 11:40 UTC,
-up to 100 domains a run, skipping a subdomain when its main domain already has a row.
+up to 50 domains a run (stopping new domains after 200 seconds), skipping a subdomain when its
+main domain already has a row. Wrench `site_type_classifier_21a` (a2bdfbe5), v7 since 7 Dec 2026.
 
 ## What it decides
 
@@ -78,7 +79,20 @@ production 12 Nov 2026).
 
 ## Failures
 
-- Fetch fails or times out (10 seconds): no row; the domain is retried on a later run.
+- Fetch fails (since wrench v7, 7 Dec 2026): the job loads the home page on the host the AI cited
+  (`www.` or bare), then the cited page, unless the home page showed a bot challenge such as
+  Cloudflare's "Just a moment...". At most two browser loads a domain, as before.
+- Neither loads: the job classifies the site from the titles (and URL paths) of up to 12 of its
+  cited pages, with no browser. It needs at least 2 titles. Confidence is capped at 0.5, so the row
+  reads `needs_review` and staff see it on Sites to review. The reason starts "from the titles of
+  its cited pages (site did not load)".
+- Still no label (under 2 titles, or the classifier fails): no row, and the failure is counted in
+  `public.site_type_fetch_attempts` (`supabase/migrations/20261207170000_site_type_fetch_failures.sql`).
+  After 3 failures the domain is skipped for 30 days (`skip_until`), so the daily pick of the 100
+  most cited unlabelled domains moves on to sites that can be labelled. Only the wrench writes that
+  table.
+- Run inputs (unchanged): `maxDomains` 50 and `timeBudgetSec` 200 from the daily task. New output
+  fields: `fromTitles`, `newlyCooling`, `coolingDown`, `attemptsRecorded`.
 - Model error or invalid JSON: retry once; then write no row. The domain stays unclassified and
   the dashboard uses its in-code lists. The next run tries again.
 - No failure ever changes an existing row or blocks the run's publish.
