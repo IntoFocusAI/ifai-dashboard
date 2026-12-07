@@ -4,6 +4,19 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
+## Live: A-12 answer brand reader (7 Dec 2026)
+
+`ai_answer_brand_reader.v4.js` is the code of wrench `ai_answer_brand_reader` v4 (Fender workspace,
+34187ac4, Toolbelt version 5), active since 7 Dec 2026: rule 9 per decision 218 (never after rule 7; a
+sole brand named is the pick unless the answer is negative about it; a brand pick needs a pick rule).
+`ai_answer_brand_reader.v3.js` (Toolbelt version 4) is the rollback: save it as a new version in
+Toolbelt; it writes the same columns. v3 brought counted question types only, Haiku first with unsure
+readings sent to Sonnet, a rules version on every row and reuse of readings for identical inputs (needs
+migration 20261207210625, applied). `ai_answer_brand_reader.v1.js` and `.v2.js` are
+kept for history. Kept here because the A-12 plan asks for its source in the repo; spec in
+`docs/answer-brand-reader.md`. Its workflow (55d069b6) is manual only until the cost is approved, so
+the wrench reads nothing on its own yet.
+
 ## Rollback copies: D-09 unread variants on Fender, Ledlenser product page session (activated 7 Dec 2026)
 
 Watson approved, 7 Dec 2026. The Fender checkers had the flaw the Ledlenser recheck had before v10 (PR #360):
