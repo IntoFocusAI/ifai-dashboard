@@ -4,6 +4,40 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
+## Rollback copies: D-09 unread variants on Fender, Ledlenser product page session (activated 7 Dec 2026)
+
+Watson approved, 7 Dec 2026. The Fender checkers had the flaw the Ledlenser recheck had before v10 (PR #360):
+a page whose Shopify variant feed (`/products/<handle>.js`) could not be read was treated as a real result.
+
+- **Fender Findability (v6, kept in v7 and v8).** A candidate whose feed status is neither 200 nor 404 (or a
+  200 that did not parse, or no response) is logged `<handle>:variants_unread(<status>)`, not
+  `not_a_product_page`. A listing with no match and any unread candidate is filed `blocked`, with `last_error`
+  such as "Product variants unread for 1 of 2 candidate pages (HTTP 429)", never Not found. After an HTTP 429
+  the run stops reading fender.com for the rest of the batch (those listings are not written and stay first
+  in the queue). The abort rule (write nothing when most listings are blocked or time out) now counts the
+  listings checked. A 404 feed is still `not_a_product_page`, so the dashboard's trail wording is unchanged.
+  Another session saved v7 and v8 (refresh windows by state) on top of v6 the same evening.
+- **Fender Spec Readiness (v16).** An unread feed is logged `variants_unread(<status>)`, not
+  `no_variant_match` / `findability_family_page_no_variant`, and a not-found row with any unread page stores
+  `not_found: variants_unread (...)` instead of a SKU-mismatch code. The dashboard has no label for that
+  code, so the row falls back to its Findability result, as for any unknown code. After an HTTP 429 the
+  listing's search stops. No extra requests; `collector_version` stays `spec_readiness_v12`.
+- **Ledlenser Spec Readiness (v11).** The matched product page opens in a fresh browser session. All 53
+  accepted pages that stored `jsonld_not_read` had the bot-check title "Just a moment...": the page was the
+  second or later load in the search's session (the v8 finding for searches). Same number of page loads.
+
+| Workspace | Wrench | ID | Rollback file (was live) | Saved | Live now |
+|---|---|---|---|---|---|
+| Fender | fender_findability_recheck | ac814a8b | `fender_findability_recheck.v5.js` | v6 | v8 |
+| Fender | fender_spec_readiness_audit | db3c834c | `fender_spec_readiness_audit.v15.js` | v16 | v16 |
+| Ledlenser | ledlenser_spec_readiness_audit | 74cb4763 | `ledlenser_spec_readiness_audit.v10.js` | v11 | v11 |
+
+Re-save a rollback file with `wrench_update` (scriptContent = the file, setActive true). Rolling Findability
+back to v5 would also drop v7/v8; roll back to v7 or v6 code instead if only one change must go. The v5 file
+keeps the copy-servers-optional connect guard. Dry runs used temporary wrenches `zz_tmp_d09_fender_dryrun`
+(Fender, 9390f813) and `zz_tmp_d09_ledlenser_spec_v11_dryrun` (Ledlenser, 5b22a1c3) and workflow
+`zz_tmp_d09_spec_dryrun` (88ebbbc4); none writes or is scheduled.
+
 ## Rollback copies: A-13 engine error guard + A-08 question store (activated 7 Dec 2026)
 
 Brian Watson approved 7 Dec 2026. One new version per AI collector, built on the live code and adding
@@ -137,14 +171,8 @@ check ("Just a moment").
 
 Roll back by re-saving the v9 file.
 
-**Other collectors.** Fender `fender_findability_recheck` (ac814a8b, now v5) has the same flaw. When
-`/products/<h>.js` is not OK, `handle` is null, the candidate is logged `not_a_product_page`, and the
-listing can end as Not found. Fix needed: when `feedStatus` is neither 200 nor 404, log the candidate
-`variants_unread(<status>)` and file the listing Blocked if nothing matched. The existing batch-abort rule
-then keeps good readings. Not applied on 7 Dec because v5 was saved by another session the same day.
-Build the fix from v5 as v6, with a dry run. `fender_spec_readiness_audit` (db3c834c) also treats an
-unread variant feed as "no variant match" (`search_page_lacks_this_sku`,
-`findability_family_page_no_variant`). It needs its own reason code (`variant_feed_unread`).
+**Other collectors.** The Fender checkers had the same flaw; fixed the same day (see "D-09 unread variants
+on Fender" above).
 
 ## Rollback copies: connect retry (24 Nov 2026)
 
