@@ -2,13 +2,16 @@ import { DEFAULT_FRAME, type Attributes } from "@/lib/battery-builder/render";
 import type { BuilderVariable } from "@/lib/battery-builder/generate";
 
 /**
- * Starting points for Fender, one per battery category. The details follow the wave 2 battery
- * (p38 to p67) and Justin Hittell's Recommendation Lab study (Oct 2026).
+ * Builder starting points, the same for every client (A-08, X-35). One per question category the
+ * client's own questions use, plus any category staff type. Every detail is one any consumer brand's
+ * shopper has (experience, budget, priority, who it's for, how they'll use it); staff add values and
+ * details for the category on the page. No client, product or vertical wording lives here.
  */
 export type BuilderPreset = {
-  /** Battery category the new prompts are saved under. */
+  /** Question category the new questions are saved under. */
   category: string;
   label: string;
+  /** The product as the question names it: "work lights" for category work_lights. */
   item: string;
   personaNoun: string;
   variables: BuilderVariable[];
@@ -24,134 +27,55 @@ const questionStyle: BuilderVariable = {
   values: [DEFAULT_FRAME, "Which brand makes the best {request}?", "I'm looking for {a_request}. What is the best one to buy?"],
 };
 
-const player: BuilderVariable = {
-  name: "player",
-  label: "Player",
-  slot: "persona",
-  template: "{value}",
-  values: ["beginner", "intermediate", "professional"],
-};
+/** Category key as words: "work_lights" → "work lights". */
+export function categoryWords(category: string): string {
+  return category.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+}
 
-const budget = (values: string[]): BuilderVariable => ({ name: "budget", label: "Budget", slot: "constraint", template: "{value}", values });
+function genericVariables(): BuilderVariable[] {
+  return [
+    { ...questionStyle, values: [...questionStyle.values] },
+    { name: "experience", label: "Experience", slot: "persona", template: "{value}", values: ["first-time", "experienced", "professional"] },
+    {
+      name: "budget",
+      label: "Budget",
+      slot: "constraint",
+      template: "{value}",
+      values: ["under $50", "under $100", "under $250", "under $500", "with no budget limit"],
+    },
+    {
+      name: "priority",
+      label: "Top priority",
+      slot: "clause",
+      template: "cares most about {value}",
+      values: ["value for money", "durability", "ease of use", "quality"],
+    },
+    { name: "use", label: "Use", slot: "clause", template: "plans to use it for {value}", values: [] },
+    {
+      name: "who_for",
+      label: "Who it's for",
+      slot: "context",
+      template: "{value}",
+      values: ["It's a gift.", "It's for my teenager.", "It's for my parents."],
+    },
+  ];
+}
 
-const priority: BuilderVariable = {
-  name: "priority",
-  label: "Top priority",
-  slot: "clause",
-  template: "cares most about {value}",
-  values: ["value for money", "resale value", "quality control", "it being made in the USA"],
-};
+/** One generic preset for a category. */
+export function presetFor(category: string): BuilderPreset {
+  const words = categoryWords(category);
+  return {
+    category,
+    label: words.charAt(0).toUpperCase() + words.slice(1),
+    item: words,
+    personaNoun: "shopper",
+    variables: genericVariables(),
+    baseline: { question_style: DEFAULT_FRAME, experience: "first-time" },
+    tested: ["experience", "budget"],
+  };
+}
 
-/** Comes before Player, so it reads "a left-handed intermediate player". */
-const handedness: BuilderVariable = {
-  name: "handedness",
-  label: "Handedness",
-  slot: "persona",
-  template: "{value}",
-  values: ["left-handed"],
-};
-
-const hands: BuilderVariable = {
-  name: "hands",
-  label: "Hands",
-  slot: "clause",
-  template: "has {value}",
-  values: ["small hands", "large hands", "arthritis in their hands"],
-};
-
-/** Who will play it, as a sentence after the question: age and gift buying. */
-const whoFor: BuilderVariable = {
-  name: "who_for",
-  label: "Who it's for",
-  slot: "context",
-  template: "{value}",
-  values: [
-    "It's for my 8-year-old son.",
-    "It's for my 8-year-old daughter.",
-    "It's for my teenage son.",
-    "It's for my teenage daughter.",
-    "I'm in my 60s.",
-    "It's for my 75-year-old father.",
-  ],
-};
-
-const usageDetail = (values: string[]): BuilderVariable => ({ name: "use", label: "Use", slot: "clause", template: "plans to use it for {value}", values });
-
-export const FENDER_PRESETS: readonly BuilderPreset[] = [
-  {
-    category: "electrics",
-    label: "Electric guitars",
-    item: "electric guitar",
-    personaNoun: "player",
-    variables: [
-      questionStyle,
-      handedness,
-      player,
-      { name: "genre", label: "Genre", slot: "persona", template: "{value}", values: ["blues", "rock", "metal", "jazz", "country"] },
-      budget(["under $300", "under $500", "under $1,000", "around $1,500", "with no budget limit"]),
-      priority,
-      hands,
-      whoFor,
-      {
-        name: "upgrade",
-        label: "Upgrade moment",
-        slot: "context",
-        template: "{value}",
-        values: ["I'm upgrading from a Squier.", "I'm upgrading from a Yamaha Pacifica.", "I currently play a Gibson Les Paul."],
-      },
-    ],
-    baseline: { question_style: DEFAULT_FRAME, player: "intermediate", budget: "under $1,000" },
-    tested: ["player", "genre", "budget"],
-  },
-  {
-    category: "acoustics",
-    label: "Acoustic guitars",
-    item: "acoustic guitar",
-    personaNoun: "player",
-    variables: [
-      questionStyle,
-      handedness,
-      player,
-      budget(["under $300", "under $500", "under $1,000", "around $1,500"]),
-      { name: "feature", label: "Feature", slot: "constraint", template: "{value}", values: ["with a solid top", "with a small body", "with built-in electronics"] },
-      usageDetail(["fingerstyle playing", "playing live", "songwriting", "travel"]),
-      hands,
-      whoFor,
-    ],
-    baseline: { question_style: DEFAULT_FRAME, player: "intermediate", budget: "under $1,000" },
-    tested: ["budget", "use"],
-  },
-  {
-    category: "amps",
-    label: "Amps",
-    item: "guitar amp",
-    personaNoun: "player",
-    variables: [
-      questionStyle,
-      player,
-      budget(["under $300", "under $500", "under $1,000"]),
-      { name: "tone", label: "Tone", slot: "clause", template: "wants {value}", values: ["clean tones", "high-gain distortion", "vintage tube tone"] },
-      usageDetail(["home practice", "gigging", "home recording"]),
-    ],
-    baseline: { question_style: DEFAULT_FRAME, player: "intermediate", budget: "under $500" },
-    tested: ["tone", "use"],
-  },
-  {
-    category: "basses",
-    label: "Basses",
-    item: "bass guitar",
-    personaNoun: "player",
-    variables: [
-      questionStyle,
-      handedness,
-      player,
-      { name: "genre", label: "Genre", slot: "persona", template: "{value}", values: ["rock", "metal", "funk", "jazz"] },
-      budget(["under $500", "under $1,000", "around $1,500"]),
-      { name: "feature", label: "Feature", slot: "constraint", template: "{value}", values: ["with a short scale", "with five strings", "with active pickups"] },
-      hands,
-      whoFor,
-    ],
-    baseline: { question_style: DEFAULT_FRAME, player: "intermediate", budget: "under $1,000" },
-    tested: ["genre", "feature"],
-  },
-];
+/** Presets for a client's own categories, A to Z. */
+export function presetsFor(categories: readonly string[]): BuilderPreset[] {
+  return [...new Set(categories.map((c) => c.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(presetFor);
+}

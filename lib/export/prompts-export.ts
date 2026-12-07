@@ -5,16 +5,18 @@ import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { formatCheckedAt } from "@/lib/fender-canvas/featured-offer-copy";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { loadPromptList, promptDisplayText } from "@/lib/prompts/prompt-list";
+import { questionTypeLabel } from "@/lib/prompts/question-types";
 
 export { PROMPTS_EXPORT_TABLE };
 
-export const PROMPTS_HEADER = ["Prompt key", "Category", "Kind", "Prompt", "Status"] as const;
+export const PROMPTS_HEADER = ["Prompt key", "Category", "Type", "Kind", "Prompt", "Status"] as const;
 
-/** One prompt as the list shows it: key, category chip, the Fact check chip, the wording, and its section. */
+/** One prompt as the list shows it: key, category chip, type, the Fact check chip, the wording, and its section. */
 export function promptCells(prompt: EditablePrompt): string[] {
   return [
     prompt.prompt_key,
     prompt.category,
+    questionTypeLabel(prompt.question_type),
     prompt.prompt_kind === "probe" ? "Fact check" : "Shopping",
     promptDisplayText(prompt.prompt_text),
     prompt.active ? "Asked" : "Removed",
@@ -28,8 +30,8 @@ export function promptRows(prompts: readonly EditablePrompt[]): ExportRow[] {
 }
 
 /**
- * Download CSV for the prompt list, read again for the brand on screen (X-10, decision 89): Fender
- * through public.ai_prompts_list, every other client from its own canvas_ai_prompts view.
+ * Download CSV for the prompt list, read again for the brand on screen (X-10, decision 89), from the
+ * shared question store, the same way for every client (A-08).
  */
 export async function loadPromptsSource(): Promise<SourceRead> {
   try {

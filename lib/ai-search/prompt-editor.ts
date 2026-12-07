@@ -1,64 +1,77 @@
+import type { ClientKey } from "@/lib/client/active-client";
 import { getPublicCanvasSupabase } from "@/lib/supabase/canvas-client";
 import { getSessionSupabase } from "@/lib/supabase/session-client";
+import type { QuestionType } from "@/lib/prompts/question-types";
 
 /**
- * Prompt edits run as the signed-in staff member: ai_prompt_save and ai_prompt_set_active check
- * command.is_intofocus_admin() and are not callable with the anon key
- * (migration 20261118160000). Reads stay on the public client.
+ * Every client's questions live in one store, command.client_questions, keyed by client
+ * (supabase/migrations/20261207160000_client_questions.sql, FDD A-08). The same functions read and
+ * write every client's list; nothing here depends on which client it is.
+ *
+ * Reads: public.client_questions_list(client) returns rows to IntoFocus staff and to the client's own
+ * members only. Writes: public.client_question_save and client_question_set_active check
+ * command.is_intofocus_admin() and run as the signed-in staff member.
  */
 const staffSessionSupabase = getSessionSupabase;
 
-/** One row of command.fmic_ai_prompts, as returned by public.ai_prompts_list(). */
+/** One question, as public.client_questions_list returns it. */
 export type EditablePrompt = {
   prompt_key: string;
   prompt_text: string;
   category: string;
+  /** Null only for a row read before the store existed (tests, fixtures). */
+  question_type: QuestionType | string | null;
   prompt_kind: "commercial" | "probe" | string;
+  /** "rotating" fact checks are written from the catalog on each run; their wording cannot be edited. */
+  probe_mode?: string | null;
   active: boolean;
+  version_no?: number | null;
+  /** When the current wording started; answers before it asked different words. */
+  wording_since?: string | null;
   created_at: string | null;
   updated_at: string | null;
-};
-
-/** public.ai_prompts_status(): whether edits are allowed and what a prompt costs per run. */
-export type PromptEditorStatus = {
-  locked: boolean;
-  run_id: string | null;
-  run_started_at: string | null;
-  active_count: number;
-  max_active: number;
-  engines: number;
-  repeats: number;
-  categories: string[];
 };
 
 function errorText(error: { message?: string } | null): string {
   return error?.message ?? "Something went wrong. Try again.";
 }
 
-export async function loadPrompts(): Promise<{ prompts: EditablePrompt[]; status: PromptEditorStatus }> {
-  const client = getPublicCanvasSupabase();
-  const [list, status] = await Promise.all([client.rpc("ai_prompts_list"), client.rpc("ai_prompts_status")]);
-  if (list.error) throw new Error(errorText(list.error));
-  if (status.error) throw new Error(errorText(status.error));
-  return { prompts: (list.data ?? []) as EditablePrompt[], status: status.data as PromptEditorStatus };
+export async function loadQuestions(client: ClientKey): Promise<EditablePrompt[]> {
+  const { data, error } = await getPublicCanvasSupabase().rpc("client_questions_list", { p_client_key: client });
+  if (error) throw new Error(errorText(error));
+  return (data ?? []) as EditablePrompt[];
 }
 
-/** Adds a prompt when `promptKey` is null; otherwise edits its text and category. Returns the key. */
-export async function savePrompt(promptKey: string | null, promptText: string, category: string): Promise<string> {
-  const { data, error } = await staffSessionSupabase().rpc("ai_prompt_save", {
+/** Adds a question when `promptKey` is null; otherwise edits its wording, category and type. Returns the key. */
+export async function saveQuestion(
+  client: ClientKey,
+  promptKey: string | null,
+  promptText: string,
+  category: string,
+  questionType: QuestionType,
+): Promise<string> {
+  const { data, error } = await staffSessionSupabase().rpc("client_question_save", {
+    p_client_key: client,
     p_prompt_key: promptKey,
     p_prompt_text: promptText,
     p_category: category,
+    p_question_type: questionType,
   });
   if (error) throw new Error(errorText(error));
   return data as string;
 }
 
-/** Remove (false) switches a prompt off; restore (true) switches it back on. */
-export async function setPromptActive(promptKey: string, active: boolean): Promise<void> {
-  const { error } = await staffSessionSupabase().rpc("ai_prompt_set_active", {
+/** Remove (false) stops asking a question; restore (true) asks it again. */
+export async function setQuestionActive(client: ClientKey, promptKey: string, active: boolean): Promise<void> {
+  const { error } = await staffSessionSupabase().rpc("client_question_set_active", {
+    p_client_key: client,
     p_prompt_key: promptKey,
     p_active: active,
   });
   if (error) throw new Error(errorText(error));
+}
+
+/** The categories a client's questions use, A to Z. */
+export function questionCategories(prompts: readonly Pick<EditablePrompt, "category">[]): string[] {
+  return [...new Set(prompts.map((p) => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }

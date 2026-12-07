@@ -19,7 +19,8 @@ const SERVER_ONLY = [
   "lib/ai-search/history-fixtures.ts",
   "lib/ai-search/stored-run-copy.ts",
   "lib/ai-search/stored-run-copy-data.ts",
-  "lib/battery-builder/presets.ts",
+  // lib/battery-builder/presets.ts left this list with A-08 (7 Dec 2026): its presets are generic,
+  // with no client wording (scripts/battery-builder.test.ts checks), so the builder imports it.
   "e2e/estimate-trail-fixtures.ts",
   "lib/findability/amazon-type-rule-files.ts",
 ];
