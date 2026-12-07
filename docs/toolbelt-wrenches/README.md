@@ -145,6 +145,42 @@ Build the fix from v5 as v6, with a dry run. `fender_spec_readiness_audit` (db3c
 unread variant feed as "no variant match" (`search_page_lacks_this_sku`,
 `findability_family_page_no_variant`). It needs its own reason code (`variant_feed_unread`).
 
+## AI battery fixes and parity (3 Dec 2026)
+
+Since about 29 Nov both AI-Search batteries made roughly one Perplexity answer per 30-minute tick. Three causes,
+all in Toolbelt's wrench runtime, found with the temporary wrench `zz_tmp_timer_probe` (4220bead, now retired):
+
+1. **Timers.** After `clearTimeout`, every later timer waits until the cleared timer's original due time (a 1 s
+   sleep after clearing a 40 s timer took 40 s). `withTimeout` cleared a 90-270 s timer after each call, so a chunk
+   made one round of calls and stalled. It now polls every 500 ms and never clears a timer.
+2. **300 s cap.** Toolbelt now ends a wrench execution at 300 s whatever timeout is passed. Chunks stop starting
+   calls by 250 s.
+3. **AI-Search queueing.** Inside one execution a new AI-Search call does not return until every call started
+   before it has returned (a 1.5 s Perplexity call waited 51 s for a Gemini call). A chunk now runs ChatGPT and
+   Gemini first, then Perplexity alone; in the Perplexity phase a call may start until 20 s before the deadline.
+
+| Workspace | Wrench | ID | Versions (3 Dec) | Active |
+|---|---|---|---|---|
+| Fender | fender_ai_simulation_battery_v11 | 34d68651 | v19 → v20 (timer fix) → v21 (250 s cap, engine phases) | v21 |
+| Ledlenser | ledlenser_ai_search_battery | 4858570e | v3 → v4 (timer fix, 250 s cap, Fender v16/v18 ports) → v5 (Fender v21 phases, Fender v17 budget guard) | v5 |
+
+Files: `fender_ai_simulation_battery_v11.v21.js` and `ledlenser_ai_search_battery.v5.js` are the live code.
+`.v19` / `.v20` and `.v3` / `.v4` are the earlier versions. Roll back by re-saving one with `wrench_update`
+(scriptContent = the file, setActive true): v20 / v4 undoes only the last step, v19 / v3 undoes all of 3 Dec.
+
+Behaviour that still differs between the two batteries, left as is:
+
+- Scoring: Ledlenser counts each brand mention once when terms overlap (its v2 fix); Fender still adds every term
+  match (for example "Mustang Micro" counts for both "mustang micro" and "mustang"). Changing Fender changes its
+  win rates, so it waits for a decision.
+- Driver: Ledlenser runs `tick` from a no-LLM workflow, one chunk per 30 min; Fender has no `tick` action and is
+  driven by an LLM prompt task (2c847070) that runs up to 3 chunks per pass.
+- Run window: Fender's worker takes the newest unpublished run started in the last 72 h; Ledlenser's `tick` uses
+  40 h. Fender's `start` has no "already running" guard (Ledlenser skips if a run started in the last 20 h).
+- Chunk defaults: Fender size 90 / concurrency 6, Ledlenser 60 / 4 (both callers pass their own values). Fender
+  also takes perplexityMaxTries, perplexityConcurrency and per-engine timeout inputs; defaults match Ledlenser's
+  fixed values.
+
 ## Rollback copies: connect retry (24 Nov 2026)
 
 Twice on 23 Nov a scheduled run failed in 0.3 s with `MCP server "…" (Supabase (IntoFocus AI)) could not
