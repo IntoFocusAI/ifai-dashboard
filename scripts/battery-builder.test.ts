@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { callsPerRun, generateQuestions, MAX_COMBINATIONS, reviewQuestions, type BuilderVariable } from "../lib/battery-builder/generate.ts";
-import { FENDER_PRESETS } from "../lib/battery-builder/presets.ts";
+import { generateQuestions, MAX_COMBINATIONS, reviewQuestions, type BuilderVariable } from "../lib/battery-builder/generate.ts";
+import { presetFor, presetsFor } from "../lib/battery-builder/presets.ts";
+import { headToHeadQuestion, suggestType } from "../lib/battery-builder/suggest-type.ts";
 import { article, DEFAULT_FRAME, renderPrompt } from "../lib/battery-builder/render.ts";
 
 const product = { item: "electric guitar", personaNoun: "player" };
@@ -58,39 +59,75 @@ test("every combination is the full grid, capped", () => {
   assert.deepEqual(generateQuestions(product, vars, { mode: "one_at_a_time", baseline: {}, tested: [] }).notes, ["Pick at least one detail to vary."]);
 });
 
-test("review names the existing prompt with the same wording and the dashboard's role", () => {
+test("review names the existing prompt with the same wording and starts each question on a type from the brand's words", () => {
   const set = generateQuestions(product, vars, { mode: "one_at_a_time", baseline: { budget: "under $1,000" }, tested: ["upgrade"] });
-  const reviewed = reviewQuestions(set.questions, [
-    { prompt_key: "p38", prompt_text: "what is the best  electric guitar under $1,000 for a player?", active: true },
-  ]);
+  const reviewed = reviewQuestions(
+    set.questions,
+    [{ prompt_key: "p38", prompt_text: "what is the best  electric guitar under $1,000 for a player?", active: true }],
+    { brands: ["fender"], productLines: ["squier"] },
+  );
   assert.equal(reviewed[0].duplicateOf, "p38");
-  assert.equal(reviewed[0].role, "unbranded_discovery");
+  assert.equal(reviewed[0].type, "unbranded_discovery");
   assert.equal(reviewed[1].duplicateOf, null);
-  assert.equal(reviewed[1].role, "brand_associated_discovery");
-  assert.equal(callsPerRun(10, 3, 3), 90);
+  assert.equal(reviewed[1].type, "brand_associated_discovery");
+  assert.equal(reviewQuestions(set.questions, [])[1].type, "unbranded_discovery", "no brand words: nothing reads as branded");
 });
 
-test("every Fender preset question, one detail at a time, lands in a dashboard role", () => {
-  for (const preset of FENDER_PRESETS) {
+test("the starting type comes from the client's own words; a head-to-head states the shopper's need (decision 209)", () => {
+  const words = { brands: ["Acme"], productLines: ["Trailblazer"] };
+  assert.equal(suggestType("Is Acme a good brand for tents?", words), "branded_consideration");
+  assert.equal(suggestType("Is the Trailblazer 2 a good tent?", words), "brand_associated_discovery");
+  assert.equal(suggestType("How much should I spend on a tent?", words), "shopping_guidance");
+  assert.equal(suggestType("What is the best tent for a first-time shopper?", words), "unbranded_discovery");
+  assert.equal(suggestType("Is acmeplus any good?", words), "unbranded_discovery", "whole words only");
+  assert.equal(headToHeadQuestion("Acme Trailblazer 2", "Rival Dome 3", "for a beginner on a $300 budget."), "Acme Trailblazer 2 vs Rival Dome 3 for a beginner on a $300 budget");
+  assert.equal(headToHeadQuestion("Acme Trailblazer 2", "Rival Dome 3", " "), null, "no need, no question");
+});
+
+test("presets are the same for every client: one per category, with no client or vertical wording (A-08, X-35)", () => {
+  const presets = presetsFor(["work_lights", "headlamps", "headlamps", "electrics"]);
+  assert.deepEqual(
+    presets.map((p) => [p.category, p.label, p.item]),
+    [
+      ["electrics", "Electrics", "electrics"],
+      ["headlamps", "Headlamps", "headlamps"],
+      ["work_lights", "Work lights", "work lights"],
+    ],
+  );
+  const source = readFileSync("lib/battery-builder/presets.ts", "utf8");
+  assert.doesNotMatch(source, /fender|squier|guitar|amp\b|ledlenser|flashlight|headlamp|lumen/i);
+  for (const preset of presets) {
     const set = generateQuestions({ item: preset.item, personaNoun: preset.personaNoun }, preset.variables, {
       mode: "one_at_a_time",
       baseline: preset.baseline,
-      tested: preset.variables.map((v) => v.name),
+      tested: preset.tested,
     });
     assert.ok(set.questions.length > 5, preset.label);
-    for (const q of reviewQuestions(set.questions, [])) assert.notEqual(q.role, "other", q.text);
     for (const v of preset.variables) {
       if (preset.baseline[v.name]) assert.ok(v.values.includes(preset.baseline[v.name]), `${preset.label}: ${v.name}`);
     }
   }
-  assert.deepEqual(FENDER_PRESETS.map((p) => p.category), ["electrics", "acoustics", "amps", "basses"]);
+  assert.equal(
+    renderPrompt({ item: presetFor("camping_tent").item, personaNoun: "shopper" }, presetFor("camping_tent").variables, { experience: "first-time", budget: "under $250" }),
+    "What is the best camping tent under $250 for a first-time shopper?",
+  );
 });
 
-test("the page saves through the editor's save, one prompt at a time; the client Prompts list has no link to it", () => {
+test("the page saves each question with the type staff set, into the active client's store; the client Prompts list has no link to it", () => {
   const page = readFileSync("components/v3/battery-builder/BatteryBuilder.tsx", "utf8");
-  assert.match(page, /savePrompt\(null, q\.text, preset\.category\)/);
-  assert.match(page, /disabled=\{saving \|\| locked \|\| chosen\.length === 0 \|\| overLimit \|\| !status\}/);
-  assert.match(page, /client\.promptsEditable/);
+  assert.match(page, /saveQuestion\(client\.key, null, q\.text, preset\.category, typeOf\(q\)\)/);
+  assert.match(page, /disabled=\{saving \|\| !store\.loaded \|\| chosen\.length === 0 \|\| overLimit\}/);
+  assert.doesNotMatch(page, /promptsEditable|FENDER|fender|ledlenser/i);
+  const list = readFileSync("components/v3/battery-builder/QuestionList.tsx", "utf8");
+  assert.match(list, /<TypeSelect className="bb-q-type" value=\{typeOf\(q\)\}/);
+  const manual = readFileSync("components/v3/battery-builder/ManualQuestion.tsx", "utf8");
+  assert.match(manual, /useState<QuestionType \| "">\(""\)/, "a typed question has no type until staff pick one");
+  assert.match(manual, /disabled=\{disabled \|\| busy \|\| type === "" \|\| text\.trim\(\)\.length < 10\}/);
+  for (const file of ["BatteryBuilder", "QuestionList", "ManualQuestion", "CategoryPicker", "AdvancedSettings", "DetailRow"]) {
+    const text = readFileSync(`components/v3/battery-builder/${file}.tsx`, "utf8");
+    assert.ok(text.split("\n").length <= 400, `${file}.tsx stays at or under 400 lines`);
+    assert.doesNotMatch(text, /guitar|Pickups/i, `${file}.tsx has no guitar wording`);
+  }
   const editor = readFileSync("components/v3/prompts/PromptsEditor.tsx", "utf8");
   assert.doesNotMatch(editor, /battery-builder|Build prompts from shopper details/);
 });
@@ -105,7 +142,8 @@ test("Build prompts is for IntoFocus staff only: the header asks the staff check
   const route = readFileSync("app/(canvas)/dashboard/battery-builder/page.tsx", "utf8");
   assert.match(route, /if \(!session\?\.isIntoFocusAdmin\) \{/);
   assert.match(route, /<StaffOnlyNotice client=\{client\} title="Build prompts" \/>/);
-  assert.ok(route.indexOf("StaffOnlyNotice client") < route.indexOf("<BatteryBuilder presets="), "the builder renders only after the check");
+  assert.ok(route.indexOf("StaffOnlyNotice client") < route.indexOf("<BatteryBuilder />"), "the builder renders only after the check");
+  assert.doesNotMatch(route, /PRESETS/);
   assert.match(readFileSync("components/staff/StaffOnlyNotice.tsx", "utf8"), /This page is for IntoFocus staff\./);
 });
 

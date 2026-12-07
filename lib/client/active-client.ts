@@ -33,8 +33,6 @@ export type ClientProfile = {
   brandSiteDomains: string[];
   /** Short label for the brand's own website: "fender.com". */
   brandSiteLabel: string;
-  /** Staff can write this client's list from Build prompts. The Prompts screen is view-only for every client (decision 99). */
-  promptsEditable: boolean;
   /** Who is meant to hold the Amazon Buy Box. Partner-led: Amazon and named dealers. Brand-led: the brand's own seller accounts. */
   sellerModel: "Partner-led" | "Brand-led";
   /** Dealers counted as controlled Buy Box until the viewer saves their own list (partner-led only). */
@@ -60,7 +58,6 @@ function profileFrom(settings: ClientSettings): ClientProfile {
     logoSrc: settings.logo_src,
     brandSiteDomains: settings.owned_domains,
     brandSiteLabel: settings.brand_site_label,
-    promptsEditable: settings.prompts_editable,
     sellerModel: settings.seller_type === "partner_led" ? "Partner-led" : "Brand-led",
     defaultBuyBoxPartners: settings.default_authorized_partners,
     roadmapFocusCategory: settings.roadmap_focus_category,

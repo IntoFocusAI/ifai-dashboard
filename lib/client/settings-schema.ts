@@ -109,8 +109,6 @@ export type ClientSettings = {
   data_sources: Record<DataSourceKey, boolean>;
   /** The AI collector the client's history view admits, or null for no pin. */
   collector_version_pin: string | null;
-  /** Staff can write this client's question list from Build prompts. */
-  prompts_editable: boolean;
   /** Roadmap and Action Items focus set by IntoFocus staff; null plans for the whole brand. */
   roadmap_focus_category: string | null;
   /** The brand's annual sales for Enterprise Potential, or null: Enterprise Potential then reads Not available*. */
@@ -193,7 +191,6 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "retailers",
   "data_sources",
   "collector_version_pin",
-  "prompts_editable",
   "roadmap_focus_category",
   "revenue_inputs",
   "catalog_rotation_rule",
@@ -336,7 +333,7 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   if (isText(raw.logo_src) && !raw.logo_src.startsWith("/")) out.push("logo_src must be a path under public/, starting with /");
   if ("briefing_note" in raw && raw.briefing_note !== undefined) textOrNull(raw, "briefing_note", out);
   if ("amazon_rank_category" in raw && raw.amazon_rank_category !== undefined) textOrNull(raw, "amazon_rank_category", out);
-  for (const f of ["is_default", "regional_site_rule", "prompts_editable"]) bool(raw, f, out);
+  for (const f of ["is_default", "regional_site_rule"]) bool(raw, f, out);
   texts(raw, "brand_name_terms", out, { nonEmpty: true, lower: true });
   texts(raw, "product_line_terms", out, { lower: true });
   texts(raw, "owned_domains", out, { nonEmpty: true, lower: true });
