@@ -14,7 +14,7 @@ import { loadAiSearchRead, type AiReadClient } from "../lib/ai-search/queries.ts
 import { runCompleteness, tallyCommercial } from "../lib/ai-search/run-metrics.ts";
 import type { AiCallRow, AiSearchSnapshot } from "../lib/ai-search/types.ts";
 
-const MIGRATION = "supabase/migrations/20261207120000_ai_engine_error_marks.sql";
+const MIGRATION = "supabase/migrations/20261207160258_ai_engine_error_marks.sql";
 const RUN = "6a1f0c2e-1111-4c1a-9d2e-0a0b0c0d0e0f";
 
 test("the dashboard's pattern list equals the database's (one list)", () => {
