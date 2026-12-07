@@ -19,6 +19,7 @@ import {
   heroFigureTone,
   specHero,
 } from "@/lib/fender-canvas/retail-overview-lead";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
 /** One name for the figure everywhere (X-18): splintering may cover more than bundles. */
@@ -192,7 +193,7 @@ function CatalogGovernanceNotes({ specs }: { specs: RetailReading<unknown> }) {
     <div
       className="content-box"
       data-catalog-governance-notes=""
-      style={{ flex: "1 1 240px", minWidth: 200, display: "flex", flexDirection: "column", gap: 10 }}
+      style={{ display: "flex", flexDirection: "column", gap: 10 }}
     >
       <div className="ceo-callout" style={{ margin: 0 }}>
         <div className="ceo-callout-header">
@@ -227,24 +228,24 @@ export function CatalogGovernancePanel({ read }: { read: RetailCanvasRead }) {
 
   return (
     <div className="catalog-governance retail-surface">
-      <div
-        data-catalog-governance-lead-row=""
-        style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "stretch" }}>
-          <CatalogGovernanceLead
-            snapshot={read.snapshot}
-            open={openTable === "splintered"}
-            onToggle={() => toggleTable("splintered")}
-          />
-          <CatalogSpecHero
-            snapshot={read.snapshot}
-            open={openTable === "specs"}
-            onToggle={() => toggleTable("specs")}
-          />
-        </div>
-        <CatalogGovernanceNotes specs={specs} />
-      </div>
+      <HeroBand
+        bandAttrs={{ "data-catalog-governance-lead-row": "" }}
+        heroes={
+          <>
+            <CatalogGovernanceLead
+              snapshot={read.snapshot}
+              open={openTable === "splintered"}
+              onToggle={() => toggleTable("splintered")}
+            />
+            <CatalogSpecHero
+              snapshot={read.snapshot}
+              open={openTable === "specs"}
+              onToggle={() => toggleTable("specs")}
+            />
+          </>
+        }
+        notes={<CatalogGovernanceNotes specs={specs} />}
+      />
 
       {openTable === "splintered" ? (
         <div

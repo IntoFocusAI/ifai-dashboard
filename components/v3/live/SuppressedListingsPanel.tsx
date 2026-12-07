@@ -52,6 +52,7 @@ import {
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import { buyBoxHero, heroFigureColor, heroFigureTone } from "@/lib/fender-canvas/retail-overview-lead";
 import type { CanvasFreshnessRow } from "@/lib/fender-canvas/types";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
 import { PendingRing } from "@/components/v3/live/PendingFigure";
 
@@ -63,13 +64,6 @@ const TABLE_COLUMNS = [
   SET_ASIDE_SORT_COLUMN,
 ];
 
-const TOP_ROW_STYLE = {
-  display: "flex",
-  flexWrap: "wrap" as const,
-  alignItems: "flex-start" as const,
-  gap: 12,
-};
-
 /** Keep the share card tight around the figure; do not stretch to the panel edge. */
 const HERO_CARD_STYLE = {
   flex: "0 0 auto",
@@ -78,10 +72,8 @@ const HERO_CARD_STYLE = {
   alignSelf: "flex-start" as const,
 };
 
-/** Notes column fills the rest of the row; one ceo-callout, not a nested content-box. */
+/** One ceo-callout in the hero band's notes column (X-36), not a nested content-box. */
 const NOTES_BOX_STYLE = {
-  flex: "1 1 280px",
-  minWidth: 0,
   margin: 0,
 };
 
@@ -250,12 +242,17 @@ export function SuppressedListingsPanel({
 
   return (
     <div className="suppressed-listings retail-surface">
-      <div data-suppressed-listings-top="" style={TOP_ROW_STYLE}>
-        <SuppressedListingsLead read={read} />
-        <BuyBoxEstimateCard period={period} />
-        {rows ? <BuyBoxCauseCard rows={rows} /> : null}
-        <SuppressedListingsNotes read={read} freshness={freshness} />
-      </div>
+      <HeroBand
+        bandAttrs={{ "data-suppressed-listings-top": "" }}
+        heroes={
+          <>
+            <SuppressedListingsLead read={read} />
+            <BuyBoxEstimateCard period={period} />
+            {rows ? <BuyBoxCauseCard rows={rows} /> : null}
+          </>
+        }
+        notes={<SuppressedListingsNotes read={read} freshness={freshness} />}
+      />
       <div data-suppressed-listings-table="" style={TABLE_BLOCK_STYLE}>
         {state === "loading" ? (
           <p className="retail-missing"><LoadingMark label="Loading withheld listings" /></p>
