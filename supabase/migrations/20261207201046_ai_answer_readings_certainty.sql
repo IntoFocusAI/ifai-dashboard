@@ -4,7 +4,7 @@
 -- unsure readings can go to an expert (A-14, the review list, is built later).
 --
 -- ADDITIVE ONLY. Adds two nullable columns to command.ai_answer_readings (created today by
--- 20261207220000). No existing column, constraint, function, grant or row is changed.
+-- 20261207193439). No existing column, constraint, function, grant or row is changed.
 --   certainty         'sure' or 'unsure'. Set by the reader (wrench ai_answer_brand_reader v2) on
 --                     every row with status 'read'; null on error_text, empty and failed rows, and
 --                     on rows written by reader v1.

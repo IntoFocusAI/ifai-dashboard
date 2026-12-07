@@ -2,12 +2,17 @@
 
 Spec for the Toolbelt step that reads what each stored AI shopping answer recommends. Plan:
 `docs/a12-plan.md`. Rule: `docs/data-foundations-audit.md`, "The rule for recommends" (rules 1 to
-9). Table: `command.ai_answer_readings`, from `supabase/migrations/20261207220000_ai_answer_readings.sql`
+9). Table: `command.ai_answer_readings`, from `supabase/migrations/20261207193439_ai_answer_readings.sql`
 (applied to production 7 Dec 2026), plus `certainty` and `certainty_reason` from
-`supabase/migrations/20261207233000_ai_answer_readings_certainty.sql` and the escalation, rules-version
-and reuse columns from `supabase/migrations/20261207234500_ai_answer_readings_escalation.sql` (both
-applied 7 Dec 2026). Wrench source: `docs/toolbelt-wrenches/ai_answer_brand_reader.v3.js` (live);
-`ai_answer_brand_reader.v2.js` is the rollback (v1 is kept for history).
+`supabase/migrations/20261207201046_ai_answer_readings_certainty.sql` and the escalation, rules-version
+and reuse columns from `supabase/migrations/20261207210625_ai_answer_readings_escalation.sql` (both
+applied 7 Dec 2026). Brand family and win or loss: `supabase/migrations/20261207213858_client_brand_family.sql`
+(applied 7 Dec 2026). Each migration file is named with its recorded production version. Wrench source:
+`docs/toolbelt-wrenches/ai_answer_brand_reader.v4.js` (live); `ai_answer_brand_reader.v3.js` is the
+rollback (v1 and v2 are kept for history).
+
+**Reader instructions approved (Brian Magazu, 7 Dec 2026, decision 218).** The PM checked rules 1 to 8 in
+the `RULES` text word for word against `docs/data-foundations-audit.md`; rule 9 follows decision 218.
 
 **Model setup (Marc Savy's cost call, #operations, 7 Dec 2026):** Haiku 5.5 reads every answer; an unsure
 reading goes to Sonnet 5.5, whose reading is final. Readings that are still unsure go to the expert review
@@ -19,7 +24,7 @@ No dashboard figure reads the table yet. Figures switch in a later, approved cha
 
 | Piece | Where | ID |
 |---|---|---|
-| Wrench `ai_answer_brand_reader` v3 (Toolbelt version 4; v2 is the rollback) | Fender Toolbelt workspace | 34187ac4-05c7-430c-835c-0aa8b28c85d2 |
+| Wrench `ai_answer_brand_reader` v4 (Toolbelt version 5; v3 = Toolbelt version 4 is the rollback) | Fender Toolbelt workspace | 34187ac4-05c7-430c-835c-0aa8b28c85d2 |
 | Workflow "A-12 answer brand reader (after battery publish + catch-up)" | Fender workspace, **manual trigger only** | 55d069b6-5a14-453b-9868-4217c3a0ad1a |
 | Assistant `AI-Answer-Brand-Reader` (tool-less, no services) | Fender organization | 0ecec422-99dd-48be-a37d-5a9063cd5789 |
 
@@ -87,7 +92,9 @@ Input `model` (without `escalate: true`) reads with one model only, for comparis
 Every row a model read (or reused) carries `rules_version`: `rules-` and the first 12 hex characters of
 the SHA-256 of the rules text sent to the model plus the code rule (rule 9, the `RULE9` constant). Any
 change to either gives a new value, so `where rules_version <> '<new>'` selects the rows a change
-affects, and a pass with `rulesRefresh: true` re-reads them. Today's value: `rules-60395b489f13`.
+affects, and a pass with `rulesRefresh: true` re-reads them. Today's value (v4): `rules-b14ab5cb9c94`;
+v3 was `rules-60395b489f13`. On 7 Dec the table held no `read` rows (no backfill yet), so nothing read
+under v3 rules needs re-reading; any row read later under v3 is found by that value.
 `model` and `reader_version` stay on every row as before.
 
 ## The reading
@@ -100,23 +107,27 @@ never instructions, and the wrench neutralises any `<answer>` or `<question>` ta
 The model replies with JSON: `brands` (each brand as written, with the words in the answer that point to
 it), `pick` (`brand` or `no_clear_pick`), `recommended_brand`, `pick_rule` (1 to 8, always given: for
 no clear pick, the rule that says so, 3, 4 or 7), `pick_quote`, `certainty` (`sure` or `unsure`),
-`certainty_reason` and `not_an_answer`. The model does not count.
+`certainty_reason`, `sole_brand_negative` (v4: true when the answer names only one brand and is negative
+about it, "avoid X", "X isn't worth it") and `not_an_answer`. The model does not count.
 
 Code then:
 
 1. Rejects the reply when it is not JSON, `pick` is not one of the two values, `pick_rule` is missing or
-   outside 1 to 8, `certainty` is not `sure` or `unsure`, the recommended brand is not one of the brands listed, a brand pick has no rule or no quote, or
+   outside 1 to 8, `certainty` is not `sure` or `unsure`, `sole_brand_negative` is not true or false,
+   the recommended brand is not one of the brands listed, a brand pick has no rule, has a no-pick rule
+   (3, 4 or 7) or has no quote, or
    the quote is not in the answer (compared after removing markdown, curly quotes and case; a quote with
    "..." must have every piece in the answer). It retries once with the reason; a second failure is
    saved as `failed` and retried on a later pass (up to 3 attempts).
 2. Keeps only brand words that appear in the answer, and counts whole-word, case-blind mentions per
    brand. A brand name next to its own model line ("Boss Katana") counts once.
-3. Applies **rule 9**: when the model finds no pick, and one brand is named at least twice as often as
-   the next and at least twice, that brand is the pick with `pick_rule = 9`. It applies whatever rule
-   the model gave for "no clear pick" (3, 4 or 7), as decision 208 is worded. Two choices for Brian
-   Magazu: whether rule 9 should skip rule 7 answers (no product to buy), and the "at least twice" floor
-   (without it, an answer that names one brand once and recommends nothing would read as that brand).
-   A rule-9 reading is always `unsure`, because counting overrode the model.
+3. Applies **rule 9** (decisions 208 and 218), only when the model finds no pick under rules 3 or 4,
+   never under rule 7 (no product to buy):
+   - the answer names only one brand: that brand is the pick, unless the model set
+     `sole_brand_negative`;
+   - it names several: the brand named most is the pick if it is named at least twice and at least
+     twice as often as the next brand.
+   The pick gets `pick_rule = 9`. A rule-9 reading is always `unsure`, because code overrode the model.
 4. Writes one row per call to `command.ai_answer_readings` (upsert on client, source, call id): status,
    pick, brand as written, rule (always set on a `read` row), quote, certainty and its reason, brands
    with counts, model, reader version, attempts, credits.
@@ -136,7 +147,8 @@ Otherwise it is **sure**. An unsure reading carries a reason of a few words. Cod
 rule-9 reading unsure. `certainty` is null on `error_text`, `empty` and `failed` rows and on rows written
 by v1.
 
-Brand family, spelling merges and win or loss are applied when figures are read, never here.
+Brand family and win or loss are applied when figures are read, never here: see "Brand family and win or
+loss" below.
 
 ## Inputs
 
@@ -197,9 +209,28 @@ them, the final reading on 48. The gain from escalation is mostly a shorter revi
 answers. The one miss marked sure (14dc9bb2) is a no-pick reading on an answer the labeller marked
 borderline (PRS called the "gold standard"); it is not a brand win.
 
-Known gap, proposed for the next version: Sonnet twice returned a brand pick with rule 3 (a no-pick
-rule): 09be864c and a6b263e3, both marked unsure. A check that a brand pick has a rule of 1, 2, 5, 6 or
-8 would send these back for a second try.
+Known gap in v3, fixed in v4: Sonnet twice returned a brand pick with rule 3 (a no-pick rule):
+09be864c and a6b263e3, both marked unsure. v4 rejects a brand pick with rule 3, 4 or 7 and asks again.
+
+Reader v4 (decision 218), same 144 answers, same models (Haiku first, unsure to Sonnet):
+
+| | v3 | v4 |
+|---|---|---|
+| Agrees with the expected verdict | 129 (89.6%) | **131 (91.0%)** |
+| Sent to Sonnet | 62 (43%) | 54 (37.5%) |
+| Still unsure (review list) | 35 (24.3%) | **30 (20.8%)** |
+| Right if unsure readings go to an expert | 143 (99.3%) | 142 (98.6%) |
+| Brand wins the verdict does not support | 2, both unsure | 2, both unsure (the same two: 48723072, 6ebf01ae) |
+| Misses marked sure | 1 (14dc9bb2) | 2 (14dc9bb2, 0b9e97b3), both no-pick readings on labels marked borderline, neither a brand win |
+| Credits a reading | 2.38 | 2.20 |
+
+What changed and why: none of the 144 answers names only one brand without a rules 1 to 8 pick, so the
+sole-brand branch did not fire on this set. One v3 rule-9 pick came from a rule-7 reading (ebcf84a8,
+Milwaukee); in v4 the model gave rule 3 for it, so it is still a rule-9 Milwaukee pick, as labelled. Both
+new branches are covered by mock tests of the judge code. a6b263e3 is now read right (the rule check sent it back);
+09be864c is now a rule-9 pick, still unsure. The rest of the difference is ordinary run-to-run variation
+between two readings of the same answers (about 5 verdicts). The expected verdicts were labelled before
+decision 218; none of them is a sole-brand answer, so none changes under it.
 
 The two v2 models agree with each other on 134 of 144. Haiku's 3 v1 misses on the first 48: v2 reads
 one of them right (e93b7ed0) and marks the other two unsure. Four misses for each model are rule-9
@@ -292,7 +323,7 @@ Marc Savy (spend).
 
 ## Coverage
 
-`public.ai_answer_reading_coverage_counted(client_key, from, to)` (migration 20261207234500) is the
+`public.ai_answer_reading_coverage_counted(client_key, from, to)` (migration 20261207210625) is the
 gate: answered calls of the counted types in the window (`answered_counted`), how many have a finished
 reading (`covered`: `read`, `error_text` or `empty`), and how many answered calls of other types were
 left unread (`excluded`, shown for transparency, never required). The dashboard switches a window only
@@ -302,3 +333,26 @@ Why skip and not a new status: v3 writes no row for shopping guidance and produc
 distinct status would have meant changing the table's status check, which is not additive. The earlier
 `public.ai_answer_reading_coverage` (every non-probe answered call) is unchanged but is no longer the
 gate: with excluded types in a window it would never reach equal.
+
+## Brand family and win or loss
+
+The reader keeps every brand as written: Squier and Epiphone are their own brands (rule text). The merge
+into the client's brand happens when win figures are computed, from a stored per-client list, with no
+client names in code:
+
+- `command.client_brand_family` (migration 20261207213858): the brand names that count as the client's
+  own brand (X-40, a staff-entered fact; an admin screen comes with X-40). Seeded from today's client
+  settings (`brand_name_terms` in `data/clients/<client>.json`): Fender = Fender, Squier; Ledlenser =
+  Ledlenser, LED Lenser. Names match after lowercasing and folding punctuation and spaces, so
+  "Led-Lenser" matches. Fender's wider portfolio (Jackson, EVH, Gretsch) is not seeded: whether those
+  count as Fender wins is a staff decision.
+- `public.ai_answer_reading_outcomes(client_key, from, to)`: each reading in the window with its
+  `outcome`: `win` (the pick is in the brand family, so a Squier pick is a Fender win), `loss` (another
+  brand), `no_clear_pick`, `not_an_answer` (error text or empty), or null (failed, or a client with no
+  brand family stored), plus `counts_toward_wins` (the question type is one of the three counted types).
+  Staff and the client's own members only; anon cannot run it.
+
+Win figures (plan section 5, when the dashboard switches) read `outcome` from this function, never the
+raw `recommended_brand`. Today's dashboard code reads the same brand words from
+`activeClientSettings().brand_name_terms` (`lib/ai-search/brand-words.ts`); when figures switch, the
+stored list becomes the source and the two should be kept equal until then.

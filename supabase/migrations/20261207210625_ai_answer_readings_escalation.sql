@@ -6,7 +6,7 @@
 -- Spec: docs/answer-brand-reader.md.
 --
 -- ADDITIVE ONLY. Adds five nullable or defaulted columns and two indexes to command.ai_answer_readings
--- (20261207220000), and one new function. No existing column, constraint, function, grant or row is changed.
+-- (20261207193439), and one new function. No existing column, constraint, function, grant or row is changed.
 --   rules_version  'rules-' + the first 12 hex characters of SHA-256 over the reader's rules text and its
 --                  code rule (rule 9). Set on every row a model read (or reused). A rules change gives a new
 --                  value, so `where rules_version <> '<new>'` selects the rows the change affects.

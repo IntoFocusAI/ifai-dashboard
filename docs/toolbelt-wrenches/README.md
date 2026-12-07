@@ -6,11 +6,13 @@ Once a version is activated in Toolbelt, delete its file here in the same PR tha
 
 ## Live: A-12 answer brand reader (7 Dec 2026)
 
-`ai_answer_brand_reader.v3.js` is the code of wrench `ai_answer_brand_reader` v3 (Fender workspace,
-34187ac4, Toolbelt version 4), active since 7 Dec 2026: counted question types only, Haiku first with
-unsure readings sent to Sonnet, a rules version on every row, and reuse of readings for identical inputs
-(needs migration 20261207234500, applied). `ai_answer_brand_reader.v2.js` is the rollback (save it as a
-new version in Toolbelt; v2 leaves the v3 columns at their defaults). `ai_answer_brand_reader.v1.js` is
+`ai_answer_brand_reader.v4.js` is the code of wrench `ai_answer_brand_reader` v4 (Fender workspace,
+34187ac4, Toolbelt version 5), active since 7 Dec 2026: rule 9 per decision 218 (never after rule 7; a
+sole brand named is the pick unless the answer is negative about it; a brand pick needs a pick rule).
+`ai_answer_brand_reader.v3.js` (Toolbelt version 4) is the rollback: save it as a new version in
+Toolbelt; it writes the same columns. v3 brought counted question types only, Haiku first with unsure
+readings sent to Sonnet, a rules version on every row and reuse of readings for identical inputs (needs
+migration 20261207210625, applied). `ai_answer_brand_reader.v1.js` and `.v2.js` are
 kept for history. Kept here because the A-12 plan asks for its source in the repo; spec in
 `docs/answer-brand-reader.md`. Its workflow (55d069b6) is manual only until the cost is approved, so
 the wrench reads nothing on its own yet.

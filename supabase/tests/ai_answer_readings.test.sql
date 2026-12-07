@@ -1,4 +1,4 @@
--- A-12 (20261207220000): answer readings. A client's members read only their own client's
+-- A-12 (20261207193439): answer readings. A client's members read only their own client's
 -- readings and coverage; staff read every client; anon executes nothing and signed-in users cannot
 -- read the table or the backend view directly; a made-up third client works with no code change;
 -- an unknown client is refused.
@@ -39,7 +39,7 @@ do $$ begin
   end;
 end $$;
 
--- 20261207233000: certainty and its reason are stored with a reading (reader v2), backend only.
+-- 20261207201046: certainty and its reason are stored with a reading (reader v2), backend only.
 update command.ai_answer_readings set certainty = 'unsure', certainty_reason = 'best overall and bottom line differ'
 where call_id = 'f-1';
 do $$ begin
@@ -159,7 +159,7 @@ end $$;
 reset role;
 reset session authorization;
 
--- 20261207234500 (reader v3): escalation, rules version and reuse are stored with a reading, backend only.
+-- 20261207210625 (reader v3): escalation, rules version and reuse are stored with a reading, backend only.
 update command.ai_answer_readings
 set rules_version = 'rules-000000000001', input_hash = 'ih-1', escalated = true,
     first_reading = '{"model":"claude-haiku-5-5","status":"read","pick":"no_clear_pick","certainty":"unsure"}',
@@ -212,6 +212,58 @@ do $$ begin
 end $$;
 reset role;
 reset session authorization;
+
+-- Brand family (decision 218): the reader keeps a sister brand as written (Squier); the outcome read
+-- applies the client's stored brand family, so a Squier pick is a Fender win. No client names in code:
+-- the made-up third client gets outcomes once staff store its family.
+insert into command.ai_answer_readings (client_key, call_source, call_id, prompt_key, engine, called_at, answer_hash,
+  status, pick, recommended_brand, pick_rule, pick_quote, model, reader_version)
+values ('fender', 'api_run', 'f-4', 'p01', 'gemini', '2026-12-04', 'h5', 'read', 'brand', 'Squier', 1, 'Get the Squier', 'claude-haiku-5-5', 'v4');
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (select outcome from public.ai_answer_reading_outcomes('fender', '2026-11-01', '2026-12-31') where call_id = 'f-4') <> 'win'
+     or (select outcome from public.ai_answer_reading_outcomes('fender', '2026-11-01', '2026-12-31') where call_id = 'f-1') <> 'loss'
+     or (select outcome from public.ai_answer_reading_outcomes('fender', '2026-11-01', '2026-12-31') where call_id = 'f-2') <> 'no_clear_pick' then
+    raise exception 'fender outcomes wrong: a Squier pick must be a Fender win, Yamaha a loss';
+  end if;
+  if not (select counts_toward_wins from public.ai_answer_reading_outcomes('fender', '2026-11-01', '2026-12-31') where call_id = 'f-4') then
+    raise exception 'an unbranded discovery reading should count toward wins';
+  end if;
+  if (select count(*) from public.ai_answer_reading_outcomes('ledlenser', '2026-11-01', '2026-12-31')) <> 0 then
+    raise exception 'fender lead reads ledlenser outcomes';
+  end if;
+  if has_table_privilege('authenticated', 'command.client_brand_family', 'select') then
+    raise exception 'the brand family table is readable directly by signed-in users';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select outcome from public.ai_answer_reading_outcomes('ledlenser', '2026-11-01', '2026-12-31') where call_id = 'l-1') <> 'not_an_answer' then
+    raise exception 'an error_text reading should be not_an_answer';
+  end if;
+  if (select outcome from public.ai_answer_reading_outcomes('fishingrods', '2026-11-01', '2026-12-31') where call_id = 'q-1') is not null then
+    raise exception 'a client with no stored brand family should get no win or loss';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+insert into command.client_brand_family (client_key, brand, added_by) values ('fishingrods', 'Shimano', 'test');
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select outcome from public.ai_answer_reading_outcomes('fishingrods', '2026-11-01', '2026-12-31') where call_id = 'q-1') <> 'win' then
+    raise exception 'the third client''s stored family should make its pick a win';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+do $$ begin
+  if has_function_privilege('anon', 'public.ai_answer_reading_outcomes(text,timestamptz,timestamptz)', 'execute') then
+    raise exception 'anon can execute the outcomes read';
+  end if;
+end $$;
 
 -- A Ledlenser admin gets nothing from Fender's gate.
 select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000b1');
