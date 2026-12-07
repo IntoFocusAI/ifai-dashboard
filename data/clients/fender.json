@@ -51,7 +51,6 @@
     "brand_sheet": false
   },
   "collector_version_pin": "v11",
-  "prompts_editable": true,
   "roadmap_focus_category": null,
   "revenue_inputs": {
     "annual_sales_usd": 1000000000,

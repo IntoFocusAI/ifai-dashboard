@@ -247,7 +247,7 @@ Server-side from the same published query as the screen; CSV for rows at launch,
 | Example action/roadmap HTML | Urgent Interventions is Fixes in priority order (N-01 CURRENT). The roadmap has one tab, the five current findings (S-01 CURRENT). The plan of activity is S-02 CURRENT. |
 | Estimate template fallbacks | Keep labels; never look measured |
 | Owner chips as ownership | Replace with Done-Together / Need help? (N-07) |
-| Title AEO Consensus Control | → IntoFocus AI Consensus Control + the current documentation version (DOCUMENTATION_VERSION, 34.15 on 1 Dec 2026) (X-26 CURRENT) |
+| Title AEO Commerce Control | → IntoFocus AI Commerce Control + the current documentation version (DOCUMENTATION_VERSION, 34.15 on 1 Dec 2026) (X-26 CURRENT) |
 
 # 17. Test strategy
 

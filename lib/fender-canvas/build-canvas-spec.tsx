@@ -144,7 +144,7 @@ export function buildFenderCanvasSpec(
       estimatesLoading: bundle?.estimates?.phase === "loading",
     }),
     brand: {
-      name: "IntoFocus AI Consensus Control",
+      name: "IntoFocus AI Commerce Control",
       subtitle: "",
       logoSrc: "/icon.png",
       badge: DOCUMENTATION_VERSION,
