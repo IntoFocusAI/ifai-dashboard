@@ -30,9 +30,22 @@
 --   20261124120000 / 20261124130000 ops_status_alerts (24 Nov, before the audit window) also have no
 --     history row (Build Audit #4). Included below so the record is complete.
 --   canvas_private.ai_current_run in production filters run_kind = 'ai_simulation'; no repo file had
---     that filter. 20261207120000 now records the live definition.
---   20261207160258 ai_engine_error_marks (A-13) was applied today by Marc and is recorded, but no file
---     for it is on main yet.
+--     that filter. 20261207210000 now records the live definition.
+--   A-13 ai_engine_error_marks was applied 7 Dec by the A-13 worker (Claude, for Brian Watson) with
+--     apply_migration, recorded as 20261207160258. Its file is 20261207120000_ai_engine_error_marks.sql
+--     in PR 365. (History shows created_by marc.s@, as for every recent apply_migration row; most likely the
+--     login behind the Toolbelt Supabase connector.)
+--   Also recorded on 7 Dec through the same connector, with no file on main or on any pushed branch
+--     that I found: 20261207161609 site_type_fetch_failures, 20261207161712 pipeline_watch_registry,
+--     20261207161730 pipeline_watch_seed_ledlenser, 20261207162225 pipeline_watch_ledlenser_watchdog_id.
+--     Their owners should commit the files. Local commits exist on unpushed branches, with file versions that
+--     do not match history: b00daf96 (watson/pipeline-watch-registry) uses 20261207120000 / 120100, and
+--     20261207120000 is also A-13's version; b988ea2e (watson/site-type-fetch-failures) uses 20261207170000.
+--     Renumber those files to their recorded versions before pushing.
+--   Also applied 7 Dec at 16:16 UTC, data only, with no history row: 20261207200000_close_stuck_battery_runs
+--     (closes Fender 2ebdbdf4 and Ledlenser 3308440d, c1f7d8fe as 'failed'), local branch
+--     watson/close-stuck-battery-runs, not pushed. Not inserted here because its file is not on any pushed
+--     branch; add its row once the file is committed.
 --
 -- Undo: delete from supabase_migrations.schema_migrations where version in (the seven versions below)
 --   and created_by = 'record-only: Build Audit #5 M8';

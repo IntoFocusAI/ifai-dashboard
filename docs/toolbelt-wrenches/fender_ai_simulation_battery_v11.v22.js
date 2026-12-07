@@ -1,8 +1,15 @@
-// DRAFT v22 of fender_ai_simulation_battery_v11 (Toolbelt wrench 34d68651, Fender workspace). NOT ACTIVE.
-// Build Audit #5 M9/M10, 7 Dec 2026. The change is inside __runMain (search "v22"); the rest is v21 unchanged.
-// Another worker is preparing an error-guard change to this wrench; Watson combines the two before saving.
+// v22 of fender_ai_simulation_battery_v11 (Toolbelt wrench 34d68651, Fender workspace). NOT SAVED TO TOOLBELT.
+// One combined version, built on the live v21 (re-read 7 Dec 2026, unchanged) with two changes:
+//   1. A-13 engine error guard (PR #365): the "Engine error guard" block, the pattern load at the top of
+//      __runMain, and the engineError check where an answer is accepted. Same code as #365's v22.
+//   2. Build Audit #5 M9/M10 (PR #366): search "v22" in __runMain. New action pick closes runs that can no
+//      longer be current and returns the run to work on; finalize marks a run 'superseded' when a fully
+//      answered published run (completed, every call answered, no errors) started after it; chunk and
+//      begin_sweep refuse a run that is no longer 'running'.
+// This file supersedes the v22 in PR #365.
 //
-// Activate (after migration 20261207120000_ai_current_run_by_capture_window is applied):
+// Activate (after migrations 20261207120000_ai_engine_error_marks (applied) and
+// 20261207210000_ai_current_run_by_capture_window are in production):
 //   1. wrench_update 34d68651: scriptContent = this file, setActive true. Add "pick" to the action input
 //      description ("start | pick | chunk | begin_sweep | finalize | status") and a windowHours input
 //      (number, pick only, default 72).
@@ -72,6 +79,34 @@ async function run(inputs) {
 }
 // ---- end connect retry ----
 
+// ---- Engine error guard (FDD A-13, 7 Dec 2026) ----
+// An engine's error text is not an answer: "**Delegation processing failed:** Maximum concurrent chats…",
+// "…You have no credits remaining…", Gemini's "I encountered an error doing what you asked…", an empty
+// reply. The patterns live in command.ai_engine_error_patterns (supabase/migrations/
+// 20261207120000_ai_engine_error_marks.sql), one list for every client, the daily check and the
+// dashboard. Load them once per run with __loadEngineErrorPatterns(sql), where sql(q) returns rows;
+// then __engineErrorKey(text) returns { key, label } for an error text, else null. A matched reply is
+// saved as an error call (call_status 'error', outcome 'error'), so the collector's own error retry
+// asks it again. Postgres matches the patterns with ~* ('.' matches a newline); JS uses flags "is".
+let __ENGINE_ERRORS = null;
+async function __loadEngineErrorPatterns(sqlFn) {
+  if (__ENGINE_ERRORS) return __ENGINE_ERRORS;
+  const rows = (await sqlFn(`SELECT pattern_key, label, match_regex FROM command.ai_engine_error_patterns WHERE active ORDER BY priority, pattern_key`)) || [];
+  if (!rows.length) throw new Error('command.ai_engine_error_patterns returned no active patterns');
+  __ENGINE_ERRORS = rows.map(r => ({ key: r.pattern_key, label: r.label, re: new RegExp(r.match_regex, 'is') }));
+  return __ENGINE_ERRORS;
+}
+function __engineErrorKey(text) {
+  if (!__ENGINE_ERRORS) throw new Error('engine error patterns not loaded: call __loadEngineErrorPatterns first');
+  const t = text == null ? '' : String(text);
+  const hit = __ENGINE_ERRORS.find(p => p.re.test(t));
+  return hit ? { key: hit.key, label: hit.label } : null;
+}
+function __engineErrorMessage(hit, text) {
+  return 'Engine error, not an answer (' + hit.key + '): ' + String(text == null ? '' : text).replace(/\s+/g, ' ').slice(0, 300);
+}
+// ---- end engine error guard ----
+
 async function __runMain(inputs) {
   const aiServer = 'AI-Search';
   const SB = '114f7b2c-b33b-4eb4-b361-9b15112fc711';
@@ -83,11 +118,11 @@ async function __runMain(inputs) {
   const WRENCH_VERSION = 22;
   // v22 (7 Dec 2026, Build Audit #5 M9/M10; DRAFT, not active): runs that will never be current are closed,
   // and an older capture is never finalized as publishable. New action pick (the worker's step 1) calls
-  // command.fmic_ai_close_stale_runs, which marks running runs 'superseded' (a published or running run
+  // command.fmic_ai_close_stale_runs, which marks running runs 'superseded' (a fully answered published run, or a running run,
   // started after it) or 'abandoned' (older than windowHours, nothing newer), then returns the newest
-  // running run. finalize marks the run 'superseded' instead of completed/partial when a published run
+  // running run. finalize marks the run 'superseded' instead of completed/partial when a fully answered published run
   // started after it. chunk and begin_sweep refuse a run that is no longer 'running'. Needs migration
-  // 20261207120000_ai_current_run_by_capture_window applied first. Rollback: re-save v21
+  // 20261207210000_ai_current_run_by_capture_window applied first. Rollback: re-save v21
   // (docs/toolbelt-wrenches/fender_ai_simulation_battery_v11.v21.js) or set v21 active.
   const t0 = Date.now();
   const genUUID = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
@@ -140,6 +175,8 @@ async function __runMain(inputs) {
   const active = allPrompts.filter(p => p.active === true || p.active === 't' || p.active === 'true');
   const byKey = Object.fromEntries(allPrompts.map(p => [p.prompt_key, p]));
   const hash = (await sql(`SELECT command.fmic_ai_prompt_set_hash() AS h`))[0].h;
+  // A-13: engine error patterns, one shared list (command.ai_engine_error_patterns).
+  await __loadEngineErrorPatterns(sql);
   const facts = {};
   for (const f of (await sql(`SELECT prompt_key, claim, contradiction_pattern, source_url FROM command.fmic_ai_probe_facts`)) || []) facts[f.prompt_key] = f;
 
@@ -288,11 +325,11 @@ SELECT s.fender_url, m.asins, m.sku, m.category, uf->>'SERIES' series, uf->>'PRO
     const coverage = { repeats, per_engine, min_answered_per_engine: minPerEngine, engines_below_min, meets_engine_floor: engines_below_min.length === 0, hash_matches, publishable };
     const progress = { missing_rows: expected - n, error_rows: errors, sweep_started_at: sweepStartedAt, sweep_remaining: sweepStartedAt ? Number(c.sweep_remaining) : null, is_published: !!runRow.is_published, run_state: runRow.run_state, probe_rotation: meta.probe_rotation ? { cycle_no: meta.probe_rotation.cycle_no, products_this_run: meta.probe_rotation.products_this_run, plan_rows: Number(c.plan_rows) } : null };
     if (action === 'status') return { success: true, action, wrench_version: WRENCH_VERSION, rows: n, answered, errors, unresolved: Number(c.unresolved), citation_rows: Number(c.cites), expected_calls: expected, missing: expected - answered, ...progress, ...coverage };
-    // v22: a run older than the newest published run is closed as superseded, never made publishable.
-    const newer = runRow.is_published ? null : ((await sql(`SELECT p.id FROM command.fmic_audit_runs p JOIN command.fmic_audit_runs r ON r.id=${sq(runId)} WHERE p.is_published AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
+    // v22: a run older than the newest fully answered published run is closed as superseded, never made publishable.
+    const newer = runRow.is_published ? null : ((await sql(`SELECT p.id FROM command.fmic_audit_runs p JOIN command.fmic_audit_runs r ON r.id=${sq(runId)} WHERE p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0 AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
     if (newer) {
       await write(`UPDATE command.fmic_audit_runs SET run_state='superseded', status='superseded', completed_at = coalesce(completed_at, now()), attempted_calls=${n}, answered_calls=${answered}, error_calls=${errors}, expected_calls=${expected}, metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object('closed_at', now(), 'closed_reason', 'superseded', 'superseded_by', ${sq(newer.id)}, 'closed_by', ${sq(WRENCH + ' v' + WRENCH_VERSION)}) WHERE id=${sq(runId)} AND NOT is_published; SELECT 1 ok;`);
-      return { success: true, action, wrench_version: WRENCH_VERSION, run_state: 'superseded', superseded_by: newer.id, attempted: n, answered, errors, expected_calls: expected, missing: expected - answered, ...coverage, publishable: false, note: 'a published run started after this one; an older capture is not published', dualWrite: dw };
+      return { success: true, action, wrench_version: WRENCH_VERSION, run_state: 'superseded', superseded_by: newer.id, attempted: n, answered, errors, expected_calls: expected, missing: expected - answered, ...coverage, publishable: false, note: 'a fully answered published run started after this one; an older capture is not published', dualWrite: dw };
     }
     const state = (answered === expected && errors === 0) ? 'completed' : (answered > 0 ? 'partial' : 'failed');
     const ts = new Date().toISOString();
@@ -531,6 +568,9 @@ SELECT s.fender_url, m.asins, m.sku, m.category, uf->>'SERIES' series, uf->>'PRO
     for (const it of b.items) {
       it.tries++;
       const hit = list.find(x => x && norm(x.prompt) === norm(it.p.prompt_text)) || (list.length === b.items.length && !errs.length ? list[b.items.indexOf(it)] : null);
+      // A-13: an engine error text (e.g. Gemini's "I encountered an error…") is an error call, never an answer; it is retried like a failed call.
+      const engineError = hit && hit.answer ? __engineErrorKey(hit.answer) : null;
+      if (engineError) { it.err = __engineErrorMessage(engineError, hit.answer); if (it.tries < triesFor(it.engine)) queues[it.engine].push(it); else { it.ok = false; done.push(it); } continue; }
       if (hit && hit.answer) { anyHit = true; it.ok = true; it.res = hit; done.push(it); continue; }
       if (rl && (it.rl = (it.rl || 0) + 1) <= 4) { it.tries--; it.err = 'rate limited'; queues[it.engine].unshift(it); continue; }
       const er = errs.find(x => x && x.payload && norm(x.payload.prompt) === norm(it.p.prompt_text));

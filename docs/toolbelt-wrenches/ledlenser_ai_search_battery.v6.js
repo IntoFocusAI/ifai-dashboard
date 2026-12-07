@@ -1,8 +1,15 @@
-// DRAFT v6 of ledlenser_ai_search_battery (Toolbelt wrench 4858570e, Ledlenser workspace). NOT ACTIVE.
-// Build Audit #5 M9/M10, 7 Dec 2026. The change is inside __runMain (search "v6"); the rest is v5 unchanged.
-// Another worker is preparing an error-guard change to this wrench; Watson combines the two before saving.
+// v6 of ledlenser_ai_search_battery (Toolbelt wrench 4858570e, Ledlenser workspace). NOT SAVED TO TOOLBELT.
+// One combined version, built on the live v5 (re-read 7 Dec 2026, unchanged) with two changes:
+//   1. A-13 engine error guard (PR #365): the "Engine error guard" block, the pattern load at the top of
+//      __runMain, and the engineError check where an answer is accepted. Same code as #365's v6.
+//   2. Build Audit #5 M9/M10 (PR #366): search "v6" in __runMain. tick first closes stale runs
+//      (ledlenser.ai_close_stale_runs); finalize marks a run 'superseded' when a fully answered published
+//      run (completed, every call answered, no errors) started after it; chunk refuses a run that is no
+//      longer 'running'; new action close_stale.
+// This file supersedes the v6 in PR #365.
 //
-// Activate (after migration 20261207120000_ai_current_run_by_capture_window is applied):
+// Activate (after migrations 20261207120000_ai_engine_error_marks (applied) and
+// 20261207210000_ai_current_run_by_capture_window are in production):
 //   1. wrench_update 4858570e: scriptContent = this file, setActive true. Add "close_stale" to the action
 //      input description.
 //   2. Check: wrench_execute {"action":"close_stale"} (after the data fix it should close nothing).
@@ -54,6 +61,34 @@ async function run(inputs) {
 }
 // ---- end connect retry ----
 
+// ---- Engine error guard (FDD A-13, 7 Dec 2026) ----
+// An engine's error text is not an answer: "**Delegation processing failed:** Maximum concurrent chats…",
+// "…You have no credits remaining…", Gemini's "I encountered an error doing what you asked…", an empty
+// reply. The patterns live in command.ai_engine_error_patterns (supabase/migrations/
+// 20261207120000_ai_engine_error_marks.sql), one list for every client, the daily check and the
+// dashboard. Load them once per run with __loadEngineErrorPatterns(sql), where sql(q) returns rows;
+// then __engineErrorKey(text) returns { key, label } for an error text, else null. A matched reply is
+// saved as an error call (call_status 'error', outcome 'error'), so the collector's own error retry
+// asks it again. Postgres matches the patterns with ~* ('.' matches a newline); JS uses flags "is".
+let __ENGINE_ERRORS = null;
+async function __loadEngineErrorPatterns(sqlFn) {
+  if (__ENGINE_ERRORS) return __ENGINE_ERRORS;
+  const rows = (await sqlFn(`SELECT pattern_key, label, match_regex FROM command.ai_engine_error_patterns WHERE active ORDER BY priority, pattern_key`)) || [];
+  if (!rows.length) throw new Error('command.ai_engine_error_patterns returned no active patterns');
+  __ENGINE_ERRORS = rows.map(r => ({ key: r.pattern_key, label: r.label, re: new RegExp(r.match_regex, 'is') }));
+  return __ENGINE_ERRORS;
+}
+function __engineErrorKey(text) {
+  if (!__ENGINE_ERRORS) throw new Error('engine error patterns not loaded: call __loadEngineErrorPatterns first');
+  const t = text == null ? '' : String(text);
+  const hit = __ENGINE_ERRORS.find(p => p.re.test(t));
+  return hit ? { key: hit.key, label: hit.label } : null;
+}
+function __engineErrorMessage(hit, text) {
+  return 'Engine error, not an answer (' + hit.key + '): ' + String(text == null ? '' : text).replace(/\s+/g, ' ').slice(0, 300);
+}
+// ---- end engine error guard ----
+
 async function __runMain(inputs) {
   const aiServer = 'AI-Search';
   const SB = '114f7b2c-b33b-4eb4-b361-9b15112fc711';
@@ -61,11 +96,11 @@ async function __runMain(inputs) {
   const t0 = Date.now();
   const WRENCH_VERSION = 6;
   // v6 (7 Dec 2026, Build Audit #5 M9/M10; DRAFT, not active): tick first calls ledlenser.ai_close_stale_runs,
-  // which marks running runs 'superseded' (a published or running run started after it) or 'abandoned'
+  // which marks running runs 'superseded' (a fully answered published run, or a running run, started after it) or 'abandoned'
   // (older than 40 hours, nothing newer); before this they stayed 'running' forever once tick moved on.
-  // finalize marks a run 'superseded' instead of completed/partial when a published run started after it,
+  // finalize marks a run 'superseded' instead of completed/partial when a fully answered published run started after it,
   // so tick never publishes an older capture. chunk refuses a run that is no longer 'running'. New action
-  // close_stale runs the close on its own. Needs migration 20261207120000_ai_current_run_by_capture_window
+  // close_stale runs the close on its own. Needs migration 20261207210000_ai_current_run_by_capture_window
   // applied first. Rollback: re-save v5 (docs/toolbelt-wrenches/ledlenser_ai_search_battery.v5.js) or set v5 active.
   const WINDOW_HOURS = 40;
   const closeStale = async () => (await sql(`SELECT id, started_at, closed_as, superseded_by FROM ledlenser.ai_close_stale_runs('ai_simulation', interval '${WINDOW_HOURS} hours')`)) || [];
@@ -110,6 +145,8 @@ async function __runMain(inputs) {
   const active = allPrompts.filter(p => p.active === true || p.active === 't' || p.active === 'true');
   const byKey = Object.fromEntries(allPrompts.map(p => [p.prompt_key, p]));
   const hash = ((await sql(`SELECT ledlenser.ai_prompt_set_hash() AS h`)) || [])[0].h;
+  // A-13: engine error patterns, one shared list (command.ai_engine_error_patterns).
+  await __loadEngineErrorPatterns(sql);
   const facts = {};
   for (const f of (await sql(`SELECT prompt_key, claim, contradiction_pattern, source_url FROM ledlenser.ai_probe_facts`)) || []) facts[f.prompt_key] = f;
 
@@ -230,8 +267,8 @@ SELECT m.model, m.division, m.sku, m.lumens, m.ip, m.kf, m.src, (SELECT array_ag
   }
   async function finalize(ctx) {
     const s = await statusOf(ctx);
-    // v6: a run older than the newest published run is closed as superseded, never made publishable.
-    const newer = ctx.runRow.is_published ? null : ((await sql(`SELECT p.id FROM ledlenser.audit_runs p JOIN ledlenser.audit_runs r ON r.id=${sq(ctx.runId)} WHERE p.is_published AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
+    // v6: a run older than the newest fully answered published run is closed as superseded, never made publishable.
+    const newer = ctx.runRow.is_published ? null : ((await sql(`SELECT p.id FROM ledlenser.audit_runs p JOIN ledlenser.audit_runs r ON r.id=${sq(ctx.runId)} WHERE p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0 AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
     if (newer) {
       await sql(`UPDATE ledlenser.audit_runs SET run_state='superseded', status='superseded', completed_at = coalesce(completed_at, now()), attempted_calls=${s.rows}, answered_calls=${s.answered}, error_calls=${s.errors}, expected_calls=${ctx.expected}, metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object('closed_at', now(), 'closed_reason', 'superseded', 'superseded_by', ${sq(newer.id)}, 'closed_by', ${sq('ledlenser_ai_search_battery v' + WRENCH_VERSION)}) WHERE id=${sq(ctx.runId)} AND NOT is_published; SELECT 1 ok;`);
       return { run_state: 'superseded', superseded_by: newer.id, attempted: s.rows, answered: s.answered, errors: s.errors, expected_calls: ctx.expected, per_engine: s.per_engine, engines_below_min: s.engines_below_min, publishable: false };
@@ -470,6 +507,9 @@ SELECT m.model, m.division, m.sku, m.lumens, m.ip, m.kf, m.src, (SELECT array_ag
       for (const it of b.items) {
         it.tries++;
         const hit = list.find(x => x && norm(x.prompt) === norm(it.p.prompt_text)) || (list.length === b.items.length && !errs.length ? list[b.items.indexOf(it)] : null);
+        // A-13: an engine error text (e.g. Gemini's "I encountered an error…") is an error call, never an answer; it is retried like a failed call.
+        const engineError = hit && hit.answer ? __engineErrorKey(hit.answer) : null;
+        if (engineError) { it.err = __engineErrorMessage(engineError, hit.answer); if (it.tries < maxTries) queues[it.engine].push(it); else { it.ok = false; done.push(it); } continue; }
         if (hit && hit.answer) { anyHit = true; it.ok = true; it.res = hit; done.push(it); continue; }
         if (rl && (it.rl = (it.rl || 0) + 1) <= 4) { it.tries--; it.err = 'rate limited'; queues[it.engine].unshift(it); continue; }
         const er = errs.find(x => x && x.payload && norm(x.payload.prompt) === norm(it.p.prompt_text));
