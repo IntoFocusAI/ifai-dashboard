@@ -4,6 +4,35 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
+## Rollback copies: R-10 parity rules and Ledlenser title search (activated 7 Dec 2026)
+
+Watson's decisions of 7 Dec 2026. The old price columns now follow the same rules as the retailer rows,
+so R-10 parity can match:
+
+- **Failed checks don't count as checked.** An empty or off-topic search (and, for Ledlenser, a listing
+  with nothing to search for) no longer stamps `wmt_checked_at` / `mf_checked_at`. The observation row
+  still records the failed check and its reason. All three checkers.
+- **Musician's Friend drops a stored price on the 2nd miss in a row**, also when the stored page could not
+  be re-read (before, it kept the price to the 3rd miss). Because failed checks no longer stamp
+  `mf_checked_at`, the MF queue also reads the last attempt from `command.retail_price_observations`
+  (page-read failures excluded, so those retry soon).
+- **Musician's Friend option A.** A listing with no catalog price uses its MAP, else its buy-box price,
+  for the $100 floor and the price band. 64 listings with no catalog price entered the queue, including
+  the 7 whose prices dated from early October.
+- **Ledlenser title search.** A listing with no model code is searched on Walmart by its Amazon title
+  (`Ledlenser` + the first 7 title words after the brand words). The brand guard stays (Ledlenser title or
+  River City Tools seller, not Coast-era); a result must also carry every title word with a digit (part
+  numbers, H7R.2), share 60% of the other words, and agree on accessory, bundle, color and price band.
+
+| Workspace | Wrench | ID | Rollback file (was live) | Now live | Collector |
+|---|---|---|---|---|---|
+| Fender | fender_retail_buybox_map_audit | 1ecc6b76 | `fender_retail_buybox_map_audit.v18.js` | v19 | `fender_retail_buybox_map_audit_v19` |
+| Fender | fender_map_checker_musiciansfriend | a4c64ed0 | `fender_map_checker_musiciansfriend.v23.js` | v24 | `fender_map_checker_musiciansfriend_v24` |
+| Ledlenser | ledlenser_walmart_price_audit | c9e882ff | `ledlenser_walmart_price_audit.v10.js` | v11 | `ledlenser_walmart_v5` |
+
+Re-save a rollback file with `wrench_update` (scriptContent = the file, setActive true). The MF v23 file
+keeps the copy-servers-optional connect guard; v24 keeps it too.
+
 ## Rollback copies: R-21 saved page (activated 7 Dec 2026)
 
 Every price check stores the page it read. A `no_match` row stores the retailer search page whose results
