@@ -4,40 +4,41 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
-## Pending: A-08 question store (7 Dec 2026)
+## Rollback copies: A-13 engine error guard + A-08 question store (activated 7 Dec 2026)
 
-The four AI collectors read their questions from the shared store `command.client_questions`
-(through the backend view `command.client_question_battery`, migration
-`20261207160000_client_questions.sql`, applied 7 Dec) instead of `command.fmic_ai_prompts` /
-`ledlenser.ai_prompts`. The `*.a08-edit.diff` files are minimal edits against the live code as of
-7 Dec (the `.v21` / `.v5` / `.v14` / `.v3` copies in PR #365). Other PRs (#365 A-13 guard, #366 run
-hygiene) change the same files, so apply these edits on top of whichever version is saved last;
-each hunk is independent and matches unchanged lines.
+Brian Watson approved 7 Dec 2026. One new version per AI collector, built on the live code and adding
+only two changes:
 
-| Workspace | Wrench | ID | Edit |
-|---|---|---|---|
-| Fender | fender_ai_simulation_battery_v11 | 34d68651 | `fender_ai_simulation_battery_v11.a08-edit.diff` |
-| Ledlenser | ledlenser_ai_search_battery | 4858570e | `ledlenser_ai_search_battery.a08-edit.diff` |
-| Fender | fender_ai_subchat_collector | 63f7c160 | `fender_ai_subchat_collector.a08-edit.diff` |
-| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `ledlenser_ai_subchat_collector.a08-edit.diff` |
+- **A-13 (PR #365):** a reply whose text matches `command.ai_engine_error_patterns` ("Maximum concurrent
+  chats", "no credits remaining", Gemini's error line, an empty reply) is saved as an error call and asked
+  again by the collector's own retry, never as an answer. Patterns load once per run.
+- **A-08 (PR #368):** questions come from the shared store `command.client_question_battery` for the
+  client instead of `command.fmic_ai_prompts` / `ledlenser.ai_prompts`. Each battery run keeps the
+  questions it asked in `metadata.questions` and the store hash in `metadata.question_set_hash`, and reads
+  that list for every later step. The run row's `prompt_set_hash` still comes from the old function, so the
+  publish functions are unchanged.
 
-What each battery edit does: (1) reads questions from the store for its client; (2) records the
-store's question-set hash in the run metadata; (3) keeps the whole question list the run asked in
-`metadata.questions` and reads that list for every later step, so an edit made while a run is open
-is asked from the next run (this replaces the old edit lock). The run row's `prompt_set_hash` still
-comes from the old function, so the existing publish functions are unchanged; the old tables are no
-longer written once the dashboard change in the same PR is live, so that check always passes. The
-sub-chat edits swap the two `FROM` clauses only.
+Not included: PR #366's run pick/close changes (they need #366's migrations, not applied), and the
+suggested sub-chat concurrency cut (15 to 8), which stays a separate decision.
 
-Checked 7 Dec: the store returns the same rows as the old tables for both clients (same counts and
-the same checksum over key, wording, category, kind, probe settings and, for Ledlenser, role), so the
-switch changes nothing until someone edits a question. Roll back by re-saving the live version.
+| Workspace | Wrench | ID | Rollback file (was live) | Now live (file) |
+|---|---|---|---|---|
+| Fender | fender_ai_simulation_battery_v11 | 34d68651 | `fender_ai_simulation_battery_v11.v21.js` | v22 (`.v22.js`) |
+| Fender | fender_ai_subchat_collector | 63f7c160 | `fender_ai_subchat_collector.v14.js` | v15 (`.v15.js`) |
+| Ledlenser | ledlenser_ai_search_battery | 4858570e | `ledlenser_ai_search_battery.v5.js` | v6 (`.v6.js`) |
+| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `ledlenser_ai_subchat_collector.v3.js` | v4 (`.v4.js`) |
 
-**First Ledlenser battery from the editable list:** after the Ledlenser battery edit is saved, either
-wait for workflow `ledlenser_wf_ai_battery_start` (c9e9f84e, Mon/Wed/Fri 08:00 UTC) or trigger it
-once by hand; worker `ledlenser_wf_ai_battery_worker` (eca21fd9, every 30 min) fills, sweeps,
-finalizes and publishes. Check `metadata->>'question_set_hash'` on the new `ledlenser.audit_runs` row
-equals `command.client_question_set_hash('ledlenser')`.
+Each rollback file was checked against the live code by length and two hashes before the save, and each
+saved version was checked the same way against its file here after the save. The Fender battery's
+`WRENCH_VERSION` constant still reads 21 (unchanged from live).
+
+Checked after the save (read-only): `status` on a finished sub-chat run for each client and on Fender
+run 0cb59a7d, and Ledlenser `plan_preview`. First Ledlenser battery from the store: run 5a60087a
+(started 7 Dec 17:38 UTC by hand), `metadata->>'question_set_hash'` equals
+`command.client_question_set_hash('ledlenser')`, 32 questions frozen; the first tick answered 30 of 31
+cells with no error text stored as an answer.
+
+Re-save a rollback file with `wrench_update` (scriptContent = the file, setActive true).
 
 ## Rollback copies: R-10 parity rules and Ledlenser title search (activated 7 Dec 2026)
 
