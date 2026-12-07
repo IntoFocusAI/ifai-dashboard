@@ -9,17 +9,29 @@
   display: none;
 }
 
+/* Its row under the one-row panel header goes too (X-36). */
+.drilldown-panel:has([data-ai-battlecards-tab]) .drilldown-bar-desc:has(> .drilldown-desc > [data-ai-competitor-desc]) {
+  display: none;
+}
+
 .ai-battlecards {
   container-type: inline-size;
 }
 
-/* Three hero pies in one row. RunDetailsLead's two-column grid joins this one. */
+/* Three compact hero cards in one band (X-36): title, then figure and pie with the detail lines beside
+   them. RunDetailsLead's two-column grid joins this one. */
 .ai-battle-heroes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 16px;
   row-gap: 2px;
   align-items: start;
+}
+
+.ai-battle-heroes > .hero-compact + .hero-compact,
+.ai-battle-heroes > [data-ai-run-details-lead] > .hero-compact {
+  padding-left: 16px;
+  border-left: 1px solid var(--border-color);
 }
 
 .ai-battle-heroes > [data-ai-run-details-lead] {
@@ -30,13 +42,6 @@
 .ai-battle-heroes .citation-pie-disc {
   width: 62px;
   height: 62px;
-}
-
-.ai-battle-hero-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
 }
 
 .ai-battle-hero-caption {
@@ -55,34 +60,17 @@
   font-weight: 600;
 }
 
+/* Under 620px the three hero cards stack, each still with its detail lines beside the figure. */
 @container (max-width: 620px) {
   .ai-battle-heroes {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 6px;
+    row-gap: 10px;
   }
 
-  .ai-battle-heroes > [data-ai-on-track-hero] {
-    order: 1;
-  }
-
-  .ai-battle-heroes > [data-ai-on-track-caption] {
-    order: 2;
-  }
-
-  .ai-battle-heroes [data-ai-role="unbranded_discovery"] {
-    order: 3;
-  }
-
-  .ai-battle-heroes > [data-ai-battle-role-total="unbranded_discovery"] {
-    order: 4;
-  }
-
-  .ai-battle-heroes [data-ai-role="branded_consideration"] {
-    order: 5;
-  }
-
-  .ai-battle-heroes > [data-ai-battle-role-total="branded_consideration"] {
-    order: 6;
+  .ai-battle-heroes > .hero-compact + .hero-compact,
+  .ai-battle-heroes > [data-ai-run-details-lead] > .hero-compact {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
@@ -222,7 +210,8 @@
   color: var(--text-muted);
 }
 
-/* Filter chips: the engine and who-leads groups share one row at 1280 wide, the status line sits under them. */
+/* Filter box (X-36): the shared engine switch, then the Engine chips, which wrap in the rest of that row.
+   Who leads takes the next row with the count at its right end. Active filters sit under them. */
 .ai-battle-chips {
   display: flex;
   flex-wrap: wrap;
@@ -239,6 +228,28 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
+}
+
+.ai-battle-chip-group[aria-label="Engine"] {
+  flex: 1 1 0;
+  min-width: min(280px, 100%);
+}
+
+.ai-battle-switch {
+  display: flex;
+  align-items: center;
+  padding-right: 14px;
+  border-right: 1px solid var(--border-color);
+}
+
+.ai-battle-switch > .ai-engine-switch {
+  margin: 0;
+}
+
+.ai-battle-shown {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-muted);
 }
 
 .ai-battle-chip-group-label {

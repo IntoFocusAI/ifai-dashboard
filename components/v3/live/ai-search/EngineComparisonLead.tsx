@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
@@ -60,32 +61,40 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
   const lead = roleRateLead(tally, ROLE_BANDS[role]);
   const title = ROLE_TITLES[role];
   const name = ROLE_LABELS[role];
-  return (
-    <div data-ai-role={role}>
-      <div>
-        <AiTerm term={ROLE_TERMS[role]}>{title}</AiTerm>
+  const term = <AiTerm term={ROLE_TERMS[role]}>{title}</AiTerm>;
+  if (lead.rate == null || lead.color == null) {
+    return (
+      <div data-ai-role={role}>
+        <div>{term}</div>
+        <span className="ai-lead-figure" data-ai-lead-figure={role}>
+          No resolved answers
+        </span>
       </div>
-      {lead.rate != null && lead.color != null ? (
+    );
+  }
+  // X-36: the status and the N of M sit beside the figure and pie.
+  return (
+    <HeroCompact
+      attrs={{ "data-ai-role": role }}
+      heading={term}
+      figure={
         <>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
-            <span
-              className="ai-lead-figure"
-              style={{ color: lead.color }}
-              data-ai-win-rate={role}
-              data-ai-lead-figure={role}
-            >
-              <MixedScoringTip mixed={mixed} basis={{ label: `${title} rate`, note: leadRateTip(tally) }}>
-                {lead.rate}
-              </MixedScoringTip>
-            </span>
-            <AiStaleMark />
-            <CitationPieDisc
-              pie={ratePie(`engine-${role}`, title, tally)}
-              tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
-            />
-          </div>
+          <span className="ai-lead-figure" style={{ color: lead.color }} data-ai-win-rate={role} data-ai-lead-figure={role}>
+            <MixedScoringTip mixed={mixed} basis={{ label: `${title} rate`, note: leadRateTip(tally) }}>
+              {lead.rate}
+            </MixedScoringTip>
+          </span>
+          <AiStaleMark />
+          <CitationPieDisc
+            pie={ratePie(`engine-${role}`, title, tally)}
+            tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
+          />
+        </>
+      }
+      details={
+        <>
           {lead.status ? <StatusMark status={lead.status} /> : null}
-          <p className="ai-role-footnote" style={{ margin: "6px 0 0" }} data-ai-role-total={role}>
+          <p className="ai-role-footnote" data-ai-role-total={role}>
             <EvidenceLink focus={{ field: "role", value: `${role}/fender_win` }} tab={SIM} label={`${name}: ${leadBrand()} leads`}>
               {formatInt(tally.fenderWins)}
             </EvidenceLink>
@@ -96,12 +105,8 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
             {" resolved answers"}
           </p>
         </>
-      ) : (
-        <span className="ai-lead-figure" data-ai-lead-figure={role}>
-          No resolved answers
-        </span>
-      )}
-    </div>
+      }
+    />
   );
 }
 

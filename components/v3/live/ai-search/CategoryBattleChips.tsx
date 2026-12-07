@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Check, X, type LucideIcon } from "lucide-react";
 import { LEAD_STATUS_ICONS } from "@/components/v3/live/ai-search/CategoryLeadPies";
+import { useEngineSwitchSlot } from "@/components/v3/live/ai-search/EngineGroupScope";
 import {
   isBattlecardFiltered,
   LEAD_FILTER_LABELS,
@@ -55,7 +56,11 @@ function ActiveChip({ label, onRemove }: { label: string; onRemove: () => void }
   );
 }
 
-/** Engine and who-leads chips. A pressed chip again, its x, or Clear filters goes back to everything. */
+/**
+ * Engine and who-leads chips. A pressed chip again, its x, or Clear filters goes back to everything.
+ * The shared All / Without API / API only switch sits first, beside the Engine chips, and the count
+ * ends the last chip row (X-36). The switch and the chips stay two controls.
+ */
 export function CategoryBattleChips({
   engines,
   filter,
@@ -71,9 +76,11 @@ export function CategoryBattleChips({
 }) {
   const set = (patch: Partial<BattlecardFilter>) => onChange({ ...filter, ...patch });
   const filtered = isBattlecardFiltered(filter);
+  const engineSwitch = useEngineSwitchSlot();
 
   return (
     <div className="ai-battle-chips" data-ai-battle-chips="">
+      {engineSwitch ? <div className="ai-battle-switch">{engineSwitch}</div> : null}
       <div className="ai-battle-chip-group" role="group" aria-label="Engine">
         <span className="ai-battle-chip-group-label" aria-hidden="true">
           Engine
@@ -108,28 +115,26 @@ export function CategoryBattleChips({
           </Chip>
         ))}
       </div>
-      <div className="ai-battle-active" aria-live="polite" data-ai-battle-active="">
-        <span data-ai-battle-shown="">
-          Showing {shown} of {total} categories.
-        </span>
-        {filtered ? (
-          <>
-            <span>Filtered by</span>
-            {filter.engine ? <ActiveChip label={engineLabel(filter.engine)} onRemove={() => set({ engine: "" })} /> : null}
-            {filter.lead !== "all" ? (
-              <ActiveChip label={LEAD_FILTER_LABELS[filter.lead]} onRemove={() => set({ lead: "all" })} />
-            ) : null}
-            <button
-              type="button"
-              className="ai-battle-clear"
-              data-ai-battle-clear=""
-              onClick={() => onChange(NO_BATTLECARD_FILTER)}
-            >
-              Clear filters
-            </button>
-          </>
-        ) : null}
-      </div>
+      <span className="ai-battle-shown" aria-live="polite" data-ai-battle-shown="">
+        Showing {shown} of {total} categories.
+      </span>
+      {filtered ? (
+        <div className="ai-battle-active" data-ai-battle-active="">
+          <span>Filtered by</span>
+          {filter.engine ? <ActiveChip label={engineLabel(filter.engine)} onRemove={() => set({ engine: "" })} /> : null}
+          {filter.lead !== "all" ? (
+            <ActiveChip label={LEAD_FILTER_LABELS[filter.lead]} onRemove={() => set({ lead: "all" })} />
+          ) : null}
+          <button
+            type="button"
+            className="ai-battle-clear"
+            data-ai-battle-clear=""
+            onClick={() => onChange(NO_BATTLECARD_FILTER)}
+          >
+            Clear filters
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { CitationPieDisc } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { EngineMark, Term } from "@/components/v3/live/ai-search/CategoryLeadPies";
@@ -35,31 +36,39 @@ type EngineView = { engineScope?: EvidenceScope; engineName: string | null };
 function OnTrackHero({ summary, engineName }: { summary: CategoryLeadSummary; engineName: string | null }) {
   const pie = onTrackPie(summary);
   return (
-    <div data-ai-on-track-hero="">
-      <div>
+    <HeroCompact
+      attrs={{ "data-ai-on-track-hero": "" }}
+      heading={
         <Term name="Categories on track" desc={onTrackDefinition()}>
           Categories on track
         </Term>
-      </div>
-      {pie ? (
-        <div className="ai-battle-hero-row">
+      }
+      figure={
+        pie ? (
+          <>
+            <span className="ai-lead-figure" data-ai-ontrack-figure="">
+              {formatInt(summary.onTrack)} of {formatInt(summary.measured)}
+              <EngineMark engineName={engineName} />
+            </span>
+            <CitationPieDisc
+              pie={pie}
+              tip={`${formatInt(summary.onTrack)} on track. ${formatInt(summary.tied.length)} tied. ${formatInt(summary.behind.length)} behind. Total ${formatInt(summary.measured)} categories with resolved Unbranded Discovery answers.`}
+            />
+          </>
+        ) : (
           <span className="ai-lead-figure" data-ai-ontrack-figure="">
-            {formatInt(summary.onTrack)} of {formatInt(summary.measured)}
-            <EngineMark engineName={engineName} />
+            <Term name="Not available*" desc={NO_LEADS_DESC}>
+              Not available*
+            </Term>
           </span>
-          <CitationPieDisc
-            pie={pie}
-            tip={`${formatInt(summary.onTrack)} on track. ${formatInt(summary.tied.length)} tied. ${formatInt(summary.behind.length)} behind. Total ${formatInt(summary.measured)} categories with resolved Unbranded Discovery answers.`}
-          />
-        </div>
-      ) : (
-        <span className="ai-lead-figure" data-ai-ontrack-figure="">
-          <Term name="Not available*" desc={NO_LEADS_DESC}>
-            Not available*
-          </Term>
-        </span>
-      )}
-    </div>
+        )
+      }
+      details={
+        <p className="ai-battle-hero-caption" data-ai-on-track-caption="">
+          {onTrackCaption(summary)}
+        </p>
+      }
+    />
   );
 }
 
@@ -116,8 +125,9 @@ function RateCaption({
 }
 
 /**
- * Hero row: categories on track, then the two Run Details rates, side by side.
- * RunDetailsLead's own grid is flattened into this one so the three pies share a row.
+ * Hero band: categories on track, then the two Run Details rates, as three compact cards side by
+ * side (X-36). Each card's detail lines sit beside its figure and pie. RunDetailsLead's own grid is
+ * flattened into this one so the three pies share a row.
  */
 export function CategoryBattleHeroes({
   snapshot,
@@ -132,18 +142,23 @@ export function CategoryBattleHeroes({
   return (
     <div className="ai-battle-heroes" data-ai-battle-heroes="">
       <OnTrackHero summary={summary} engineName={engineName} />
-      <RunDetailsLead snapshot={snapshot} />
-      <p className="ai-battle-hero-caption" data-ai-on-track-caption="">
-        {onTrackCaption(summary)}
-      </p>
-      <RateCaption
-        role="unbranded_discovery"
-        tally={roles.unbranded}
-        showCompetitors
-        engineScope={engineScope}
-        engineName={engineName}
+      <RunDetailsLead
+        snapshot={snapshot}
+        details={{
+          unbranded_discovery: (
+            <RateCaption
+              role="unbranded_discovery"
+              tally={roles.unbranded}
+              showCompetitors
+              engineScope={engineScope}
+              engineName={engineName}
+            />
+          ),
+          branded_consideration: (
+            <RateCaption role="branded_consideration" tally={roles.branded} engineScope={engineScope} engineName={engineName} />
+          ),
+        }}
       />
-      <RateCaption role="branded_consideration" tally={roles.branded} engineScope={engineScope} engineName={engineName} />
     </div>
   );
 }
