@@ -170,3 +170,141 @@
 .pe-removed {
   margin-top: 16px;
 }
+
+/* A-08: question type on every row, and the staff-only edit panel (decision 209). */
+.pe-chip-type {
+  color: var(--text-main, #f8fafc);
+}
+
+.pe-edit-btn,
+.pe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #64748b);
+  background: transparent;
+  color: var(--text-main, #f8fafc);
+  cursor: pointer;
+}
+
+.pe-edit-btn {
+  margin-left: auto;
+  padding: 1px 8px;
+  font-size: 11.5px;
+}
+
+.pe-btn:disabled,
+.pe-edit-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pe-btn-primary {
+  border-color: var(--accent-cyan, #a7d8f0);
+}
+
+.pe-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color, #64748b);
+}
+
+.pe-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pe-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted, #aeb8c7);
+}
+
+.pe-edit-field textarea,
+.pe-edit-field input,
+.pe-edit-field select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #64748b);
+  background: var(--bg-surface, #0b1220);
+  color: var(--text-main, #f8fafc);
+}
+
+.pe-edit-hint,
+.pe-history-empty {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted, #aeb8c7);
+}
+
+.pe-edit-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--status-bad, #cc5b63);
+}
+
+.pe-edit-saved {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-main, #f8fafc);
+}
+
+.pe-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pe-edit-history summary {
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.pe-history {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.pe-history-title {
+  margin: 0;
+}
+
+.pe-history-when {
+  color: var(--text-muted, #aeb8c7);
+}
+
+.pe-history-change {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+.pe-history-change dt {
+  min-width: 70px;
+  color: var(--text-muted, #aeb8c7);
+}
+
+.pe-history-change dd {
+  margin: 0;
+}
+
+.pe-history-before {
+  text-decoration: line-through;
+  color: var(--text-muted, #aeb8c7);
+}

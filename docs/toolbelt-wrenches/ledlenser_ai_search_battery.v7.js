@@ -7,7 +7,7 @@
 // counted against it) started after it; chunk refuses a run that is no longer 'running'; new action
 // close_stale.
 //
-// Activate (after migration 20261207210000_ai_current_run_by_capture_window is in production; it adds
+// Activate (after migration 20261207194510_ai_current_run_by_capture_window is in production; it adds
 // the new run states and command.ai_run_is_complete):
 //   1. wrench_update 4858570e: scriptContent = this file, setActive true. Add "close_stale" to the action
 //      input description.
@@ -99,7 +99,7 @@ async function __runMain(inputs) {
   // (older than 40 hours, nothing newer); before this they stayed 'running' forever once tick moved on.
   // finalize marks a run 'superseded' instead of completed/partial when a complete published run (97% rule) started after it,
   // so tick never publishes an older capture. chunk refuses a run that is no longer 'running'. New action
-  // close_stale runs the close on its own. Needs migration 20261207210000_ai_current_run_by_capture_window
+  // close_stale runs the close on its own. Needs migration 20261207194510_ai_current_run_by_capture_window
   // applied first. Rollback: re-save v6 (docs/toolbelt-wrenches/ledlenser_ai_search_battery.v6.js) or set v6 active.
   const WINDOW_HOURS = 40;
   const closeStale = async () => (await sql(`SELECT id, started_at, closed_as, superseded_by FROM ledlenser.ai_close_stale_runs('ai_simulation', interval '${WINDOW_HOURS} hours')`)) || [];

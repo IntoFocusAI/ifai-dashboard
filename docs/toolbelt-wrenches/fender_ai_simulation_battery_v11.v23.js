@@ -7,7 +7,7 @@
 // errors not counted against it) started after it; chunk and begin_sweep refuse a run that is no longer
 // 'running'.
 //
-// Activate (after migration 20261207210000_ai_current_run_by_capture_window is in production; it adds
+// Activate (after migration 20261207194510_ai_current_run_by_capture_window is in production; it adds
 // the new run states and command.ai_run_is_complete):
 //   1. wrench_update 34d68651: scriptContent = this file, setActive true. Add "pick" to the action input
 //      description ("start | pick | chunk | begin_sweep | finalize | status") and a windowHours input
@@ -121,7 +121,7 @@ async function __runMain(inputs) {
   // started after it) or 'abandoned' (older than windowHours, nothing newer), then returns the newest
   // running run. finalize marks the run 'superseded' instead of completed/partial when a complete published run (97% rule)
   // started after it. chunk and begin_sweep refuse a run that is no longer 'running'. Needs migration
-  // 20261207210000_ai_current_run_by_capture_window applied first. Rollback: re-save v22
+  // 20261207194510_ai_current_run_by_capture_window applied first. Rollback: re-save v22
   // (docs/toolbelt-wrenches/fender_ai_simulation_battery_v11.v22.js) or set v22 active.
   const t0 = Date.now();
   const genUUID = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });

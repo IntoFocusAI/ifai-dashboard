@@ -35,8 +35,8 @@ export function AdvancedSettings({ styleRows, mode, onMode, item, onItem, person
       <div className="bb-advanced-body">
         <ul className="bb-details">{styleRows}</ul>
         <p className="bb-hint">
-          In a question style, {"{request}"} becomes the product with its details, such as “electric guitar under $1,000 for an
-          intermediate player”. {"{a_request}"} adds “a” or “an” in front.
+          In a question style, {"{request}"} becomes the product with its details, such as “{item} under $200 for a
+          first-time {personaNoun}”. {"{a_request}"} adds “a” or “an” in front.
         </p>
 
         <fieldset className="bb-mode">
@@ -65,7 +65,7 @@ export function AdvancedSettings({ styleRows, mode, onMode, item, onItem, person
         <div className="bb-field">
           <span>New shopper detail</span>
           <div className="bb-add-detail">
-            <input placeholder="e.g. Pickups" value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Detail name" />
+            <input placeholder="e.g. Size" value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Detail name" />
             <select value={slot} onChange={(e) => setSlot(e.target.value as Slot)} aria-label="Where it goes in the question">
               {SLOTS.filter((s) => s !== "frame").map((s) => (
                 <option key={s} value={s}>

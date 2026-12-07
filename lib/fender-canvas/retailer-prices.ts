@@ -59,7 +59,11 @@ export type RetailerCell = {
   price: number | null;
   /** price − MAP on a MAP channel. Null off MAP channels, without a price, or without a MAP. */
   gap: number | null;
-  /** The checked page, when one is stored. A page with no price still marks the listing as carried. */
+  /**
+   * The listing page behind the price, when one is stored. Null without a price: since R-21 a
+   * no_match check stores the search page it read, which is not a listing page, so it neither links
+   * from the price nor marks the listing as carried.
+   */
   url: string | null;
   /** When the retailer was last checked for this listing (the miss, under the first-miss rule). */
   checkedAt: string | null;
@@ -209,7 +213,7 @@ export function retailerPriceIndex(
       mapChannel: retailer.mapChannel,
       price,
       gap,
-      url: httpUrl(row.url),
+      url: price != null ? httpUrl(row.url) : null,
       checkedAt: row.observed_at ?? null,
       firstMiss: row.firstMiss,
     });

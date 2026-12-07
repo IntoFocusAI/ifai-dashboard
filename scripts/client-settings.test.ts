@@ -56,14 +56,14 @@ test("C1: every settings file in data/clients is registered, valid, and in switc
 test("C1: profiles match the values the code hard-coded before the settings files", () => {
   const f = clientProfile("fender");
   assert.deepEqual(
-    [f.brandName, f.schema, f.setAsideKey, f.logoSrc, f.brandSiteLabel, f.promptsEditable, f.sellerModel, f.roadmapFocusCategory],
-    ["Fender", "public", "fmic", "/image.png", "fender.com", true, "Partner-led", null],
+    [f.brandName, f.schema, f.setAsideKey, f.logoSrc, f.brandSiteLabel, f.sellerModel, f.roadmapFocusCategory],
+    ["Fender", "public", "fmic", "/image.png", "fender.com", "Partner-led", null],
   );
   assert.deepEqual([...f.defaultBuyBoxPartners], ["Austin Bazaar", "GearTree"]);
   const l = clientProfile("ledlenser");
   assert.deepEqual(
-    [l.brandName, l.schema, l.setAsideKey, l.logoSrc, l.brandSiteLabel, l.promptsEditable, l.sellerModel, l.roadmapFocusCategory],
-    ["Ledlenser", "ledlenser", "ledlenser", "/ledlenser-logo-white.png", "ledlenserusa.com", false, "Brand-led", null],
+    [l.brandName, l.schema, l.setAsideKey, l.logoSrc, l.brandSiteLabel, l.sellerModel, l.roadmapFocusCategory],
+    ["Ledlenser", "ledlenser", "ledlenser", "/ledlenser-logo-white.png", "ledlenserusa.com", "Brand-led", null],
   );
   assert.deepEqual(l.brandSiteDomains, ["ledlenser.com", "ledlenserusa.com"]);
   assert.deepEqual([...l.defaultBuyBoxPartners], []);

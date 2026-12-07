@@ -89,7 +89,7 @@ export function formatDay(day: string): string {
 /**
  * Runs in capture order: when the run started, then when it was published. Publish time alone put
  * the Fender run started 1 Dec after the one started 3 Dec, because it finished later (Build Audit
- * #5, M9). The current-run views order the same way (20261207210000_ai_current_run_by_capture_window).
+ * #5, M9). The current-run views order the same way (20261207194510_ai_current_run_by_capture_window).
  */
 export function compareRuns(a: HistoryRunSummary, b: HistoryRunSummary): number {
   const time = (run: HistoryRunSummary) => Date.parse(run.started_at ?? run.published_at ?? run.completed_at ?? "");

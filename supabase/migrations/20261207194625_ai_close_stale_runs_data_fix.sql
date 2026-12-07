@@ -5,7 +5,7 @@
 -- Brian Watson, applied by agent (Claude, PR 366). It changed no run rows (both runs were already closed);
 -- backups hold 507 Fender and 32 Ledlenser rows; the checks in (c) passed.
 -- Originally: NOT APPLIED. It CHANGES EXISTING ROWS, so Brian Watson applies it, AFTER
--- 20261207210000_ai_current_run_by_capture_window.sql (which adds the 'superseded' and 'abandoned'
+-- 20261207194510_ai_current_run_by_capture_window.sql (which adds the 'superseded' and 'abandoned'
 -- states; without it the updates below fail the run_state check and nothing changes).
 --
 -- Five runs read "running" on 3-7 Dec. Three were closed on 7 Dec at 16:16 UTC by another session for
@@ -36,7 +36,7 @@
 --       closed_at, closed_reason, superseded_by and closed_by to metadata. Only rows still
 --       'running' and unpublished change. Answer rows are not touched; no run is published or
 --       unpublished.
---   (c) The current run. With 20261207210000 applied the dashboard reads the newest complete
+--   (c) The current run. With 20261207194510 applied the dashboard reads the newest complete
 --       published run by start time (Brian Watson, 7 Dec: complete = at least 97% of expected calls
 --       answered, A-13 marked engine errors not counted against it; command.ai_run_is_complete). On
 --       7 Dec about 18:50 UTC that is Fender 0cb59a7d (started 6 Dec, 799/819 = 97.56%) and Ledlenser
@@ -68,9 +68,9 @@ alter table ledlenser.audit_runs_backup_20261207 enable row level security;
 revoke all on table command.fmic_audit_runs_backup_20261207 from public, anon, authenticated;
 revoke all on table ledlenser.audit_runs_backup_20261207 from public, anon, authenticated;
 comment on table command.fmic_audit_runs_backup_20261207 is
-  'Backup of Fender AI run rows before 20261207210100_ai_close_stale_runs_data_fix. Drop when no longer needed.';
+  'Backup of Fender AI run rows before 20261207194625_ai_close_stale_runs_data_fix. Drop when no longer needed.';
 comment on table ledlenser.audit_runs_backup_20261207 is
-  'Backup of Ledlenser AI run rows before 20261207210100_ai_close_stale_runs_data_fix. Drop when no longer needed.';
+  'Backup of Ledlenser AI run rows before 20261207194625_ai_close_stale_runs_data_fix. Drop when no longer needed.';
 
 -- (b) Close the two runs -------------------------------------------------------------------------------
 with fix(id, state, newer) as (values
@@ -79,7 +79,7 @@ with fix(id, state, newer) as (values
 update command.fmic_audit_runs r
    set run_state = fix.state, status = fix.state, completed_at = coalesce(r.completed_at, now()),
        metadata = coalesce(r.metadata, '{}'::jsonb) || jsonb_build_object('closed_at', now(), 'closed_reason', fix.state,
-         'superseded_by', fix.newer, 'closed_by', '20261207210100_ai_close_stale_runs_data_fix (Build Audit #5 M10)')
+         'superseded_by', fix.newer, 'closed_by', '20261207194625_ai_close_stale_runs_data_fix (Build Audit #5 M10)')
   from fix
  where r.id = fix.id and r.run_state = 'running' and not r.is_published;
 
@@ -89,7 +89,7 @@ with fix(id, state, newer) as (values
 update ledlenser.audit_runs r
    set run_state = fix.state, status = fix.state, completed_at = coalesce(r.completed_at, now()),
        metadata = coalesce(r.metadata, '{}'::jsonb) || jsonb_build_object('closed_at', now(), 'closed_reason', fix.state,
-         'superseded_by', fix.newer, 'closed_by', '20261207210100_ai_close_stale_runs_data_fix (Build Audit #5 M10)')
+         'superseded_by', fix.newer, 'closed_by', '20261207194625_ai_close_stale_runs_data_fix (Build Audit #5 M10)')
   from fix
  where r.id = fix.id and r.run_state = 'running' and not r.is_published;
 
@@ -109,10 +109,10 @@ begin
   select id into l from ledlenser.audit_runs where is_published and run_kind = 'ai_simulation'
     and command.ai_run_is_complete('ledlenser', id, run_state, expected_calls, answered_calls) order by started_at desc, id desc limit 1;
   if f is distinct from (select id from canvas_private.ai_current_run) then
-    raise exception 'Fender current run is not the newest complete capture (%); apply 20261207210000 first', f;
+    raise exception 'Fender current run is not the newest complete capture (%); apply 20261207194510 first', f;
   end if;
   if l is distinct from (select id from ledlenser_private.ai_current_run) then
-    raise exception 'Ledlenser current run is not the newest complete capture (%); apply 20261207210000 first', l;
+    raise exception 'Ledlenser current run is not the newest complete capture (%); apply 20261207194510 first', l;
   end if;
 end $$;
 

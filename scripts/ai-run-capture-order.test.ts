@@ -35,7 +35,7 @@ test("a run with no start time falls back to its publish time", () => {
 });
 
 test("both clients' current-run views order by started_at in the capture-window migration", () => {
-  const sql = readFileSync("supabase/migrations/20261207210000_ai_current_run_by_capture_window.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261207194510_ai_current_run_by_capture_window.sql", "utf8");
   for (const view of ["canvas_private.ai_current_run", "ledlenser_private.ai_current_run"]) {
     const at = sql.indexOf(`CREATE OR REPLACE VIEW ${view} AS`);
     assert.ok(at >= 0, view);
@@ -44,7 +44,7 @@ test("both clients' current-run views order by started_at in the capture-window 
 });
 
 test("both publish functions refuse a run older than the newest published run", () => {
-  const sql = readFileSync("supabase/migrations/20261207210000_ai_current_run_by_capture_window.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261207194510_ai_current_run_by_capture_window.sql", "utf8");
   for (const fn of ["command.fmic_ai_publish_run", "ledlenser.ai_publish_run"]) {
     const at = sql.indexOf(`CREATE OR REPLACE FUNCTION ${fn}(p_run_id uuid)`);
     assert.ok(at >= 0, fn);

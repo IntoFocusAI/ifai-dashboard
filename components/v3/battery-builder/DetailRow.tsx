@@ -42,7 +42,7 @@ export function DetailRow({ detail, picked, tried, valueLabel, onPick, onToggleT
           <span>Try each</span>
         </label>
         {detail.custom ? (
-          <button type="button" className="bb-icon-btn" onClick={onRemoveDetail} aria-label={`Remove ${detail.label}`} title="Remove this detail">
+          <button type="button" className="bb-icon-btn" onClick={onRemoveDetail} aria-label={`Remove ${detail.label}`}>
             <X size={14} />
           </button>
         ) : null}

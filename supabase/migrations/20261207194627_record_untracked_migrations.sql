@@ -32,7 +32,7 @@
 --   20261124120000 / 20261124130000 ops_status_alerts (24 Nov, before the audit window) also have no
 --     history row (Build Audit #4). Included below so the record is complete.
 --   canvas_private.ai_current_run in production filters run_kind = 'ai_simulation'; no repo file had
---     that filter. 20261207210000 now records the live definition.
+--     that filter. 20261207194510 now records the live definition.
 --   A-13 ai_engine_error_marks was applied 7 Dec by the A-13 worker (Claude, for Brian Watson) with
 --     apply_migration, recorded as 20261207160258. Its file is 20261207120000_ai_engine_error_marks.sql
 --     in PR 365. (History shows created_by marc.s@, as for every recent apply_migration row; most likely the

@@ -6,8 +6,12 @@
 -- Brian Watson, applied by agent (Claude, PR 366) with apply_migration. Part 1 (the two constraints) also
 -- applied 7 Dec to the SANDBOX (both tables), MIRROR and CLAUDE (command.fmic_audit_runs only; they have
 -- no ledlenser.audit_runs) copies with temporary wrench zz_tmp_m9_run_state_on_copies (4ee21dc7).
+-- WARNING: the CREATE OR REPLACE VIEW statements below dropped security_invoker from both views (Postgres
+-- replaces view options), so for 12 minutes each client's members could read the other client's current
+-- run row. 20261207230000_ai_current_run_client_check restored it. If you re-run these, add
+-- WITH (security_invoker = true).
 -- Originally: NOT APPLIED. It ALTERS existing objects (two views, two functions, two check constraints),
--- so Brian Watson applies it. Apply it BEFORE 20261207210100_ai_close_stale_runs_data_fix.sql and
+-- so Brian Watson applies it. Apply it BEFORE 20261207194625_ai_close_stale_runs_data_fix.sql and
 -- before activating the battery wrench drafts in docs/toolbelt-wrenches (they write the new states).
 -- Also apply part 1 (the two constraints) to the SANDBOX, MIRROR and CLAUDE copies: the Fender
 -- wrench mirrors its run-row updates there, and a copy without the new states logs a dual-write error.
@@ -19,7 +23,7 @@
 -- published, the 1 Dec run was the newest left, so the worker finished and published it. Runs that
 -- never finished (Fender 2ebdbdf4, Ledlenser 9e0b21ab, 3308440d, c1f7d8fe) still read "running"
 -- (2ebdbdf4, 3308440d and c1f7d8fe were closed as 'failed' on 7 Dec at 16:16 UTC; the other two are
--- closed by 20261207210100).
+-- closed by 20261207194625).
 --
 -- What it changes, for both clients (Fender: command / canvas_private; Ledlenser: ledlenser /
 -- ledlenser_private):
