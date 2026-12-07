@@ -5,7 +5,7 @@ import type { QuestionType } from "@/lib/prompts/question-types";
 
 /**
  * Every client's questions live in one store, command.client_questions, keyed by client
- * (supabase/migrations/20261207160000_client_questions.sql, FDD A-08). The same functions read and
+ * (supabase/migrations/20261207164408_client_questions.sql, FDD A-08). The same functions read and
  * write every client's list; nothing here depends on which client it is.
  *
  * Reads: public.client_questions_list(client) returns rows to IntoFocus staff and to the client's own

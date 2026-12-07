@@ -122,7 +122,7 @@ test("history compares each version with the one before it, wording with wording
 });
 
 test("the five types match the store's check, and every one has a plain label", () => {
-  const sql = readFileSync("supabase/migrations/20261207160000_client_questions.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261207164408_client_questions.sql", "utf8");
   for (const type of QUESTION_TYPES) {
     assert.match(sql, new RegExp(`'${type}'`), type);
     assert.notEqual(questionTypeLabel(type), "Type not set");
