@@ -44,12 +44,7 @@ async function run(inputs) {
 // ---- end connect retry ----
 
 async function __runMain(inputs) {
-  const VERSION = 18;
-  // v18 (R-21, 3 Dec 2026): every observation row stores the page the check read. A no_match row
-  // stores the Walmart search page for its query; a check_failed row stores the search page it tried
-  // (none when the listing has no title to search for) and its reason in `title`, written as
-  // "check failed: <reason>" (the table has no reason column; title is otherwise empty on these rows).
-  // Priced rows, wmt_* columns, streaks and the column/observation split are unchanged from v16.
+  const VERSION = 16;
   // v16 (R-10 step 2): every check also appends one row to command.retail_price_observations on
   // PROD only (the sandbox/mirror/claude copies don't have the table): priced / no_match /
   // check_failed, source retailer_checker. Written after, and apart from, the column write, so a
@@ -58,8 +53,8 @@ async function __runMain(inputs) {
   // Jackson, Charvel, EVH) is off_topic: stamp only, check_failed, streak unchanged. Before a 2nd miss
   // drops a stored price, the stored wmt_url is re-scraped; if the page is still the same Fender
   // product with a price (identity rules, see judge), the price is kept from it (priced, streak reset).
-  const COLLECTOR = 'fender_retail_buybox_map_audit_v18';
-  const RUN_ID = `fender_retail_buybox_map_audit:v18:${new Date().toISOString()}`;
+  const COLLECTOR = 'fender_retail_buybox_map_audit_v16';
+  const RUN_ID = `fender_retail_buybox_map_audit:v16:${new Date().toISOString()}`;
   const OBS = 'command.retail_price_observations';
   const FENDER_FAMILY = /\b(fender|squier|squire|gretsch|jackson|charvel|evh)\b/i;
   const T0 = Date.now();
@@ -220,7 +215,7 @@ async function __runMain(inputs) {
       searchMs.push(sr.ms);
       if (sr.err) {
         searchErrors++;
-        out.push({ asin: s.asin, status: 'search_error', err: sr.err, q: query, ms: sr.ms, bundle: s.is_bundle });
+        out.push({ asin: s.asin, status: 'search_error', err: sr.err, ms: sr.ms, bundle: s.is_bundle });
         if (consecErr === 0) firstErrIdx = x;
         consecErr++;
         // Several failures in a row means Walmart/provider is blocking; stop and retry these rows next run.
@@ -329,21 +324,12 @@ async function __runMain(inputs) {
   const TS = `'${new Date().toISOString()}'::timestamptz`;
   const obsStatus = o => o.wmt ? 'priced' : o.status === 'no_match' ? 'no_match' : 'check_failed';
   const q2 = v => v == null ? 'NULL' : `'${esc(v)}'`;
-  // v18 (R-21): the page each check read, and why a failed check failed.
-  const searchUrl = q => q ? 'https://www.walmart.com/search?q=' + encodeURIComponent(q) : null;
-  const failReason = o => o.status === 'search_error' ? 'search error: ' + String(o.err || 'unknown')
-    : o.status === 'no_results' ? 'search returned no results'
-    : o.status === 'off_topic' ? 'search returned no Fender-family product'
-    : o.status === 'no_title' ? 'listing has no title to search for' : String(o.status || 'unknown');
-  const obsPage = o => obsStatus(o) === 'priced' ? (o.url || null) : searchUrl(o.q);
-  const obsTitle = o => { const st = obsStatus(o); return st === 'priced' ? String(o.t || '').slice(0, 300) : st === 'check_failed' ? ('check failed: ' + failReason(o)).slice(0, 300) : null; };
   const obsRows = out.map(o => {
     const st = obsStatus(o), p = st === 'priced';
-    return `('${esc(o.asin)}', 'walmart', 'walmart.com', ${TS}, ${q2(RUN_ID)}, ${q2(COLLECTOR)}, '${st}', ${p ? Math.round(Number(o.wmt) * 100) : 'NULL'}, ${q2(obsPage(o))}, ${q2(obsTitle(o))}, ${p ? q2(o.seller) : 'NULL'}, ${p && o.conf != null ? Math.max(0, Math.min(1, Number(o.conf))) : 'NULL'}, 'retailer_checker')`;
+    return `('${esc(o.asin)}', 'walmart', 'walmart.com', ${TS}, ${q2(RUN_ID)}, ${q2(COLLECTOR)}, '${st}', ${p ? Math.round(Number(o.wmt) * 100) : 'NULL'}, ${p ? q2(o.url) : 'NULL'}, ${p ? q2(String(o.t || '').slice(0, 300)) : 'NULL'}, ${p ? q2(o.seller) : 'NULL'}, ${p && o.conf != null ? Math.max(0, Math.min(1, Number(o.conf))) : 'NULL'}, 'retailer_checker')`;
   });
   const obsPlanned = out.reduce((a, o) => { const k = obsStatus(o); a[k] = (a[k] || 0) + 1; return a; }, {});
-  const obs = { written: 0, error: null, planned: obsPlanned, without_page: out.filter(o => !obsPage(o)).length };
-  if (DRY) obs.preview = out.slice(0, 12).map(o => ({ asin: o.asin, status: obsStatus(o), url: obsPage(o), title: obsTitle(o) }));
+  const obs = { written: 0, error: null, planned: obsPlanned };
   let colErr = null;
   try { if (updates.length) await write(('BEGIN;\n' + updates.join('\n') + '\nCOMMIT;').replace(/\bnow\(\)/g, TS)); } catch (e) { colErr = e; }
   if (!DRY && obsRows.length) {
