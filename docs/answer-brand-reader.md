@@ -356,3 +356,57 @@ Win figures (plan section 5, when the dashboard switches) read `outcome` from th
 raw `recommended_brand`. Today's dashboard code reads the same brand words from
 `activeClientSettings().brand_name_terms` (`lib/ai-search/brand-words.ts`); when figures switch, the
 stored list becomes the source and the two should be kept equal until then.
+
+## Expert check
+
+Agreed by Brian Magazu and Brian Watson in #operations on 7 Dec 2026; sample limited to Unbranded
+Discovery by decision 218. An expert does not review every unsure answer. Each Monday one check sheet
+holds:
+
+- **Could change a win:** every Unbranded Discovery reading still `unsure` after the escalation model
+  where the client's win could change: the recommended brand, a brand the answer names (or one of its
+  words), or the first model's brand is in the client's brand family (`command.client_brand_family`).
+  Newest first, at most 20; the sheet says how many more wait. Unreviewed ones carry over to later weeks.
+- **Random sample:** 20 Unbranded Discovery readings from the week, picked in a repeatable random order
+  (seeded by the ISO week). Reused readings are left out (reviewing the original covers them).
+
+Each answer shows in full with the reader's call, its rule, whether it counts as a win, the deciding
+sentence (highlighted in the answer), and Right / Wrong / Unsure buttons with a note. "Copy my results"
+gives a JSON block.
+
+What a result does:
+
+- **Right / Wrong** are stored in `command.ai_answer_reviews` and replace the reader's call for that answer
+  (and readings reused from it) while its text is unchanged. `public.ai_answer_readings_reviewed` returns
+  the readings with the expert's call applied (`pick_source` expert or reader; `reader_pick` and
+  `reader_brand` keep the reader's). They are also added to `scripts/fixtures/a12-gold.json`, the
+  expert-checked part of the regression set (call ids and calls only, no answer text, no notes).
+- **Unsure** is stored with its note and changes nothing.
+- Reader rules change only after Brian Magazu approves; the gold set is what a rules change is scored on.
+
+Pieces: migration `20261207214400_ai_answer_reviews.sql` (table, `public.ai_answer_review_set`,
+`public.ai_answer_reviews_import`, `public.ai_answer_readings_reviewed`; staff or backend only except the
+last, which follows client membership); Toolbelt wrench `a12_review_sheet` (Fender workspace, 36e41b87,
+source `docs/toolbelt-wrenches/a12_review_sheet.v1.js`); workflow `a12_weekly_check_sheet` (3926bb20,
+Mondays 12:00 UTC, inputs `docs/toolbelt-wrenches/a12_review_sheet.inputs.json`); script
+`scripts/a12-review-gold.mjs`.
+
+Still to do when A-12 figures switch: `public.ai_answer_reading_outcomes` (win / loss, migration
+20261207213858) reads `command.ai_answer_readings` directly, so it does not yet apply expert calls. It
+should take `pick` and `recommended_brand` from the same review join as `public.ai_answer_readings_reviewed`
+(latest right/wrong review for the call or the reading it was reused from, same `answer_hash`). That
+changes an existing function, so Brian Watson applies it.
+
+### Each Monday (Watson)
+
+1. After 12:00 UTC, open Toolbelt, workflow `a12_weekly_check_sheet`, latest run, and copy `link` from the
+   step output (or run the wrench `a12_review_sheet` by hand). The link works for 7 days.
+2. Send Brian Magazu the link. If `flipOverflow` is above 0, say how many more wait.
+3. When he pastes his block back, save it to a file, for example `~/Downloads/a12-check-2026-W50.json`.
+4. In the repo: `node scripts/a12-review-gold.mjs ~/Downloads/a12-check-2026-W50.json --write`. It checks
+   the block, adds the gold entries and prints one SQL line.
+5. Run that SQL line on production (Toolbelt `execute_sql`, Fender workspace). It saves the reviews or
+   lists every problem and saves nothing. Pasting the same block twice saves it once.
+6. Commit `scripts/fixtures/a12-gold.json` in a small PR.
+7. If Brian marked reader calls wrong in a pattern, write it up as a proposed rules change for him to
+   approve; do not change the reader rules without his approval.

@@ -1,0 +1,4 @@
+{
+ "about": "A-12 gold set: answers an IntoFocus expert checked on the weekly check sheet (docs/answer-brand-reader.md, \"Expert check\"). expected is the correct call: the reader's own when the verdict was right, the expert's correction when wrong. Call ids and calls only; no answer text, no notes. Added by scripts/a12-review-gold.mjs. Regression dry runs score the reader against these as well as a12-regression.json.",
+ "answers": []
+}
