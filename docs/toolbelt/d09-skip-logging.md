@@ -7,10 +7,10 @@ Migration `supabase/migrations/20261130160000_findability_unchecked_reasons.sql`
 
 | Wrench | Workspace | ID | Active now | New version |
 |---|---|---|---|---|
-| fender_findability_recheck | Fender (AEO_Product_Research-FenderTest) | ac814a8b-9bb5-4aed-bee3-c25d6e25670e | v4 (v3 + connect retry, 24 Nov) | v5 |
-| ledlenser_spec_readiness_audit | Ledlenser (AEO_Product_Research-Ledlenser) | 74cb4763-a0b2-40ff-82bd-b043e76c8af5 | v9 (v6 + site pacing, 3 Dec) | v10 |
+| fender_findability_recheck | Fender (AEO_Product_Research-FenderTest) | ac814a8b-9bb5-4aed-bee3-c25d6e25670e | v8 (7 Dec: v5 copies optional in connect guard, v6 D-09 blocked filing + stop after HTTP 429, v7/v8 per-state refresh windows) | v9 |
+| ledlenser_spec_readiness_audit | Ledlenser (AEO_Product_Research-Ledlenser) | 74cb4763-a0b2-40ff-82bd-b043e76c8af5 | v11 (7 Dec: v10 variants unread filed Blocked, v11 product page in a fresh session) | v12 |
 
-Ledlenser's v5 is the inactive D-05 draft. v7 to v9 (3 Dec, site pacing; see `docs/toolbelt-wrenches/README.md`) are live. Build v10 from **v9**, not v5. Anchors L1 to L6 and L8 match v9 once each; L7 is updated for v9.
+Versions rechecked 7 Dec 2026. Build Fender v9 from **v8** and Ledlenser v12 from **v11**. Fender anchors F1 and F3 are unchanged; F2, F4 and F5 are updated for v8. Ledlenser anchors L1 to L6 and L8 match v11 once each; L7 is updated for v11.
 
 ## Reason codes written
 
@@ -25,15 +25,15 @@ Ledlenser's v5 is the inactive D-05 draft. v7 to v9 (3 Dec, site pacing; see `do
 ## Do the Fender copies need the skip table? Yes, now.
 
 - `fmic_sandbox_drift_check` compares every table in the `command` schema between production and the sandbox, mirror and claude copies. `docs/toolbelt-wrenches/fmic_sandbox_drift_check.v9.js` lists them with `relnamespace = 'command'`. Production already has `fmic_spec_findability_skip`, so the copies should get it whether or not the collector changes ship. Otherwise the drift check will report it.
-- The Fender wrench's `write()` mirrors every write to the three copies. Without the table there, each mirrored skip insert fails and lands in `command.fmic_dual_write_errors`, and the watchdog alerts on that.
+- The Fender wrench's `write()` mirrors every write to the three copies. Without the table there, each mirrored skip insert fails and lands in `command.fmic_dual_write_errors`, and the watchdog alerts on that. (Since v5 a copy that can't connect no longer fails the run, but a missing table still logs an error.) Whether to keep the copies at all is an open decision (7 Dec); if they are retired, skip this step.
 - Apply `supabase/migrations/20261130190000_findability_skip_copies.sql` on sandbox, mirror and claude. It is not applied anywhere yet. It is idempotent (`if not exists`), so running it on production by mistake changes nothing.
 - The Ledlenser wrench writes to production only, so it needs no copy migration.
 
 ---
 
-## 1. fender_findability_recheck v4 → v5
+## 1. fender_findability_recheck v8 → v9
 
-All five anchors below appear exactly once in the active code. They were checked against `docs/toolbelt-wrenches/fender_findability_recheck.v3.js`; v4 has the same body after the connect-retry block.
+All five anchors below appear exactly once in the active v8 code (checked 7 Dec 2026).
 
 **F1. Collector version for skip rows.** Find:
 ```js
@@ -42,19 +42,19 @@ All five anchors below appear exactly once in the active code. They were checked
 Replace with:
 ```js
   const JOB = 'findability_recheck';
-  const SKIP_VERSION = 'findability-recheck-v1/wrench-v5';
+  const SKIP_VERSION = 'findability-recheck-v1/wrench-v9';
   const skips = []; // D-09: { asin, reason, detail }, written in one INSERT at the end
 ```
 
 **F2. Don't re-queue a no-identifier listing every run.** Find:
 ```js
-  const QUEUE = `c.buybox_seller IS NOT NULL AND (f.asin IS NULL OR f.attempt_at < now() - interval '${refreshDays} days')`;
+  const QUEUE = `c.buybox_seller IS NOT NULL AND (f.asin IS NULL OR f.attempt_at < now() - CASE WHEN f.findability_state IN ${FOUND_STATES} THEN interval '${refreshDaysFound} days' ELSE interval '${refreshDaysOther} days' END)`;
 ```
 Replace with:
 ```js
-  const QUEUE = `c.buybox_seller IS NOT NULL AND (f.asin IS NULL OR f.attempt_at < now() - interval '${refreshDays} days')
+  const QUEUE = `c.buybox_seller IS NOT NULL AND (f.asin IS NULL OR f.attempt_at < now() - CASE WHEN f.findability_state IN ${FOUND_STATES} THEN interval '${refreshDaysFound} days' ELSE interval '${refreshDaysOther} days' END)
     AND NOT EXISTS (SELECT 1 FROM command.fmic_spec_findability_skip k WHERE k.asin = c.asin::text AND k.reason = 'no_identifier'
-      AND k.skipped_at > now() - interval '${refreshDays} days')`;
+      AND k.skipped_at > now() - interval '${refreshDaysFound} days')`;
 ```
 Without this, a listing that has no attempt and nothing to search with sorts first (`attempt_at NULLS FIRST`) on every run and would block the queue.
 
@@ -75,13 +75,13 @@ Fender listings almost always have a title, so this is rare. It is there so the 
 
 **F4. batch_aborted, plus the single skip insert.** Find:
 ```js
-  const abort = errored * 2 > rows.length;
+  const abort = errored * 2 > payloads.length;
 ```
 Replace with:
 ```js
-  const abort = errored * 2 > rows.length;
+  const abort = errored * 2 > payloads.length;
   if (abort) {
-    for (const p of payloads) skips.push({ asin: p.asin, reason: 'batch_aborted', detail: `${errored} of ${rows.length} blocked or timed out; this run saved no results.` });
+    for (const p of payloads) skips.push({ asin: p.asin, reason: 'batch_aborted', detail: `${errored} of ${payloads.length} blocked or timed out; this run saved no results.` });
   }
   if (skips.length) {
     await write(`INSERT INTO command.fmic_spec_findability_skip (asin, reason, detail, collector_version) VALUES ${skips.map(s => `(${sq(s.asin)}, ${sq(s.reason)}, ${sq(s.detail)}, ${sq(SKIP_VERSION)})`).join(', ')}; SELECT 1 ok;`);
@@ -91,19 +91,19 @@ Replace with:
 
 **F5. Report it.** Find:
 ```js
-  const stats = { version: VERSION, checked: results.length, states: by, errored, aborted: abort, remaining };
+  const stats = { version: VERSION, wrenchVersion: 8, checked: payloads.length, states: by, errored, aborted: abort, rateLimited: batchRateLimited, remaining, refreshDaysFound, refreshDaysOther };
 ```
 Replace with:
 ```js
-  const stats = { version: VERSION, checked: results.length, states: by, errored, aborted: abort, remaining, skipped: skips.length };
+  const stats = { version: VERSION, wrenchVersion: 9, checked: payloads.length, states: by, errored, aborted: abort, rateLimited: batchRateLimited, remaining, refreshDaysFound, refreshDaysOther, skipped: skips.length };
 ```
 `skipped` also goes into `fmic_job_state.extra`. The watchdog reads only `aborted` there, so nothing else changes.
 
 ---
 
-## 2. ledlenser_spec_readiness_audit v9 → v10
+## 2. ledlenser_spec_readiness_audit v11 → v12
 
-The anchors below were rechecked against v9 on 3 Dec 2026 and each appears exactly once (L7 was updated because v9's dry-run line adds `sitePacing`).
+The anchors below were rechecked against v11 on 7 Dec 2026 and each appears exactly once (L7 was updated because v10's dry-run line adds `outcomes` and `elapsedSec`).
 
 **L1. Skip list.** Find:
 ```js
@@ -112,7 +112,7 @@ The anchors below were rechecked against v9 on 3 Dec 2026 and each appears exact
 Replace with:
 ```js
   const log = [];
-  const SKIP_VERSION = 'ledlenser_spec_v1/wrench-v10';
+  const SKIP_VERSION = 'ledlenser_spec_v1/wrench-v12';
   const skips = []; // D-09: { asin, reason, detail }, written in the run's one transaction
 ```
 
@@ -175,11 +175,11 @@ Replace with:
 
 **L7. Dry run shows the skips.** Find:
 ```js
-  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, processed: results.length, skippedForTime, sitePacing: pace, spec, attempts, log,
+  skippedForTime, sitePacing: pace, spec, attempts, log, elapsedSec
 ```
 Replace with:
 ```js
-  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, processed: results.length, skippedForTime, sitePacing: pace, skips, spec, attempts, log,
+  skippedForTime, sitePacing: pace, skips, spec, attempts, log, elapsedSec
 ```
 
 **L8. Output.** Find:
@@ -196,9 +196,9 @@ Replace with:
 ## How Brian Watson applies it
 
 1. **Copies (Fender only):** run `supabase/migrations/20261130190000_findability_skip_copies.sql` on sandbox, mirror and claude. Then the drift check's next run should show no drift for `fmic_spec_findability_skip`.
-2. **Save rollback copies first.** Toolbelt's API cannot reactivate an old version. For each wrench, `wrench_get` the active code and save it as `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` and `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v9.js`.
+2. **Save rollback copies first.** Toolbelt's API cannot reactivate an old version. For each wrench, `wrench_get` the active code and save it as `docs/toolbelt-wrenches/fender_findability_recheck.v8.js` and `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v11.js`.
 3. **Edit:** apply the find/replace pairs above to that saved code. Each `Find` must match exactly once.
-4. **Save:** `wrench_update` with `scriptContent` set to the edited code, `setActive: true`, and version notes such as "v5: D-09 skip logging (batch_aborted, no_identifier); logic otherwise unchanged; rollback = re-save v4". Use the matching note for Ledlenser v10. Don't touch the workflows. They call the wrench by ID and keep their `timeoutMs`.
+4. **Save:** `wrench_update` with `scriptContent` set to the edited code, `setActive: true`, and version notes such as "v9: D-09 skip logging (batch_aborted, no_identifier); logic otherwise unchanged; rollback = re-save v8". Use the matching note for Ledlenser v12. Don't touch the workflows. They call the wrench by ID and keep their `timeoutMs`.
 5. **Dry run:**
    - Fender: `wrench_execute` with `{ dryRun: true, batchSize: 3 }`. Expect `skipped: 0` and normal `states`.
    - Ledlenser: `{ dryRun: true, batchSize: 3, timeBudgetSec: 30 }`. Expect `skips` to list `time_budget` rows for listings it did not start.
@@ -213,7 +213,7 @@ select reason, collector_version, count(*), max(skipped_at)
 select reason, collector_version, count(*), max(skipped_at)
   from ledlenser.spec_findability_skip group by 1, 2 order by 4 desc;
 
--- Every Fender abort since v5 has skip rows: compare with the job state
+-- Every Fender abort since v9 has skip rows: compare with the job state
 select extra->>'aborted' aborted, extra->>'skipped' skipped, last_run_at
   from command.fmic_job_state where job_key = 'findability_recheck';
 
@@ -236,6 +236,6 @@ Expect few rows. On 30 Nov there were no aborted Fender batches in view, and Led
 
 ## Rollback
 
-- **Wrenches:** re-save `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` or `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v9.js` (saved in step 2) with `wrench_update` and `setActive: true`. You can also reactivate v4 or v9 in the Toolbelt UI.
-- **Data:** skip rows are harmless if left in place. To remove a version's rows: `delete from command.fmic_spec_findability_skip where collector_version = 'findability-recheck-v1/wrench-v5';` and the same on the copies. For Ledlenser: `delete from ledlenser.spec_findability_skip where collector_version = 'ledlenser_spec_v1/wrench-v10';`. Deleting data is Brian Watson's call.
+- **Wrenches:** re-save `docs/toolbelt-wrenches/fender_findability_recheck.v8.js` or `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v11.js` (saved in step 2) with `wrench_update` and `setActive: true`. You can also reactivate v8 or v11 in the Toolbelt UI.
+- **Data:** skip rows are harmless if left in place. To remove a version's rows: `delete from command.fmic_spec_findability_skip where collector_version = 'findability-recheck-v1/wrench-v9';` and the same on the copies. For Ledlenser: `delete from ledlenser.spec_findability_skip where collector_version = 'ledlenser_spec_v1/wrench-v12';`. Deleting data is Brian Watson's call.
 - **Tables:** the undo is in the two migration files.
