@@ -26,6 +26,7 @@ import {
   type StockLossRow,
 } from "@/lib/fender-canvas/stock-loss";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
 import { AsinLink } from "@/components/v3/live/AsinLink";
 
@@ -114,7 +115,7 @@ function Explanation() {
     <div
       className="ceo-callout"
       data-stock-loss-cost-callout=""
-      style={{ margin: 0, flex: "1 1 240px", minWidth: 200 }}
+      style={{ margin: 0 }}
     >
       <div className="ceo-callout-header">
         <span>What does an out-of-stock day cost?</span>
@@ -177,14 +178,11 @@ export function StockLossPanel() {
         <p className="retail-missing">The stock history could not be loaded.</p>
       ) : null}
       {rows && typeof state === "object" ? (
-        <div
-          className="stock-loss-lead"
-          data-stock-loss-lead=""
-          style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}
-        >
-          <EstimateLineCard lineId={STOCK_LOSS_ESTIMATE_LINE} />
-          <Explanation />
-        </div>
+        <HeroBand
+          bandAttrs={{ "data-stock-loss-lead": "" }}
+          heroes={<EstimateLineCard lineId={STOCK_LOSS_ESTIMATE_LINE} />}
+          notes={<Explanation />}
+        />
       ) : null}
       <div className="content-box" style={{ marginTop: 12 }}>
         <div className="content-box-title">
