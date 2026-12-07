@@ -2,7 +2,7 @@ import type { EngineScope } from "@/lib/ai-search/engine-group";
 
 /** Row shapes for the `public.canvas_ai_*` views in docs/ai-search-truth-contract.md. */
 
-export type AiRunState = "completed" | "partial" | "running" | "failed" | "historical";
+export type AiRunState = "completed" | "partial" | "running" | "failed" | "historical" | "superseded" | "abandoned";
 
 export type AiCurrentRun = {
   audit_run_id: string;
