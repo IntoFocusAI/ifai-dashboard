@@ -275,11 +275,11 @@ None. Decided by Brian Magazu on 9 Nov 2026 and confirmed 3 Dec 2026: starts whe
 - **Evidence:** Not live. Raised by Brian Magazu on 18 Nov 2026 after Durvet said it has no MAP.
 - **Open decision:** None until a client asks.
 
-**R-21 TARGET** · Launch
+**R-21 CURRENT** · Launch
 
 **Status source:** Explicit (Brian Magazu, 1 Dec 2026, decision 177)
 
-- **Current:** Many retailer price checks save no page address, so the price cannot be opened (the screen says why, R-11).
+- **Current:** Every new retailer price check saves the page it read and the price links to it, for both clients; a check without a page carries its reason (live 7 Dec 2026).
 - **Desired:** Every retailer price check, for every client and every retailer, saves the page it read, and the price on screen links to it.
 - **User value:** Operators can open the exact page behind every price.
 - **Acceptance:** Every new retailer price check stores the page it read; on both clients every price with a check links to its page, and a missing page is the rare exception with its reason. Watson reports the share of checks with no page before and after.
