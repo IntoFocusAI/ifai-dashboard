@@ -12,9 +12,12 @@ import {
 const COMMERCIAL =
   /\b(fees?|pric(e|es|ed|ing)|retainers?|monthly|per month|charges?|billing|invoices?|subscriptions?|commercial|costs?|contracts?|ROI|paid|payments?|tiers?|plans? and pricing)\b/i;
 
-/** No certification, standard, or control is claimed unless the repo shows it. */
+/**
+ * No certification, compliance framework, audit, or unverified cipher claim.
+ * Transport HTTPS/TLS and managed database encryption at rest are approved for X-29.
+ */
 const UNVERIFIED_CONTROLS =
-  /\b(SOC ?2|ISO|27001|HIPAA|GDPR|CCPA|PCI|encrypt\w*|certif\w*|complian\w*|guarantee\w*|audited|penetration|pen test)\b/i;
+  /\b(SOC ?2|ISO|27001|HIPAA|GDPR|CCPA|PCI|AES-\d+|TLS ?1\.\d|certif\w*|complian\w*|guarantee\w*|audited|penetration|pen test)\b/i;
 
 const ROUTE_DIR = "app/(canvas)/dashboard/security";
 const SOURCES = [
@@ -39,38 +42,66 @@ test("the security page claims no certification or control it cannot point to", 
   }
 });
 
-test("the security page shows exactly the approved claims, with planned and undecided items labeled", () => {
+test("the security page shows exactly the approved claims, with nothing listed as planned or undecided", () => {
   const byId = Object.fromEntries(SECURITY_PAGE.sections.map((s) => [s.id, s]));
   assert.deepEqual(
-    SECURITY_PAGE.sections.map((s) => [s.heading, s.status]),
+    SECURITY_PAGE.sections.map((s) => [s.id, s.heading, s.status]),
     [
-      ["In place now", "live"],
-      ["Planned", "planned"],
-      ["Not decided yet", "undecided"],
+      ["access-control", "Access control", "live"],
+      ["data-isolation", "Data isolation and architecture", "live"],
+      ["verification", "Verification and testing", "live"],
     ],
   );
   assert.deepEqual(
-    byId["in-place"].items.map((i) => i.text),
+    byId["access-control"].items.map((i) => i.text),
     [
-      "No secret keys ship in the browser bundle.",
-      "IntoFocus's internal notes never appear in your evidence views.",
+      "Authenticated access required",
+      "Role-based access control",
+      "Immediate access revocation",
+      "Managed authentication",
     ],
   );
-  assert.deepEqual(byId.planned.items.map((i) => i.text), ["Separating client data by brand"]);
-  assert.match(byId.planned.items[0].detail ?? "", /^Planned before a second client joins\.$/);
-  assert.deepEqual(byId.undecided.items.map((i) => i.text), [
-    "Single sign-on (SSO)",
-    "Audit export",
-    "Data-processing agreement wording",
-  ]);
-  const live = byId["in-place"].items.flatMap((i) => [i.text, i.detail ?? ""]).join(" ");
-  assert.doesNotMatch(live, /brand|SSO|single sign-on|audit export|data-processing/i);
+  assert.deepEqual(
+    byId["data-isolation"].items.map((i) => i.text),
+    [
+      "Database-enforced tenant isolation",
+      "Transport and storage security",
+      "Authenticated data delivery and exports",
+      "Server-side privilege boundaries",
+    ],
+  );
+  assert.deepEqual(
+    byId.verification.items.map((i) => i.text),
+    [
+      "Automated database isolation tests",
+      "Automated application and build checks",
+      "Multi-tenant browser testing",
+    ],
+  );
+  assert.equal(byId.planned, undefined, "nothing is listed as planned");
+  assert.equal(byId.undecided, undefined, "nothing is listed as not decided");
+  for (const section of SECURITY_PAGE.sections) {
+    for (const item of section.items) {
+      assert.ok("detail" in item && item.detail, `every claim has a detail: "${item.text}"`);
+    }
+  }
+  assert.doesNotMatch(securityPageStrings().join(" "), /SSO|single sign-on|audit export|data-processing/i);
+});
+
+test("the security page names no client brand and no hosting or sign-in vendor", () => {
+  const page = securityPageStrings().join(" ");
+  assert.doesNotMatch(page, /fender|fmic|ledlenser|supabase|netlify|bank-grade|military-grade/i);
 });
 
 test("security copy follows the dashboard copy rules", () => {
+  const contraction =
+    /\b(?:[A-Za-z]+n['’]t|(?:I|you|we|they|it|that|there|here|what|who|let|he|she|where|how|this)['’](?:s|re|ve|ll|d|m)|I['’]m|[A-Za-z]+['’](?:re|ve|ll))\b/i;
+  const buzzword = /\b(premium|luxury|best-in-class|delve|seamless|unlock|game-changer)\b/i;
   for (const line of securityPageStrings()) {
     assert.doesNotMatch(line, /\u2014/, `em dash in "${line}"`);
     assert.doesNotMatch(line, /!/, `exclamation mark in "${line}"`);
+    assert.doesNotMatch(line, contraction, `contraction in "${line}"`);
+    assert.doesNotMatch(line, buzzword, `banned brand-book word in "${line}"`);
   }
 });
 
