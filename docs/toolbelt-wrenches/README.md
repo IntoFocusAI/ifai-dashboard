@@ -62,6 +62,54 @@ The R-21 drafts (Fender Walmart v18, MF v21, Ledlenser v10, PR #358) are live an
 previous drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were activated on
 23 Nov 2026.
 
+## Rollback copy: Ledlenser spec readiness site pacing (3 Dec 2026, D-09)
+
+`ledlenser_spec_readiness_audit.v6.js` is the version that was active before v7 to v9 (Ledlenser workspace,
+74cb4763). From 2 Dec ledlenserusa.com showed a bot check on the second search page loaded in one browser
+session, and returned HTTP 429 to the in-page `/products/<handle>.js` variant lookups.
+
+- v7: every ledlenserusa.com page load goes through one limiter (2 at a time, 2 s apart); variant lookups
+  are 300 ms apart; on a bot-check page all workers pause 20 s (then 45 s), and the search is retried in a
+  new session while time remains.
+- v8: each search after the first runs in a new browser session. This alone stopped the bot-check pages.
+- v9: the trail adds `search(q):variants_unread N/M (codes)` when result products could not be read.
+
+Matching, outcomes and writes are unchanged. Roll back by re-saving the v6 file with `wrench_update`
+(setActive true).
+
+## Rollback copy: Ledlenser variants unread → Blocked (7 Dec 2026, D-09)
+
+`ledlenser_spec_readiness_audit.v9.js` is the version that was active before v10 (same wrench). The saved
+v10 code was checked against the repo draft by length and hash.
+
+**Why the checks were blocked.** ledlenserusa.com (Shopify behind Cloudflare) rate-limits the Toolbelt
+browser. v9 asked for up to 8 `/products/<handle>.js` lookups per search, up to 3 searches per listing,
+about 20 listings per run, every 3 hours. After a burst, the site answers in-page requests with HTTP 429
+with no `Retry-After` header. The product page itself also gets 429 at those times, so the problem is not
+specific to the `.js` endpoint. One request from a fresh session, or 10 in a row at a quiet time, gets 200.
+That fits a volume limit, not a ban. A second page load in the same session still sometimes shows the bot
+check ("Just a moment").
+
+**v10.**
+- Rule for every client's collector: a listing whose search results could not all be read is filed
+  **Blocked**, never Not found. It has `browser_outcome` `variants_unread`, and `last_error` gives the
+  count, the HTTP code and any Retry-After. The listing appears in Unchecked with that reason.
+- The search page already carries each result's handle, type and variants (id, SKU, name) in
+  `ShopifyAnalytics.meta.products`, so SKU matching needs no extra request.
+- `.js` is fetched only when a barcode is still needed. If it fails, v10 reads the product page's JSON-LD
+  (`hasVariant` sku/gtin) instead.
+
+Roll back by re-saving the v9 file.
+
+**Other collectors.** Fender `fender_findability_recheck` (ac814a8b, now v5) has the same flaw. When
+`/products/<h>.js` is not OK, `handle` is null, the candidate is logged `not_a_product_page`, and the
+listing can end as Not found. Fix needed: when `feedStatus` is neither 200 nor 404, log the candidate
+`variants_unread(<status>)` and file the listing Blocked if nothing matched. The existing batch-abort rule
+then keeps good readings. Not applied on 7 Dec because v5 was saved by another session the same day.
+Build the fix from v5 as v6, with a dry run. `fender_spec_readiness_audit` (db3c834c) also treats an
+unread variant feed as "no variant match" (`search_page_lacks_this_sku`,
+`findability_family_page_no_variant`). It needs its own reason code (`variant_feed_unread`).
+
 ## Rollback copies: connect retry (24 Nov 2026)
 
 Twice on 23 Nov a scheduled run failed in 0.3 s with `MCP server "…" (Supabase (IntoFocus AI)) could not

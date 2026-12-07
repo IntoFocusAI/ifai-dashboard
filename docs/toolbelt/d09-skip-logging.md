@@ -8,9 +8,9 @@ Migration `supabase/migrations/20261130160000_findability_unchecked_reasons.sql`
 | Wrench | Workspace | ID | Active now | New version |
 |---|---|---|---|---|
 | fender_findability_recheck | Fender (AEO_Product_Research-FenderTest) | ac814a8b-9bb5-4aed-bee3-c25d6e25670e | v4 (v3 + connect retry, 24 Nov) | v5 |
-| ledlenser_spec_readiness_audit | Ledlenser (AEO_Product_Research-Ledlenser) | 74cb4763-a0b2-40ff-82bd-b043e76c8af5 | v6 (v4 + connect retry, 24 Nov) | v7 |
+| ledlenser_spec_readiness_audit | Ledlenser (AEO_Product_Research-Ledlenser) | 74cb4763-a0b2-40ff-82bd-b043e76c8af5 | v9 (v6 + site pacing, 3 Dec) | v10 |
 
-Ledlenser's v5 is the inactive D-05 draft. Build v7 from **v6**, not v5.
+Ledlenser's v5 is the inactive D-05 draft. v7 to v9 (3 Dec, site pacing; see `docs/toolbelt-wrenches/README.md`) are live. Build v10 from **v9**, not v5. Anchors L1 to L6 and L8 match v9 once each; L7 is updated for v9.
 
 ## Reason codes written
 
@@ -101,9 +101,9 @@ Replace with:
 
 ---
 
-## 2. ledlenser_spec_readiness_audit v6 → v7
+## 2. ledlenser_spec_readiness_audit v9 → v10
 
-All nine anchors below appear exactly once. They were checked against `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v4.js`; v6 has the same body after the connect-retry block.
+The anchors below were rechecked against v9 on 3 Dec 2026 and each appears exactly once (L7 was updated because v9's dry-run line adds `sitePacing`).
 
 **L1. Skip list.** Find:
 ```js
@@ -112,7 +112,7 @@ All nine anchors below appear exactly once. They were checked against `docs/tool
 Replace with:
 ```js
   const log = [];
-  const SKIP_VERSION = 'ledlenser_spec_v1/wrench-v7';
+  const SKIP_VERSION = 'ledlenser_spec_v1/wrench-v10';
   const skips = []; // D-09: { asin, reason, detail }, written in the run's one transaction
 ```
 
@@ -175,11 +175,11 @@ Replace with:
 
 **L7. Dry run shows the skips.** Find:
 ```js
-  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, processed: results.length, skippedForTime, spec, attempts, log,
+  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, processed: results.length, skippedForTime, sitePacing: pace, spec, attempts, log,
 ```
 Replace with:
 ```js
-  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, processed: results.length, skippedForTime, skips, spec, attempts, log,
+  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, processed: results.length, skippedForTime, sitePacing: pace, skips, spec, attempts, log,
 ```
 
 **L8. Output.** Find:
@@ -196,9 +196,9 @@ Replace with:
 ## How Brian Watson applies it
 
 1. **Copies (Fender only):** run `supabase/migrations/20261130190000_findability_skip_copies.sql` on sandbox, mirror and claude. Then the drift check's next run should show no drift for `fmic_spec_findability_skip`.
-2. **Save rollback copies first.** Toolbelt's API cannot reactivate an old version. For each wrench, `wrench_get` the active code and save it as `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` and `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v6.js`.
+2. **Save rollback copies first.** Toolbelt's API cannot reactivate an old version. For each wrench, `wrench_get` the active code and save it as `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` and `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v9.js`.
 3. **Edit:** apply the find/replace pairs above to that saved code. Each `Find` must match exactly once.
-4. **Save:** `wrench_update` with `scriptContent` set to the edited code, `setActive: true`, and version notes such as "v5: D-09 skip logging (batch_aborted, no_identifier); logic otherwise unchanged; rollback = re-save v4". Use the matching note for Ledlenser v7. Don't touch the workflows. They call the wrench by ID and keep their `timeoutMs`.
+4. **Save:** `wrench_update` with `scriptContent` set to the edited code, `setActive: true`, and version notes such as "v5: D-09 skip logging (batch_aborted, no_identifier); logic otherwise unchanged; rollback = re-save v4". Use the matching note for Ledlenser v10. Don't touch the workflows. They call the wrench by ID and keep their `timeoutMs`.
 5. **Dry run:**
    - Fender: `wrench_execute` with `{ dryRun: true, batchSize: 3 }`. Expect `skipped: 0` and normal `states`.
    - Ledlenser: `{ dryRun: true, batchSize: 3, timeBudgetSec: 30 }`. Expect `skips` to list `time_budget` rows for listings it did not start.
@@ -236,6 +236,6 @@ Expect few rows. On 30 Nov there were no aborted Fender batches in view, and Led
 
 ## Rollback
 
-- **Wrenches:** re-save `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` or `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v6.js` (saved in step 2) with `wrench_update` and `setActive: true`. You can also reactivate v4 or v6 in the Toolbelt UI.
-- **Data:** skip rows are harmless if left in place. To remove a version's rows: `delete from command.fmic_spec_findability_skip where collector_version = 'findability-recheck-v1/wrench-v5';` and the same on the copies. For Ledlenser: `delete from ledlenser.spec_findability_skip where collector_version = 'ledlenser_spec_v1/wrench-v7';`. Deleting data is Brian Watson's call.
+- **Wrenches:** re-save `docs/toolbelt-wrenches/fender_findability_recheck.v4.js` or `docs/toolbelt-wrenches/ledlenser_spec_readiness_audit.v9.js` (saved in step 2) with `wrench_update` and `setActive: true`. You can also reactivate v4 or v9 in the Toolbelt UI.
+- **Data:** skip rows are harmless if left in place. To remove a version's rows: `delete from command.fmic_spec_findability_skip where collector_version = 'findability-recheck-v1/wrench-v5';` and the same on the copies. For Ledlenser: `delete from ledlenser.spec_findability_skip where collector_version = 'ledlenser_spec_v1/wrench-v10';`. Deleting data is Brian Watson's call.
 - **Tables:** the undo is in the two migration files.
