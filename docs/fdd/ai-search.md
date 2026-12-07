@@ -99,16 +99,16 @@
 - **Evidence:** Omitted. Brian Magazu decided on 11 Nov 2026 to drop the model-column hover; the Run Details model column has none (checked 11 Nov 2026, PM26).
 - **Open decision:** None. Decided by Brian Magazu on 11 Nov 2026: no hover text (decision 81).
 
-**A-08 CURRENT** · Launch
+**A-08 TARGET** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Prompt set not client-editable.
+- **Current:** Prompt set not client-editable. Staff can add and edit Fender's questions only (Prompts editor and Battery Builder save to Fender's table); Ledlenser's list is read-only and changes need a migration.
 - **Desired:** Versioned client-editable prompt library (governed).
 - **User value:** Questions stay controlled and current.
-- **Acceptance:** Edits versioned; history compares like with like.
+- **Acceptance:** Edits versioned; history compares like with like. In the Builder, staff set each question's type when they enter it (unbranded shopping, branded consideration, brand-associated, shopping guidance, product fact), for every client. The Prompts bubble shows each question's type; an IntoFocus admin can edit an existing question's wording and type there (decision 209).
 - **Evidence:** Worker 24.4, pull request 151 (main f1df1f5): the Prompts screen shows each prompt's stored change history through the read-only function public.ai_prompt_edits_list (migration 20261109233000), applied to production on 10 Nov 2026 with Brian Magazu's approval and checked live that day. Decision 99 (16 Nov 2026): every client gets the same view-only Prompts list (search, N of M, CSV); edits and history are off the client screen; prompt building is staff-only. Workers 27.10 and 27.12, PR 206 (main c518c2f); view ledlenser.canvas_ai_prompts applied 16 Nov by PM27.
-- **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: the Prompts screen shows each prompt's change history through one additive database read, applied after approval. Ledlenser's prompt list stays read-only.
+- **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: the Prompts screen shows each prompt's change history through one additive database read, applied after approval. Ledlenser's prompt list stays read-only. Reversed 3 Dec 2026 (decision 206): every client's question list is staff-editable through the same Prompts editor and Battery Builder, with no client-name branches (X-35). Owner: Watson (offered in #operations 3 Dec), plus a first Ledlenser battery.
 
 **A-11 CURRENT** · Launch
 
@@ -128,7 +128,7 @@
 - **Current:** Each stored answer records only one brand, chosen by most mentions and limited to a hand-typed competitor list kept in three copies (client settings, `ledlenser.client_config`, the battery collector). A rival outside the list can never be recorded: 11 of 60 rival picks in Worker 35.5's sample fell outside it (Milwaukee, Roland, Marshall), and Ledlenser "wins" 262 of 285 answers on l18 because Milwaukee cannot be recorded. The brand counted as named first is not the brand the answer recommends in 103 of 186 sampled answers (55%), almost always in the client's favour.
 - **Desired:** Rivals come from the answers: every brand any answer names is recorded, whether it leads or not, plus the brand the answer recommends ("no clear pick" when it recommends none or several equally). Every "named first" or "wins" figure counts the recommended brand. The hand-typed list stays only as a fallback until the stored brands cover it.
 - **User value:** Win rates and rival lists match what AI actually tells shoppers, for every client.
-- **Acceptance:** A step reads stored answer text and writes the recommended brand and all named brands per answer (additive table, no collector change), for both clients, backfilled 30 days and run after each battery run. Brian approves the "recommends" rule (docs/data-foundations-audit.md, PR 348) before it ships. A person spot-checks 20 answers against the step's reading. Figures switch only when the step covers the window.
+- **Acceptance:** A step reads stored answer text and writes the recommended brand and all named brands per answer (additive table, no collector change), for both clients, backfilled 30 days and run after each battery run. Brian approves the "recommends" rule (docs/data-foundations-audit.md, PR 348) before it ships. A person spot-checks 20 answers against the step's reading (done 3 Dec: Brian Magazu agreed with 16 of 20, disagreed with 1, and 3 were spec questions; rule 9 added, decision 208). Every win figure on every view (headline rates, Competitive Radar, competitor share) uses the stored question type, so fact and shopping-guidance questions never count as wins. Figures switch only when the step covers the window.
 - **Evidence:** Worker 35.5 audit, PR 348 (3 Dec 2026). Decisions 200, 201, 203.
 - **Open decision:** Who builds the step (Toolbelt wrench, as the site-type classifier). The cost (Ryan Moore).
 

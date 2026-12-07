@@ -220,6 +220,17 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Audit by worker 28.8 (PR 217, main 5cb722d). PR 311 (Watson, merged 1 Dec 2026): the browser gets only the settings of clients the signed-in viewer may open (none signed out). PR 314 (Watson, open): keeps each client's text and fixture data out of the browser build; the third-client test waits for it.
 - **Open decision:** None.
 
+**X-40 TARGET** · Launch
+
+**Status source:** Explicit (Brian Magazu, 3 Dec 2026, decision 209; wording 7 Dec, decision 210)
+
+- **Current:** Some client inputs are kept by hand in code or files: Ledlenser's question types sit in a repo file, Fender's are guessed from guitar words, the rival list is hand-typed in three copies and decides which brands can be recorded as winners (11 of 60 real rival picks fell outside it), Builder presets are guitar-only, and each client has its own collector copies (docs/data-foundations-audit.md, section 2).
+- **Desired:** Facts only a person can know (authorized sellers, MAP, brand family, questions and their types) are entered by staff in admin screens and stored per client, the same way for every client. Anything runs and checks can measure (rivals, winners, mention share, cited sites) comes only from the data, with no hand-typed list deciding it. Staff may only merge brand-name spellings.
+- **User value:** A new client is set up in the product, and what the dashboard reports about rivals and wins is what AI actually said, not what we expected.
+- **Acceptance:** The last gate before go-live. A list of every client input, each marked "entered by staff" or "comes from data", with its admin screen or data source, for both clients and a made-up third client. Nothing needs a file edit, a database script or code to change, and no "comes from data" item has a hand-typed list behind it.
+- **Evidence:** Not started. Builds on X-35 (one template), X-16 (settings in the database), A-08 (editable questions) and A-12 (rivals from answers).
+- **Open decision:** None.
+
 **X-36 TARGET** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decision 110)
