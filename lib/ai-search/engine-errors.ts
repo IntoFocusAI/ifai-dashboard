@@ -7,7 +7,7 @@ import type { AiCallRow, AiProbeRow, AiSearchSnapshot } from "@/lib/ai-search/ty
  * concurrent chats", "You have no credits remaining", Gemini's "I encountered an error…", an empty
  * reply), counted as "no clear leader". The database marks those calls in
  * command.ai_engine_error_marks, and each client's schema shows them in the view below
- * (supabase/migrations/20261207120000_ai_engine_error_marks.sql). Every reader turns a marked call,
+ * (supabase/migrations/20261207160258_ai_engine_error_marks.sql). Every reader turns a marked call,
  * or a call whose loaded answer text matches a pattern, into an error call before any figure counts
  * it, and moves it from the run's answered count to its error count.
  */

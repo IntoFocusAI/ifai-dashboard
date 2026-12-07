@@ -1,7 +1,7 @@
 # Pipeline watch protocol for any number of clients (live for Ledlenser and Fender, 7 Dec 2026)
 
 For Brian Magazu's ask of 3 Dec 2026: new clients are added through a client list, not by editing alert code.
-Registry: `supabase/migrations/20261207120000_pipeline_watch_registry.sql`, seed rows in `20261207120100_pipeline_watch_seed_ledlenser.sql` and `20261207220000_pipeline_watch_seed_fender.sql`.
+Registry: `supabase/migrations/20261207161712_pipeline_watch_registry.sql`, seed rows in `20261207161730_pipeline_watch_seed_ledlenser.sql` and `20261207200052_pipeline_watch_seed_fender.sql`.
 Watchdog code: `docs/toolbelt/client_pipeline_watchdog.js` (every client except Fender) and `docs/toolbelt/fender_slack_watchdog.v16.js` (Fender, the hub).
 
 ## Live ids
@@ -45,7 +45,7 @@ State file in each assistant's storage: `watchdog/pipeline_watchdog_state.json` 
 
 ## Fender switch-over and hub (7 Dec 2026)
 
-- Migration `20261207220000_pipeline_watch_seed_fender.sql`, applied 20:00:52 UTC: the Fender watcher row (`is_hub = true`), 26 `pipeline_jobs` rows (the 20 active scheduled tasks and 6 scheduled workflows), and two new nullable columns `pipeline_jobs.schedule_label` and `alert_ref` so workflow alerts read as before.
+- Migration `20261207200052_pipeline_watch_seed_fender.sql`, applied 20:00:52 UTC: the Fender watcher row (`is_hub = true`), 26 `pipeline_jobs` rows (the 20 active scheduled tasks and 6 scheduled workflows), and two new nullable columns `pipeline_jobs.schedule_label` and `alert_ref` so workflow alerts read as before.
 - Newly watched: R-15 price-match search (3ac09760), the daily cost report (0e8ca226), and the AI engine error check (985ced2d, created that afternoon; it runs for all clients from Fender's assistant). A workflow that is newer than its stale time and has not run yet is not reported as *not running*.
 - `fender_slack_watchdog` v16 reads its job list from the registry: tasks by task id, workflows by workflow id. Thresholds come from `stale_after_hours`. The v15 lists stay in the code as a fallback: if the registry read fails, v16 uses them and posts one 🟠 *Watchdog check failed: registry*. Copy drift and copy write failures stay Fender-only checks. Battery stall rules for Fender stay in `fender_ai_battery_stall_alert` (a7e26aad), so the Fender row has `battery_check` null.
 - Parity: v15 and v16 were dry-run side by side, now and with `testAutomationAsOf` replays at 12:00 and 15:20 UTC. They produced the same alerts and messages. The one difference is the sub-chat lane's listed stale time while idle (2 h instead of 0.5 h, no alert). Further dry runs showed the registry fallback and the hub alert working.

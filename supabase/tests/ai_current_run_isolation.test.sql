@@ -1,4 +1,4 @@
--- Current AI run views (20261207230000_ai_current_run_client_check): a Fender member reads only Fender's
+-- Current AI run views (20261207195716_ai_current_run_client_check): a Fender member reads only Fender's
 -- current run, a Ledlenser member only Ledlenser's, staff both, a user with no org neither, anon is
 -- refused. Also shows why the fix is needed: CREATE OR REPLACE VIEW without WITH (security_invoker = true)
 -- drops the option and opens the other client's run, and the migration's ALTER closes it again.
