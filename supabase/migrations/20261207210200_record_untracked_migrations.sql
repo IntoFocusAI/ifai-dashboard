@@ -1,7 +1,9 @@
 -- Build Audit #5 M8: five production changes since 27 Nov have no migration record (Marc Savy,
 -- #operations, 4 Dec 2026, https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796367131157239).
 --
--- STATUS: NOT APPLIED. RECORD ONLY: it changes no table, view, function or data of the dashboard. It
+-- STATUS: APPLIED to production 7 Dec 2026 at 19:46 UTC (history version 20261207194627), approved by
+-- Brian Watson, applied by agent (Claude, PR 366). All seven rows present.
+-- Originally: NOT APPLIED. RECORD ONLY: it changes no table, view, function or data of the dashboard. It
 -- adds rows to supabase_migrations.schema_migrations (the Supabase migration history), so Brian Watson
 -- applies it. Order does not matter relative to the other 7 Dec files.
 --

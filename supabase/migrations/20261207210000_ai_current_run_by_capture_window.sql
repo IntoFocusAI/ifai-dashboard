@@ -2,7 +2,11 @@
 -- https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796367131157239): the current AI run is the
 -- newest capture, and unfinished runs are closed instead of left "running".
 --
--- STATUS: NOT APPLIED. It ALTERS existing objects (two views, two functions, two check constraints),
+-- STATUS: APPLIED to production 7 Dec 2026 at 19:45 UTC (history version 20261207194510), approved by
+-- Brian Watson, applied by agent (Claude, PR 366) with apply_migration. Part 1 (the two constraints) also
+-- applied 7 Dec to the SANDBOX (both tables), MIRROR and CLAUDE (command.fmic_audit_runs only; they have
+-- no ledlenser.audit_runs) copies with temporary wrench zz_tmp_m9_run_state_on_copies (4ee21dc7).
+-- Originally: NOT APPLIED. It ALTERS existing objects (two views, two functions, two check constraints),
 -- so Brian Watson applies it. Apply it BEFORE 20261207210100_ai_close_stale_runs_data_fix.sql and
 -- before activating the battery wrench drafts in docs/toolbelt-wrenches (they write the new states).
 -- Also apply part 1 (the two constraints) to the SANDBOX, MIRROR and CLAUDE copies: the Fender

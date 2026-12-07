@@ -1,7 +1,10 @@
 -- Build Audit #5 M10 data fix: close the AI runs that still read "running" (Marc Savy,
 -- #operations, 4 Dec 2026, https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796367131157239).
 --
--- STATUS: NOT APPLIED. It CHANGES EXISTING ROWS, so Brian Watson applies it, AFTER
+-- STATUS: APPLIED to production 7 Dec 2026 at 19:46 UTC (history version 20261207194625), approved by
+-- Brian Watson, applied by agent (Claude, PR 366). It changed no run rows (both runs were already closed);
+-- backups hold 507 Fender and 32 Ledlenser rows; the checks in (c) passed.
+-- Originally: NOT APPLIED. It CHANGES EXISTING ROWS, so Brian Watson applies it, AFTER
 -- 20261207210000_ai_current_run_by_capture_window.sql (which adds the 'superseded' and 'abandoned'
 -- states; without it the updates below fail the run_state check and nothing changes).
 --
