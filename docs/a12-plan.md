@@ -253,12 +253,10 @@ helper first.
   every reply.
 - **Toolbelt model and price** unknown until confirmed.
 
-## 10. Open questions for Brian Magazu
+## 10. Decided by Brian Magazu, 7 Dec 2026 (decision 213)
 
-1. Win rate denominator: wins over (wins + losses), as today, with "no clear pick" on its own line;
-   or wins over all answered shopping answers?
-2. Mention figure: show "answers that name the brand" (N of M), "answers where the brand is named
-   most", or both?
-3. Model: Sonnet 5.5 (about $160 a month) or Haiku 5.5 (about $8) if it passes the regression set?
-4. Worker 36.3's 23 of 40: please share the sheet, or confirm whether the audit's 23 of 40 is meant.
-5. Who saves the wrench and tasks in Toolbelt (Brian Watson, as for the collectors)?
+1. Win rate = wins over all answered shopping answers of the counted types ("recommended in N of M"). "No clear pick" stays in the denominator and is also shown on its own line.
+2. Mention figure = "named in N of M answers". "Named most" is used only as rule 9's tiebreak, not shown as its own figure.
+3. Model: run Sonnet 5.5 and Haiku 5.5 on the regression set; use Haiku if it is within 2 points of Sonnet, else Sonnet. The result and the choice go in A-12's Evidence before the switch.
+4. 23 of 40: Worker 36.3's fresh reading of 40 answers on 3 Dec (kept outside the repo), not the audit's row of the same size.
+5. Watson saves the step and its tasks in Toolbelt and confirms which models Toolbelt can call (asked in Slack, 7 Dec).
