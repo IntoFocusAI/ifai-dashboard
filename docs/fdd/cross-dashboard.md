@@ -222,12 +222,12 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 
 **X-40 TARGET** · Launch
 
-**Status source:** Explicit (Brian Magazu, 3 Dec 2026, decision 209)
+**Status source:** Explicit (Brian Magazu, 3 Dec 2026, decision 209; wording 7 Dec, decision 210)
 
-- **Current:** Some client inputs are kept by hand: Ledlenser's question types sit in a repo file, Fender's are guessed from guitar words, the rival list is hand-typed in three copies, Builder presets are guitar-only, and each client has its own collector copies (docs/data-foundations-audit.md, section 2).
-- **Desired:** Every client input (questions and their types, rivals, categories, presets, collector settings) is entered and changed through IntoFocus admin screens, stored in the database, and works the same for every client. No input needs a hand-edited file, a migration or a per-client collector copy to change.
-- **User value:** A new client is set up and maintained by staff in the product, with nothing kept by hand that can drift.
-- **Acceptance:** The last gate before go-live. A check lists every per-client input and shows, for each, the admin screen that edits it and the database table that holds it, for both clients and a made-up third client. Zero inputs need a file edit, a migration or a code change.
+- **Current:** Some client inputs are kept by hand in code or files: Ledlenser's question types sit in a repo file, Fender's are guessed from guitar words, the rival list is hand-typed in three copies and decides which brands can be recorded as winners (11 of 60 real rival picks fell outside it), Builder presets are guitar-only, and each client has its own collector copies (docs/data-foundations-audit.md, section 2).
+- **Desired:** Facts only a person can know (authorized sellers, MAP, brand family, questions and their types) are entered by staff in admin screens and stored per client, the same way for every client. Anything runs and checks can measure (rivals, winners, mention share, cited sites) comes only from the data, with no hand-typed list deciding it. Staff may only merge brand-name spellings.
+- **User value:** A new client is set up in the product, and what the dashboard reports about rivals and wins is what AI actually said, not what we expected.
+- **Acceptance:** The last gate before go-live. A list of every client input, each marked "entered by staff" or "comes from data", with its admin screen or data source, for both clients and a made-up third client. Nothing needs a file edit, a database script or code to change, and no "comes from data" item has a hand-typed list behind it.
 - **Evidence:** Not started. Builds on X-35 (one template), X-16 (settings in the database), A-08 (editable questions) and A-12 (rivals from answers).
 - **Open decision:** None.
 
