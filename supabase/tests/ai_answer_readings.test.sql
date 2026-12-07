@@ -1,0 +1,148 @@
+-- A-12 (20261207220000): answer readings. A client's members read only their own client's
+-- readings and coverage; staff read every client; anon executes nothing and signed-in users cannot
+-- read the table or the backend view directly; a made-up third client works with no code change;
+-- an unknown client is refused.
+\set ON_ERROR_STOP 1
+
+begin;
+
+-- A made-up third client, set up the way any new client is: an organization and its mapping row.
+insert into command.organizations (id, name, slug, is_platform_org)
+values ('00000000-0000-0000-0000-00000000c0e1', 'Test Fishing Rods', 'fishingrods', false);
+insert into command.client_organizations (client_key, organization_id, data_schema, set_aside_key)
+values ('fishingrods', '00000000-0000-0000-0000-00000000c0e1', 'fishingrods', null);
+insert into command.client_questions (client_key, prompt_key, prompt_text, category, question_type)
+values ('fender', 'p01', 'Best made-up thing under $900 for testing', 'things', 'unbranded_discovery'),
+       ('ledlenser', 'l01', 'Best made-up lamp for testing', 'lamps', 'branded_consideration'),
+       ('fishingrods', 'q01', 'Best spinning rod for a beginner under $100', 'rods', 'unbranded_discovery')
+on conflict do nothing;
+
+delete from command.ai_answer_readings;
+insert into command.ai_answer_readings (client_key, call_source, call_id, prompt_key, engine, called_at, answer_hash,
+  status, pick, recommended_brand, pick_rule, pick_quote, brands_named, model, reader_version)
+values
+  ('fender', 'history_run', 'f-1', 'p01', 'chatgpt', '2026-12-01', 'h1', 'read', 'brand', 'Yamaha', 2,
+   'Buy Yamaha unless you want the Fender look', '[{"brand":"Yamaha","mentions":3,"words":["Yamaha"]}]', 'claude-haiku-5-5', 'v1'),
+  ('fender', 'api_run', 'f-2', 'p01', 'claude_api', '2026-12-02', 'h2', 'read', 'no_clear_pick', null, 3, null, '[]', 'claude-haiku-5-5', 'v1'),
+  ('ledlenser', 'history_run', 'l-1', 'l01', 'gemini', '2026-12-01', 'h3', 'error_text', null, null, null, null, '[]', null, 'v1'),
+  ('fishingrods', 'api_run', 'q-1', 'q01', 'openai_api', '2026-12-03', 'h4', 'read', 'brand', 'Shimano', 1,
+   'My pick is the Shimano Sienna', '[{"brand":"Shimano","mentions":2,"words":["Shimano"]}]', 'claude-haiku-5-5', 'v1');
+
+-- An unknown client is refused. (The fixture drops CHECK constraints on the tables it fills, so
+-- the row checks are verified on production after applying; see the migration header.)
+do $$ begin
+  begin
+    insert into command.ai_answer_readings (client_key, call_source, call_id, answer_hash, status, reader_version)
+    values ('nobody', 'api_run', 'bad-3', 'x', 'empty', 'v1');
+    raise exception 'an unknown client was accepted';
+  exception when foreign_key_violation then null;
+  end;
+end $$;
+
+-- anon executes nothing; signed-in users cannot read the table or the backend view directly.
+do $$ begin
+  if has_function_privilege('anon', 'public.ai_answer_readings_list(text,timestamptz,timestamptz)', 'execute')
+     or has_function_privilege('anon', 'public.ai_answer_reading_coverage(text,timestamptz,timestamptz)', 'execute') then
+    raise exception 'anon can execute an answer reading function';
+  end if;
+  if has_table_privilege('anon', 'command.ai_answer_readings', 'select')
+     or has_table_privilege('authenticated', 'command.ai_answer_readings', 'select')
+     or has_table_privilege('authenticated', 'command.ai_answer_reader_calls', 'select')
+     or has_table_privilege('anon', 'command.ai_answer_reader_calls', 'select') then
+    raise exception 'answer readings are readable directly by anon or signed-in users';
+  end if;
+  if not has_table_privilege('service_role', 'command.ai_answer_readings', 'insert') then
+    raise exception 'the reader (service role) cannot write readings';
+  end if;
+end $$;
+
+-- A Fender Org Lead reads Fender only, with the question type.
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (select count(*) from public.ai_answer_readings_list('fender', '2026-11-01', '2026-12-31')) <> 2 then
+    raise exception 'fender lead should read 2 fender readings';
+  end if;
+  if (select question_type from public.ai_answer_readings_list('fender', '2026-11-01', '2026-12-31') where call_id = 'f-1')
+     <> 'unbranded_discovery' then
+    raise exception 'the reading should carry the stored question type';
+  end if;
+  if (select count(*) from public.ai_answer_readings_list('ledlenser', '2026-11-01', '2026-12-31')) <> 0
+     or (select count(*) from public.ai_answer_readings_list('fishingrods', '2026-11-01', '2026-12-31')) <> 0 then
+    raise exception 'fender lead reads another client';
+  end if;
+  if (select count(*) from public.ai_answer_readings_list('fender', '2026-12-02', '2026-12-31')) <> 1 then
+    raise exception 'the window should leave out earlier readings';
+  end if;
+  if (select answered_shopping from public.ai_answer_reading_coverage('ledlenser', '2026-01-01', '2027-01-01')) <> 0 then
+    raise exception 'fender lead counts ledlenser calls';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+-- A Ledlenser admin reads Ledlenser only.
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if (select count(*) from public.ai_answer_readings_list('ledlenser', '2026-11-01', '2026-12-31')) <> 1 then
+    raise exception 'ledlenser admin should read 1 ledlenser reading';
+  end if;
+  if (select count(*) from public.ai_answer_readings_list('fender', '2026-11-01', '2026-12-31')) <> 0 then
+    raise exception 'ledlenser admin reads fender';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+-- A signed-in user with no org reads nothing.
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000d1');
+do $$ begin
+  if (select count(*) from public.ai_answer_readings_list('fender', '2026-11-01', '2026-12-31')) <> 0 then
+    raise exception 'a user with no org reads readings';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+-- Staff read every client, the made-up third client included, through the same function.
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select count(*) from public.ai_answer_readings_list('fishingrods', '2026-11-01', '2026-12-31')) <> 1 then
+    raise exception 'staff should read the third client''s reading';
+  end if;
+  if (select recommended_brand from public.ai_answer_readings_list('fishingrods', '2026-11-01', '2026-12-31')) <> 'Shimano' then
+    raise exception 'third client reading wrong';
+  end if;
+  if (select count(*) from public.ai_answer_readings_list('ledlenser', '2026-11-01', '2026-12-31')) <> 1 then
+    raise exception 'staff should read ledlenser';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+-- Coverage counts answered shopping calls (not fact-check probes, not errors) against finished readings.
+create temporary table expect_cov as
+select count(*) as n from command.ai_answer_reader_calls
+where client_key = 'fender' and call_status = 'answered' and prompt_kind is distinct from 'probe';
+grant select on expect_cov to authenticated;
+insert into command.ai_answer_readings (client_key, call_source, call_id, answer_hash, status, reader_version, called_at)
+select client_key, call_source, call_id, 'h', 'empty', 'v1', called_at from command.ai_answer_reader_calls
+where client_key = 'fender' and call_status = 'answered' and prompt_kind is distinct from 'probe'
+limit 1;
+create temporary table expect_cov_done as select count(*) as n from command.ai_answer_readings where answer_hash = 'h';
+grant select on expect_cov_done to authenticated;
+
+select public.test_act_as('authenticated', '00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select answered_shopping from public.ai_answer_reading_coverage('fender', '-infinity', 'infinity'))
+     <> (select n from expect_cov) then
+    raise exception 'coverage total does not match the backend view';
+  end if;
+  if (select covered from public.ai_answer_reading_coverage('fender', '-infinity', 'infinity'))
+     <> (select n from expect_cov_done) then
+    raise exception 'an empty reading should count as covered (and nothing else should)';
+  end if;
+end $$;
+reset role;
+reset session authorization;
+
+rollback;

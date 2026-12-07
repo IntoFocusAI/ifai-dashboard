@@ -4,6 +4,13 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
+## Live: A-12 answer brand reader (7 Dec 2026)
+
+`ai_answer_brand_reader.v1.js` is the code of wrench `ai_answer_brand_reader` v1 (Fender workspace,
+34187ac4), saved 7 Dec 2026. Kept here because the A-12 plan asks for its source in the repo; spec in
+`docs/answer-brand-reader.md`. Its workflow (55d069b6) is manual only until the cost is approved, so
+the wrench reads nothing on its own yet.
+
 ## Pending: A-08 question store (7 Dec 2026)
 
 The four AI collectors read their questions from the shared store `command.client_questions`

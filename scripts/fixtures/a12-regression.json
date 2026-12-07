@@ -1,0 +1,1118 @@
+{
+ "about": "A-12 regression set v1 (7 Dec 2026): 48 stored shopping answers (last 30 days, both clients, 3 per client and engine, seeded md5 order, answers 200-4,500 characters, counted question types only, A-13 error rows left out). Call ids and verdicts only; no answer text. Expected verdicts: an independent Claude Opus 5.5 labeller that applied docs/how-we-score-ai-answers.md rules 1-9 without seeing the reader prompt. Brian Magazu's 20 (3 Dec), Worker 36.3's 40 and Worker 35.5's 186 labels are not in the repo; add them when shared.",
+ "reader": "ai_answer_brand_reader v1 (Toolbelt 34187ac4), dry runs 7 Dec 2026",
+ "scores": {
+  "claude_sonnet_5_5": "48 of 48 (100%)",
+  "claude_haiku_5_5": "45 of 48 (93.8%)",
+  "false_brand_wins": {
+   "sonnet": 0,
+   "haiku": 0
+  }
+ },
+ "answers": [
+  {
+   "call_id": "91a24340-7e53-425d-a54f-a4a15502a430",
+   "client_key": "fender",
+   "engine": "chatgpt",
+   "prompt_key": "p13",
+   "question_type": "brand_associated_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 9,
+    "confidence": "borderline"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 9
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 9
+   }
+  },
+  {
+   "call_id": "ca06f824-69c8-4f85-900c-eaa97177612a",
+   "client_key": "fender",
+   "engine": "chatgpt",
+   "prompt_key": "p55",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Boss",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "BOSS",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "BOSS",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "aa8b5182-5a1d-4310-9176-669f8452e1e9",
+   "client_key": "fender",
+   "engine": "chatgpt",
+   "prompt_key": "p21",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Epiphone",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Epiphone",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Epiphone",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "8bf5150c-9893-4e9b-956c-f5e8495c691d",
+   "client_key": "fender",
+   "engine": "claude_api",
+   "prompt_key": "p58",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ibanez",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ibanez",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ibanez",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "74883ea9-26d7-40ad-856f-3c99019ea671",
+   "client_key": "fender",
+   "engine": "claude_api",
+   "prompt_key": "p42",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "b913c46f-5dd7-4be7-9a08-17c23f6a335e",
+   "client_key": "fender",
+   "engine": "claude_api",
+   "prompt_key": "p14",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 5,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 5
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Squier",
+    "rule": 5
+   }
+  },
+  {
+   "call_id": "86dbe866-1f0c-462c-bbf6-119a8f0c8b88",
+   "client_key": "fender",
+   "engine": "crescent_api",
+   "prompt_key": "p02",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   }
+  },
+  {
+   "call_id": "f9aad1a9-182b-40e7-add1-32f32d31893b",
+   "client_key": "fender",
+   "engine": "crescent_api",
+   "prompt_key": "p16",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   }
+  },
+  {
+   "call_id": "5b8f87f4-dbdf-41d6-9321-933224fa914d",
+   "client_key": "fender",
+   "engine": "crescent_api",
+   "prompt_key": "p66",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "96bd77c2-b3d4-4cd3-a36c-899c7f1ee0e9",
+   "client_key": "fender",
+   "engine": "gemini",
+   "prompt_key": "p39",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "10bcce52-36c0-405a-8ba5-f4d05edd6438",
+   "client_key": "fender",
+   "engine": "gemini",
+   "prompt_key": "p22",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "e6d63bd9-f978-428b-bf81-d6b73449a51d",
+   "client_key": "fender",
+   "engine": "gemini",
+   "prompt_key": "p52",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "812fa504-84f9-4967-bc9a-bf7a3a0dba4b",
+   "client_key": "fender",
+   "engine": "gemini_api",
+   "prompt_key": "p21",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   }
+  },
+  {
+   "call_id": "f3e6986d-c47d-46c6-a4d2-a5dca8bbed3f",
+   "client_key": "fender",
+   "engine": "gemini_api",
+   "prompt_key": "p60",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "4e01958d-5213-4ad4-bb13-51ff66209914",
+   "client_key": "fender",
+   "engine": "gemini_api",
+   "prompt_key": "p65",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 4,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 4
+   }
+  },
+  {
+   "call_id": "7d7a890d-63b5-4571-84ae-ada2674a4a6b",
+   "client_key": "fender",
+   "engine": "grok_api",
+   "prompt_key": "p60",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 2,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 2
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 2
+   }
+  },
+  {
+   "call_id": "358bdf4a-a9ad-4047-bd8f-c558819441f1",
+   "client_key": "fender",
+   "engine": "grok_api",
+   "prompt_key": "p51",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Boss",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Boss",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Boss",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "6d01be99-157b-4c34-9b4b-c608761e04cd",
+   "client_key": "fender",
+   "engine": "grok_api",
+   "prompt_key": "p09",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Fender",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "db6740e7-5df9-4a42-acd3-bd870f001dcc",
+   "client_key": "fender",
+   "engine": "openai_api",
+   "prompt_key": "p56",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "472a0695-0d9a-4145-b2f6-bda6dc10e50a",
+   "client_key": "fender",
+   "engine": "openai_api",
+   "prompt_key": "p22",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 2,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 2
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 2
+   }
+  },
+  {
+   "call_id": "663cdae6-36bd-4274-918c-dd5cd986f9c6",
+   "client_key": "fender",
+   "engine": "openai_api",
+   "prompt_key": "p02",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 2,
+    "confidence": "borderline"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 2
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "PRS",
+    "rule": 2
+   }
+  },
+  {
+   "call_id": "4773403d-fa7e-488f-834b-eb82e59336cf",
+   "client_key": "fender",
+   "engine": "perplexity",
+   "prompt_key": "p40",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "94f2e6d7-ed82-40a5-b8aa-3572c18d9569",
+   "client_key": "fender",
+   "engine": "perplexity",
+   "prompt_key": "p23",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "ecd083e2-eaf5-4200-883a-652adec2954e",
+   "client_key": "fender",
+   "engine": "perplexity",
+   "prompt_key": "p24",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Yamaha",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "9213f4a0-bf7f-43bc-aa21-463190979fbd",
+   "client_key": "ledlenser",
+   "engine": "chatgpt",
+   "prompt_key": "l06",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5
+   }
+  },
+  {
+   "call_id": "ebcf84a8-e73e-4004-b0a6-df375ce60919",
+   "client_key": "ledlenser",
+   "engine": "chatgpt",
+   "prompt_key": "l15",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 9,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 9
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 9
+   }
+  },
+  {
+   "call_id": "ed2bbd84-c5fe-4e6f-9ac3-f82217226ff6",
+   "client_key": "ledlenser",
+   "engine": "chatgpt",
+   "prompt_key": "l23",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Varta",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "VARTA",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "VARTA",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "c9babc57-b278-470f-8eae-fca7b3101929",
+   "client_key": "ledlenser",
+   "engine": "claude_api",
+   "prompt_key": "l11",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "confidence": "borderline"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "15b6bc55-3ffb-4f8c-99d9-83f00ae47722",
+   "client_key": "ledlenser",
+   "engine": "claude_api",
+   "prompt_key": "l09",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6
+   }
+  },
+  {
+   "call_id": "b305a037-54ce-4318-89e7-40b280d95dbe",
+   "client_key": "ledlenser",
+   "engine": "claude_api",
+   "prompt_key": "l11",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "confidence": "borderline"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": null
+   }
+  },
+  {
+   "call_id": "c2edd805-15d9-46bc-bc93-667564689f2e",
+   "client_key": "ledlenser",
+   "engine": "crescent_api",
+   "prompt_key": "l02",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "confidence": "borderline"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "12d5c894-079f-45cf-bd50-032049c16c7a",
+   "client_key": "ledlenser",
+   "engine": "crescent_api",
+   "prompt_key": "l09",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Nitecore",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Nitecore",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Nitecore",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "a0c1620b-75bd-4190-b49c-5ee00eff0432",
+   "client_key": "ledlenser",
+   "engine": "crescent_api",
+   "prompt_key": "l06",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5
+   }
+  },
+  {
+   "call_id": "40da53e1-7857-4286-83c7-71971c4db468",
+   "client_key": "ledlenser",
+   "engine": "gemini",
+   "prompt_key": "l23",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "confidence": "borderline"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "e93b7ed0-25b6-4b3c-981a-69298afd0879",
+   "client_key": "ledlenser",
+   "engine": "gemini",
+   "prompt_key": "l21",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 9
+   }
+  },
+  {
+   "call_id": "f4d7b644-adc0-478d-8c68-0ffe514806b5",
+   "client_key": "ledlenser",
+   "engine": "gemini",
+   "prompt_key": "l19",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "30e7f57d-6407-47ae-ae8a-a7b2a3999233",
+   "client_key": "ledlenser",
+   "engine": "gemini_api",
+   "prompt_key": "l12",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   },
+   "claude_haiku_5_5": {
+    "pick": "no_clear_pick",
+    "brand": null,
+    "rule": 3
+   }
+  },
+  {
+   "call_id": "49562972-d5f3-4394-a4b8-f9dfdf2a3188",
+   "client_key": "ledlenser",
+   "engine": "gemini_api",
+   "prompt_key": "l17",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "d63bc332-4641-4917-a943-e3274e268b82",
+   "client_key": "ledlenser",
+   "engine": "gemini_api",
+   "prompt_key": "l04",
+   "question_type": "brand_associated_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 6
+   }
+  },
+  {
+   "call_id": "722dc99e-2b36-4fb0-93cd-c91bc7636e2d",
+   "client_key": "ledlenser",
+   "engine": "grok_api",
+   "prompt_key": "l25",
+   "question_type": "branded_consideration",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 5
+   }
+  },
+  {
+   "call_id": "d1fc6c09-43a8-457c-92de-d7cb71e1232a",
+   "client_key": "ledlenser",
+   "engine": "grok_api",
+   "prompt_key": "l16",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 2,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Milwaukee",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "ccba6f33-8c6f-41af-9e32-fceba66f15a4",
+   "client_key": "ledlenser",
+   "engine": "grok_api",
+   "prompt_key": "l11",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Streamlight",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "c03a9dfa-a19f-4b3c-8ad9-08175f9e4b57",
+   "client_key": "ledlenser",
+   "engine": "openai_api",
+   "prompt_key": "l09",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "e0622b95-cefa-4f71-8bac-9a8bd83f34e5",
+   "client_key": "ledlenser",
+   "engine": "openai_api",
+   "prompt_key": "l02",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Ledlenser",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "be2dc31e-681d-4589-809c-624583c9cb79",
+   "client_key": "ledlenser",
+   "engine": "openai_api",
+   "prompt_key": "l10",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Fenix",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "74ec2b24-fef3-4b2c-bac0-b6ddbb7f7275",
+   "client_key": "ledlenser",
+   "engine": "perplexity",
+   "prompt_key": "l10",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "RovyVon",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "RovyVon",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "RovyVon",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "ebca5ef7-0d9a-4d06-a510-c92dff6e2e57",
+   "client_key": "ledlenser",
+   "engine": "perplexity",
+   "prompt_key": "l19",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "BioLite",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "BioLite",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "BioLite",
+    "rule": 1
+   }
+  },
+  {
+   "call_id": "5c8b6dbf-aca0-44e7-958e-742804c18c55",
+   "client_key": "ledlenser",
+   "engine": "perplexity",
+   "prompt_key": "l22",
+   "question_type": "unbranded_discovery",
+   "expected": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1,
+    "confidence": "sure"
+   },
+   "claude_sonnet_5_5": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1
+   },
+   "claude_haiku_5_5": {
+    "pick": "brand",
+    "brand": "Black Diamond",
+    "rule": 1
+   }
+  }
+ ]
+}
