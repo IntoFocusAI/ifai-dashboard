@@ -46,13 +46,8 @@ async function run(inputs) {
 async function __runMain(inputs) {
   const SB = '114f7b2c-b33b-4eb4-b361-9b15112fc711';
   const JOB = 'map_leakage_walmart';
-  const COLLECTOR = 'ledlenser_walmart_v4';
-  const VERSION = 10;
-  // v10 (R-21, 3 Dec 2026): every observation row stores the page the check read. A no_match row
-  // stores the Walmart search page for its query; a check_failed row stores the search page it tried
-  // (none when no model code was found to search for) and its reason in `title`, written as
-  // "check failed: <reason>" (the table has no reason column; title is otherwise empty on these rows).
-  // Collector ledlenser_walmart_v4. Everything else is unchanged from v8.
+  const COLLECTOR = 'ledlenser_walmart_v3';
+  const VERSION = 8;
   // v8 (R-10 step 2): every check also appends one row to ledlenser_private.retail_price_observations
   // (priced / no_match / check_failed, source retailer_checker), written after and apart from the
   // column update so neither can block the other. The wmt_* and PR 244 streak columns are written as in v7.
@@ -224,24 +219,14 @@ async function __runMain(inputs) {
   // but no match -> no_match; anything that did not complete (search error, empty or off-topic
   // search, no model code to search for) -> check_failed.
   const cents = v => (v == null || isNaN(Number(v)) || Number(v) <= 0) ? 'NULL' : Math.round(Number(v) * 100);
-  // v10 (R-21): the page each check read, and why a failed check failed.
-  const obsStatus = x => x.status === 'matched' ? 'priced' : x.status === 'no_match' ? 'no_match' : 'check_failed';
-  const searchUrl = q => q ? 'https://www.walmart.com/search?q=' + encodeURIComponent(q) : null;
-  const failReason = x => x.status === 'search_error' ? 'search error: ' + String(x.err || 'unknown')
-    : x.status === 'no_results' ? 'search returned no results'
-    : x.status === 'off_topic' ? 'search returned no Ledlenser product'
-    : x.status === 'no_model_code' ? 'no model code found to search for' : String(x.status || 'unknown');
-  const obsPage = x => obsStatus(x) === 'priced' ? (x.url || null) : searchUrl(x.query);
-  const obsTitle = x => { const st = obsStatus(x); return st === 'priced' ? x.title : st === 'check_failed' ? ('check failed: ' + failReason(x)).slice(0, 300) : null; };
-  const obsWithoutPage = results.filter(x => !obsPage(x)).length;
   const obsRows = results.map(x => {
-    const st = obsStatus(x);
+    const st = x.status === 'matched' ? 'priced' : x.status === 'no_match' ? 'no_match' : 'check_failed';
     const p = st === 'priced';
-    return `(${esc(x.asin)}, '${RETAILER}', '${DOMAIN}', ${TS}, ${esc(RUN_ID)}, ${esc(COLLECTOR)}, '${st}', ${p ? cents(x.wmt) : 'NULL'}, ${esc(obsPage(x))}, ${esc(obsTitle(x))}, ${p ? esc(x.seller) : 'NULL'}, ${p && x.conf != null ? Math.max(0, Math.min(1, Number(x.conf))) : 'NULL'}, 'retailer_checker')`;
+    return `(${esc(x.asin)}, '${RETAILER}', '${DOMAIN}', ${TS}, ${esc(RUN_ID)}, ${esc(COLLECTOR)}, '${st}', ${p ? cents(x.wmt) : 'NULL'}, ${p ? esc(x.url) : 'NULL'}, ${p ? esc(x.title) : 'NULL'}, ${p ? esc(x.seller) : 'NULL'}, ${p && x.conf != null ? Math.max(0, Math.min(1, Number(x.conf))) : 'NULL'}, 'retailer_checker')`;
   });
   const obsSql = obsRows.length ? `WITH ins AS (INSERT INTO ${OBS} (asin, retailer, domain, observed_at, run_id, collector, status, item_cents, url, title, seller, match_confidence, source) VALUES\n${obsRows.join(',\n')}\nRETURNING 1) SELECT count(*)::int AS n FROM ins;` : null;
   const obsCounts = results.reduce((a, x) => { const k = x.status === 'matched' ? 'priced' : x.status === 'no_match' ? 'no_match' : 'check_failed'; a[k] = (a[k] || 0) + 1; return a; }, {});
-  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, ...summary, observations_planned: obsCounts, observations_without_page: obsWithoutPage, observations_preview: results.slice(0, 12).map(x => ({ asin: x.asin, status: obsStatus(x), url: obsPage(x), title: obsTitle(x) })), skippedForTime, results, log };
+  if (inputs.dryRun) return { dryRun: true, collector: COLLECTOR, ...summary, observations_planned: obsCounts, skippedForTime, results, log };
 
   const DROP = `wmt_miss_streak + 1 >= ${DROP_AFTER_MISSES}`;
   const sql = ['BEGIN;'];
@@ -278,5 +263,5 @@ async function __runMain(inputs) {
   try { await sbq(sql.join('\n')); } catch (e) { colErr = e; }
   if (obsSql) { try { obs.written = Number(((await sbq(obsSql))[0] || {}).n || 0); } catch (e) { obs.error = String(e.message || e).slice(0, 300); } }
   if (colErr) throw new Error(String(colErr.message || colErr) + ` (observations written: ${obs.written}${obs.error ? ', error: ' + obs.error : ''})`);
-  return { collector: COLLECTOR, ...summary, observations: { ...obs, planned: obsCounts, without_page: obsWithoutPage }, skippedForTime, offset, newOffset, wrapped, elapsedSec: Math.round((Date.now() - started) / 1000), results: results.map(x => ({ asin: x.asin, status: x.status, rescued: x.rescued || undefined, rescue: x.rescue, cleared: x.clearStored || undefined, miss_streak: x.miss_streak, dropped_price: x.dropped_price, q: x.query, wmt: x.wmt, map: x.map, leak: x.leak, seller: x.seller, t: x.title && x.title.slice(0, 80), rejected: x.rejected })), log };
+  return { collector: COLLECTOR, ...summary, observations: { ...obs, planned: obsCounts }, skippedForTime, offset, newOffset, wrapped, elapsedSec: Math.round((Date.now() - started) / 1000), results: results.map(x => ({ asin: x.asin, status: x.status, rescued: x.rescued || undefined, rescue: x.rescue, cleared: x.clearStored || undefined, miss_streak: x.miss_streak, dropped_price: x.dropped_price, q: x.query, wmt: x.wmt, map: x.map, leak: x.leak, seller: x.seller, t: x.title && x.title.slice(0, 80), rejected: x.rejected })), log };
 }

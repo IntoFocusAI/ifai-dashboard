@@ -1,16 +1,20 @@
-// ---- Connect retry (added 23 Nov 2026) ----
+// ---- Connect retry (added 23 Nov 2026; copies optional since 7 Dec 2026) ----
 // Toolbelt connects a wrench's MCP servers once, when the run starts. If that fails, every callTool to
 // that server throws "could not be connected" and the run used to fail in under a second. Before any
 // work, this checks each required server with listTools (no tool is called). If one is missing, it waits
 // 10 s (then 20 s) and runs this same wrench again as a new execution, which connects again. Nothing has
 // been read or written at that point, so a retry cannot repeat a write. Other errors are not retried.
+// 7 Dec 2026: the sandbox, mirror and claude COPY servers (__CR.optional) no longer block the run. If only
+// a copy is not connected, the run goes ahead: each write to that copy throws, and the wrench's write()
+// logs it to prod command.fmic_dual_write_errors (replayed by fmic_dual_write_replay), as for any copy
+// error. The output adds copiesNotConnected. Production servers still retry and fail as before.
 // The original wrench code is unchanged below; its run() is renamed __runMain().
-const __CR = {"self":"a4c64ed0-5f5b-42b3-9200-54253268ea16","servers":["114f7b2c-b33b-4eb4-b361-9b15112fc711","5528f699-8878-4b19-b26b-93ca0ee6bee7","f0f38cfe-176d-42f2-b92b-7df5d8cf1532","d7ecf1b4-c8e3-49c3-863c-f4e48761611c","Exa AI Provided By Apexti"],"stepMs":240000,"waits":[10000,20000]};
+const __CR = {"self":"a4c64ed0-5f5b-42b3-9200-54253268ea16","servers":["114f7b2c-b33b-4eb4-b361-9b15112fc711","5528f699-8878-4b19-b26b-93ca0ee6bee7","f0f38cfe-176d-42f2-b92b-7df5d8cf1532","d7ecf1b4-c8e3-49c3-863c-f4e48761611c","Exa AI Provided By Apexti"],"stepMs":240000,"waits":[10000,20000],"optional":{"5528f699-8878-4b19-b26b-93ca0ee6bee7":"sandbox","f0f38cfe-176d-42f2-b92b-7df5d8cf1532":"mirror","d7ecf1b4-c8e3-49c3-863c-f4e48761611c":"claude"}};
 async function __crMissing() {
   const missing = [];
   await Promise.all(__CR.servers.map(async s => {
     try { await listTools(s); }
-    catch (e) { const m = String((e && e.message) || e); if (/could not be connected/i.test(m)) missing.push(m); }
+    catch (e) { const m = String((e && e.message) || e); if (/could not be connected/i.test(m)) missing.push({ s, m }); }
   }));
   return missing;
 }
@@ -21,8 +25,16 @@ async function run(inputs) {
   const attempt = Number(all._connectAttempt || 0);
   const stepMs = typeof __CR.stepMs === 'number' ? __CR.stepMs : (__CR.stepMs[clean.action] || __CR.stepMs.default);
   const deadline = Number(all._connectDeadline || (Date.now() + stepMs - 20000));
-  const missing = await __crMissing();
-  if (!missing.length) return __runMain(clean);
+  const opt = __CR.optional || {};
+  const found = await __crMissing();
+  const copies = found.filter(x => opt[x.s]).map(x => opt[x.s]);
+  const missing = found.filter(x => !opt[x.s]).map(x => x.m);
+  if (!missing.length) {
+    if (!copies.length) return __runMain(clean);
+    console.log(`copy server(s) not connected: ${copies.join(', ')}; running without them (their writes go to fmic_dual_write_errors)`);
+    const out = await __runMain(clean);
+    return (out && typeof out === 'object' && !Array.isArray(out)) ? Object.assign({}, out, { copiesNotConnected: copies }) : out;
+  }
   if (attempt >= __CR.waits.length) throw new Error(missing[0] + ` (still not connected after ${attempt} retries)`);
   const wait = __CR.waits[attempt];
   if (Date.now() + wait + 30000 > deadline) throw new Error(missing[0] + ' (no time left in this step to retry)');
@@ -52,11 +64,7 @@ async function __runMain(inputs) {
   const EXA = 'Exa AI Provided By Apexti';
   const MIRRORS = [{ id: SBX, name: 'sandbox' }, { id: MIR, name: 'mirror' }, { id: CLA, name: 'claude' }];
   const WRENCH = 'fender_map_checker_musiciansfriend';
-  const VERSION = 21;
-  // v21 (R-21, 3 Dec 2026): every observation row stores the page the check read. A no_match row
-  // stores the MF search page whose cards were judged; a check_failed row stores the last search page
-  // it tried and its reason in `title`, written as "check failed: <reason>" (the table has no reason
-  // column; title is otherwise empty on these rows). Everything else is unchanged from v19.
+  const VERSION = 19;
   // v19 (R-10 step 2): every check also appends one row to command.retail_price_observations on
   // PROD only (the sandbox/mirror/claude copies don't have the table): priced / no_match /
   // check_failed, source retailer_checker. Written after, and apart from, the column write, so a
@@ -65,8 +73,8 @@ async function __runMain(inputs) {
   // (Fender, Squier, Gretsch, Jackson, Charvel, EVH) is off_topic: stamp only, check_failed, streak
   // unchanged. Before a 2nd miss drops a stored price, the stored mf_url is re-read; if it is still
   // the same Fender product with a price (identity rules, see judge), the price is kept from it.
-  const COLLECTOR = 'fender_map_checker_musiciansfriend_v21';
-  const RUN_ID = `fender_map_checker_musiciansfriend:v21:${new Date().toISOString()}`;
+  const COLLECTOR = 'fender_map_checker_musiciansfriend_v19';
+  const RUN_ID = `fender_map_checker_musiciansfriend:v19:${new Date().toISOString()}`;
   const OBS = 'command.retail_price_observations';
   const FENDER_FAMILY = /\b(fender|squier|squire|gretsch|jackson|charvel|evh)\b/i;
   // v18: a stored MF price is dropped after this many passes in a row whose search returned
@@ -150,9 +158,8 @@ async function __runMain(inputs) {
     }
     return cards;
   }
-  const mfSearchUrl = q => 'https://www.musiciansfriend.com/search?Ntt=' + encodeURIComponent(q);
   async function search(q) {
-    const url = mfSearchUrl(q);
+    const url = 'https://www.musiciansfriend.com/search?Ntt=' + encodeURIComponent(q);
     const res = await callTool(EXA, 'crawling', { url, auto_database_threshold: 0 });
     const obj = typeof res === 'string' ? JSON.parse(res) : (res && typeof res.result === 'string' ? JSON.parse(res.result) : (res && Array.isArray(res.content) && res.content[0] && res.content[0].text ? JSON.parse(res.content[0].text) : res));
     const page = obj && obj.results && obj.results[0];
@@ -213,13 +220,11 @@ async function __runMain(inputs) {
     const tries = [base.slice(0,80), model.split(' ').slice(0,6).join(' ')].filter((v,i,a)=>v && a.indexOf(v)===i);
     let cards = [], used = null, parseFailed = false, okReads = 0;
     const errs = [];
-    let page = null; // v21: the last search page this SKU tried or read
     // v17: a fetch error on one query no longer abandons the SKU. Each query gets one retry
     // (Exa returned transient 404 CRAWL_NOT_FOUND for MF search pages on 14 Nov), then the
     // shorter query is tried. The SKU counts as fetch_failed only when every read failed.
     for (const q of tries) {
       let r = null;
-      page = mfSearchUrl(q);
       for (let attempt = 0; attempt < 2 && !r; attempt++) {
         try { r = await search(q); if (attempt > 0) recovered++; }
         catch (e) { errs.push(String(e.message || e).slice(0, 200)); if (/blocked/.test(String(e.message))) break; }
@@ -232,22 +237,22 @@ async function __runMain(inputs) {
     if (!okReads) {
       fetchFailed++;
       if (errs.some(e => /blocked/.test(e))) blocked++;
-      out.push({asin:s.asin, status:'fetch_failed', err:errs[errs.length-1], page});
+      out.push({asin:s.asin, status:'fetch_failed', err:errs[errs.length-1]});
       continue;
     }
     // A page we could not parse is not evidence of "no listing": write nothing for this ASIN.
-    if (parseFailed) { out.push({asin:s.asin, status:'parse_failed', q:used, page: mfSearchUrl(used)}); continue; }
+    if (parseFailed) { out.push({asin:s.asin, status:'parse_failed', q:used}); continue; }
     // v18: no product cards for any query is an empty search, not a missing listing: stamp only.
     if (!cards.length) {
       updates.push(`UPDATE command.fmic_retail_buybox_map SET mf_checked_at=now() WHERE asin='${esc(s.asin)}';`);
-      out.push({asin:s.asin, status:'no_results', q:tries[0], stored_mf:s.stored_mf, page});
+      out.push({asin:s.asin, status:'no_results', q:tries[0], stored_mf:s.stored_mf});
       continue;
     }
     // v19: product cards but none from the Fender family: the search said nothing about this
     // listing (an off-topic results page). Treat like an empty search: stamp only.
     if (!cards.some(c => c && c.t && FENDER_FAMILY.test(c.t))) {
       updates.push(`UPDATE command.fmic_retail_buybox_map SET mf_checked_at=now() WHERE asin='${esc(s.asin)}';`);
-      out.push({asin:s.asin, status:'off_topic', q:used, page: mfSearchUrl(used), seen:cards.length, sample:cards.slice(0,3).map(c => String((c && c.t) || '').slice(0,60))});
+      out.push({asin:s.asin, status:'off_topic', q:used, seen:cards.length, sample:cards.slice(0,3).map(c => String((c && c.t) || '').slice(0,60))});
       continue;
     }
 
@@ -311,7 +316,7 @@ async function __runMain(inputs) {
       updates.push(missed(s.asin, after));
       const streak = Number(s.miss_streak || 0) + 1;
       const dropped = streak >= after && s.stored_mf != null;
-      out.push({asin:s.asin, status:'no_match', page: mfSearchUrl(used||tries[0]), rescue: rescue || undefined, seen:cards.length, tier:myTier, shape:myShape, rejected:reasons, q:used||tries[0], stored_mf: s.stored_mf, miss_streak: streak, dropped_price: dropped ? Number(s.stored_mf) : undefined, cards: DRY ? cards.slice(0,6) : undefined});
+      out.push({asin:s.asin, status:'no_match', rescue: rescue || undefined, seen:cards.length, tier:myTier, shape:myShape, rejected:reasons, q:used||tries[0], stored_mf: s.stored_mf, miss_streak: streak, dropped_price: dropped ? Number(s.stored_mf) : undefined, cards: DRY ? cards.slice(0,6) : undefined});
     }
   }
 
@@ -321,18 +326,11 @@ async function __runMain(inputs) {
   const obsStatus = o => o.mf ? 'priced' : o.status === 'no_match' ? 'no_match' : 'check_failed';
   const q2 = v => v == null ? 'NULL' : `'${esc(v)}'`;
   const cents = v => (v == null || isNaN(Number(v)) || Number(v) <= 0) ? 'NULL' : Math.round(Number(v) * 100);
-  // v21 (R-21): the page each check read, and why a failed check failed.
-  const failReason = o => o.status === 'fetch_failed' ? 'page could not be read: ' + String(o.err || 'unknown')
-    : o.status === 'parse_failed' ? 'search page could not be parsed'
-    : o.status === 'no_results' ? 'search returned no product cards'
-    : o.status === 'off_topic' ? 'search returned no Fender-family product' : String(o.status || 'unknown');
-  const obsPage = o => obsStatus(o) === 'priced' ? (o.url || null) : (o.page || null);
-  const obsTitle = o => { const st = obsStatus(o); return st === 'priced' ? String(o.t || '').slice(0, 300) : st === 'check_failed' ? ('check failed: ' + failReason(o)).slice(0, 300) : null; };
   const obsRows = out.map(o => {
     const st = obsStatus(o), p = st === 'priced';
-    return `('${esc(o.asin)}', 'musicians-friend', 'musiciansfriend.com', ${TS}, ${q2(RUN_ID)}, ${q2(COLLECTOR)}, '${st}', ${p ? cents(o.mf) : 'NULL'}, ${p ? cents(o.msrp) : 'NULL'}, ${q2(obsPage(o))}, ${q2(obsTitle(o))}, ${p && o.conf != null ? Math.max(0, Math.min(1, Number(o.conf))) : 'NULL'}, 'retailer_checker')`;
+    return `('${esc(o.asin)}', 'musicians-friend', 'musiciansfriend.com', ${TS}, ${q2(RUN_ID)}, ${q2(COLLECTOR)}, '${st}', ${p ? cents(o.mf) : 'NULL'}, ${p ? cents(o.msrp) : 'NULL'}, ${p ? q2(o.url) : 'NULL'}, ${p ? q2(String(o.t || '').slice(0, 300)) : 'NULL'}, ${p && o.conf != null ? Math.max(0, Math.min(1, Number(o.conf))) : 'NULL'}, 'retailer_checker')`;
   });
-  const obs = { without_page: out.filter(o => !obsPage(o)).length, preview: DRY ? out.slice(0, 12).map(o => ({ asin: o.asin, status: obsStatus(o), url: obsPage(o), title: obsTitle(o) })) : undefined, written: 0, error: null, planned: out.reduce((a, o) => { const k = obsStatus(o); a[k] = (a[k] || 0) + 1; return a; }, {}) };
+  const obs = { written: 0, error: null, planned: out.reduce((a, o) => { const k = obsStatus(o); a[k] = (a[k] || 0) + 1; return a; }, {}) };
   let colErr = null;
   try { if (updates.length) await write(('BEGIN;\n' + updates.join('\n') + '\nCOMMIT;').replace(/\bnow\(\)/g, TS)); } catch (e) { colErr = e; }
   if (!DRY && obsRows.length) {
@@ -346,7 +344,7 @@ async function __runMain(inputs) {
 
   const left = await sql(`SELECT count(*)::int n FROM command.fmic_retail_buybox_map r JOIN command.fmic_electric_catalog c USING (asin) WHERE ${QUEUE_WHERE}`);
   const remaining = Number((left[0]||{}).n || 0);
-  const stats = { checked: out.length, matched: out.filter(o=>o.mf).length, no_results: out.filter(o=>o.status==='no_results').length, dropped: out.filter(o=>o.dropped_price!=null).length, fetch_failed: fetchFailed, blocked, retries_recovered: recovered, parse_failed: out.filter(o=>o.status==='parse_failed').length, off_topic: out.filter(o=>o.status==='off_topic').length, rescued: out.filter(o=>o.rescued).length, observations_written: obs.written, observations_error: obs.error, observations_without_page: obs.without_page, remaining, version: VERSION };
+  const stats = { checked: out.length, matched: out.filter(o=>o.mf).length, no_results: out.filter(o=>o.status==='no_results').length, dropped: out.filter(o=>o.dropped_price!=null).length, fetch_failed: fetchFailed, blocked, retries_recovered: recovered, parse_failed: out.filter(o=>o.status==='parse_failed').length, off_topic: out.filter(o=>o.status==='off_topic').length, rescued: out.filter(o=>o.rescued).length, observations_written: obs.written, observations_error: obs.error, remaining, version: VERSION };
   await write(`INSERT INTO command.fmic_job_state (job_key, cursor_offset, last_run_at, extra, updated_at) VALUES ('map_parity_musiciansfriend', ${remaining}, now(), '${esc(JSON.stringify(stats))}'::jsonb, now()) ON CONFLICT (job_key) DO UPDATE SET cursor_offset=EXCLUDED.cursor_offset, last_run_at=EXCLUDED.last_run_at, extra=EXCLUDED.extra, updated_at=EXCLUDED.updated_at; SELECT 1 ok;`);
 
   // v17: success:false means Musician's Friend could not be read (blocked, or every read in a
@@ -354,5 +352,5 @@ async function __runMain(inputs) {
   // is reported in fetch_failed but is not a job failure; it is retried next run.
   const allFailed = fetchFailed > 0 && fetchFailed === out.length;
   const success = !(blocked > 0 && blocked === out.length) && !(allFailed && out.length >= 3);
-  return { success, dryRun: DRY, ...stats, observations_preview: obs.preview, below_map: out.filter(o=>o.leak!=null && o.leak<0).length, results: out, dualWrite: dw };
+  return { success, dryRun: DRY, ...stats, below_map: out.filter(o=>o.leak!=null && o.leak<0).length, results: out, dualWrite: dw };
 }
