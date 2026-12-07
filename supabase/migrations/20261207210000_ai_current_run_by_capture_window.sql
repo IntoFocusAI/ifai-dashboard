@@ -19,33 +19,35 @@
 --
 -- What it changes, for both clients (Fender: command / canvas_private; Ledlenser: ledlenser /
 -- ledlenser_private):
---   "Fully answered" (Brian Watson, 7 Dec 2026: the current run is the newest COMPLETE run, meaning
---   every call answered): run_state = 'completed' AND answered_calls = expected_calls AND
---   error_calls = 0, from the run row's stored counts. Partial runs stay published and stay in
---   history and trends; they are just never the current run.
---   Not counted here: A-13's engine-error marks (command.ai_engine_error_marks). Fender 72183820 has 1
---   marked answer and Ledlenser 5544ba8b has 3, so if marked answers were treated as missing, neither
---   would be fully answered: Fender would fall back to 6ac76fca (1 Dec) and Ledlenser would have no
---   current run. Left out on purpose; Brian Watson to decide.
+--   "Complete" (Brian Watson, 7 Dec 2026, the "97%" rule): a finished run (run_state 'completed' or
+--   'partial') with at least 97% of its expected calls answered, where calls A-13 marked as engine
+--   errors (command.ai_engine_error_marks) do not count against it: they leave both the answered
+--   count and the expected count. In numbers: answered_calls - marked >= 0.97 * (expected_calls -
+--   marked), from the run row's stored counts. One function, command.ai_run_is_complete, holds the
+--   rule; both current-run views, both publish guards and both close functions call it. Runs under
+--   97% stay published and stay in history and trends; they are just never the current run.
+--   (Every mark is on a row stored as answered, so subtracting it from answered_calls is exact.)
+--   0. NEW function command.ai_run_is_complete(client_key, run_id, run_state, expected, answered).
+--      SECURITY INVOKER, so a signed-in member counts only marks their client can read (the marks
+--      table's client_read policy); staff and the owner see every mark.
 --   1. run_state check constraint: adds 'superseded' (a newer capture was published complete, or
 --      started, while this run was unfinished) and 'abandoned' (its window passed with nothing newer).
---   2. ai_current_run view: the newest fully answered published run by started_at (capture window),
---      not the latest published_at. Same columns; filter is_published, run_kind = 'ai_simulation',
---      plus fully answered. Live check 7 Dec, after apply: Fender 72183820 (started 3 Dec, 819/819,
---      today 0cb59a7d, 6 Dec, partial 799/819) and Ledlenser 5544ba8b (started 2 Dec, 363/363, today
---      3bd9b38e, 7 Dec, partial 360/363). No newer fully answered run exists for either client.
---      Watch: the dashboard marks AI figures stale 6 days after the current run was published
---      (lib/ai-search/stale.ts), so Ledlenser (5544ba8b published 3 Dec) reads stale from 9 Dec and
---      Fender (72183820) from 9 Dec unless a fully answered run publishes first. Only three published
---      runs have ever been fully answered (Fender 6ac76fca and 72183820, Ledlenser 5544ba8b). If a
---      client has no fully answered published run at all, its view returns no row.
---   3. publish function: also refuses a run when a fully answered published run of the same kind
---      started after it ("run X is superseded by Y"). Only complete runs count here, the same rule
---      as the view: an older run may still publish after a newer PARTIAL run (it goes into history
---      in start order and could become current if it is fully answered), but never after a newer
---      run that the dashboard already shows. Everything else in the function is unchanged.
+--   2. ai_current_run view: the newest complete published run by started_at (capture window), not
+--      the latest published_at. Same columns; filter is_published, run_kind = 'ai_simulation', plus
+--      complete. Live check 7 Dec about 18:50 UTC, after apply: Fender 0cb59a7d (started 6 Dec,
+--      799/819, no marks, 97.56%) and Ledlenser 3bd9b38e (started 7 Dec, 360/363 with 16 marked,
+--      344 of 347 = 99.14%), the same runs the dashboards show today. Runs at or over 97% in the last
+--      20 days: Fender 0cb59a7d, 72183820, 6ac76fca, 50ecafcc (99.14%); Ledlenser 3bd9b38e, 1f8f2427
+--      (97.27%), 5544ba8b. Under 97%: Fender 2325e8ec 95.48%, 4d83ae8c 94.75%, 1c34c91a 94.25%;
+--      Ledlenser 18-25 Nov runs 77-81%. If a client has no complete published run, its view returns
+--      no row.
+--   3. publish function: also refuses a run when a complete published run of the same kind started
+--      after it ("run X is superseded by Y"). Only complete runs count here, the same rule as the
+--      view: an older run may still publish after a newer run under 97% (it goes into history in
+--      start order and could become current if it is complete), but never after a newer run that
+--      the dashboard already shows. Everything else in the function is unchanged.
 --   4. NEW function close_stale_runs (one per client): marks unpublished 'running' runs as
---      'superseded' (a fully answered published run, or another running run, of the same kind
+--      'superseded' (a complete published run, or another running run, of the same kind
 --      started after it)
 --      or 'abandoned' (started before now() - p_window, nothing newer). It writes run_state, status,
 --      completed_at (the close time, when empty; the stall alert reads it as "closed") and metadata
@@ -73,8 +75,10 @@
 --     where is_published and run_kind = 'ai_simulation' order by published_at desc, id desc limit 1;
 --   create or replace view ledlenser_private.ai_current_run as (same, from ledlenser.audit_runs,
 --     order by published_at desc, id desc limit 1);
---   (Undoing the views also removes the fully-answered filter: both dashboards go back to the latest
---   published run, partial or not.)
+--   drop function if exists command.ai_run_is_complete(text, uuid, text, integer, integer);
+--     (after the views above are restored; they depend on it)
+--   (Undoing the views also removes the 97% filter: both dashboards go back to the latest
+--   published run, whatever its share answered.)
 --   publish functions: re-run the two CREATE OR REPLACE FUNCTION blocks below without the
 --     "superseded" check (the lines between "-- M9 guard" and "-- end M9 guard").
 
@@ -89,13 +93,32 @@ alter table ledlenser.audit_runs drop constraint audit_runs_run_state_check;
 alter table ledlenser.audit_runs add constraint audit_runs_run_state_check
   check (run_state is null or run_state = any (array['running', 'completed', 'partial', 'failed', 'historical', 'superseded', 'abandoned']));
 
+-- 0. The "complete" rule (97%, A-13 marks excluded) ---------------------------------------------------
+CREATE OR REPLACE FUNCTION command.ai_run_is_complete(p_client_key text, p_run_id uuid, p_run_state text,
+                                                     p_expected integer, p_answered integer)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SECURITY INVOKER
+ SET search_path TO ''
+AS $function$
+  SELECT coalesce(p_run_state IN ('completed', 'partial') AND p_expected > 0
+                  AND (p_answered - m.n) >= 0.97 * (p_expected - m.n), false)
+    FROM (SELECT count(*)::integer AS n FROM command.ai_engine_error_marks k
+           WHERE k.client_key = p_client_key AND k.audit_run_id = p_run_id) m
+$function$;
+COMMENT ON FUNCTION command.ai_run_is_complete(text, uuid, text, integer, integer) IS
+  'Complete AI run (Brian Watson, 7 Dec 2026): completed or partial, and answered - A-13 marked >= 97% of expected - marked. Used by the current-run views, publish guards and close functions.';
+REVOKE ALL ON FUNCTION command.ai_run_is_complete(text, uuid, text, integer, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION command.ai_run_is_complete(text, uuid, text, integer, integer) TO authenticated, service_role;
+
 -- 2. Current run = newest capture -------------------------------------------------------------------
 CREATE OR REPLACE VIEW canvas_private.ai_current_run AS
  SELECT r.id, r.run_state, r.collector_version, r.prompt_set_hash, r.expected_calls, r.attempted_calls,
         r.answered_calls, r.error_calls, r.started_at, r.completed_at, r.published_at
    FROM command.fmic_audit_runs r
   WHERE r.is_published AND r.run_kind = 'ai_simulation'
-    AND r.run_state = 'completed' AND r.answered_calls = r.expected_calls AND r.error_calls = 0
+    AND command.ai_run_is_complete('fender', r.id, r.run_state, r.expected_calls, r.answered_calls)
   ORDER BY r.started_at DESC, r.id DESC
   LIMIT 1;
 
@@ -104,7 +127,7 @@ CREATE OR REPLACE VIEW ledlenser_private.ai_current_run AS
         r.answered_calls, r.error_calls, r.started_at, r.completed_at, r.published_at
    FROM ledlenser.audit_runs r
   WHERE r.is_published AND r.run_kind = 'ai_simulation'
-    AND r.run_state = 'completed' AND r.answered_calls = r.expected_calls AND r.error_calls = 0
+    AND command.ai_run_is_complete('ledlenser', r.id, r.run_state, r.expected_calls, r.answered_calls)
   ORDER BY r.started_at DESC, r.id DESC
   LIMIT 1;
 
@@ -124,11 +147,11 @@ BEGIN
   END IF;
   -- M9 guard
   SELECT p.id INTO newer FROM command.fmic_audit_runs p
-   WHERE p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0
+   WHERE p.is_published AND command.ai_run_is_complete('fender', p.id, p.run_state, p.expected_calls, p.answered_calls)
      AND p.run_kind IS NOT DISTINCT FROM r.run_kind AND p.started_at > r.started_at
    ORDER BY p.started_at DESC LIMIT 1;
   IF newer IS NOT NULL THEN
-    RAISE EXCEPTION 'run % is superseded by fully answered published run %, which started later; close it with fmic_ai_close_stale_runs', p_run_id, newer;
+    RAISE EXCEPTION 'run % is superseded by complete published run %, which started later; close it with fmic_ai_close_stale_runs', p_run_id, newer;
   END IF;
   -- end M9 guard
   IF r.prompt_set_hash IS DISTINCT FROM command.fmic_ai_prompt_set_hash() THEN
@@ -156,11 +179,11 @@ BEGIN
   END IF;
   -- M9 guard
   SELECT p.id INTO newer FROM ledlenser.audit_runs p
-   WHERE p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0
+   WHERE p.is_published AND command.ai_run_is_complete('ledlenser', p.id, p.run_state, p.expected_calls, p.answered_calls)
      AND p.run_kind IS NOT DISTINCT FROM r.run_kind AND p.started_at > r.started_at
    ORDER BY p.started_at DESC LIMIT 1;
   IF newer IS NOT NULL THEN
-    RAISE EXCEPTION 'run % is superseded by fully answered published run %, which started later; close it with ai_close_stale_runs', p_run_id, newer;
+    RAISE EXCEPTION 'run % is superseded by complete published run %, which started later; close it with ai_close_stale_runs', p_run_id, newer;
   END IF;
   -- end M9 guard
   IF r.prompt_set_hash IS DISTINCT FROM ledlenser.ai_prompt_set_hash() THEN
@@ -174,7 +197,7 @@ BEGIN
 END $function$;
 
 -- 4. Close runs that will never be current ----------------------------------------------------------
--- superseded: a fully answered published run, or a running run, of the same kind started after it.
+-- superseded: a complete published run, or a running run, of the same kind started after it.
 -- abandoned:  nothing newer, but it started before now() - p_window.
 CREATE OR REPLACE FUNCTION command.fmic_ai_close_stale_runs(p_run_kind text DEFAULT 'ai_simulation', p_window interval DEFAULT '72 hours')
  RETURNS TABLE (id uuid, started_at timestamptz, closed_as text, superseded_by uuid)
@@ -187,7 +210,7 @@ BEGIN
     SELECT r.id, r.started_at,
            (SELECT p.id FROM command.fmic_audit_runs p
              WHERE p.run_kind IS NOT DISTINCT FROM r.run_kind AND p.started_at > r.started_at
-               AND ((p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0)
+               AND ((p.is_published AND command.ai_run_is_complete('fender', p.id, p.run_state, p.expected_calls, p.answered_calls))
                     OR (p.run_state = 'running' AND NOT p.is_published))
              ORDER BY p.is_published DESC, p.started_at ASC LIMIT 1) AS newer
       FROM command.fmic_audit_runs r
@@ -220,7 +243,7 @@ BEGIN
     SELECT r.id, r.started_at,
            (SELECT p.id FROM ledlenser.audit_runs p
              WHERE p.run_kind IS NOT DISTINCT FROM r.run_kind AND p.started_at > r.started_at
-               AND ((p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0)
+               AND ((p.is_published AND command.ai_run_is_complete('ledlenser', p.id, p.run_state, p.expected_calls, p.answered_calls))
                     OR (p.run_state = 'running' AND NOT p.is_published))
              ORDER BY p.is_published DESC, p.started_at ASC LIMIT 1) AS newer
       FROM ledlenser.audit_runs r
@@ -249,9 +272,11 @@ GRANT EXECUTE ON FUNCTION ledlenser.ai_close_stale_runs(text, interval) TO servi
 
 commit;
 
--- Check after applying (read only). Expect Fender 72183820 and Ledlenser 5544ba8b (unless a newer
--- fully answered run has published since 7 Dec), and both functions present:
+-- Check after applying (read only). Expect Fender 0cb59a7d and Ledlenser 3bd9b38e (unless a newer
+-- complete run has published since 7 Dec; Ledlenser 5a60087a, started 7 Dec 17:38 UTC, becomes
+-- current once it publishes at 97% or more), and the functions present:
 --   select 'fender', audit_run_id, started_at from public.canvas_ai_current_run
 --   union all select 'ledlenser', audit_run_id, started_at from ledlenser.canvas_ai_current_run;
 --   select to_regprocedure('command.fmic_ai_close_stale_runs(text,interval)'),
---          to_regprocedure('ledlenser.ai_close_stale_runs(text,interval)');
+--          to_regprocedure('ledlenser.ai_close_stale_runs(text,interval)'),
+--          to_regprocedure('command.ai_run_is_complete(text,uuid,text,integer,integer)');

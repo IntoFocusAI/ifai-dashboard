@@ -9,11 +9,17 @@
 -- Brian Watson, as run_state 'failed' (file 20261207200000_close_stuck_battery_runs.sql, local branch
 -- watson/close-stuck-battery-runs, not pushed when this was written; no migration history row):
 --   Fender 2ebdbdf4, Ledlenser 3308440d, Ledlenser c1f7d8fe. This file leaves them as they are.
--- Still "running" when re-read at about 21:00 UTC on 7 Dec, and closed here:
+-- UPDATE 7 Dec, re-read 18:50 UTC: the two runs below were ALSO closed by another session for Brian
+-- Watson at 17:35 UTC, as run_state 'failed' (metadata closed_by 'Brian Watson'). Part (b) only
+-- touches rows still 'running', so it now changes nothing; it stays as a guard. Applying this file
+-- today takes the backups and runs the checks in (c). No AI run older than 72 hours reads running
+-- (the only running run is Ledlenser 5a60087a, started 7 Dec 17:38 UTC).
+-- Were still "running" when this file was first written, and would be closed here:
 --   Fender    f9a88ed1  ai_subchat     started 27 Oct  0 rows  -> abandoned (no newer running run;
 --             later sub-chat runs completed but are never published, so it is not "superseded")
 --   Ledlenser 9e0b21ab  ai_simulation  started 11 Nov  366 rows, never finalized, last write 12 Nov
---             -> superseded by 5544ba8b (started 2 Dec, the first fully answered published run after it)
+--             -> superseded by 5544ba8b (started 2 Dec, the first complete published run after it:
+--             the 18-25 Nov runs answered 77-81%, under the 97% rule)
 --   These are exactly the rows command.fmic_ai_close_stale_runs / ledlenser.ai_close_stale_runs
 --   close today (checked on a local copy of these rows); the ids are pinned here so the fix does not
 --   depend on when it runs.
@@ -27,14 +33,15 @@
 --       closed_at, closed_reason, superseded_by and closed_by to metadata. Only rows still
 --       'running' and unpublished change. Answer rows are not touched; no run is published or
 --       unpublished.
---   (c) The current run. With 20261207210000 applied the dashboard reads the newest fully answered
---       published run by start time (Brian Watson, 7 Dec: complete = every call answered). On 7 Dec
---       that is Fender 72183820 (started 3 Dec, 819/819) and Ledlenser 5544ba8b (started 2 Dec,
---       363/363). The view does this; no row changes for (c). Partial runs (Fender 0cb59a7d, Ledlenser
---       3bd9b38e and others) stay published and stay in history. Run 6ac76fca (1 Dec, 819/819) stays
---       published too: it is a full capture of its own window, and with the history order fix it sorts
+--   (c) The current run. With 20261207210000 applied the dashboard reads the newest complete
+--       published run by start time (Brian Watson, 7 Dec: complete = at least 97% of expected calls
+--       answered, A-13 marked engine errors not counted against it; command.ai_run_is_complete). On
+--       7 Dec about 18:50 UTC that is Fender 0cb59a7d (started 6 Dec, 799/819 = 97.56%) and Ledlenser
+--       3bd9b38e (started 7 Dec, 344 of 347 after 16 marks = 99.14%), the runs the dashboards show
+--       today. The view does this; no row changes for (c). Runs under 97% stay published and stay in
+--       history. Run 6ac76fca (1 Dec) stays published too, and with the history order fix it sorts
 --       before 72183820. The final check raises if either current run is not the newest started,
---       fully answered, published run.
+--       complete, published run.
 --
 -- Undo (one transaction; restores the two rows from the backup, then drops the backups):
 --   update command.fmic_audit_runs r set run_state = b.run_state, status = b.status, completed_at = b.completed_at, metadata = b.metadata
@@ -84,7 +91,7 @@ update ledlenser.audit_runs r
  where r.id = fix.id and r.run_state = 'running' and not r.is_published;
 
 -- (c) Checks: nothing AI-related left "running" except a run started in the last 72 hours, and each
--- client's current run is its newest started, fully answered, published run.
+-- client's current run is its newest started, complete (97%), published run.
 do $$
 declare stuck int; f uuid; l uuid;
 begin
@@ -95,14 +102,14 @@ begin
   if stuck > 0 then raise exception '% AI runs older than 72 hours still read running', stuck; end if;
 
   select id into f from command.fmic_audit_runs where is_published and run_kind = 'ai_simulation'
-    and run_state = 'completed' and answered_calls = expected_calls and error_calls = 0 order by started_at desc, id desc limit 1;
+    and command.ai_run_is_complete('fender', id, run_state, expected_calls, answered_calls) order by started_at desc, id desc limit 1;
   select id into l from ledlenser.audit_runs where is_published and run_kind = 'ai_simulation'
-    and run_state = 'completed' and answered_calls = expected_calls and error_calls = 0 order by started_at desc, id desc limit 1;
+    and command.ai_run_is_complete('ledlenser', id, run_state, expected_calls, answered_calls) order by started_at desc, id desc limit 1;
   if f is distinct from (select id from canvas_private.ai_current_run) then
-    raise exception 'Fender current run is not the newest fully answered capture (%); apply 20261207210000 first', f;
+    raise exception 'Fender current run is not the newest complete capture (%); apply 20261207210000 first', f;
   end if;
   if l is distinct from (select id from ledlenser_private.ai_current_run) then
-    raise exception 'Ledlenser current run is not the newest fully answered capture (%); apply 20261207210000 first', l;
+    raise exception 'Ledlenser current run is not the newest complete capture (%); apply 20261207210000 first', l;
   end if;
 end $$;
 

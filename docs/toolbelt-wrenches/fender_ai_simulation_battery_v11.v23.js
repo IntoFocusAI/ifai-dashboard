@@ -1,15 +1,14 @@
-// v22 of fender_ai_simulation_battery_v11 (Toolbelt wrench 34d68651, Fender workspace). NOT SAVED TO TOOLBELT.
-// One combined version, built on the live v21 (re-read 7 Dec 2026, unchanged) with two changes:
-//   1. A-13 engine error guard (PR #365): the "Engine error guard" block, the pattern load at the top of
-//      __runMain, and the engineError check where an answer is accepted. Same code as #365's v22.
-//   2. Build Audit #5 M9/M10 (PR #366): search "v22" in __runMain. New action pick closes runs that can no
-//      longer be current and returns the run to work on; finalize marks a run 'superseded' when a fully
-//      answered published run (completed, every call answered, no errors) started after it; chunk and
-//      begin_sweep refuse a run that is no longer 'running'.
-// This file supersedes the v22 in PR #365.
+// v23 of fender_ai_simulation_battery_v11 (Toolbelt wrench 34d68651, Fender workspace). NOT SAVED TO TOOLBELT.
+// Built on v22, the version saved and active since 7 Dec 2026 (live v21 + A-13 engine error guard + A-08
+// question store; docs/toolbelt-wrenches/fender_ai_simulation_battery_v11.v22.js in PR #375). It adds only
+// Build Audit #5 M9/M10 (PR #366): search "v23" in __runMain. New action pick closes runs that can no
+// longer be current and returns the run to work on; finalize marks a run 'superseded' when a complete
+// published run (command.ai_run_is_complete: at least 97% of expected calls answered, A-13 marked engine
+// errors not counted against it) started after it; chunk and begin_sweep refuse a run that is no longer
+// 'running'.
 //
-// Activate (after migrations 20261207120000_ai_engine_error_marks (applied) and
-// 20261207210000_ai_current_run_by_capture_window are in production):
+// Activate (after migration 20261207210000_ai_current_run_by_capture_window is in production; it adds
+// the new run states and command.ai_run_is_complete):
 //   1. wrench_update 34d68651: scriptContent = this file, setActive true. Add "pick" to the action input
 //      description ("start | pick | chunk | begin_sweep | finalize | status") and a windowHours input
 //      (number, pick only, default 72).
@@ -27,7 +26,7 @@
 //        superseded_by) and stop.
 //   The start tasks (cb8b49c5, b31ad442, 38758ecb) need no change: their 20-hour "already in progress"
 //   check stays, and pick closes the older run once a newer one has started.
-// Rollback: set v21 active (fender_ai_simulation_battery_v11.v21.js here is the same code) and restore
+// Rollback: set v22 active (fender_ai_simulation_battery_v11.v22.js here is the same code) and restore
 // the old STEP 1 text:
 //   STEP 1: Using production Supabase execute_sql, find the active run: SELECT id FROM
 //   command.fmic_audit_runs WHERE run_kind='ai_simulation' AND collector_version='v11' AND NOT is_published
@@ -115,15 +114,15 @@ async function __runMain(inputs) {
   const CLA = 'd7ecf1b4-c8e3-49c3-863c-f4e48761611c';
   const MIRRORS = [{ id: SBX, name: 'sandbox' }, { id: MIR, name: 'mirror' }, { id: CLA, name: 'claude' }];
   const WRENCH = 'fender_ai_simulation_battery_v11';
-  const WRENCH_VERSION = 22;
-  // v22 (7 Dec 2026, Build Audit #5 M9/M10; DRAFT, not active): runs that will never be current are closed,
+  const WRENCH_VERSION = 23;
+  // v23 (7 Dec 2026, Build Audit #5 M9/M10; DRAFT, not active): runs that will never be current are closed,
   // and an older capture is never finalized as publishable. New action pick (the worker's step 1) calls
-  // command.fmic_ai_close_stale_runs, which marks running runs 'superseded' (a fully answered published run, or a running run,
+  // command.fmic_ai_close_stale_runs, which marks running runs 'superseded' (a complete published run (97% rule), or a running run,
   // started after it) or 'abandoned' (older than windowHours, nothing newer), then returns the newest
-  // running run. finalize marks the run 'superseded' instead of completed/partial when a fully answered published run
+  // running run. finalize marks the run 'superseded' instead of completed/partial when a complete published run (97% rule)
   // started after it. chunk and begin_sweep refuse a run that is no longer 'running'. Needs migration
-  // 20261207210000_ai_current_run_by_capture_window applied first. Rollback: re-save v21
-  // (docs/toolbelt-wrenches/fender_ai_simulation_battery_v11.v21.js) or set v21 active.
+  // 20261207210000_ai_current_run_by_capture_window applied first. Rollback: re-save v22
+  // (docs/toolbelt-wrenches/fender_ai_simulation_battery_v11.v22.js) or set v22 active.
   const t0 = Date.now();
   const genUUID = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -170,13 +169,15 @@ async function __runMain(inputs) {
   const cfgX = cfgRows[0] ? cfgRows[0].extra : {};
   const cfg = typeof cfgX === 'string' ? JSON.parse(cfgX) : (cfgX || {});
   const rotOn = !!(cfg.rotation && cfg.rotation.active === true);
-  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, active, coalesce(probe_mode,'fixed') AS probe_mode, probe_slots FROM command.fmic_ai_prompts ORDER BY prompt_key`)) || [];
+  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, active, coalesce(probe_mode,'fixed') AS probe_mode, probe_slots FROM command.client_question_battery WHERE client_key = 'fender' ORDER BY prompt_key`)) || [];
   const isRot = p => !!p && p.probe_mode === 'rotating';
   const active = allPrompts.filter(p => p.active === true || p.active === 't' || p.active === 'true');
   const byKey = Object.fromEntries(allPrompts.map(p => [p.prompt_key, p]));
   const hash = (await sql(`SELECT command.fmic_ai_prompt_set_hash() AS h`))[0].h;
   // A-13: engine error patterns, one shared list (command.ai_engine_error_patterns).
   await __loadEngineErrorPatterns(sql);
+  // A-08: questions come from the shared store; the run keeps the questions it asked (meta.questions).
+  const questionSetHash = (await sql(`SELECT command.client_question_set_hash('fender') AS h`))[0].h;
   const facts = {};
   for (const f of (await sql(`SELECT prompt_key, claim, contradiction_pattern, source_url FROM command.fmic_ai_probe_facts`)) || []) facts[f.prompt_key] = f;
 
@@ -246,7 +247,7 @@ SELECT s.fender_url, m.asins, m.sku, m.category, uf->>'SERIES' series, uf->>'PRO
     const runP = useRot ? active : active.filter(p => !isRot(p));
     const fixedN = runP.filter(p => !isRot(p)).length;
     const runId = genUUID(), ts = new Date().toISOString();
-    const meta = { source: WRENCH, version: 11, wrench_version: WRENCH_VERSION, collector_build: 'v15', repeats, prompt_keys: runP.map(p => p.prompt_key) };
+    const meta = { source: WRENCH, version: 11, wrench_version: WRENCH_VERSION, collector_build: 'v15', repeats, prompt_keys: runP.map(p => p.prompt_key), question_set_hash: questionSetHash, questions: runP.map(p => ({ prompt_key: p.prompt_key, prompt_text: p.prompt_text, category: p.category, prompt_kind: p.prompt_kind, probe_mode: p.probe_mode, probe_slots: p.probe_slots })) };
     if (useRot && inputs.repeats && Number(inputs.repeats) !== repeats) meta.repeats_input_overridden = Number(inputs.repeats);
     let expected = fixedN * engines.length * repeats, planSql = '', cursorSql = '', cycleNo = null, planRows = 0;
     if (useRot) {
@@ -292,7 +293,7 @@ SELECT s.fender_url, m.asins, m.sku, m.category, uf->>'SERIES' series, uf->>'PRO
   const meta = typeof runRow.metadata === 'string' ? JSON.parse(runRow.metadata) : (runRow.metadata || {});
   const repeats = Math.max(1, Number(meta.repeats || 1));
   // Prompts are frozen at start (metadata.prompt_keys) so an edit mid-run cannot shift which question a cell holds.
-  const runPrompts = Array.isArray(meta.prompt_keys) ? meta.prompt_keys.map(k => byKey[k]).filter(Boolean) : active.filter(p => !isRot(p));
+  const runPrompts = Array.isArray(meta.questions) ? meta.questions : Array.isArray(meta.prompt_keys) ? meta.prompt_keys.map(k => byKey[k]).filter(Boolean) : active.filter(p => !isRot(p));
   const slots = meta.rotating_slots || {};
   const fixedIdx = [], rotIdx = [];
   runPrompts.forEach((p, i) => (isRot(p) ? rotIdx : fixedIdx).push(i));
@@ -325,11 +326,11 @@ SELECT s.fender_url, m.asins, m.sku, m.category, uf->>'SERIES' series, uf->>'PRO
     const coverage = { repeats, per_engine, min_answered_per_engine: minPerEngine, engines_below_min, meets_engine_floor: engines_below_min.length === 0, hash_matches, publishable };
     const progress = { missing_rows: expected - n, error_rows: errors, sweep_started_at: sweepStartedAt, sweep_remaining: sweepStartedAt ? Number(c.sweep_remaining) : null, is_published: !!runRow.is_published, run_state: runRow.run_state, probe_rotation: meta.probe_rotation ? { cycle_no: meta.probe_rotation.cycle_no, products_this_run: meta.probe_rotation.products_this_run, plan_rows: Number(c.plan_rows) } : null };
     if (action === 'status') return { success: true, action, wrench_version: WRENCH_VERSION, rows: n, answered, errors, unresolved: Number(c.unresolved), citation_rows: Number(c.cites), expected_calls: expected, missing: expected - answered, ...progress, ...coverage };
-    // v22: a run older than the newest fully answered published run is closed as superseded, never made publishable.
-    const newer = runRow.is_published ? null : ((await sql(`SELECT p.id FROM command.fmic_audit_runs p JOIN command.fmic_audit_runs r ON r.id=${sq(runId)} WHERE p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0 AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
+    // v23: a run older than the newest complete published run (97% rule) is closed as superseded, never made publishable.
+    const newer = runRow.is_published ? null : ((await sql(`SELECT p.id FROM command.fmic_audit_runs p JOIN command.fmic_audit_runs r ON r.id=${sq(runId)} WHERE p.is_published AND command.ai_run_is_complete('fender', p.id, p.run_state, p.expected_calls, p.answered_calls) AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
     if (newer) {
       await write(`UPDATE command.fmic_audit_runs SET run_state='superseded', status='superseded', completed_at = coalesce(completed_at, now()), attempted_calls=${n}, answered_calls=${answered}, error_calls=${errors}, expected_calls=${expected}, metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object('closed_at', now(), 'closed_reason', 'superseded', 'superseded_by', ${sq(newer.id)}, 'closed_by', ${sq(WRENCH + ' v' + WRENCH_VERSION)}) WHERE id=${sq(runId)} AND NOT is_published; SELECT 1 ok;`);
-      return { success: true, action, wrench_version: WRENCH_VERSION, run_state: 'superseded', superseded_by: newer.id, attempted: n, answered, errors, expected_calls: expected, missing: expected - answered, ...coverage, publishable: false, note: 'a fully answered published run started after this one; an older capture is not published', dualWrite: dw };
+      return { success: true, action, wrench_version: WRENCH_VERSION, run_state: 'superseded', superseded_by: newer.id, attempted: n, answered, errors, expected_calls: expected, missing: expected - answered, ...coverage, publishable: false, note: 'a complete published run (97% rule) started after this one; an older capture is not published', dualWrite: dw };
     }
     const state = (answered === expected && errors === 0) ? 'completed' : (answered > 0 ? 'partial' : 'failed');
     const ts = new Date().toISOString();

@@ -1,20 +1,19 @@
-// v6 of ledlenser_ai_search_battery (Toolbelt wrench 4858570e, Ledlenser workspace). NOT SAVED TO TOOLBELT.
-// One combined version, built on the live v5 (re-read 7 Dec 2026, unchanged) with two changes:
-//   1. A-13 engine error guard (PR #365): the "Engine error guard" block, the pattern load at the top of
-//      __runMain, and the engineError check where an answer is accepted. Same code as #365's v6.
-//   2. Build Audit #5 M9/M10 (PR #366): search "v6" in __runMain. tick first closes stale runs
-//      (ledlenser.ai_close_stale_runs); finalize marks a run 'superseded' when a fully answered published
-//      run (completed, every call answered, no errors) started after it; chunk refuses a run that is no
-//      longer 'running'; new action close_stale.
-// This file supersedes the v6 in PR #365.
+// v7 of ledlenser_ai_search_battery (Toolbelt wrench 4858570e, Ledlenser workspace). NOT SAVED TO TOOLBELT.
+// Built on v6, the version saved and active since 7 Dec 2026 (live v5 + A-13 engine error guard + A-08
+// question store; docs/toolbelt-wrenches/ledlenser_ai_search_battery.v6.js in PR #375). It adds only
+// Build Audit #5 M9/M10 (PR #366): search "v7" in __runMain. tick first closes stale runs
+// (ledlenser.ai_close_stale_runs); finalize marks a run 'superseded' when a complete published run
+// (command.ai_run_is_complete: at least 97% of expected calls answered, A-13 marked engine errors not
+// counted against it) started after it; chunk refuses a run that is no longer 'running'; new action
+// close_stale.
 //
-// Activate (after migrations 20261207120000_ai_engine_error_marks (applied) and
-// 20261207210000_ai_current_run_by_capture_window are in production):
+// Activate (after migration 20261207210000_ai_current_run_by_capture_window is in production; it adds
+// the new run states and command.ai_run_is_complete):
 //   1. wrench_update 4858570e: scriptContent = this file, setActive true. Add "close_stale" to the action
 //      input description.
 //   2. Check: wrench_execute {"action":"close_stale"} (after the data fix it should close nothing).
 //   The Ledlenser workflow keeps calling action tick; no workflow change is needed.
-// Rollback: set v5 active (ledlenser_ai_search_battery.v5.js here is the same code).
+// Rollback: set v6 active (ledlenser_ai_search_battery.v6.js here is the same code).
 //
 // ---- Connect retry (added 23 Nov 2026) ----
 // Toolbelt connects a wrench's MCP servers once, when the run starts. If that fails, every callTool to
@@ -94,14 +93,14 @@ async function __runMain(inputs) {
   const SB = '114f7b2c-b33b-4eb4-b361-9b15112fc711';
   const COLLECTOR = 'ledlenser_ai_v1';
   const t0 = Date.now();
-  const WRENCH_VERSION = 6;
-  // v6 (7 Dec 2026, Build Audit #5 M9/M10; DRAFT, not active): tick first calls ledlenser.ai_close_stale_runs,
-  // which marks running runs 'superseded' (a fully answered published run, or a running run, started after it) or 'abandoned'
+  const WRENCH_VERSION = 7;
+  // v7 (7 Dec 2026, Build Audit #5 M9/M10; DRAFT, not active): tick first calls ledlenser.ai_close_stale_runs,
+  // which marks running runs 'superseded' (a complete published run (97% rule), or a running run, started after it) or 'abandoned'
   // (older than 40 hours, nothing newer); before this they stayed 'running' forever once tick moved on.
-  // finalize marks a run 'superseded' instead of completed/partial when a fully answered published run started after it,
+  // finalize marks a run 'superseded' instead of completed/partial when a complete published run (97% rule) started after it,
   // so tick never publishes an older capture. chunk refuses a run that is no longer 'running'. New action
   // close_stale runs the close on its own. Needs migration 20261207210000_ai_current_run_by_capture_window
-  // applied first. Rollback: re-save v5 (docs/toolbelt-wrenches/ledlenser_ai_search_battery.v5.js) or set v5 active.
+  // applied first. Rollback: re-save v6 (docs/toolbelt-wrenches/ledlenser_ai_search_battery.v6.js) or set v6 active.
   const WINDOW_HOURS = 40;
   const closeStale = async () => (await sql(`SELECT id, started_at, closed_as, superseded_by FROM ledlenser.ai_close_stale_runs('ai_simulation', interval '${WINDOW_HOURS} hours')`)) || [];
   const STEP_CAP_MS = 250000;
@@ -140,13 +139,15 @@ async function __runMain(inputs) {
   const BRAND_LABEL = cc.display_name || 'Ledlenser';
   const brandTerms = Array.from(new Set(toArr(cc.brand_name_terms).concat(['led-lenser']).map(s => s.toLowerCase())));
   const competitors = (jparse(cc.competitor_brands) || []).map(c => ({ name: c.name, terms: (c.terms || [c.name]).map(String) }));
-  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, active, analytical_intent, headline_denominator, coalesce(probe_mode,'fixed') AS probe_mode, probe_slots FROM ledlenser.ai_prompts ORDER BY prompt_key`)) || [];
+  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, active, analytical_intent, headline_denominator, coalesce(probe_mode,'fixed') AS probe_mode, probe_slots FROM command.client_question_battery WHERE client_key = 'ledlenser' ORDER BY prompt_key`)) || [];
   const isRot = p => !!p && p.probe_mode === 'rotating';
   const active = allPrompts.filter(p => p.active === true || p.active === 't' || p.active === 'true');
   const byKey = Object.fromEntries(allPrompts.map(p => [p.prompt_key, p]));
   const hash = ((await sql(`SELECT ledlenser.ai_prompt_set_hash() AS h`)) || [])[0].h;
   // A-13: engine error patterns, one shared list (command.ai_engine_error_patterns).
   await __loadEngineErrorPatterns(sql);
+  // A-08: questions come from the shared store; the run keeps the questions it asked (meta.questions).
+  const questionSetHash = ((await sql(`SELECT command.client_question_set_hash('ledlenser') AS h`)) || [])[0].h;
   const facts = {};
   for (const f of (await sql(`SELECT prompt_key, claim, contradiction_pattern, source_url FROM ledlenser.ai_probe_facts`)) || []) facts[f.prompt_key] = f;
 
@@ -197,7 +198,7 @@ SELECT m.model, m.division, m.sku, m.lumens, m.ip, m.kf, m.src, (SELECT array_ag
     const fixedN = runP.filter(p => !isRot(p)).length;
     if (!fixedN) return { success: false, error: 'no active fixed prompts in ledlenser.ai_prompts' };
     const runId = genUUID(), ts = new Date().toISOString();
-    const meta = { source: 'ledlenser_ai_search_battery', collector: COLLECTOR, repeats, prompt_keys: runP.map(p => p.prompt_key), brand_terms: brandTerms, competitors: competitors.map(c => c.name) };
+    const meta = { source: 'ledlenser_ai_search_battery', collector: COLLECTOR, repeats, prompt_keys: runP.map(p => p.prompt_key), question_set_hash: questionSetHash, questions: runP.map(p => ({ prompt_key: p.prompt_key, prompt_text: p.prompt_text, category: p.category, prompt_kind: p.prompt_kind, probe_mode: p.probe_mode, probe_slots: p.probe_slots, analytical_intent: p.analytical_intent, headline_denominator: p.headline_denominator })), brand_terms: brandTerms, competitors: competitors.map(c => c.name) };
     let expected = fixedN * engines.length * repeats, planSql = '', cursorSql = '';
     if (useRot) {
       const stRow = ((await sql(`SELECT cursor_offset FROM ledlenser.job_state WHERE job_key='ai_probe_rotation'`)) || [])[0];
@@ -235,7 +236,7 @@ SELECT m.model, m.division, m.sku, m.lumens, m.ip, m.kf, m.src, (SELECT array_ag
     if (!runRow) return null;
     const meta = jparse(runRow.metadata) || {};
     const repeats = Math.max(1, Number(meta.repeats || 1));
-    const runPrompts = Array.isArray(meta.prompt_keys) ? meta.prompt_keys.map(k => byKey[k]).filter(Boolean) : active.filter(p => !isRot(p));
+    const runPrompts = Array.isArray(meta.questions) ? meta.questions : Array.isArray(meta.prompt_keys) ? meta.prompt_keys.map(k => byKey[k]).filter(Boolean) : active.filter(p => !isRot(p));
     const slots = meta.rotating_slots || {};
     const fixedIdx = [], rotIdx = [];
     runPrompts.forEach((p, i) => (isRot(p) ? rotIdx : fixedIdx).push(i));
@@ -267,8 +268,8 @@ SELECT m.model, m.division, m.sku, m.lumens, m.ip, m.kf, m.src, (SELECT array_ag
   }
   async function finalize(ctx) {
     const s = await statusOf(ctx);
-    // v6: a run older than the newest fully answered published run is closed as superseded, never made publishable.
-    const newer = ctx.runRow.is_published ? null : ((await sql(`SELECT p.id FROM ledlenser.audit_runs p JOIN ledlenser.audit_runs r ON r.id=${sq(ctx.runId)} WHERE p.is_published AND p.run_state = 'completed' AND p.answered_calls = p.expected_calls AND p.error_calls = 0 AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
+    // v7: a run older than the newest complete published run (97% rule) is closed as superseded, never made publishable.
+    const newer = ctx.runRow.is_published ? null : ((await sql(`SELECT p.id FROM ledlenser.audit_runs p JOIN ledlenser.audit_runs r ON r.id=${sq(ctx.runId)} WHERE p.is_published AND command.ai_run_is_complete('ledlenser', p.id, p.run_state, p.expected_calls, p.answered_calls) AND p.run_kind = r.run_kind AND p.started_at > r.started_at ORDER BY p.started_at DESC LIMIT 1`)) || [])[0];
     if (newer) {
       await sql(`UPDATE ledlenser.audit_runs SET run_state='superseded', status='superseded', completed_at = coalesce(completed_at, now()), attempted_calls=${s.rows}, answered_calls=${s.answered}, error_calls=${s.errors}, expected_calls=${ctx.expected}, metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object('closed_at', now(), 'closed_reason', 'superseded', 'superseded_by', ${sq(newer.id)}, 'closed_by', ${sq('ledlenser_ai_search_battery v' + WRENCH_VERSION)}) WHERE id=${sq(ctx.runId)} AND NOT is_published; SELECT 1 ok;`);
       return { run_state: 'superseded', superseded_by: newer.id, attempted: s.rows, answered: s.answered, errors: s.errors, expected_calls: ctx.expected, per_engine: s.per_engine, engines_below_min: s.engines_below_min, publishable: false };
