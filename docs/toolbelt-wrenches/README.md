@@ -4,10 +4,42 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
-None pending. The last drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were
-activated on 23 Nov 2026 and removed from here.
+Pending: the A-13 engine error guard (four collectors, below). The previous drafts (Fender Walmart v15, Fender
+MF v18, Ledlenser Walmart v7, PR #244) were activated on 23 Nov 2026 and removed from here.
 
 Activate with `wrench_update` (scriptContent = the file, setActive true), then run each once with `dryRun: true` on a few ASINs.
+
+## Pending: engine error guard (FDD A-13, 7 Dec 2026)
+
+Engine error text was saved as answers ("**Delegation processing failed:** Maximum concurrent chats",
+"…no credits remaining", Gemini's "I encountered an error…", empty replies). `ai-engine-error-guard.js` is
+the shared block: it loads the one pattern list from `command.ai_engine_error_patterns`
+(migration `20261207120000_ai_engine_error_marks.sql`, applied 7 Dec 2026) and turns a matching reply into
+an error call, so each collector's own error retry asks it again. Each guarded version adds 33 lines and
+removes none: the block, `await __loadEngineErrorPatterns(sql);` after the prompt-set hash read, and a check
+where a reply becomes an answer. Not activated: Brian Watson activates them (another worker may be changing
+the battery workers).
+
+| Workspace | Wrench | ID | Rollback file (live now) | New file |
+|---|---|---|---|---|
+| Fender | fender_ai_subchat_collector | 63f7c160 | `.v14.js` | `.v15.js` |
+| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `.v3.js` | `.v4.js` |
+| Fender | fender_ai_simulation_battery_v11 | 34d68651 | `.v21.js` | `.v22.js` |
+| Ledlenser | ledlenser_ai_search_battery | 4858570e | `.v5.js` | `.v6.js` |
+
+The two sub-chat collectors store 97% of the error rows (the API lanes); the batteries store the Gemini app
+errors. The sub-chat rollback files were rebuilt from the older repo copies plus the connect-retry block
+(Ledlenser's was checked line by line against the live code); diff each against `wrench_get` before
+saving. The battery files keep `WRENCH_VERSION` at 21 and 5: bump it if you want the label to match. If a
+battery was changed in Toolbelt after 7 Dec, re-apply the three edits to the live code instead of saving
+these files.
+
+Activate: `wrench_update` with the new file, setActive true, then a `status` action on a running run (it
+must load the patterns), then watch the next chunk's `errorCells` for "Engine error, not an answer".
+
+Live, not pending: `ai_engine_error_check.v1.js` is the source of wrench `ai_engine_error_check`
+(f949de6a, Fender workspace), run daily at 13:10 UTC by workflow 985ced2d. It marks new slips for every
+client in `command.ai_engine_error_sources` and posts to #data-alerts only when it finds one.
 
 ## Rollback copies: connect retry (24 Nov 2026)
 

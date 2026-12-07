@@ -1,3 +1,4 @@
+import { loadEngineErrorMarks, withEngineErrorCounts, withoutEngineErrors } from "@/lib/ai-search/engine-errors";
 import type { HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
 import {
   isCatalogProbe,
@@ -139,10 +140,12 @@ export async function loadHistoryCatalog(
   limit: ReadLimit = historyReadLimit,
 ): Promise<{ phase: "ready"; runs: HistoryRunSummary[] } | { phase: "error"; message: string }> {
   try {
-    const rows = await limit(() =>
-      readPages<HistoryRunSummary>(client, "canvas_ai_run_history", CATALOG_COLUMNS, "completed_at"),
-    );
-    return { phase: "ready", runs: rows };
+    const [rows, engineErrors] = await Promise.all([
+      limit(() => readPages<HistoryRunSummary>(client, "canvas_ai_run_history", CATALOG_COLUMNS, "completed_at")),
+      loadEngineErrorMarks(client, limit),
+    ]);
+    // FDD A-13: a run's engine errors stored as answers count as errors.
+    return { phase: "ready", runs: rows.map((run) => withEngineErrorCounts(run, engineErrors)) };
   } catch (error) {
     const message = error && typeof error === "object" && "message" in error ? String(error.message) : String(error);
     return { phase: "error", message };
@@ -314,7 +317,12 @@ export async function loadHistorySnapshot(
   try {
     const read = (await readRunAtOnce(client, runId, options)) ?? (await readRunByPages(client, runId, options));
     if ("failed" in read) return read.failed;
-    return { phase: "ready", snapshot: await snapshotFromRows(client, runId, read.rows, options) };
+    const [snapshot, engineErrors] = await Promise.all([
+      snapshotFromRows(client, runId, read.rows, options),
+      loadEngineErrorMarks(client, options.limit ?? historyReadLimit),
+    ]);
+    // FDD A-13: an engine error stored as an answer counts as an error call.
+    return { phase: "ready", snapshot: withoutEngineErrors(snapshot, engineErrors) };
   } catch (error) {
     return { phase: "error", message: error instanceof Error ? error.message : String(error) };
   }
