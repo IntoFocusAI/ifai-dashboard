@@ -1,20 +1,21 @@
 "use client";
 
-import { ROLE_LABELS } from "@/lib/ai-search/question-role";
+import { TypeSelect } from "@/components/v3/prompts/TypeSelect";
 import type { ReviewedQuestion } from "@/lib/battery-builder/generate";
-
-/** Roles the AI Search headline counts. Other roles run but aren't in the headline, so they get a label. */
-const HEADLINE = new Set(["unbranded_discovery", "branded_consideration"]);
+import type { QuestionType } from "@/lib/prompts/question-types";
 
 type Props = {
   questions: readonly ReviewedQuestion[];
   notes: readonly string[];
   selected: ReadonlySet<string>;
+  /** The type each question is saved with: staff's pick, else the starting type. */
+  typeOf: (q: ReviewedQuestion) => QuestionType;
+  onType: (text: string, type: QuestionType) => void;
   onToggle: (text: string) => void;
   onSelect: (texts: string[]) => void;
 };
 
-export function QuestionList({ questions, notes, selected, onToggle, onSelect }: Props) {
+export function QuestionList({ questions, notes, selected, typeOf, onType, onToggle, onSelect }: Props) {
   const fresh = questions.filter((q) => !q.duplicateOf);
   const already = questions.filter((q) => q.duplicateOf);
 
@@ -22,7 +23,7 @@ export function QuestionList({ questions, notes, selected, onToggle, onSelect }:
     <>
       <div className="bb-step-head">
         <h2>
-          <span className="bb-step-num">3</span> Pick the questions to add
+          <span className="bb-step-num">3</span> Pick the questions to add, and set each one&apos;s type
         </h2>
         {fresh.length ? (
           <div className="bb-row-actions">
@@ -50,29 +51,16 @@ export function QuestionList({ questions, notes, selected, onToggle, onSelect }:
                 <span className="bb-q-text">{q.text}</span>
                 <span className="bb-q-meta">
                   <span>{q.kind === "start" ? "Starting question" : q.change}</span>
-                  {HEADLINE.has(q.role) ? null : (
-                    <span
-                      className={`bb-tag${q.role === "other" ? " bb-tag-warn" : ""}`}
-                      title={
-                        q.role === "other"
-                          ? "The dashboard can't tell what kind of question this is, so it won't count anywhere. Reword it."
-                          : "Runs and shows on the dashboard, but isn't in the AI Search headline."
-                      }
-                    >
-                      {ROLE_LABELS[q.role]}
-                    </span>
-                  )}
                 </span>
               </span>
             </label>
+            <TypeSelect className="bb-q-type" value={typeOf(q)} onChange={(t) => onType(q.text, t)} label={`Type of “${q.text}”`} />
           </li>
         ))}
       </ul>
       {already.length ? (
         <details className="bb-already">
-          <summary>
-            {already.length} already in the battery
-          </summary>
+          <summary>{already.length} already in the battery</summary>
           <ul>
             {already.map((q) => (
               <li key={q.text}>

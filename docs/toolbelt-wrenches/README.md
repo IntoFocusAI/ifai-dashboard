@@ -4,8 +4,40 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
-Pending: the A-13 engine error guard (four collectors, below). The previous drafts (Fender Walmart v15, Fender
-MF v18, Ledlenser Walmart v7, PR #244) were activated on 23 Nov 2026 and removed from here.
+## Pending: A-08 question store (7 Dec 2026)
+
+The four AI collectors read their questions from the shared store `command.client_questions`
+(through the backend view `command.client_question_battery`, migration
+`20261207160000_client_questions.sql`, applied 7 Dec) instead of `command.fmic_ai_prompts` /
+`ledlenser.ai_prompts`. The `*.a08-edit.diff` files are minimal edits against the live code as of
+7 Dec (the `.v21` / `.v5` / `.v14` / `.v3` copies in PR #365). Other PRs (#365 A-13 guard, #366 run
+hygiene) change the same files, so apply these edits on top of whichever version is saved last;
+each hunk is independent and matches unchanged lines.
+
+| Workspace | Wrench | ID | Edit |
+|---|---|---|---|
+| Fender | fender_ai_simulation_battery_v11 | 34d68651 | `fender_ai_simulation_battery_v11.a08-edit.diff` |
+| Ledlenser | ledlenser_ai_search_battery | 4858570e | `ledlenser_ai_search_battery.a08-edit.diff` |
+| Fender | fender_ai_subchat_collector | 63f7c160 | `fender_ai_subchat_collector.a08-edit.diff` |
+| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `ledlenser_ai_subchat_collector.a08-edit.diff` |
+
+What each battery edit does: (1) reads questions from the store for its client; (2) records the
+store's question-set hash in the run metadata; (3) keeps the whole question list the run asked in
+`metadata.questions` and reads that list for every later step, so an edit made while a run is open
+is asked from the next run (this replaces the old edit lock). The run row's `prompt_set_hash` still
+comes from the old function, so the existing publish functions are unchanged; the old tables are no
+longer written once the dashboard change in the same PR is live, so that check always passes. The
+sub-chat edits swap the two `FROM` clauses only.
+
+Checked 7 Dec: the store returns the same rows as the old tables for both clients (same counts and
+the same checksum over key, wording, category, kind, probe settings and, for Ledlenser, role), so the
+switch changes nothing until someone edits a question. Roll back by re-saving the live version.
+
+**First Ledlenser battery from the editable list:** after the Ledlenser battery edit is saved, either
+wait for workflow `ledlenser_wf_ai_battery_start` (c9e9f84e, Mon/Wed/Fri 08:00 UTC) or trigger it
+once by hand; worker `ledlenser_wf_ai_battery_worker` (eca21fd9, every 30 min) fills, sweeps,
+finalizes and publishes. Check `metadata->>'question_set_hash'` on the new `ledlenser.audit_runs` row
+equals `command.client_question_set_hash('ledlenser')`.
 
 ## Rollback copies: R-10 parity rules and Ledlenser title search (activated 7 Dec 2026)
 
@@ -65,37 +97,53 @@ The R-21 drafts (Fender Walmart v18, MF v21, Ledlenser v10, PR #358) are live an
 previous drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were activated on
 23 Nov 2026.
 
-## Pending: engine error guard (FDD A-13, 7 Dec 2026)
+## Rollback copy: Ledlenser spec readiness site pacing (3 Dec 2026, D-09)
 
-Engine error text was saved as answers ("**Delegation processing failed:** Maximum concurrent chats",
-"…no credits remaining", Gemini's "I encountered an error…", empty replies). `ai-engine-error-guard.js` is
-the shared block: it loads the one pattern list from `command.ai_engine_error_patterns`
-(migration `20261207120000_ai_engine_error_marks.sql`, applied 7 Dec 2026) and turns a matching reply into
-an error call, so each collector's own error retry asks it again. Each guarded version adds 33 lines and
-removes none: the block, `await __loadEngineErrorPatterns(sql);` after the prompt-set hash read, and a check
-where a reply becomes an answer. Not activated: Brian Watson activates them (another worker may be changing
-the battery workers).
+`ledlenser_spec_readiness_audit.v6.js` is the version that was active before v7 to v9 (Ledlenser workspace,
+74cb4763). From 2 Dec ledlenserusa.com showed a bot check on the second search page loaded in one browser
+session, and returned HTTP 429 to the in-page `/products/<handle>.js` variant lookups.
 
-| Workspace | Wrench | ID | Rollback file (live now) | New file |
-|---|---|---|---|---|
-| Fender | fender_ai_subchat_collector | 63f7c160 | `.v14.js` | `.v15.js` |
-| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `.v3.js` | `.v4.js` |
-| Fender | fender_ai_simulation_battery_v11 | 34d68651 | `.v21.js` | `.v22.js` |
-| Ledlenser | ledlenser_ai_search_battery | 4858570e | `.v5.js` | `.v6.js` |
+- v7: every ledlenserusa.com page load goes through one limiter (2 at a time, 2 s apart); variant lookups
+  are 300 ms apart; on a bot-check page all workers pause 20 s (then 45 s), and the search is retried in a
+  new session while time remains.
+- v8: each search after the first runs in a new browser session. This alone stopped the bot-check pages.
+- v9: the trail adds `search(q):variants_unread N/M (codes)` when result products could not be read.
 
-The two sub-chat collectors store 97% of the error rows (the API lanes); the batteries store the Gemini app
-errors. The sub-chat rollback files were rebuilt from the older repo copies plus the connect-retry block
-(Ledlenser's was checked line by line against the live code); diff each against `wrench_get` before
-saving. The battery files keep `WRENCH_VERSION` at 21 and 5: bump it if you want the label to match. If a
-battery was changed in Toolbelt after 7 Dec, re-apply the three edits to the live code instead of saving
-these files.
+Matching, outcomes and writes are unchanged. Roll back by re-saving the v6 file with `wrench_update`
+(setActive true).
 
-Activate: `wrench_update` with the new file, setActive true, then a `status` action on a running run (it
-must load the patterns), then watch the next chunk's `errorCells` for "Engine error, not an answer".
+## Rollback copy: Ledlenser variants unread → Blocked (7 Dec 2026, D-09)
 
-Live, not pending: `ai_engine_error_check.v1.js` is the source of wrench `ai_engine_error_check`
-(f949de6a, Fender workspace), run daily at 13:10 UTC by workflow 985ced2d. It marks new slips for every
-client in `command.ai_engine_error_sources` and posts to #data-alerts only when it finds one.
+`ledlenser_spec_readiness_audit.v9.js` is the version that was active before v10 (same wrench). The saved
+v10 code was checked against the repo draft by length and hash.
+
+**Why the checks were blocked.** ledlenserusa.com (Shopify behind Cloudflare) rate-limits the Toolbelt
+browser. v9 asked for up to 8 `/products/<handle>.js` lookups per search, up to 3 searches per listing,
+about 20 listings per run, every 3 hours. After a burst, the site answers in-page requests with HTTP 429
+with no `Retry-After` header. The product page itself also gets 429 at those times, so the problem is not
+specific to the `.js` endpoint. One request from a fresh session, or 10 in a row at a quiet time, gets 200.
+That fits a volume limit, not a ban. A second page load in the same session still sometimes shows the bot
+check ("Just a moment").
+
+**v10.**
+- Rule for every client's collector: a listing whose search results could not all be read is filed
+  **Blocked**, never Not found. It has `browser_outcome` `variants_unread`, and `last_error` gives the
+  count, the HTTP code and any Retry-After. The listing appears in Unchecked with that reason.
+- The search page already carries each result's handle, type and variants (id, SKU, name) in
+  `ShopifyAnalytics.meta.products`, so SKU matching needs no extra request.
+- `.js` is fetched only when a barcode is still needed. If it fails, v10 reads the product page's JSON-LD
+  (`hasVariant` sku/gtin) instead.
+
+Roll back by re-saving the v9 file.
+
+**Other collectors.** Fender `fender_findability_recheck` (ac814a8b, now v5) has the same flaw. When
+`/products/<h>.js` is not OK, `handle` is null, the candidate is logged `not_a_product_page`, and the
+listing can end as Not found. Fix needed: when `feedStatus` is neither 200 nor 404, log the candidate
+`variants_unread(<status>)` and file the listing Blocked if nothing matched. The existing batch-abort rule
+then keeps good readings. Not applied on 7 Dec because v5 was saved by another session the same day.
+Build the fix from v5 as v6, with a dry run. `fender_spec_readiness_audit` (db3c834c) also treats an
+unread variant feed as "no variant match" (`search_page_lacks_this_sku`,
+`findability_family_page_no_variant`). It needs its own reason code (`variant_feed_unread`).
 
 ## Rollback copies: connect retry (24 Nov 2026)
 

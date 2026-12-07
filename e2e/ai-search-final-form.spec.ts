@@ -159,15 +159,43 @@ for (const client of CLIENTS) {
 }
 
 
-/* Decisions 89 and 99 (Workers 27.10, 27.12): every client gets the same view-only Prompts list
-   (search, N of M, CSV) and no client edits questions. Build prompts is for IntoFocus staff only.
-   Ledlenser's list reads ledlenser.canvas_ai_prompts, mocked here until the view is applied. */
+/* Decisions 89 and 99 (Workers 27.10, 27.12): every client gets the same Prompts list (search,
+   N of M, CSV) and no client edits questions. Build prompts is for IntoFocus staff only.
+   A-08 (decisions 206, 209): every client's list comes from public.client_questions_list with each
+   question's type, mocked here; IntoFocus staff can edit wording and type in the bubble. */
+const row = (key: string, text: string, category: string, type: string, kind = "commercial") => ({
+  prompt_key: key,
+  prompt_text: text,
+  category,
+  question_type: type,
+  prompt_kind: kind,
+  probe_mode: kind === "probe" ? "rotating" : null,
+  active: true,
+  version_no: 1,
+  wording_since: "2026-11-04T15:59:37Z",
+  created_at: "2026-11-04T15:59:37Z",
+  updated_at: null,
+});
 const LEDLENSER_PROMPTS = [
-  { prompt_key: "l01", prompt_text: "Best rechargeable headlamp for backpacking and hiking", category: "headlamps", prompt_kind: "commercial", active: true, created_at: "2026-11-04T15:59:37Z", updated_at: null },
-  { prompt_key: "l08", prompt_text: "Best rechargeable EDC flashlight under $100", category: "flashlights", prompt_kind: "commercial", active: true, created_at: "2026-11-04T15:59:37Z", updated_at: null },
-  { prompt_key: "l12", prompt_text: "Ledlenser P7R vs Olight Warrior 3S flashlight", category: "flashlights", prompt_kind: "commercial", active: true, created_at: "2026-11-04T15:59:37Z", updated_at: null },
-  { prompt_key: "l30", prompt_text: "Rotating catalog fact check slot A: question per run in ledlenser.ai_probe_plan", category: "hallucinations", prompt_kind: "probe", active: true, created_at: "2026-11-04T15:59:37Z", updated_at: null },
+  row("l01", "Best rechargeable headlamp for backpacking and hiking", "headlamps", "unbranded_discovery"),
+  row("l08", "Best rechargeable EDC flashlight under $100", "flashlights", "unbranded_discovery"),
+  row("l12", "Ledlenser P7R vs Olight Warrior 3S flashlight", "flashlights", "branded_consideration"),
+  row("l30", "Rotating catalog fact check slot A: question per run in ledlenser.ai_probe_plan", "hallucinations", "product_fact", "probe"),
 ];
+const FENDER_PROMPTS = [
+  row("p01", "What is the best electric guitar for a beginner?", "electrics", "unbranded_discovery"),
+  row("p36", "Rotating catalog fact check slot A: question per run in command.fmic_ai_probe_plan", "hallucinations", "product_fact", "probe"),
+];
+
+/** Answers the question store's list for one client, and records which client keys were asked for. */
+async function mockQuestionStore(page: Page, rows: unknown[]): Promise<string[]> {
+  const asked: string[] = [];
+  await page.route("**/rest/v1/rpc/client_questions_list*", (route) => {
+    asked.push(String((route.request().postDataJSON() as { p_client_key?: string })?.p_client_key));
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rows) });
+  });
+  return asked;
+}
 
 const PROMPTS_BUTTON = /^Prompts$/;
 
@@ -227,39 +255,31 @@ test.describe("Prompts for every client (decisions 89 and 99)", () => {
     });
   }
 
-  test("Fender's Prompts list is view-only, searchable, and never reads the change log", async ({ page }) => {
+  test("Fender's Prompts list comes from the store by its key, shows types, and is view-only for a client", async ({ page }) => {
     test.setTimeout(120_000);
-    let historyRead = false;
-    await page.route("**/rest/v1/rpc/ai_prompt_edits_list*", (route) => {
-      historyRead = true;
-      return route.continue();
-    });
+    const asked = await mockQuestionStore(page, FENDER_PROMPTS);
     await page.goto(url("fender", ""));
     await page.locator(".hdr-btn", { hasText: PROMPTS_BUTTON }).click();
-    await expect(page.locator(".pe-item").first()).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator("[data-prompt-search-count]")).toHaveText(/^[\d,]+ of [\d,]+ prompts$/);
+    await expect(page.locator(".pe-item")).toHaveCount(2, { timeout: 60_000 });
+    await expect(page.locator("[data-prompt-search-count]")).toHaveText("2 of 2 prompts");
+    await expect(page.locator(".pe-item").first().locator('[data-question-type="unbranded_discovery"]')).toHaveText("Unbranded shopping");
     await expectViewOnly(page);
     const fact = page.locator(".pe-item", { hasText: "Rotating catalog fact check, slot A" });
     await expect(fact).toContainText("Rotating catalog fact check, slot A: a different catalog product each run");
+    await expect(fact.locator('[data-question-type="product_fact"]')).toHaveText("Product fact");
     await expect(page.locator(".pe-dialog")).not.toContainText("fmic_ai_probe_plan");
-    expect(historyRead).toBe(false);
+    expect(asked).toEqual(["fender"]);
   });
 
-  test("Ledlenser's Prompts lists its own battery, searchable, view-only", async ({ page }) => {
+  test("Ledlenser's Prompts lists its own battery from the same store, searchable, view-only", async ({ page }) => {
     test.setTimeout(120_000);
-    await page.route("**/rest/v1/canvas_ai_prompts*", (route) =>
-      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(LEDLENSER_PROMPTS) }),
-    );
-    let fenderListRead = false;
-    await page.route("**/rest/v1/rpc/ai_prompts_list*", (route) => {
-      fenderListRead = true;
-      return route.continue();
-    });
+    const asked = await mockQuestionStore(page, LEDLENSER_PROMPTS);
     await page.goto(url("ledlenser", ""));
     await page.locator(".hdr-btn", { hasText: PROMPTS_BUTTON }).click();
     const items = page.locator(".pe-item");
     await expect(items).toHaveCount(4, { timeout: 60_000 });
     await expect(items.first()).toContainText("Best rechargeable headlamp for backpacking and hiking");
+    await expect(items.nth(2)).toContainText("Branded consideration");
     await expect(items.nth(3)).toContainText("Fact check");
     await expect(items.nth(3)).toContainText("Rotating catalog fact check, slot A: a different catalog product each run");
     await expect(items.nth(3)).not.toContainText("ai_probe_plan");
@@ -268,17 +288,46 @@ test.describe("Prompts for every client (decisions 89 and 99)", () => {
     await page.locator('[data-prompt-search] input[type="search"]').fill("flashlight");
     await expect(page.locator("[data-prompt-search-count]")).toHaveText("2 of 4 prompts");
     await expectViewOnly(page);
-    expect(fenderListRead).toBe(false);
+    expect(asked).toEqual(["ledlenser"]);
   });
 
-  test("when Ledlenser's view cannot be read its Prompts screen says so", async ({ page }) => {
+  test("IntoFocus staff edit a question's wording and type in the Prompts bubble (A-08)", async ({ page }) => {
     test.setTimeout(120_000);
-    await page.route("**/rest/v1/canvas_ai_prompts*", (route) =>
-      route.fulfill({
-        status: 404,
-        contentType: "application/json",
-        body: JSON.stringify({ code: "42P01", message: 'relation "ledlenser.canvas_ai_prompts" does not exist' }),
-      }),
+    await answerStaff(page);
+    await mockQuestionStore(page, LEDLENSER_PROMPTS);
+    await page.route("**/rest/v1/rpc/client_question_versions_list*", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
+    );
+    const saves: Record<string, unknown>[] = [];
+    await page.route("**/rest/v1/rpc/client_question_save*", (route) => {
+      saves.push(route.request().postDataJSON() as Record<string, unknown>);
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify("l08") });
+    });
+    await page.goto(url("ledlenser", ""));
+    await page.locator(".hdr-btn", { hasText: PROMPTS_BUTTON }).click();
+    await expect(page.locator(".pe-item")).toHaveCount(4, { timeout: 60_000 });
+    await page.getByRole("button", { name: "Edit l08" }).click();
+    const item = page.locator(".pe-item", { hasText: "l08" });
+    await item.locator("textarea").fill("Best rechargeable flashlight for everyday carry under $100");
+    await item.getByLabel("Type of l08").selectOption("shopping_guidance");
+    await item.getByRole("button", { name: "Save" }).click();
+    await expect.poll(() => saves.length).toBe(1);
+    expect(saves[0]).toEqual({
+      p_client_key: "ledlenser",
+      p_prompt_key: "l08",
+      p_prompt_text: "Best rechargeable flashlight for everyday carry under $100",
+      p_category: "flashlights",
+      p_question_type: "shopping_guidance",
+    });
+    // A rotating fact check's wording is written each run, so it cannot be edited.
+    await page.getByRole("button", { name: "Edit l30" }).click();
+    await expect(page.locator(".pe-item", { hasText: "l30" }).locator("textarea")).toBeDisabled();
+  });
+
+  test("when the question list cannot be read the Prompts screen says so", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.route("**/rest/v1/rpc/client_questions_list*", (route) =>
+      route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ code: "XX000", message: "boom" }) }),
     );
     await page.goto(url("ledlenser", ""));
     await page.locator(".hdr-btn", { hasText: PROMPTS_BUTTON }).click();
@@ -286,23 +335,14 @@ test.describe("Prompts for every client (decisions 89 and 99)", () => {
     await expect(page.locator(".pe-item")).toHaveCount(0);
   });
 
-  test("Ledlenser's prompt CSV holds its own battery once the view is applied (live)", async ({ page }) => {
+  test("the prompt CSV has each question's type", async ({ page }) => {
     test.setTimeout(120_000);
-    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    test.skip(!base || !key, "No Supabase URL or key in this environment.");
-    const probe = await page.request.get(`${base}/rest/v1/canvas_ai_prompts?select=prompt_key&limit=1`, {
-      headers: { apikey: key!, Authorization: `Bearer ${key}`, "Accept-Profile": "ledlenser" },
-    });
-    test.skip(!probe.ok(), "ledlenser.canvas_ai_prompts is not applied yet.");
+    await mockQuestionStore(page, LEDLENSER_PROMPTS);
     await page.goto(url("ledlenser", ""));
     await page.locator(".hdr-btn", { hasText: PROMPTS_BUTTON }).click();
     await expect(page.locator(".pe-item").first()).toBeVisible({ timeout: 60_000 });
-    const asked = Number(await page.locator("[data-prompt-search-count]").getAttribute("data-prompt-search-count"));
     const lines = await downloadLines(page, "prompts");
-    expect(lines[4]).toBe("Prompt key,Category,Kind,Prompt,Status");
-    const keys = lines.slice(5).map((line) => line.split(",")[0]);
-    expect(keys.every((k) => /^l\d+$/.test(k))).toBe(true);
-    expect(keys.length).toBeGreaterThanOrEqual(asked);
+    expect(lines[4]).toBe("Prompt key,Category,Type,Kind,Prompt,Status");
+    expect(lines[5]).toBe("l01,headlamps,Unbranded shopping,Shopping,Best rechargeable headlamp for backpacking and hiking,Asked");
   });
 });

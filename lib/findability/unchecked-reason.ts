@@ -78,7 +78,7 @@ function withError(base: string, row: FindabilityRow): string {
 
 export function uncheckedReasonDetail(row: FindabilityRow): UncheckedReason {
   if (row.counts_as_blocked === true || state(row) === "blocked") {
-    return { code: "blocked", label: "Blocked", detail: withError("The brand site showed a bot check on the last attempt.", row) };
+    return { code: "blocked", label: "Blocked", detail: withError("The brand site blocked the last attempt (a bot check or a rate limit), so this listing was not checked.", row) };
   }
   if (row.counts_as_timeout === true || state(row) === "timeout") {
     return { code: "timeout", label: "Timeout", detail: withError("The brand site's pages did not load on the last attempt.", row) };
