@@ -422,7 +422,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 78, commits d2cb887 and 43d7b59. Published on main at 2cb2a5a. The version label was 17.5 on commit de85d24, published on main at 27c0109. The version label was 17.9 on commit 29441ce, published on main at d91bffa, then 18.4 on commit 193ca85 and 18.8 on commit de5be2b. The version label is 20.1 on worker 20.1, pull request 105, commits 4ae1cce and a51c107, approved by Brian Magazu on 3 Nov 2026. The version label is 20.9 on worker 20.1, pull request 116, commit 9cb465f, approved with the batch. The version label is 21.8 on worker 21.2, pull request 136, approved with the batch. The version label is 23.1 on worker 23.1, pull request 150, approved with the closeout on 9 Nov 2026. Workers 34.5 and 34.7, PR 325 (main 506e2f9), merged 1 Dec 2026: the label shows to IntoFocus staff only; the staff check belongs to the signed-in session and resets on sign-in and sign-out (isolation logins show no label and no Build prompts). Renamed to IntoFocus AI Commerce Control, Brian Magazu, 7 Dec 2026 (decision 211).
 - **Open decision:** None.
 
-**X-29 REFINE** · Launch
+**X-29 CURRENT** · Launch
 
 **Status source:** Explicit meeting
 
@@ -430,7 +430,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** Publish a client-data security protocol that lists only real constraints and open controls, and never mentions IntoFocus fees or commercial terms. Ryan and Brian Watson review it before launch.
 - **User value:** Sales and clients can see the baseline.
 - **Acceptance:** Protocol lists only real constraints + open controls.
-- **Evidence:** Approved for now by Brian Magazu on 4 Nov 2026; it needs Ryan and Brian Watson's review before launch. Worker 21.7, pull request 124 (main 617ef7b). Two draft lines were left off because checks showed they were not true: Fender data is in the public browser files, and two set-aside views accepted writes from the public key. Brian Watson applied the grant fix on 4 Nov 2026 (pull request 125).
+- **Evidence:** Approved for now by Brian Magazu on 4 Nov 2026; it needs Ryan and Brian Watson's review before launch. Worker 21.7, pull request 124 (main 617ef7b). Two draft lines were left off because checks showed they were not true: Fender data is in the public browser files, and two set-aside views accepted writes from the public key. Brian Watson applied the grant fix on 4 Nov 2026 (pull request 125). CURRENT 7 Dec 2026 (Brian Magazu approved in DM): Ryan Moore reviewed and reworded the page (PR 363, merged into PR 337); Brian Watson reviewed; PR 337 merged. The page lists only controls in place: access control, data isolation and architecture, verification and testing.
 - **Open decision:** None. Decided 4 Nov 2026: list only real constraints, mark single sign-on, audit export, and agreement wording as not decided, and say nothing about fees.
 
 **X-20 CURRENT** · Operating
