@@ -17,6 +17,15 @@ kept for history. Kept here because the A-12 plan asks for its source in the rep
 `docs/answer-brand-reader.md`. Its workflow (55d069b6) is manual only until the cost is approved, so
 the wrench reads nothing on its own yet.
 
+## Live: A-12 expert check sheet (7 Dec 2026)
+
+`a12_review_sheet.v1.js` is the code of wrench `a12_review_sheet` (Fender workspace, 36e41b87, Toolbelt
+version 3), active since 7 Dec 2026. It reads only: builds the weekly check sheet from
+`public.ai_answer_review_set` (migration 20261207214400) and saves it to workspace storage with a 7-day
+link. Workflow `a12_weekly_check_sheet` (3926bb20) runs it Mondays 12:00 UTC with the inputs in
+`a12_review_sheet.inputs.json`. Spec and the Monday steps: `docs/answer-brand-reader.md`, "Expert check".
+Until the reader's workflow runs, the sheet is empty ("None this week").
+
 ## Rollback copies: D-09 unread variants on Fender, Ledlenser product page session (activated 7 Dec 2026)
 
 Watson approved, 7 Dec 2026. The Fender checkers had the flaw the Ledlenser recheck had before v10 (PR #360):
