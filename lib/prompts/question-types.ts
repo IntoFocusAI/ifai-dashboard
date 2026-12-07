@@ -1,7 +1,7 @@
 /**
  * The five question types staff set on every question (Brian Magazu, 3 Dec 2026, decision 209).
  * Stored on command.client_questions.question_type with the battery's existing role names
- * (supabase/migrations/20261207160000_client_questions.sql), the same for every client.
+ * (supabase/migrations/20261207164408_client_questions.sql), the same for every client.
  */
 export const QUESTION_TYPES = [
   "unbranded_discovery",

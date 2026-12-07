@@ -87,7 +87,7 @@ production 12 Nov 2026).
   reads `needs_review` and staff see it on Sites to review. The reason starts "from the titles of
   its cited pages (site did not load)".
 - Still no label (under 2 titles, or the classifier fails): no row, and the failure is counted in
-  `public.site_type_fetch_attempts` (`supabase/migrations/20261207170000_site_type_fetch_failures.sql`).
+  `public.site_type_fetch_attempts` (`supabase/migrations/20261207161609_site_type_fetch_failures.sql`).
   After 3 failures the domain is skipped for 30 days (`skip_until`), so the daily pick of the 100
   most cited unlabelled domains moves on to sites that can be labelled. Only the wrench writes that
   table.
