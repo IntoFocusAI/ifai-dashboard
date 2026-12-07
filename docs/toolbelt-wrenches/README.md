@@ -4,8 +4,29 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
-None pending. The last drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were
-activated on 23 Nov 2026 and removed from here.
+### Pending: R-21 saved page (3 Dec 2026)
+
+Every price check stores the page it read. A `no_match` row stores the retailer search page whose results
+were judged; a `check_failed` row stores the search page it tried and its reason in `title`, as
+`check failed: <reason>` (the observation tables have no reason column, and `title` is otherwise empty on
+these rows). The only rows left without a page are checks with nothing to search for (no title, no model
+code), and those carry the reason. Everything else, including the column writes, the miss streak and the
+R-10 step 2 observation insert, is unchanged. Each draft keeps the connect-retry block.
+
+| Workspace | Wrench | ID | Active → draft | Collector |
+|---|---|---|---|---|
+| Fender | fender_retail_buybox_map_audit | 1ecc6b76 | v17 → `fender_retail_buybox_map_audit.v18.js` | `fender_retail_buybox_map_audit_v18` |
+| Fender | fender_map_checker_musiciansfriend | a4c64ed0 | v20 → `fender_map_checker_musiciansfriend.v21.js` | `fender_map_checker_musiciansfriend_v21` |
+| Ledlenser | ledlenser_walmart_price_audit | c9e882ff | v9 → `ledlenser_walmart_price_audit.v10.js` | `ledlenser_walmart_v4` |
+
+Activate only after the dashboard change in the same PR is live: without it, a `no_match` row's search
+page would count the listing as carried and swell the "of N listings below MAP" figure. Toolbelt numbers
+the new version itself (Fender Walmart 18, MF 21, Ledlenser 10). Roll back by re-saving the active code
+(v17 / v20 / v9: the `.v16` / `.v19` / `.v8` file here inside `connect-retry-guard.js`, with `run()` renamed
+`__runMain()`).
+
+The previous drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were activated on
+23 Nov 2026 and removed from here.
 
 Activate with `wrench_update` (scriptContent = the file, setActive true), then run each once with `dryRun: true` on a few ASINs.
 
