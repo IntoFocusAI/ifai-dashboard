@@ -6,8 +6,10 @@ Once a version is activated in Toolbelt, delete its file here in the same PR tha
 
 ## Live: A-12 answer brand reader (7 Dec 2026)
 
-`ai_answer_brand_reader.v1.js` is the code of wrench `ai_answer_brand_reader` v1 (Fender workspace,
-34187ac4), saved 7 Dec 2026. Kept here because the A-12 plan asks for its source in the repo; spec in
+`ai_answer_brand_reader.v2.js` is the code of wrench `ai_answer_brand_reader` v2 (Fender workspace,
+34187ac4), active since 7 Dec 2026: it adds certainty (sure/unsure) and always sets pick_rule.
+`ai_answer_brand_reader.v1.js` is v1, kept as the rollback (save it as a new version in Toolbelt to
+roll back; v1 leaves certainty null). Kept here because the A-12 plan asks for its source in the repo; spec in
 `docs/answer-brand-reader.md`. Its workflow (55d069b6) is manual only until the cost is approved, so
 the wrench reads nothing on its own yet.
 

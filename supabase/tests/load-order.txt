@@ -19,5 +19,6 @@ supabase/migrations/20261123210000_withheld_offer_seller.sql
 supabase/migrations/20261123220000_fender_guitar_center_retailer.sql
 supabase/migrations/20261207160000_client_questions.sql
 supabase/migrations/20261207220000_ai_answer_readings.sql
+supabase/migrations/20261207233000_ai_answer_readings_certainty.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql

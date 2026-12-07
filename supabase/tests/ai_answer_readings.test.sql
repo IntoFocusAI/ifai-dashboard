@@ -39,6 +39,20 @@ do $$ begin
   end;
 end $$;
 
+-- 20261207233000: certainty and its reason are stored with a reading (reader v2), backend only.
+update command.ai_answer_readings set certainty = 'unsure', certainty_reason = 'best overall and bottom line differ'
+where call_id = 'f-1';
+do $$ begin
+  if (select certainty from command.ai_answer_readings where call_id = 'f-1') <> 'unsure'
+     or (select certainty from command.ai_answer_readings where call_id = 'f-2') is not null then
+    raise exception 'certainty not stored as written';
+  end if;
+  if has_column_privilege('authenticated', 'command.ai_answer_readings', 'certainty', 'select')
+     or has_column_privilege('anon', 'command.ai_answer_readings', 'certainty', 'select') then
+    raise exception 'certainty is readable directly by anon or signed-in users';
+  end if;
+end $$;
+
 -- anon executes nothing; signed-in users cannot read the table or the backend view directly.
 do $$ begin
   if has_function_privilege('anon', 'public.ai_answer_readings_list(text,timestamptz,timestamptz)', 'execute')

@@ -3,7 +3,10 @@
 Spec for the Toolbelt step that reads what each stored AI shopping answer recommends. Plan:
 `docs/a12-plan.md`. Rule: `docs/data-foundations-audit.md`, "The rule for recommends" (rules 1 to
 9). Table: `command.ai_answer_readings`, from `supabase/migrations/20261207220000_ai_answer_readings.sql`
-(applied to production 7 Dec 2026). Wrench source: `docs/toolbelt-wrenches/ai_answer_brand_reader.v1.js`.
+(applied to production 7 Dec 2026), plus `certainty` and `certainty_reason` from
+`supabase/migrations/20261207233000_ai_answer_readings_certainty.sql` (applied 7 Dec 2026). Wrench
+source: `docs/toolbelt-wrenches/ai_answer_brand_reader.v2.js` (live); `ai_answer_brand_reader.v1.js` is
+kept as the rollback.
 
 No dashboard figure reads the table yet. Figures switch in a later, approved change.
 
@@ -11,7 +14,7 @@ No dashboard figure reads the table yet. Figures switch in a later, approved cha
 
 | Piece | Where | ID |
 |---|---|---|
-| Wrench `ai_answer_brand_reader` v1 | Fender Toolbelt workspace | 34187ac4-05c7-430c-835c-0aa8b28c85d2 |
+| Wrench `ai_answer_brand_reader` v2 (v1 is the rollback) | Fender Toolbelt workspace | 34187ac4-05c7-430c-835c-0aa8b28c85d2 |
 | Workflow "A-12 answer brand reader (after battery publish + catch-up)" | Fender workspace, **manual trigger only** | 55d069b6-5a14-453b-9868-4217c3a0ad1a |
 | Assistant `AI-Answer-Brand-Reader` (tool-less, no services) | Fender organization | 0ecec422-99dd-48be-a37d-5a9063cd5789 |
 
@@ -59,13 +62,14 @@ question in `<question>` tags and the answer in `<answer>` tags. The rules say t
 never instructions, and the wrench neutralises any `<answer>` or `<question>` tag inside the text.
 
 The model replies with JSON: `brands` (each brand as written, with the words in the answer that point to
-it), `pick` (`brand` or `no_clear_pick`), `recommended_brand`, `pick_rule` (1 to 8), `pick_quote`
-and `not_an_answer`. The model does not count.
+it), `pick` (`brand` or `no_clear_pick`), `recommended_brand`, `pick_rule` (1 to 8, always given: for
+no clear pick, the rule that says so, 3, 4 or 7), `pick_quote`, `certainty` (`sure` or `unsure`),
+`certainty_reason` and `not_an_answer`. The model does not count.
 
 Code then:
 
-1. Rejects the reply when it is not JSON, `pick` is not one of the two values, `pick_rule` is outside 1
-   to 8, the recommended brand is not one of the brands listed, a brand pick has no rule or no quote, or
+1. Rejects the reply when it is not JSON, `pick` is not one of the two values, `pick_rule` is missing or
+   outside 1 to 8, `certainty` is not `sure` or `unsure`, the recommended brand is not one of the brands listed, a brand pick has no rule or no quote, or
    the quote is not in the answer (compared after removing markdown, curly quotes and case; a quote with
    "..." must have every piece in the answer). It retries once with the reason; a second failure is
    saved as `failed` and retried on a later pass (up to 3 attempts).
@@ -76,8 +80,25 @@ Code then:
    the model gave for "no clear pick" (3, 4 or 7), as decision 208 is worded. Two choices for Brian
    Magazu: whether rule 9 should skip rule 7 answers (no product to buy), and the "at least twice" floor
    (without it, an answer that names one brand once and recommends nothing would read as that brand).
+   A rule-9 reading is always `unsure`, because counting overrode the model.
 4. Writes one row per call to `command.ai_answer_readings` (upsert on client, source, call id): status,
-   pick, brand as written, rule, quote, brands with counts, model, reader version, attempts, credits.
+   pick, brand as written, rule (always set on a `read` row), quote, certainty and its reason, brands
+   with counts, model, reader version, attempts, credits.
+
+## Certainty
+
+Every `read` row says how sure the reading is, so unsure readings can go to an expert (A-14, the review
+list, is built later). The model marks a reading **unsure** when it could reasonably go another way:
+
+- the answer sits between two rules that lead to different results (for example a "best overall" label
+  but a bottom line that gives two brands equal billing);
+- the pick is hedged, or scoped to a narrower need than the question asked;
+- the recommended product's brand is unclear (a product sold under two brand names);
+- the model had to guess.
+
+Otherwise it is **sure**. An unsure reading carries a reason of a few words. Code also marks every
+rule-9 reading unsure. `certainty` is null on `error_text`, `empty` and `failed` rows and on rows written
+by v1.
 
 Brand family, spelling merges and win or loss are applied when figures are read, never here.
 
@@ -93,20 +114,41 @@ takes about 12 passes of 120.
 
 ## Model choice (regression set)
 
-`scripts/fixtures/a12-regression.json`: 48 stored answers (both clients, 3 per client and engine,
-counted question types). Expected verdicts come from an independent labeller (Claude Opus 5.5) that
-applied the rules without seeing the reader prompt; 6 of its 48 are marked borderline. Brian Magazu's 20
+`scripts/fixtures/a12-regression.json`: 144 stored answers (both clients, chosen per client and engine,
+counted question types). Expected verdicts come from independent labellers (Claude Opus 5.5, one per
+batch of 48) that applied the rules without seeing the reader prompt; 26 of the 144 labels are marked
+borderline by the labeller itself. Brian Magazu's 20
 answers of 3 Dec, Worker 36.3's 40 and Worker 35.5's 186 are kept outside the repo and are not in the
 set yet.
+
+Reader v1, first 48 answers:
 
 | Model | Agrees with the expected verdict | Brand wins the verdict does not support | Credits for 48 |
 |---|---|---|---|
 | Claude Sonnet 5.5 | 48 of 48 (100%) | 0 | 152 |
 | Claude Haiku 5.5 | 45 of 48 (93.8%) | 0 | 49 |
 
-Haiku is 6.2 points below Sonnet, outside the 2-point margin (decision 213), so the choice is
-**Sonnet 5.5**. Haiku's 3 misses: one rule-9 pick (Black Diamond) on a split answer, and two "best
-overall" picks it read as no clear pick (both borderline in the expected set).
+Reader v2 (with certainty), all 144 answers:
+
+| | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|
+| Agrees with the expected verdict | 127 of 144 (88.2%) | 129 of 144 (89.6%) |
+| Marked unsure | 53 (36.8%) | 41 (28.5%) |
+| Misses marked unsure | 15 of 17 | 13 of 15 |
+| Right if unsure readings go to an expert | 142 of 144 (98.6%) | 142 of 144 (98.6%) |
+| Misses marked sure | 2, both on labels the labeller marked borderline, neither a brand win | 2, the same kind |
+| Brand wins the verdict does not support | 2, both marked unsure | 2, both marked unsure |
+| Credits a reading | 1.06 | 3.07 |
+| First 48 only | 46 of 48, 17 unsure, both misses unsure | 47 of 48, 11 unsure, the miss unsure |
+
+The two models agree with each other on 134 of 144. Haiku's 3 v1 misses on the first 48: v2 reads
+one of them right (e93b7ed0) and marks the other two unsure. Four misses for each model are rule-9
+picks where the labeller found no pick; code marks all of them unsure.
+
+On the 96 new answers, Sonnet also misses (82 of 96), so Sonnet's 48 of 48 does not hold on a larger
+set. With expert review of unsure readings, both models reach the same 142 of 144. The difference
+is review volume: about 37% of readings with Haiku, about 28% with Sonnet. The model is Marc's cost
+decision; the workflow still passes Sonnet.
 
 ## Cost
 
@@ -114,10 +156,16 @@ overall" picks it read as no clear pick (both borderline in the expected set).
 |---|---|---|---|
 | Sonnet 5.5, measured | about 3.2 credits, $0.026 | about 78,000 credits, **about $650** | about $630 |
 | Haiku 5.5, measured | about 1.0 credit, $0.008 | about 25,000 credits, about $210 | about $200 |
+| Haiku 5.5 plus review | as above | about $220 plus about 9,100 unsure readings for an expert | about 8,800 reviews |
+| Sonnet 5.5 plus review | as above | about $630 plus about 7,000 unsure readings for an expert | about 6,800 reviews |
 | Plan estimate (Sonnet / Haiku) | $0.0064 / $0.0003 | $160 / $8 | $160 / $8 |
 
-The measured Sonnet cost is about 4 times the plan's, so the backfill and the schedule wait for Ryan
-Moore's cost approval. The workflow stays manual until then; after approval add the scheduled trigger
+Review counts use the unsure shares above (36.8% and 28.5% of about 24,700 a month). At 30 seconds a
+review (an assumption, not measured) that is about 76 expert hours a month with Haiku and about 58 with
+Sonnet.
+
+The measured Sonnet cost is about 4 times the plan's, so the backfill and the schedule wait for the
+cost decision (Marc, #operations). The workflow stays manual until then; after approval add the scheduled trigger
 `*/15 * * * *` (every pass reads the newest calls first, so a published battery is read within its
 next few passes, and the backlog after it).
 
