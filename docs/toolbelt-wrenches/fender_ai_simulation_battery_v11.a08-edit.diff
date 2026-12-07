@@ -1,0 +1,22 @@
+--- fender_ai_simulation_battery_v11.v21.js (live)
++++ fender_ai_simulation_battery_v11.v21.js + A-08
+@@ -100,3 +100,3 @@
+   const rotOn = !!(cfg.rotation && cfg.rotation.active === true);
+-  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, active, coalesce(probe_mode,'fixed') AS probe_mode, probe_slots FROM command.fmic_ai_prompts ORDER BY prompt_key`)) || [];
++  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, active, coalesce(probe_mode,'fixed') AS probe_mode, probe_slots FROM command.client_question_battery WHERE client_key = 'fender' ORDER BY prompt_key`)) || [];
+   const isRot = p => !!p && p.probe_mode === 'rotating';
+@@ -105,2 +105,4 @@
+   const hash = (await sql(`SELECT command.fmic_ai_prompt_set_hash() AS h`))[0].h;
++  // A-08: questions come from the shared store; the run keeps the questions it asked (meta.questions).
++  const questionSetHash = (await sql(`SELECT command.client_question_set_hash('fender') AS h`))[0].h;
+   const facts = {};
+@@ -174,3 +176,3 @@
+     const runId = genUUID(), ts = new Date().toISOString();
+-    const meta = { source: WRENCH, version: 11, wrench_version: WRENCH_VERSION, collector_build: 'v15', repeats, prompt_keys: runP.map(p => p.prompt_key) };
++    const meta = { source: WRENCH, version: 11, wrench_version: WRENCH_VERSION, collector_build: 'v15', repeats, prompt_keys: runP.map(p => p.prompt_key), question_set_hash: questionSetHash, questions: runP.map(p => ({ prompt_key: p.prompt_key, prompt_text: p.prompt_text, category: p.category, prompt_kind: p.prompt_kind, probe_mode: p.probe_mode, probe_slots: p.probe_slots })) };
+     if (useRot && inputs.repeats && Number(inputs.repeats) !== repeats) meta.repeats_input_overridden = Number(inputs.repeats);
+@@ -211,3 +213,3 @@
+   // Prompts are frozen at start (metadata.prompt_keys) so an edit mid-run cannot shift which question a cell holds.
+-  const runPrompts = Array.isArray(meta.prompt_keys) ? meta.prompt_keys.map(k => byKey[k]).filter(Boolean) : active.filter(p => !isRot(p));
++  const runPrompts = Array.isArray(meta.questions) ? meta.questions : Array.isArray(meta.prompt_keys) ? meta.prompt_keys.map(k => byKey[k]).filter(Boolean) : active.filter(p => !isRot(p));
+   const slots = meta.rotating_slots || {};

@@ -1,0 +1,12 @@
+--- ledlenser_ai_subchat_collector.v3.js (live)
++++ ledlenser_ai_subchat_collector.v3.js + A-08
+@@ -69,3 +69,3 @@
+   const action = inputs.action || 'status';
+-  const prompts = await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, analytical_intent, headline_denominator FROM ledlenser.ai_prompts WHERE active AND coalesce(probe_mode,'fixed')='fixed' ORDER BY prompt_key`);
++  const prompts = await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, analytical_intent, headline_denominator FROM command.client_question_battery WHERE client_key = 'ledlenser' AND active AND coalesce(probe_mode,'fixed')='fixed' ORDER BY prompt_key`);
+   const hash = (await sql(`SELECT ledlenser.ai_prompt_set_hash() AS h`))[0].h;
+@@ -130,3 +130,3 @@
+   const frozen = Array.isArray(meta.prompts_frozen) ? meta.prompts_frozen : prompts.map(p => p.prompt_key);
+-  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, analytical_intent, headline_denominator FROM ledlenser.ai_prompts ORDER BY prompt_key`)) || [];
++  const allPrompts = (await sql(`SELECT prompt_key, prompt_text, category, prompt_kind, analytical_intent, headline_denominator FROM command.client_question_battery WHERE client_key = 'ledlenser' ORDER BY prompt_key`)) || [];
+   const byKey = Object.fromEntries(allPrompts.map(p => [p.prompt_key, p]));
