@@ -7,7 +7,63 @@ Once a version is activated in Toolbelt, delete its file here in the same PR tha
 Pending: the A-13 engine error guard (four collectors, below). The previous drafts (Fender Walmart v15, Fender
 MF v18, Ledlenser Walmart v7, PR #244) were activated on 23 Nov 2026 and removed from here.
 
-Activate with `wrench_update` (scriptContent = the file, setActive true), then run each once with `dryRun: true` on a few ASINs.
+## Rollback copies: R-10 parity rules and Ledlenser title search (activated 7 Dec 2026)
+
+Watson's decisions of 7 Dec 2026. The old price columns now follow the same rules as the retailer rows,
+so R-10 parity can match:
+
+- **Failed checks don't count as checked.** An empty or off-topic search (and, for Ledlenser, a listing
+  with nothing to search for) no longer stamps `wmt_checked_at` / `mf_checked_at`. The observation row
+  still records the failed check and its reason. All three checkers.
+- **Musician's Friend drops a stored price on the 2nd miss in a row**, also when the stored page could not
+  be re-read (before, it kept the price to the 3rd miss). Because failed checks no longer stamp
+  `mf_checked_at`, the MF queue also reads the last attempt from `command.retail_price_observations`
+  (page-read failures excluded, so those retry soon).
+- **Musician's Friend option A.** A listing with no catalog price uses its MAP, else its buy-box price,
+  for the $100 floor and the price band. 64 listings with no catalog price entered the queue, including
+  the 7 whose prices dated from early October.
+- **Ledlenser title search.** A listing with no model code is searched on Walmart by its Amazon title
+  (`Ledlenser` + the first 7 title words after the brand words). The brand guard stays (Ledlenser title or
+  River City Tools seller, not Coast-era); a result must also carry every title word with a digit (part
+  numbers, H7R.2), share 60% of the other words, and agree on accessory, bundle, color and price band.
+
+| Workspace | Wrench | ID | Rollback file (was live) | Now live | Collector |
+|---|---|---|---|---|---|
+| Fender | fender_retail_buybox_map_audit | 1ecc6b76 | `fender_retail_buybox_map_audit.v18.js` | v19 | `fender_retail_buybox_map_audit_v19` |
+| Fender | fender_map_checker_musiciansfriend | a4c64ed0 | `fender_map_checker_musiciansfriend.v23.js` | v24 | `fender_map_checker_musiciansfriend_v24` |
+| Ledlenser | ledlenser_walmart_price_audit | c9e882ff | `ledlenser_walmart_price_audit.v10.js` | v11 | `ledlenser_walmart_v5` |
+
+Re-save a rollback file with `wrench_update` (scriptContent = the file, setActive true). The MF v23 file
+keeps the copy-servers-optional connect guard; v24 keeps it too.
+
+## Rollback copies: R-21 saved page (activated 7 Dec 2026)
+
+Every price check stores the page it read. A `no_match` row stores the retailer search page whose results
+were judged; a `check_failed` row stores the search page it tried and its reason in `title`, as
+`check failed: <reason>` (the observation tables have no reason column, and `title` is otherwise empty on
+these rows). The only rows left without a page are checks with nothing to search for (no title, no model
+code), and those carry the reason. Column writes, the miss streak and the R-10 step 2 observation insert
+are unchanged. The dashboard links a price only to a listing page (PR #358), so a search page never counts
+a listing as carried.
+
+Activated on 7 Dec 2026 after PR #358 merged and deployed. The files below are the versions that were live
+just before, kept for rollback: re-save one with `wrench_update` (scriptContent = the file, setActive true).
+
+| Workspace | Wrench | ID | Rollback file (was live) | Now live | Collector |
+|---|---|---|---|---|---|
+| Fender | fender_retail_buybox_map_audit | 1ecc6b76 | `fender_retail_buybox_map_audit.v17.js` | v18 | `fender_retail_buybox_map_audit_v18` |
+| Fender | fender_map_checker_musiciansfriend | a4c64ed0 | `fender_map_checker_musiciansfriend.v21.js` | v23 | `fender_map_checker_musiciansfriend_v21` |
+| Ledlenser | ledlenser_walmart_price_audit | c9e882ff | `ledlenser_walmart_price_audit.v9.js` | v10 | `ledlenser_walmart_v4` |
+
+Musician's Friend: another session saved v21 (connect-retry guard with copy servers optional) minutes
+before the R-21 code went in. v22 was the R-21 draft on the old guard and dropped that change; v23 is the
+v21 guard plus the R-21 body, so it keeps both. Its code still reports `VERSION = 21` and collector `_v21`.
+The v17 and v9 files are rebuilt from the `.v16` / `.v8` files inside `connect-retry-guard.js` and were
+checked against the live code (wrench_get) before activation. The MF v21 file is the code the other session saved.
+
+The R-21 drafts (Fender Walmart v18, MF v21, Ledlenser v10, PR #358) are live and removed from here. The
+previous drafts (Fender Walmart v15, Fender MF v18, Ledlenser Walmart v7, PR #244) were activated on
+23 Nov 2026.
 
 ## Pending: engine error guard (FDD A-13, 7 Dec 2026)
 
