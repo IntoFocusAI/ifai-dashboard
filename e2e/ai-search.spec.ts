@@ -655,8 +655,11 @@ test.describe("Competitive Radar", () => {
     for (let i = 1; i < shares.length; i++) {
       expect(shares[i]).toBeGreaterThanOrEqual(shares[i - 1]);
     }
-    await expect(graph.locator("[data-ai-seg-label='fender']").first()).toContainText(/Fender\/Squier leads: \d+/);
-    await expect(graph.locator("[data-ai-seg-label='other']").first()).toContainText(/Rest of resolved answers: \d+/);
+    // X-36: the labelled counts sit in the bar's custom tooltip, not on a line under it.
+    await expect(graph.locator(".ai-engine-unbranded-bar").first()).toHaveAttribute(
+      "data-ifai-tooltip-desc",
+      /Fender\/Squier leads: [\d,]+\. Rest of resolved answers: [\d,]+\./,
+    );
 
     const body = page.locator(".drilldown-body");
     await expect(body).not.toContainText("51 of 63");

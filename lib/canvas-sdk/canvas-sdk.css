@@ -2109,15 +2109,6 @@
       color: var(--text-main);
     }
 
-    .ai-engine-unbranded-legend {
-      grid-column: 2 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 14px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
     .tag-badge {
       display: inline-block;
       padding: 6px 12px;
