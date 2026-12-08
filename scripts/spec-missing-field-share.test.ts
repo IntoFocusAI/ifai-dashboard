@@ -83,7 +83,7 @@ test("Amazon Specs puts Top missing fields beside the completeness hero", () => 
   const band = read("components/v3/live/HeroBand.tsx");
   assert.match(catalog, /<HeroBand/);
   assert.match(catalog, /"data-amazon-specs-band": ""/);
-  assert.match(band, /className=\{notes \? "hero-band"/);
+  assert.match(band, /\["hero-band", notes \? null : "hero-band-no-notes"/);
   assert.match(css, /\.hero-band \{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*flex-start/);
   assert.match(css, /\.hero-band-notes \{[^}]*flex:\s*1 1 280px/);
   assert.match(catalog, /MissingFieldList/);
