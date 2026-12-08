@@ -259,7 +259,7 @@ test("X-35: a client with no stored reading gets one cover slide, so the deck op
   const input = await fixture();
   const deck = buildDeck({
     ...input,
-    brand: "Northline Rods",
+    brand: "Durvet",
     tabAi: null,
     retail: { phase: "error" },
     findability: { phase: "ready", dealerBundleLoaded: true, rows: [] },
@@ -268,7 +268,7 @@ test("X-35: a client with no stored reading gets one cover slide, so the deck op
     enterprisePotential: null,
   });
   assert.deepEqual(deck.slides.map((slide) => slide.id), ["s1"]);
-  assert.equal(deck.slides[0]!.headline, "No reading for Northline Rods is stored yet.");
+  assert.equal(deck.slides[0]!.headline, "No reading for Durvet is stored yet.");
   assert.ok(deck.omitted.some((item) => item.id === "s1"));
 });
 

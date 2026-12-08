@@ -87,7 +87,7 @@ export function normalizeLine(line: string, c: ParitySettings, numbers = true): 
 export const VERTICAL_WORDS: Record<string, string[]> = {
   music_instruments: ["guitar", "guitars", "stratocaster", "telecaster", "ukulele"],
   lighting: ["flashlight", "flashlights", "headlamp", "headlamps", "lumens", "lantern", "lanterns"],
-  fishing: ["fishing rod", "fishing rods", "fishing reel", "angler", "tackle box"],
+  animal_health: ["livestock", "cattle", "dewormer", "dewormers", "veterinary"],
 };
 
 /* Names that are also ordinary words. They count only when written with a capital letter. */

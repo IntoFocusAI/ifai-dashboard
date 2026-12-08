@@ -22,8 +22,11 @@ lives today, and whether it passes the go-live test.
 **Clients.**
 
 - **Fender** and **Ledlenser** are the two live beta dashboards.
-- **Northline Rods** is the made-up third client: a fishing-rod brand, the same one the X-35 tests use in
-  `e2e/fixtures/clients/fishingrods.json`. Its column says what setting it up would take today.
+- **Durvet** is the third client: an animal-health and livestock products brand and a prospect, not a live
+  client. It has no MAP policy, no database schema and no data. The X-35 tests use it as the test client in
+  `e2e/fixtures/clients/durvet.json` (until 8 Dec this was a made-up fishing-rod brand, "Northline Rods";
+  Brian Magazu asked for Durvet instead). Its column says what setting it up would take today. Internal
+  only: Durvet is not named in anything client-facing.
 
 ## Result
 
@@ -59,7 +62,7 @@ Pass is ✅, fail is ❌.
 
 ### Client setup
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 1 | Client record: key, name, legal name, default client | Entered by staff | Settings file, plus its import line in `lib/client/registry-files.ts`, plus a `command.client_organizations` row | None. A file edit, a code edit and a database script | ❌ | Set / Set / Needs a file, a code line and a script |
 | 2 | Logo | Entered by staff | Image file under `public/`, named in the settings file | None | ❌ | Set / Set / Needs a file |
@@ -68,7 +71,7 @@ Pass is ✅, fail is ❌.
 
 ### Brand
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 5 | Brand family (brands that count as the client's own win, such as Squier for Fender) | Entered by staff | `command.client_brand_family` | **Brand family** staff page, user menu → Brand family (`/dashboard/brand-family`, this PR) | ✅ | Fender, Squier / Ledlenser, LED Lenser / Staff add it on the page |
 | 6 | Brand words that find the brand in an answer or citation | Entered by staff | Settings file (`brand_name_terms`). Also typed into the Fender AI collectors (`famTerms`) and the Fender price checkers (`FENDER_FAMILY`). Ledlenser's collectors read `ledlenser.client_config` | None. Three copies, and none is the brand family | ❌ | Three copies / Two copies / Needs a file and new collectors |
@@ -79,7 +82,7 @@ Pass is ✅, fail is ❌.
 
 ### Selling and prices
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 11 | Seller model (partner-led or brand-led) | Entered by staff | Settings file (`seller_type`), also in `ledlenser.client_config` | None | ❌ | Partner-led / Brand-led / Needs a file |
 | 12 | Brand's own Amazon seller IDs (brand-led) | Entered by staff | Settings file, plus `ledlenser.client_config` (read by the Ledlenser collector) | None | ❌ | None / 2 IDs / Needs a file and a script |
@@ -90,19 +93,19 @@ Pass is ✅, fail is ❌.
 
 ### Catalog and specs
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 17 | Amazon product types the catalog is checked against | Entered by staff | Settings file (`product_types`) | None | ❌ | GUITARS / FLASHLIGHT and 2 more / Needs a file |
 | 18 | Product kinds (catalog category → Amazon type rules) | Entered by staff | `data/amazon-type-rules/<client>.json`, status "proposed" | None | ❌ | Set / Set / Needs a file |
 | 19 | Required Amazon spec fields per product type | Comes from data | `public.amazon_required_fields`, measured from a listing sample and approved (GUITARS 17, FLASHLIGHT 22). But the app also has hand-typed lists (`lib/findability/amazon-field-lists.ts`), and so do the spec collectors (`AMAZON_EXPECTED`, `AMAZON_FIELDS`) | Listing sample. The hand-typed copies decide what is checked | ❌ | Table and two copies / Same / No rows; needs a sample, code and new collectors |
 | 20 | Spec fields expected on the brand's own site | Entered by staff | Typed into each spec collector (`FENDER_EXPECTED`, `SITE_EXPECTED`) | None | ❌ | In the collector / In the collector / Needs a new collector |
 | 21 | Spec field groups and wording on screen ("neck, pickup and hardware specs") | Entered by staff | Code (`lib/findability/placeholder-spec-fields.ts`) | None | ❌ | Guitar group / Lighting group / Needs code |
-| 22 | Shared site lists for the client's industry | Entered by staff | `data/reference/<vertical>.json`, picked by `vertical` in the settings file | None | ❌ | Music / Lighting / Needs a new file for fishing |
+| 22 | Shared site lists for the client's industry | Entered by staff | `data/reference/<vertical>.json`, picked by `vertical` in the settings file | None | ❌ | Music / Lighting / Needs a new file for animal health |
 | 23 | Short labels for long category names | Entered by staff | Settings file (`category_short_labels`) | None | ❌ | 2 labels / None / Needs a file (optional) |
 
 ### AI Search questions
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 24 | Questions: wording, category, type, asked or stopped | Entered by staff | `command.client_questions`, with a version per change (A-08). The four AI collectors read it | Prompts bubble → Edit, and Battery Builder | ✅ | 68 / 32 / Staff add them; tested for a made-up client |
 | 25 | Question list the dashboard uses for history gaps and Battlecard categories | Entered by staff | Settings file (`prompt_battery`), a copy of the store | None. The copy needs a file edit after every question change | ❌ | Copy / Copy / Needs a file |
@@ -112,7 +115,7 @@ Pass is ✅, fail is ❌.
 
 ### What AI says (rivals and wins)
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 29 | Rivals (which brands compete in answers) | Comes from data | Hand-typed lists in three places: the settings file (`competitors`), `ledlenser.client_config.competitor_brands`, and the Fender battery and sub-chat collectors. The collector can only record a brand on its list | Answers, filtered through a hand-typed list | ❌ | 11 in file, 8 in collector / 8 in file and table / Needs a file and new collectors |
 | 30 | Wins (whether the answer picks the client's brand) | Comes from data | Each answer's `primary_brand`, chosen by the collector from the hand-typed list (row 29). The A-12 reader's readings and `public.ai_answer_reading_outcomes` use the brand family, but no screen reads them yet | Answers, filtered through a hand-typed list | ❌ | List-limited / List-limited / List-limited |
@@ -125,7 +128,7 @@ Pass is ✅, fail is ❌.
 
 ### Plans and estimates
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 37 | Brand's annual sales (Enterprise Potential) | Entered by staff | Settings file (`revenue_inputs`), a labeled public stand-in until onboarding | None | ❌ | $1B stand-in / $11M stand-in / Needs a file |
 | 38 | Amazon category for sales ranks, and its rank curve | Entered by staff | Category in the settings file; curves in code (`lib/estimates/benchmarks.ts`, the benchmark register) | None. A new category needs code and an approved benchmark | ❌ | Musical Instruments / Tools and Outdoors / Needs a file and an approved curve |
@@ -138,7 +141,7 @@ Pass is ✅, fail is ❌.
 
 ### Product rules (the same for every client)
 
-| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Northline Rods |
+| # | Input | Kind | Where it lives now | Admin screen or data source | Pass | Fender / Ledlenser / Durvet |
 |---|---|---|---|---|---|---|
 | 45 | Price-check tolerances: price band (0.6–1.6 Fender, 0.5–1.6 Ledlenser), title-match overlap 0.5, $100 Musician's Friend minimum, drop after 2 misses | Product rule | Typed into each price checker | None | ❌ | In the collector / In the collector, with a different band / Needs a new collector |
 | 46 | Default client when a staff page link names none | Product rule | Was "fender" in two staff pages; now the default-client setting (this PR) | Settings (`is_default`) | ✅ | n/a |
@@ -196,7 +199,7 @@ Pass is ✅, fail is ❌.
   collectors and the settings file. The reader's instructions still use guitar examples; that is part of A-12's
   open "reader's instructions" item. A Batch API reader is being built now.
 - **X-35 (rows 1, 2, 21, 22, 38).** The made-up third-client test, which PR 314 holds up, will show every place
-  guitar or flashlight wording leaks into Northline Rods.
+  guitar or flashlight wording leaks into Durvet.
 - **A-08 (rows 24, 25).** CURRENT since 8 Dec (PR 399): the Ledlenser run from the store published. Row 24 passes; row 25 still needs gap F.
 
 ## Open questions
