@@ -4,6 +4,35 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
+## Live: X-40 Ledlenser API-engine fact checks (activated 8 Dec 2026)
+
+Decisions 221-222 (data parity). The Ledlenser sub-chat collector asked only fixed questions, and Ledlenser has
+no fixed fact-check questions (its fact checks are the battery's rotating catalog checks), so its five API lanes
+never stored a fact check. Fender's lanes ask Fender's 2 fixed fact checks.
+
+`ledlenser_ai_subchat_collector.v5.js` is the live code (Ledlenser workspace, d6c36609, Toolbelt version 5):
+
+- `start` copies the plan rows with `repeat_no <= repeats` (9 at the default 3) of `l30`–`l32` from the newest
+  published battery run into this run's own `ledlenser.ai_probe_plan`, and adds those questions to the run.
+- Each is asked once per lane and graded with the battery's `grade()` (copied unchanged from
+  `ledlenser_ai_search_battery` v7: none / suspected / not_evaluated, never confirmed), with the `probe_*`
+  columns stored.
+- `expected_calls` counts the planned checks; `tick` reads it.
+- New `start` option `probesOnly`, and new action `probe_dryrun` (asks a sample, writes nothing).
+
+| Workspace | Wrench | ID | Rollback file (was live) | Now live |
+|---|---|---|---|---|
+| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `ledlenser_ai_subchat_collector.v4.js` | v5 (`.v5.js`) |
+
+Re-save the rollback file with `wrench_update` (scriptContent = the file, setActive true). The live code was
+re-read just before the save (still v4, 4 versions).
+
+- **Dry run:** temporary wrench `zz_tmp_x40_subchat_v5_dryrun` (Ledlenser, db6780ed; the v5 code with only
+  `probe_dryrun` enabled, not scheduled, safe to delete). 15 asks, 12 answered (3 hit the 10-chat limit), 32
+  credits.
+- **Real pass:** run 523bcb05 (`probesOnly`, manual): 45 of 45 answered, 89 credits.
+- **Cost:** about 89 credits per scheduled run, three runs a week.
+
 ## Live: A-12 answer brand reader (7 Dec 2026)
 
 `ai_answer_brand_reader.v4.js` is the code of wrench `ai_answer_brand_reader` v4 (Fender workspace,
@@ -25,6 +54,24 @@ version 3), active since 7 Dec 2026. It reads only: builds the weekly check shee
 link. Workflow `a12_weekly_check_sheet` (3926bb20) runs it Mondays 12:00 UTC with the inputs in
 `a12_review_sheet.inputs.json`. Spec and the Monday steps: `docs/answer-brand-reader.md`, "Expert check".
 Until the reader's workflow runs, the sheet is empty ("None this week").
+
+## Rollback copies: D-05 required field capture (activated 8 Dec 2026)
+
+Brian Magazu, 8 Dec 2026 (decision 221): launch on the 17 Nov lists. Both spec checks now read every field on
+the listing's product type list in `public.amazon_required_fields` (no list is kept in the wrench) and store
+`amazon_spec_values.d05` = `{product_type, list_source, expected, found, missing[], fields{}}`. A product type
+with no list stores `expected: 0` and the dashboard reads Not available*. Built on the live v16 / v11 code, so
+the D-09 changes stay. The older drafts (Fender v14, `zz_draft_*_d05` 87323e95 and 9b512628) were not used.
+
+| Workspace | Wrench | ID | Rollback file (was live) | Live now |
+|---|---|---|---|---|
+| Fender | fender_spec_readiness_audit | db3c834c | `fender_spec_readiness_audit.v16.js` | v17 |
+| Ledlenser | ledlenser_spec_readiness_audit | 74cb4763 | `ledlenser_spec_readiness_audit.v11.js` | v12 |
+
+Dry runs (temporary wrenches 9390f813 and 5b22a1c3, no writes): Fender 118 of 136 field slots filled on 8
+guitars (86.8%), Ledlenser 121 of 176 on 8 flashlights (68.8%). First live Fender rows landed 8 Dec 17:04 UTC.
+Re-save a rollback file with `wrench_update` (scriptContent = the file, setActive true); the dashboard then
+reads Not available* for listings without a capture.
 
 ## Rollback copies: D-09 unread variants on Fender, Ledlenser product page session (activated 7 Dec 2026)
 

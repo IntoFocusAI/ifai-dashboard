@@ -239,7 +239,7 @@ test("definition terms use the custom tooltip attributes, never a bare title", (
 
 function tsxFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
-    if (entry === "node_modules" || entry === ".next" || entry === ".git") continue;
+    if (entry === "node_modules" || entry === ".next" || entry === ".git" || entry === ".claude") continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) tsxFiles(full, out);
     else if (full.endsWith(".tsx")) out.push(full);

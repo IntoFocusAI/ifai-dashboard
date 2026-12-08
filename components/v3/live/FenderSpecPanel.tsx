@@ -13,19 +13,16 @@ import {
 import { useFullPopulationSort } from "@/components/v3/live/useFullPopulationSort";
 import { specRowsQuery } from "@/lib/canvasData";
 import { CLIENT_TABLE_PAGE_SIZE, loadFilteredPages } from "@/lib/fender-canvas/full-result-sort";
-import { specReadinessSortValue } from "@/lib/fender-canvas/spec-table-sort";
+import { RequiredCompletenessCell, RequiredMissingCell, requiredSortValue, rowRequired } from "@/components/v3/live/AmazonRequiredCells";
+import type { RequiredFieldRead } from "@/components/v3/live/useRequiredFieldSummary";
 import {
   specModelTitle,
   type CanvasReadFailure,
   type CanvasSpecMissingRow,
   type CanvasSpecReadinessRow,
 } from "@/lib/fender-canvas/types";
-import { formatInt, formatPct } from "@/lib/fender-canvas/format";
-import {
-  amazonFieldLabel,
-  presentMissingAmazonFields,
-  presentMissingFieldShare,
-} from "@/lib/fender-canvas/spec-missing-fields";
+import { formatInt } from "@/lib/fender-canvas/format";
+import { amazonFieldLabel, presentMissingFieldShare } from "@/lib/fender-canvas/spec-missing-fields";
 import type { AmazonSpecCheckRow } from "@/lib/findability/last-checked";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import { AsinLink } from "@/components/v3/live/AsinLink";
@@ -247,16 +244,19 @@ export function useAmazonSpecRows(): AmazonSpecRowsRead {
 export function FenderSpecPanel({
   catalogReadiness = false,
   read,
+  required,
 }: {
   /** Amazon Specs passes this. Brand-Site Specs has its own page panel. */
   catalogReadiness?: boolean;
   read: AmazonSpecRowsRead;
+  /** D-05: each row judged against its product type's required field list. */
+  required: RequiredFieldRead;
 }) {
   if (!catalogReadiness) return null;
-  return <CatalogSpecReadiness read={read} />;
+  return <CatalogSpecReadiness read={read} required={required} />;
 }
 
-function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
+function CatalogSpecReadiness({ read, required }: { read: AmazonSpecRowsRead; required: RequiredFieldRead }) {
   const rows = read.phase === "ready" ? read.rows : NO_ROWS;
   const total = read.phase === "ready" ? read.total : null;
   const loading = read.phase === "loading";
@@ -264,7 +264,7 @@ function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
   const population = useFullPopulationSort(
     rows,
     SPEC_COLUMNS,
-    specReadinessSortValue,
+    requiredSortValue(required),
     (row) => row.asin,
     CLIENT_TABLE_PAGE_SIZE,
   );
@@ -300,10 +300,7 @@ function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
                 </tr>
               ) : null}
               {population.pageRows.map((row) => {
-                const missingFields = presentMissingAmazonFields(
-                  row.amazon_missing_fields,
-                  row.amazon_completeness_pct,
-                );
+                const cell = rowRequired(required, row.asin);
                 const setAside = setAsides.active.get(row.asin);
                 return (
                   <Fragment key={row.asin}>
@@ -312,20 +309,12 @@ function CatalogSpecReadiness({ read }: { read: AmazonSpecRowsRead }) {
                       <AsinLink asin={row.asin} />
                     </td>
                     <td>{specModelTitle(row.title)}</td>
-                    <td>{formatPct(row.amazon_completeness_pct)}</td>
-                    <td>
-                      {missingFields.kind === "fields"
-                        ? missingFields.fields.map((field) => (
-                            <span key={field} className="tag-badge tag-neutral spec-field-pill" data-spec-field={field}>
-                              {amazonFieldLabel(field)}
-                            </span>
-                          ))
-                        : missingFields.label}
-                    </td>
+                    <RequiredCompletenessCell cell={cell} />
+                    <RequiredMissingCell cell={cell} />
                     <SetAsideCell
                       ctl={setAsides}
                       entityKey={row.asin}
-                      canSetAside={missingFields.kind === "fields"}
+                      canSetAside={cell.kind === "judged" && cell.missing.length > 0}
                     />
                   </tr>
                   <SetAsideFormRow

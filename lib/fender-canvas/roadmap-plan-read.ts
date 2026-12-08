@@ -60,7 +60,10 @@ export function sourceRunsRead(input: {
   prior: readonly AiSearchRead[];
 }): SourceRunsRead {
   const { current, ids, live, catalogFailed, prior } = input;
-  if (current.phase !== "ready") return { phase: "loading" };
+  if (current.phase === "loading") return { phase: "loading" };
+  // X-35: a client with no published run (or a failed read) has no source runs; that is settled,
+  // so its Action Items, Roadmap and deck draw with Not available* instead of loading forever.
+  if (current.phase !== "ready") return { phase: "ready", snapshots: [], failed: current.phase === "error" ? 1 : 0 };
   if (!ids && !catalogFailed && live) return { phase: "loading" };
   if (prior.some((read) => read.phase === "loading")) return { phase: "loading" };
   const ready = prior.flatMap((read) => (read.phase === "ready" ? [read.snapshot] : []));

@@ -157,6 +157,20 @@ function estimatesSlide(input: DeckInput): DeckSlide | null {
   };
 }
 
+function emptyDeckSlide(input: DeckInput): DeckSlide {
+  return {
+    id: "s1",
+    kind: "title",
+    backstage: false,
+    act: "Where the brand stands in AI answers",
+    headline: `No reading for ${input.brand} is stored yet.`,
+    why: "Each slide appears once its tab has a stored reading.",
+    figures: [],
+    sources: [],
+    note: "The deck fills in as IntoFocus loads this client's data.",
+  };
+}
+
 export function buildDeck(input: DeckInput): DeckModel {
   const opening = openingSlides(input, input.tabAi);
   const rivals = rivalSlide(input, input.tabAi);
@@ -176,6 +190,8 @@ export function buildDeck(input: DeckInput): DeckModel {
   const omitted = Object.keys(OMIT_REASON)
     .filter((id) => !ids.has(id))
     .map((id) => ({ id, reason: OMIT_REASON[id] }));
+  // X-35: a client with no stored reading yet still gets a deck that opens, on one cover slide.
+  if (slides.length === 0) slides.push(emptyDeckSlide(input));
   return {
     brand: input.brand,
     title: `${input.brand} in AI search: what the listings are costing`,

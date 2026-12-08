@@ -70,7 +70,7 @@ test("Amazon Specs wires spec_checked into the missing-field rows and bars", () 
   assert.match(panel, /data-spec-missing-bar-empty/);
   assert.doesNotMatch(panel, /maxCount/);
   assert.doesNotMatch(panel, /formatInt\(row\.sku_count\)\} SKUs/);
-  assert.match(catalog, /specChecked=\{bundle\.m\.spec_checked\}/);
+  assert.match(catalog, /specChecked=\{required\.phase === "ready" \? required\.summary\.judged : null\}/);
 });
 
 test("Amazon Specs puts Top missing fields beside the completeness hero", () => {

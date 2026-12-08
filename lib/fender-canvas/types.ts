@@ -4,6 +4,7 @@ import type { SpecPageSummary } from "@/lib/fender-canvas/machine-readability";
 import type { ClientBasis } from "@/lib/fender-canvas/actuation-records";
 import type { ClientEstimatesRead } from "@/lib/estimates/live-inputs";
 import type { MismatchCounts } from "@/lib/findability/listing-catalog-category";
+import type { RequiredFieldSummary } from "@/lib/findability/required-field-coverage";
 
 export type CanvasMetricsRow = {
   kpi?: Record<string, unknown> | null;
@@ -161,6 +162,8 @@ export type CanvasSpecReadinessRow = {
   fender_found: boolean | null;
   fender_url: string | null;
   amazon_missing_fields: string | null;
+  /** Amazon page values; the D-05 list result is nested under `d05`. */
+  amazon_spec_values?: Record<string, unknown> | null;
 };
 
 /** Model cell. Reads the stored listing title on the spec view. */
@@ -220,4 +223,9 @@ export type CanvasBundle = {
   categoryMismatch?: MismatchCounts | null;
   /** Dollar estimates (lib/estimates/live-inputs). Read after the bundle; absent until it starts. */
   estimates?: ClientEstimatesRead;
+  /**
+   * D-05 required-field judgment of the Amazon-checked listings (lib/fender-canvas/required-field-metrics).
+   * Null when the lists, product types or spec rows did not load; absent on fixtures.
+   */
+  requiredFields?: RequiredFieldSummary | null;
 };

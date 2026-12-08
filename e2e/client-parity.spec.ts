@@ -15,6 +15,7 @@ import {
   type ParitySettings,
   type Surface,
 } from "./client-parity-lib";
+import { parityAuthCookies } from "./parity-auth";
 
 /* Worker 28.16, parity chunk C8 (X-35, decisions 84 and 105): the automatic client-matching test.
 
@@ -178,6 +179,9 @@ test.describe("client parity: collect", () => {
       await page.context().addCookies(
         clients.map((c) => ({ name: `ifai_guest_${c.client_key}`, value: "1", domain: "localhost", path: "/" })),
       );
+      // Same signed-in browser session for every client (X-16: signed out reads no client view).
+      const auth = await parityAuthCookies("localhost");
+      if (auth) await page.context().addCookies(auth);
       if (client.fixture) await answerWithNoRows(page, client);
       const open = async (query = "") => {
         await page.goto(clientUrl(client, query));

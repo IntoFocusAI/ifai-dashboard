@@ -77,7 +77,8 @@ export function ownWords(c: ParitySettings): string[] {
 export function normalizeLine(line: string, c: ParitySettings, numbers = true): string {
   let out = line.replace(/\s+/g, " ").trim();
   for (const w of ownWords(c)) out = out.replace(new RegExp(escapeRe(w), "gi"), "{brand}");
-  return numbers ? out.replace(/\d[\d,.]*/g, "#") : out;
+  // A figure's unit (K, M, B) follows its size, not the layout: "$281K" and "$1.2M" are one line.
+  return numbers ? out.replace(/\d[\d,.]*[KMB]?(?![A-Za-z])/g, "#").replace(/\d[\d,.]*/g, "#") : out;
 }
 
 /* Words that name a vertical rather than one brand, by the `vertical` a settings file sets. Short on
@@ -86,7 +87,7 @@ export function normalizeLine(line: string, c: ParitySettings, numbers = true): 
 export const VERTICAL_WORDS: Record<string, string[]> = {
   music_instruments: ["guitar", "guitars", "stratocaster", "telecaster", "ukulele"],
   lighting: ["flashlight", "flashlights", "headlamp", "headlamps", "lumens", "lantern", "lanterns"],
-  fishing: ["fishing rod", "fishing rods", "fishing reel", "angler", "tackle box"],
+  animal_health: ["livestock", "cattle", "dewormer", "dewormers", "veterinary"],
 };
 
 /* Names that are also ordinary words. They count only when written with a capital letter. */

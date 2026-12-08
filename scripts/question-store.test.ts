@@ -161,12 +161,12 @@ test("no A-08 file branches on a client's name (X-35)", () => {
       .split("\n")
       .filter((line) => !/^\s*(\*|\/\/|\/\*)/.test(line))
       .join("\n");
-    assert.doesNotMatch(text, /["'`](fender|ledlenser|fishingrods)["'`]|fmic_|ledlenser\./i, file);
+    assert.doesNotMatch(text, /["'`](fender|ledlenser|durvet|fishingrods)["'`]|fmic_|ledlenser\./i, file);
   }
 });
 
 test("prompts_editable is gone from every client's settings: editing no longer depends on the client", () => {
-  for (const file of ["data/clients/fender.json", "data/clients/ledlenser.json", "e2e/fixtures/clients/fishingrods.json", "lib/client/settings-schema.ts"]) {
+  for (const file of ["data/clients/fender.json", "data/clients/ledlenser.json", "e2e/fixtures/clients/durvet.json", "lib/client/settings-schema.ts"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /prompts_editable/, file);
   }
 });

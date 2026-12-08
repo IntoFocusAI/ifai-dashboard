@@ -183,30 +183,30 @@ test("C1: the client list fails on a key that does not match its file, duplicate
   ]);
 });
 
-test("C1: a made-up third client loads from a settings record alone", () => {
-  const rods: ClientSettings = {
+test("C1: a third client (Durvet, test only) loads from a settings record alone", () => {
+  const durvet: ClientSettings = {
     ...(read("data/clients/ledlenser.json") as unknown as ClientSettings),
-    client_key: "northline-rods",
-    set_aside_key: "northline",
-    display_name: "Northline Rods",
-    legal_name: "Northline Rods Inc.",
-    data_schema: "northline",
+    client_key: "durvet",
+    set_aside_key: "durvet",
+    display_name: "Durvet",
+    legal_name: "Durvet, Inc.",
+    data_schema: "durvet",
     logo_src: null,
-    lead_brand_label: "Northline",
-    lead_brand_phrase: "Northline",
-    brand_name_terms: ["northline"],
-    portfolio_brands: ["Northline"],
-    owned_domains: ["northlinerods.com"],
-    brand_site_label: "northlinerods.com",
+    lead_brand_label: "Durvet",
+    lead_brand_phrase: "Durvet",
+    brand_name_terms: ["durvet"],
+    portfolio_brands: ["Durvet"],
+    owned_domains: ["durvet.com"],
+    brand_site_label: "durvet.com",
     brand_seller_ids: [],
-    amazon_brand_names: ["Northline"],
-    product_types: ["FISHING_ROD"],
-    vertical: "fishing",
-    competitors: [{ name: "Ugly Stik", terms: ["ugly stik"], domains: ["uglystik.com"] }],
+    amazon_brand_names: ["Durvet"],
+    product_types: ["ANIMAL_HEALTH"],
+    vertical: "animal_health",
+    competitors: [],
   };
   const clients = buildClientRegistry([
     { source: "data/clients/fender.json", raw: fender() },
-    { source: "data/clients/northline-rods.json", raw: rods },
+    { source: "data/clients/durvet.json", raw: durvet },
   ]);
-  assert.deepEqual(clients.map((c) => c.client_key), ["fender", "northline-rods"]);
+  assert.deepEqual(clients.map((c) => c.client_key), ["fender", "durvet"]);
 });

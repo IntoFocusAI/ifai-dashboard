@@ -1,0 +1,64 @@
+# Core multi-tenant migration
+
+Plan documents (shared Drive, 17 Nov 2026): `rm-multi-tenant-migration-plan.md`, `rm-schema-mapping-old-to-new.md`, `rm-core-schema-diagrams.md` (and `.html`), `rm-frontend-effort-assessment.md`.
+
+## Decisions (18 Nov 2026, Brian Watson)
+
+| ID | Decision | Effect on the plan |
+|---|---|---|
+| D0 | Move to one `core` schema with `tenant_id` on every table. | No new per-brand schemas or brand-named columns, including for Ledlenser. Brand #3 onboards straight into `core`. |
+| D1 | Identity stays on `command.organizations` and `command.organization_memberships` (changed 8 Dec 2026: the dashboard login decided on 23 Nov uses `command.*` only, and `public` has no client organizations). | `core.tenant.org_id` points to `command.organizations`. Access checks reuse `command.can_read_organization`. The plan's "drop the `command` org tables" step is cancelled; the unused `public` identity tables are the candidates instead. |
+| D2 | External and dealer users will log in later. | Build `core.member_scope` in Phase 0 so access rules aren't retrofitted. Login and permission UI come later. |
+| D3 | Keep 13 months of raw observations in **monthly** partitions, keep daily rollups forever, and move raw data older than 13 months to cold Parquet storage. | Replaces the "30 days, daily partitions" wording in the plan. Revisit if one tenant's monthly partition passes about 10M rows. |
+| D4 | Sandbox data is backfilled into `core` through the same crosswalk. | Not thrown away. |
+| D5 | Approvals stay as AGENTS.md "Database changes" says: Brian Magazu approves additive changes; Brian Watson applies changes to existing objects. | No change to AGENTS.md. |
+
+## Phase 0 checklist
+
+- [x] Snapshot every live `canvas_*`, `canvas_private.*` and `ledlenser_private.*` view into `supabase/view-snapshots/` with `scripts/snapshot-canvas-views.sh` (87 views on 18 Nov 2026; refreshed 8 Dec 2026: 111 views, 22 new and 11 changed since 18 Nov, every file's definition checked by md5 against production). This becomes the contract the `core`-backed read layer must match. If the CLI has no project access, run the query in the script in the Supabase SQL Editor, copy the JSON result, and pass that file to `scripts/snapshot-canvas-views.py`.
+- [ ] Contract tests: same fixtures, same column names, types and meaning for each view.
+- [x] List every job that writes to the database: [core-migration-writers.md](core-migration-writers.md) (18 Nov 2026). Confirm the per-wrench target tables from wrench source before Phase 4.
+- [x] Write the `core` DDL, RLS and partitions as migration files. They only add objects. Done in Phase 1 below.
+- [ ] Finish the cut-off §9 (crosswalk keys) of the mapping document.
+
+## Phase 1: the `core` schema (applied 8 Dec 2026)
+
+`supabase/migrations/20261208160050_core_schema.sql`, applied to production 8 Dec 2026 by Claude for Brian Watson (Toolbelt `apply_migration`, version 20261208160050). Additive only.
+
+- 21 tables and 5 monthly-partitioned observation tables (105 partitions: Nov 2025 to Jun 2027 plus a default each). pg_cron job `core_month_partitions` adds partitions on the 1st of each month.
+- `core.tenant.org_id` points to `command.organizations` (D1). Every tenant table has one read policy: rows whose tenant the caller can read through `command.can_read_organization` (staff see every client, members their own). `core.seller`, `core.member_scope`, the partitions and `migration.*` are backend only. anon has no access to either schema.
+- `service_role` (the collectors, from Phase 4) can insert and update reference tables and only insert observations. Nobody but the owner can delete.
+- `core` is not in the PostgREST exposed schemas, so the app cannot reach it yet; Phase 5 adds read views.
+- Not in the plan as written: listings use `external_id` (the ASIN on Amazon) instead of `asin`; `product_price_rule` also holds listing-level MAP (`listing_id`), because staff keep MAP per ASIN today.
+- Test: `supabase/tests/core_isolation.test.sql` (RLS on every table and partition, no anon grants, append-only observations, each org sees only its own tenant, staff see both, backend-only tables refused, and the Phase 2 backfill adds nothing when run twice).
+
+## Phase 2: reference data (applied 8 Dec 2026)
+
+`supabase/migrations/20261208161211_core_reference_backfill.sql`, applied to production 8 Dec 2026 by Claude for Brian Watson (version 20261208161211). Copies tenants, brands and competitors, products and identifiers, listings, listing-to-product matches, MAP/MSRP, sellers, seller authorization, the question store and the sandbox metric registry, and maps sandbox rows in `migration.crosswalk` (D4). Re-runnable. Results: `select * from migration.backfill_check where phase = '2' order by id`.
+
+Every step matched its legacy count (2 tenants; 4,359 products; 4,800 listings; 1,105 listing-to-product matches; 5,099 MAP/MSRP rules; 91 sellers; 100 questions with all revisions; 25 metrics) except Ledlenser identifiers, 362 → 340: 17 values are claimed by two SKUs. 11 are model numbers shared across editions (expected). **5 UPCs and 1 GTIN repeat on the Ledlenser brand sheet**: a sheet problem to raise with the client; core keeps the first SKU for each.
+
+Fender listing-to-product matching uses the rules of `command.v_fmic_sku_map`, rewritten set-based: the view scans the dealer sheet once per listing and takes several minutes. Both gave the same 969 matches on 8 Dec.
+
+## What the snapshot shows (things the core read layer must settle)
+
+Added 8 Dec 2026 from the 33 new or changed views:
+
+- Client keys written into view SQL: `command.ai_run_is_complete('fender', …)` in `canvas_private.ai_current_run` (and `'ledlenser'` in its twin); `client_key = 'fender'` / `'ledlenser'` in both `canvas_ai_error_calls`.
+- `ledlenser.canvas_findability_unchecked_context` filters titles with `'%led%lenser%'`; the Fender view has no title filter.
+- `canvas_listing_catalog_category` matches listings to products differently per brand: Fender through `command.fmic_dealer_catalog` (model number, then UPC), Ledlenser by a join to `brand_catalog`. `core.listing_product` replaces both.
+- `ledlenser.canvas_spec_findability_reasons` returns `findability_state` as text; the Fender view returns the enum.
+- The newer generic tables (`command.retailers`, `command.price_match_checks`, `command.retail_price_observations`) already have Ledlenser twins, and the materialized-view refresh functions are per client (`private.mv__command__*`, `private.mv__ledlenser__*`).
+
+From 18 Nov 2026:
+
+- **Fender and Ledlenser count AI wins differently.** `public.canvas_metrics` takes `sim_*` from `canvas_private.sims_all`, which includes the run-1 archive and matches on the winner text 'Fender/Squier'. `ledlenser.canvas_metrics` reads `ledlenser.ai_simulations` by outcome. Pick one definition before porting.
+- **Hard-coded values.** `canvas_private.ai_history_runs`/`ai_history_calls` force two Fender run ids into history and pin `collector_version = 'v11'`. `public.canvas_ai_probe_coverage` defaults models in scope to 180, while Ledlenser counts its brand sheet. `public.canvas_competitor_sov` hard-codes 'Fender/Squier'.
+- **Brand-named columns across 9 views.** `fender_*` vs `brand_site_*`, `fender_win` vs `brand_win`, `probe_fender_sku` vs `probe_brand_sku`, plus `mf_*` columns that exist only for Fender. The core read layer keeps the old names as aliases until the frontend rename (Path 3).
+- **Extra or legacy views.** Fender has `canvas_listing_sales_loss` (v1), `canvas_listing_stock_episodes`, the set-aside and site-type views, and no `canvas_client_config` or `canvas_ai_prompts`. Ledlenser has `canvas_client_config` and `canvas_ai_prompts`. Check which ones the frontend still reads before porting them.
+
+## Can be done now, separate from the migration
+
+- Index the 52 foreign keys that have no index (additive).
+- Fix the RLS initplan warnings from the Supabase advisor.
+- Delete `fender-brand-canvas-v3.html` (1.7 MB) from the repo root.

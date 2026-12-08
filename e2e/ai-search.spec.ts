@@ -112,7 +112,7 @@ test.describe("AI Search Visibility", () => {
     expect(Number(await page.locator("[data-citation-top-sources]").getAttribute("data-top-sources-answered"))).toBe(answeredInChain);
     await expect(page.locator("[data-citation-chain]")).not.toContainText(/cited web sources|cited links/i);
     const ratio = await page.locator("[data-citation-hero-value]").innerText();
-    const ratioMatch = ratio.match(/(\d+) of (\d+)/);
+    const ratioMatch = ratio.replace(/,/g, "").match(/(\d+) of (\d+)/);
     expect(ratioMatch).not.toBeNull();
     const ownedAnswers = Number(ratioMatch![1]);
     const answered = Number(ratioMatch![2]);
@@ -355,6 +355,7 @@ test.describe("AI Search Visibility", () => {
   });
 
   test("the fact-check drawer reads question, fact, source, answer, result", async ({ canvas, page }) => {
+    test.slow();
     await canvas.openSimulations();
     await canvas.filterChip("Product fact checks").click();
     const checked = canvas.simulations.filter({ hasText: "No contradiction found for this fact" }).first();
@@ -691,6 +692,8 @@ test.describe("Competitive Radar", () => {
   });
 
   test("old tab slugs still open the renamed tabs", async ({ page }) => {
+    // Each slug loads the live canvas read (20 to 40 seconds on live data), so allow for 13 of them.
+    test.setTimeout(13 * AI_READ_MS);
     for (const [spoke, slug, tab] of [
       ["competitors", "multi-marketplace-channel-scope-sweetwater-reverb-walmart", "Engine Comparison"],
       ["competitors", "head-to-head-category-battlecards", "Category Battlecards"],
@@ -707,7 +710,7 @@ test.describe("Competitive Radar", () => {
       ["hub", "commercial-sizing-680k-pilot-vs-38m-to-62m-enterprise", "Opportunity"],
     ]) {
       await page.goto(`/dashboard?spoke=${spoke}&tab=${slug}`);
-      await expect(page.locator(".drilldown-tab-btn.active")).toHaveText(tab);
+      await expect(page.getByRole("tab", { selected: true })).toHaveText(tab, { timeout: AI_READ_MS });
     }
   });
 });

@@ -8,6 +8,9 @@ import { FenderSpecPanel, MissingFieldList, useAmazonSpecRows } from "@/componen
 import { HeroBand } from "@/components/v3/live/HeroBand";
 import { EstimateLineCard } from "@/components/v3/live/estimates/EstimateLineFigure";
 import { useAmazonSpecsMismatch } from "@/components/v3/live/useAmazonSpecsMismatch";
+import { useRequiredFieldSummary } from "@/components/v3/live/useRequiredFieldSummary";
+import { readFailure } from "@/lib/fender-canvas/canvas-reads";
+import { requiredMissingFieldRows } from "@/lib/findability/product-type-required-fields";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
 
 /**
@@ -19,6 +22,11 @@ import type { CanvasBundle } from "@/lib/fender-canvas/types";
 export function CatalogReadinessSpec({ bundle }: { bundle: CanvasBundle }) {
   const specRows = useAmazonSpecRows();
   const mismatch = useAmazonSpecsMismatch(specRows);
+  const required = useRequiredFieldSummary(specRows, mismatch.productTypes);
+  // D-05: top missing fields count against each listing's product type list, over judged listings.
+  const missing = required.phase === "ready" ? requiredMissingFieldRows(required.summary) : [];
+  const missingFailure =
+    required.phase === "unavailable" ? readFailure("missing", "The required field lists or product types did not load.") : null;
   return (
     <div className="readiness-surface" data-amazon-specs="">
       <HeroBand
@@ -33,18 +41,17 @@ export function CatalogReadinessSpec({ bundle }: { bundle: CanvasBundle }) {
         notes={
           <>
             <AmazonSpecsLastChecked read={specRows} />
-            <AmazonSpecsRequiredFields read={specRows} mismatch={mismatch} />
+            <AmazonSpecsRequiredFields required={required} />
             <MissingFieldList
-              missing={bundle.missing}
-              specChecked={bundle.m.spec_checked}
-              missingFailure={bundle.unavailable?.missing ?? null}
-              metricsFailure={bundle.unavailable?.m ?? null}
+              missing={missing}
+              specChecked={required.phase === "ready" ? required.summary.judged : null}
+              missingFailure={missingFailure}
             />
           </>
         }
       />
       <AmazonSpecsMismatchFinding mismatch={mismatch} />
-      <FenderSpecPanel catalogReadiness read={specRows} />
+      <FenderSpecPanel catalogReadiness read={specRows} required={required} />
     </div>
   );
 }

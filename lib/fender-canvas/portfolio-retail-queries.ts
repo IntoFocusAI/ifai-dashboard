@@ -1,6 +1,7 @@
 import { getCanvasSupabase } from "../supabase/canvas-client";
 import { readFailure } from "./canvas-reads";
 import { loadRetailerPrices } from "./retailer-prices-read";
+import { loadHeadlineRequiredFieldInputs } from "@/lib/findability/required-field-coverage";
 import {
   loadPortfolioRetailSnapshot as loadFromSource,
   readPages,
@@ -110,6 +111,7 @@ export function supabaseRetailQuerySource(): RetailQuerySource {
     },
     specRows: () =>
       readPages((page, size) => amazonSpecRowsQuery(page, size) as PromiseLike<PageResult<AmazonSpecRow>>),
+    requiredFieldInputs: () => loadHeadlineRequiredFieldInputs(),
   };
 }
 
