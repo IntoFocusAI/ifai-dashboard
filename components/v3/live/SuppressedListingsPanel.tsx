@@ -29,6 +29,7 @@ import {
   setAsideSortValue,
   useCheckSetAsides,
 } from "@/components/v3/live/SetAsideTable";
+import { listingRowEstimate } from "@/lib/set-aside/done-estimate";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import {
   SUPPRESSED_LISTINGS_TABLE_COLUMNS,
@@ -230,9 +231,12 @@ export function SuppressedListingsPanel({
 }) {
   const state = useWithheldListings();
   const rows = typeof state === "object" ? state.rows : null;
-  const setAsides = useCheckSetAsides(SET_ASIDE_CHECKS.buyboxSuppression, "Suppressed Listings");
   // R-06 and R-07: the one Buy Box dollar, over the date pill's days.
   const period = useBuyBoxPeriodLine();
+  // Done saves the listing's figure as its cell shows it (Worker 37.8).
+  const setAsides = useCheckSetAsides(SET_ASIDE_CHECKS.buyboxSuppression, "Suppressed Listings", (asin) =>
+    listingRowEstimate(period.line, period.byAsin.get(asin)),
+  );
   const sorted = useClientTableSort(rows ?? [], TABLE_COLUMNS, (row, columnId) => {
     const asin = typeof row.asin === "string" ? row.asin : "";
     if (columnId === SET_ASIDE_COLUMN_ID) return setAsideSortValue(setAsides, asin);
