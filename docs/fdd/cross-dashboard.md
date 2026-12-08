@@ -250,7 +250,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** One layout rule for every tab: hero cards line up from the top left, notes fill the space beside them, and the main table starts within the first screen at 1280 by 720.
 - **User value:** People see what they came for without scrolling past blank space.
 - **Acceptance:** At 1280 by 720, on every tab for every client, no hero row leaves more than a third of its width empty, and each tab's main table or chart starts above the fold. Screenshots of every tab for Fender and Ledlenser in the pull request.
-- **Evidence:** Brian Magazu's screenshots of Amazon Specs and Amazon A+ Matrix, 17 Nov 2026.
+- **Evidence:** Brian Magazu's screenshots of Amazon Specs and Amazon A+ Matrix, 17 Nov 2026. Round 1: PR 396 (Worker 36.10). Round 2: PR 400 (Workers 36.11 and 37.1), approved by Brian Magazu 8 Dec 2026: Competitive Radar, signed-in evidence for both clients at 1440, 1100 and 390. Category Battlecards hero band 81 to 84 px at 1440 (was 92 to 119 px). Engine switch and nine Engine chips on one line at 1280 and 1440. Category cards fill the row (was a 186 px gap). Competitor Wins hero band with its sentence (content 10 px higher at 1440; kept at narrower widths, decision 225). Engine Comparison per-engine counts in the bar's custom tooltip. No sideways scroll or clipped text. npm test 1558/1558; Competitive Radar e2e all pass. Screenshots in docs/screenshots/x36-r2/. Round 3 (other tabs) open.
 - **Open decision:** None.
 
 **X-07 CURRENT** · Launch

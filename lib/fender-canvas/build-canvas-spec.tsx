@@ -37,7 +37,7 @@ import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
 /** Documentation version shown beside the product name in the canvas header. */
-export const DOCUMENTATION_VERSION = "36.12";
+export const DOCUMENTATION_VERSION = "37.1";
 
 const FOCUS_TARGETS = withPrimaryFocusTargets(
   graphLayout.focusTargets as Record<string, { x: number; y: number }>,
