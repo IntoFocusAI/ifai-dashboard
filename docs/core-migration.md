@@ -18,8 +18,23 @@ Plan documents (shared Drive, 17 Nov 2026): `rm-multi-tenant-migration-plan.md`,
 - [x] Snapshot every live `canvas_*`, `canvas_private.*` and `ledlenser_private.*` view into `supabase/view-snapshots/` with `scripts/snapshot-canvas-views.sh` (87 views on 18 Nov 2026; refreshed 8 Dec 2026: 111 views, 22 new and 11 changed since 18 Nov, every file's definition checked by md5 against production). This becomes the contract the `core`-backed read layer must match. If the CLI has no project access, run the query in the script in the Supabase SQL Editor, copy the JSON result, and pass that file to `scripts/snapshot-canvas-views.py`.
 - [ ] Contract tests: same fixtures, same column names, types and meaning for each view.
 - [x] List every job that writes to the database: [core-migration-writers.md](core-migration-writers.md) (18 Nov 2026). Confirm the per-wrench target tables from wrench source before Phase 4.
-- [ ] Write the `core` DDL, RLS and partitions as migration files. They only add objects. (Phase 1, separate pull request.)
+- [x] Write the `core` DDL, RLS and partitions as migration files. They only add objects. Done in Phase 1 below.
 - [ ] Finish the cut-off §9 (crosswalk keys) of the mapping document.
+
+## Phase 1: the `core` schema (applied 8 Dec 2026)
+
+`supabase/migrations/20261208160050_core_schema.sql`, applied to production 8 Dec 2026 by Claude for Brian Watson (Toolbelt `apply_migration`, version 20261208160050). Additive only.
+
+- 21 tables and 5 monthly-partitioned observation tables (105 partitions: Nov 2025 to Jun 2027 plus a default each). pg_cron job `core_month_partitions` adds partitions on the 1st of each month.
+- `core.tenant.org_id` points to `command.organizations` (D1). Every tenant table has one read policy: rows whose tenant the caller can read through `command.can_read_organization` (staff see every client, members their own). `core.seller`, `core.member_scope`, the partitions and `migration.*` are backend only. anon has no access to either schema.
+- `service_role` (the collectors, from Phase 4) can insert and update reference tables and only insert observations. Nobody but the owner can delete.
+- `core` is not in the PostgREST exposed schemas, so the app cannot reach it yet; Phase 5 adds read views.
+- Not in the plan as written: listings use `external_id` (the ASIN on Amazon) instead of `asin`; `product_price_rule` also holds listing-level MAP (`listing_id`), because staff keep MAP per ASIN today.
+- Test: `supabase/tests/core_isolation.test.sql` (RLS on every table and partition, no anon grants, append-only observations, each org sees only its own tenant, staff see both, backend-only tables refused, and the Phase 2 backfill adds nothing when run twice).
+
+## Phase 2: reference data (applied 8 Dec 2026)
+
+`supabase/migrations/20261208171000_core_reference_backfill.sql` (renamed to its applied version once recorded). Copies tenants, brands and competitors, products and identifiers, listings, listing-to-product matches, MAP/MSRP, sellers, seller authorization, the question store and the sandbox metric registry, and maps sandbox rows in `migration.crosswalk` (D4). Re-runnable. Results: `select * from migration.backfill_check where phase = '2' order by id`.
 
 ## What the snapshot shows (things the core read layer must settle)
 
