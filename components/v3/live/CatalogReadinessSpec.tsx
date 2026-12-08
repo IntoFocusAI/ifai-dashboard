@@ -30,6 +30,7 @@ export function CatalogReadinessSpec({ bundle }: { bundle: CanvasBundle }) {
   return (
     <div className="readiness-surface" data-amazon-specs="">
       <HeroBand
+        equalHeights
         bandAttrs={{ "data-amazon-specs-band": "" }}
         heroesAttrs={{ "data-amazon-specs-hero-col": "" }}
         heroes={

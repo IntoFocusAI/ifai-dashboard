@@ -243,6 +243,7 @@ export function SuppressedListingsPanel({
   return (
     <div className="suppressed-listings retail-surface">
       <HeroBand
+        equalHeights
         bandAttrs={{ "data-suppressed-listings-top": "" }}
         heroes={
           <>

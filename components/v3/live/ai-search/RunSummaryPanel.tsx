@@ -12,6 +12,7 @@ import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
 import { RunCompletenessCard } from "@/components/v3/live/ai-search/RunCompletenessCard";
@@ -374,7 +375,9 @@ function SummaryBody({ snapshot }: { snapshot: AiSearchSnapshot }) {
   const trend = useTrendSlot();
   return (
     <>
-      <SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} />
+      <EngineSwitchBand>
+        <SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} />
+      </EngineSwitchBand>
       {trend ? <div style={{ marginTop: 12 }}>{trend}</div> : null}
       <WinCard snapshot={snapshot} />
       <EngineTable snapshot={snapshot} showSmallSample={showSmallSample} />

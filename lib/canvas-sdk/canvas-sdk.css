@@ -4573,6 +4573,76 @@
       margin: 0;
     }
 
+    /*
+     * X-36 round 3: equal-height hero cards (HeroBand equalHeights). Every card on a row takes the
+     * row's height. Several cards set align-self: flex-start inline for their other homes, so the
+     * band's rule needs !important. A wrapper around a card group (the Amazon Specs lead) passes
+     * the height on. A card's detail sentence wraps to the width its title and figure need, so it
+     * does not push the last card onto a second row.
+     */
+    .hero-band-equal > .hero-band-heroes > * {
+      align-self: stretch !important;
+      flex-grow: 1 !important;
+    }
+
+    /*
+     * Beside the notes, the hero column keeps its own width (the notes take nearly all the free
+     * space, 999 to 1). When the notes wrap below, the column is alone on its line and its cards
+     * grow to fill the row, so a narrow screen leaves no blank strip beside the heroes.
+     */
+    .hero-band-equal > .hero-band-heroes {
+      flex-grow: 1;
+    }
+
+    .hero-band-equal > .hero-band-notes {
+      flex-grow: 999;
+    }
+
+    .hero-band-equal > .hero-band-heroes > .ai-readiness-lead {
+      display: flex;
+    }
+
+    .hero-band-equal > .hero-band-heroes > .ai-readiness-lead > .findability-leads {
+      flex: 1 1 auto;
+      width: auto;
+    }
+
+    .hero-band-equal > .hero-band-heroes > .ai-readiness-lead .findability-lead-card {
+      flex: 1 1 auto;
+      width: auto;
+    }
+
+    .hero-band-equal .findability-lead-card > .metric-card-sub {
+      display: block;
+      contain: inline-size;
+    }
+
+    /*
+     * X-36 round 3: the engine switch beside the tab's hero card (EngineSwitchBand.tsx), as on
+     * Competitive Radar. When the card would be narrower than 420px it wraps under the switch.
+     */
+    .ai-engine-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px 16px;
+      min-width: 0;
+    }
+
+    .ai-engine-band > .ai-engine-switch {
+      flex: none;
+      margin: 0;
+    }
+
+    .ai-engine-band > .ai-engine-band-main {
+      flex: 1 1 420px;
+      min-width: 0;
+    }
+
+    .ai-engine-band > .ai-engine-band-main > * {
+      margin-top: 0;
+    }
+
     /* Official-page read freshness under the hero band (X-12). */
     .findability-last-checked {
       font-size: 13px;

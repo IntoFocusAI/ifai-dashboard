@@ -179,6 +179,7 @@ export function StockLossPanel() {
       ) : null}
       {rows && typeof state === "object" ? (
         <HeroBand
+          equalHeights
           bandAttrs={{ "data-stock-loss-lead": "" }}
           heroes={<EstimateLineCard lineId={STOCK_LOSS_ESTIMATE_LINE} />}
           notes={<Explanation />}

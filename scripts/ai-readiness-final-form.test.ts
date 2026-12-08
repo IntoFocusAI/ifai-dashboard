@@ -123,11 +123,12 @@ test("Amazon Specs field labels stay plain, and the required-field line keeps no
   assert.doesNotMatch(line + read("components/v3/live/AiReadinessLead.tsx"), /placeholder/i);
 });
 
-test("only the graded exact-page share carries a status; a figure without a population has none", () => {
+test("graded Findability shares carry a status; the family page has none (decision 223)", () => {
   const counts = { ...emptyOutcomeCounts(), exact_official_product: 8, official_family_page: 92, total: 100 };
   assert.equal(outcomeShareTone(counts, "exact_official_product"), "danger");
   assert.equal(outcomeShareTone(counts, "official_family_page"), null);
-  assert.equal(outcomeShareTone({ ...counts, exact_official_product: 70, official_family_page: 30 }, "exact_official_product"), "success");
+  assert.equal(outcomeShareTone({ ...counts, exact_official_product: 70, official_family_page: 30 }, "exact_official_product"), "danger");
+  assert.equal(outcomeShareTone({ ...counts, exact_official_product: 96, official_family_page: 4 }, "exact_official_product"), "success");
 
   assert.equal(shareFigureTone("var(--danger-red)", 1, 10), "danger");
   assert.equal(shareFigureTone("var(--success-green)", 9, 10), "success");

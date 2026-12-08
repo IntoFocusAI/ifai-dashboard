@@ -229,6 +229,7 @@ export function CatalogGovernancePanel({ read }: { read: RetailCanvasRead }) {
   return (
     <div className="catalog-governance retail-surface">
       <HeroBand
+        equalHeights
         bandAttrs={{ "data-catalog-governance-lead-row": "" }}
         heroes={
           <>

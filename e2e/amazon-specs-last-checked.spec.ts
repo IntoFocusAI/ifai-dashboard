@@ -76,7 +76,7 @@ test("Amazon Specs shows Last checked beside its heroes, from checked listings o
   expect(lineBox!.x).toBeGreaterThanOrEqual(heroBox!.x + heroBox!.width - 2);
   expect(lineBox!.y).toBeLessThan(heroBox!.y + heroBox!.height);
   const term = lead.locator("[data-amazon-specs-hero='amazon_completeness'] .ifai-term").first();
-  await expect(term).toHaveAttribute("data-ifai-tooltip-desc", /averaged across the Amazon listings of the 4 checked SKUs\./);
+  await expect(term).toHaveAttribute("data-ifai-tooltip-desc", /across the Amazon listings of the 4 checked SKUs that have a list\./);
   await expect(term).toHaveAttribute("data-ifai-tooltip-desc", /Last checked Oct 13, 2026, 6:04 PM UTC\./);
   await expect(term).not.toHaveAttribute("data-ifai-tooltip-desc", /spec read|older|stored/);
 
