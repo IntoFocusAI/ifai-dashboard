@@ -202,6 +202,71 @@ Pass is ✅, fail is ❌.
   guitar or flashlight wording leaks into Durvet.
 - **A-08 (rows 24, 25).** CURRENT since 8 Dec (PR 399): the Ledlenser run from the store published. Row 24 passes; row 25 still needs gap F.
 
+## Data parity check (decision 221)
+
+X-40's second condition: for every data feed, each launch client has data from the same engines and sources, or
+a stated reason.
+
+**How to run it.** `select * from public.data_parity_check() where not passed;` (IntoFocus staff, or the owner in
+the SQL editor). It reads only.
+
+- One row per feed, per engine or source, per client: the latest row, the rows in the last 30 days, passed, and a
+  reason.
+- A source is expected for every client once any client has rows from it in the last 90 days.
+- A client passes with rows in the last 30 days, or with a stated reason. Otherwise the reason starts with
+  "Needs fix".
+- `public.data_parity_check(p_days, p_expect_days)` changes both windows.
+- 17 feeds: AI shopping answers, AI fact checks, AI citations, A-12 answer readings, Amazon catalog, listing
+  content, Keepa daily and Keepa stats, buy box and MAP audit, sellers, SmartScout, retailer prices, price-match
+  searches, spec readiness, Findability, KPI summary and division metrics.
+- A new client has no tables for any feed, so it fails every expected source until its collectors run (X-41).
+
+**Stated reasons.** They live in `command.data_parity_reasons`. Staff add or change one with
+`public.data_parity_reason_set(feed, source, client_key, reason)` and remove one with
+`public.data_parity_reason_clear(...)`. A client key of `*` covers every client. When a client with a stated
+reason gets data again, the check says the reason is no longer needed.
+
+Built in migration `supabase/migrations/20261208165746_data_parity_check.sql` (additive, applied to production
+8 Dec 2026). Tested in `supabase/tests/data_parity_check.test.sql`.
+
+**Result, 8 Dec 2026 (before the fix reached the data): 90 rows, 85 pass, 5 fail.**
+
+| Feed | Source | Client | Result |
+|---|---|---|---|
+| AI fact checks | claude_api, crescent_api, gemini_api, grok_api, openai_api | Ledlenser | ❌ Needs fix: no rows in 90 days; Fender has 78 each in 30 days. **Fixed in this PR** (below). |
+| Retailer prices | Musician's Friend, Guitar Center, Reverb | Ledlenser | ✅ Stated reason: music-gear retailers on Fender's list only. |
+| Every other feed and source | | Fender, Ledlenser | ✅ Data in the last 30 days. |
+
+AI citations come only from ChatGPT, Gemini, Perplexity and the OpenAI API lane for both clients. The other API
+lanes rarely put links in an answer, so neither client has citations from them. That is not a parity gap.
+
+**Why Ledlenser had no API-engine fact checks.**
+
+- The API lanes run in the sub-chat collector. Since v13 (Fender) and v1 (Ledlenser), it asks only fixed
+  questions (`probe_mode = 'fixed'`). Rotating fact checks are planned per run by the AI-Search battery.
+- Fender has 2 active fixed fact-check questions (facts in `command.fmic_ai_probe_facts`), so its API lanes ask
+  them: 78 answers per engine in 30 days.
+- Ledlenser has no fixed fact-check questions and no stored facts (`ledlenser.ai_probe_facts` is empty, row 27).
+  Its only fact checks are the battery's rotating catalog checks (`l30`–`l32`). So its API lanes never asked one.
+
+**Fix.** Ledlenser collector `ledlenser_ai_subchat_collector` (d6c36609) v5, active 8 Dec 2026.
+
+- Each run copies the battery's catalog fact checks from its newest published run (repeat 1 to 3 of `l30`–`l32`,
+  9 checks) into its own plan.
+- It asks each check once on each API lane and grades it the way the battery does.
+- Rollback copy: `docs/toolbelt-wrenches/ledlenser_ai_subchat_collector.v4.js`.
+- That adds about 45 short answers per run, about 89 Toolbelt credits, or about 270 a week.
+- Dry run first (temporary wrench `zz_tmp_x40_subchat_v5_dryrun`, db6780ed): 15 asks, 12 answered, 32 credits,
+  nothing written.
+- One real pass (run 523bcb05, fact checks only, 89 credits): 45 of 45 answered on all five API engines.
+  27 matched the product sheet, 17 were flagged as possible mismatches, 1 could not be graded. The check now
+  passes: 90 rows, 0 fail.
+- The run asked only fact checks, so it matched 9 shopping questions of 29. The AI Search tab only uses API runs
+  that asked every shopping question, so this run does not change any tab's figures. The next scheduled run
+  (Wed 9 Dec, 08:00 UTC) asks both.
+
+Fender's collectors were not changed.
+
 ## Open questions
 
 Each one blocks X-40 until answered.
