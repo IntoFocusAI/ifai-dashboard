@@ -1,6 +1,8 @@
 # Answer brand reader (FDD A-12)
 
-Spec for the Toolbelt step that reads what each stored AI shopping answer recommends. Plan:
+Spec for the step that reads what each stored AI shopping answer recommends. **Live path (8 Dec 2026):** a
+scheduled GitHub Actions job on Anthropic's Message Batches API (see "Running on the Batch API"); the Toolbelt
+wrench below reads the same way and stays as the manual fallback. Plan:
 `docs/a12-plan.md`. Rule: `docs/data-foundations-audit.md`, "The rule for recommends" (rules 1 to
 9). Table: `command.ai_answer_readings`, from `supabase/migrations/20261207193439_ai_answer_readings.sql`
 (applied to production 7 Dec 2026), plus `certainty` and `certainty_reason` from
@@ -25,7 +27,10 @@ No dashboard figure reads the table yet. Figures switch in a later, approved cha
 | Piece | Where | ID |
 |---|---|---|
 | Wrench `ai_answer_brand_reader` v4 (Toolbelt version 5; v3 = Toolbelt version 4 is the rollback) | Fender Toolbelt workspace | 34187ac4-05c7-430c-835c-0aa8b28c85d2 |
-| Workflow "A-12 answer brand reader (after battery publish + catch-up)" | Fender workspace, **manual trigger only** | 55d069b6-5a14-453b-9868-4217c3a0ad1a |
+| Workflow "A-12 answer brand reader (after battery publish + catch-up)" | Fender workspace, **manual trigger only** (fallback) | 55d069b6-5a14-453b-9868-4217c3a0ad1a |
+| **Live:** GitHub Actions workflow `A-12 answer brand reader (Batch API)`, every 30 minutes | this repo | `.github/workflows/a12-batch-reader.yml`, `scripts/a12-batch-reader.ts` |
+| Shared rules and checks (RULES, rule 9, judge) | this repo | `lib/a12/reader-rules.ts`, `lib/a12/batch-reader.ts` |
+| Batch log and due queue | production database | `command.ai_answer_reader_batches`, `command.ai_answer_reader_queue(...)` (migration `20261208153351_ai_answer_reader_batches.sql`) |
 | Assistant `AI-Answer-Brand-Reader` (tool-less, no services) | Fender organization | 0ecec422-99dd-48be-a37d-5a9063cd5789 |
 
 The Fender workspace's connection to `AI-Answer-Brand-Reader` waits for approval in the Toolbelt
@@ -271,49 +276,88 @@ Review counts use the unsure shares above (36.8% and 28.5% of about 24,700 a mon
 review (an assumption, not measured) that is about 76 expert hours a month with Haiku and about 58 with
 Sonnet.
 
-The workflow stays manual. The backfill waits for Brian Watson's go; then add the scheduled trigger
-`*/15 * * * *` (every pass reads the newest calls first, so a published battery is read within its
-next few passes, and the backlog after it).
+The Toolbelt workflow stays manual, as the fallback. The live reader is the Batch API job below.
 
-## Running direct on the Batch API (feasibility only; Brian Magazu's tech-stack call)
+## Running on the Batch API (live path)
 
-Not built. Marc asked whether the reader could run on Anthropic's Message Batches API, which Toolbelt
-cannot reach.
+Brian Magazu approved Batch over Toolbelt on 8 Dec 2026
+(https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796742913712469); Brian Watson chose GitHub Actions
+over a Supabase Edge Function. Marc Savy owns the spend.
 
-- **Where it would run:** a scheduled job outside Toolbelt. Either a Supabase Edge Function on a
-  `pg_cron` schedule (close to the data), or a GitHub Actions workflow on a cron in this repo. Each run:
-  (1) read the due queue from `command.ai_answer_reader_calls` (same query as the wrench), (2) submit one
-  batch of Haiku requests, (3) on a later run, collect results, apply the same checks and rule 9, send
-  the unsure ones as a Sonnet batch, (4) collect those and upsert. Batches usually finish within an hour,
-  at most 24 hours, so readings land hours after a battery instead of minutes. Figures switch per covered
-  window, so the delay is acceptable.
-- **Secrets:** an Anthropic API key from a Claude Console organization (`ANTHROPIC_API_KEY`), held as a
-  Supabase secret or a GitHub Actions secret, and the Supabase service-role key to write. Nothing new
-  in the database.
-- **Writes:** the same table and upsert as the wrench, with the same `rules_version`, `input_hash`,
-  `escalated`, `first_reading` and `reused_from`. The `RULES` text and the `judge` checks would move to one
-  shared TypeScript module so the wrench and the job cannot drift (same text gives the same rules version).
-- **Prompt caching:** the rules (about 1,150 tokens) go first as a cached system block; the question and
-  answer (about 750 tokens on average; answers average 2,691 characters) follow. The prefix is above the
-  512-token minimum for both models. Cache hits inside a batch are best-effort.
-- **Price** (Anthropic list prices as given in the Claude API reference, 3 Nov 2026; confirm on the
-  pricing page before deciding): Haiku 5.5 $0.10 input / $0.50 output per million tokens; Sonnet 5.5
-  $2 / $10; cache reads about 0.1 times input on Haiku and $0.10 on Sonnet 5.5; cache writes 1.25 times;
-  the Batch API halves every token price, cache reads and writes included. Output assumed 300 to 1,500
-  tokens a reading (the JSON plus the model's thinking; to be measured).
+- **Where it runs:** `.github/workflows/a12-batch-reader.yml`, every 30 minutes (:07 and :37), runs
+  `scripts/a12-batch-reader.ts`. Secrets: `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`; variable
+  `NEXT_PUBLIC_SUPABASE_URL`. Each run:
+  1. collects every batch it submitted that has ended (`command.ai_answer_reader_batches`, status
+     `submitted`);
+  2. applies the wrench's checks and rule 9 to each reply;
+  3. submits the next step as one follow-up batch: a second try (with the reason, as the wrench words it)
+     for a reply that failed its checks, and Sonnet for an unsure, "not an answer" or twice-failed Haiku
+     reading;
+  4. upserts finished readings into `command.ai_answer_readings` (same key, columns and values as the
+     wrench's `save()`), and marks the collected batches with their token usage and cost;
+  5. submits a new Haiku batch for the due queue (`command.ai_answer_reader_queue`, the wrench's query),
+     leaving out calls already in a batch in flight.
+  A reading therefore takes one round (sure Haiku reading) to four rounds (two Haiku tries, two Sonnet
+  tries). Batches usually end within an hour, at most 24 hours.
+- **Window and cap:** a scheduled run reads the last 7 days and starts at most 1,500 new readings
+  (`--max-requests`); "Run workflow" with **backfill** reads 30 days (input `backfill_days`, up to 90) with
+  a cap of 30,000. While more calls are in flight than the cap, a run starts no new readings, only collects.
+  `rules_refresh` re-reads rows read under another rules version.
+- **Same reader as the wrench:** `lib/a12/reader-rules.ts` holds `RULES`, `RULE9`, the text checks and
+  `judge()`, copied word for word from the wrench; `scripts/a12-reader-rules.test.ts` checks that the text
+  equals the wrench copy in `docs/toolbelt-wrenches/ai_answer_brand_reader.v4.js`, hashes to
+  `rules-b14ab5cb9c94`, and that `judge()` returns the same result or error as the wrench's own code on a
+  set of replies. **Keep the wrench in step:** a rules or check change is made in both (and the repo copy of
+  the wrench), after Brian Magazu approves; otherwise the two readers drift and the test fails.
+- **What differs from the wrench:** the rules go as a cached system block and the question and answer as
+  the user message (the wrench sends them as one message; the text is the same); `reader_version` is
+  `v4-batch` (the wrench writes `v4`; `rules_version` is the same); `credits` is null on a model reading (it
+  counts Toolbelt credits; a reused row is 0 as before) and the cost is logged per batch in
+  `command.ai_answer_reader_batches.cost_usd`; a failed try is retried in the next round, not the same pass.
+  Effort is set to each model's default (Haiku medium, Sonnet high), written out.
+- **Answers that change while in flight:** the reading is dropped and the call goes back to the queue (its
+  stored hash no longer matches).
+- **Failures:** a run exits non-zero (GitHub flags it) on a database or API error, or when every request in
+  a batch came back without a reply. A reading that fails its checks is saved as `failed` and retried, as
+  in the wrench.
 
-| Direct on the Batch API, v3 setup | Per reading | Per month (20,121 Haiku readings, 8,650 to Sonnet) |
+### Dry run and measured cost (8 Dec 2026)
+
+`--dry-run --regression 20` (writes nothing): the first 20 answers of the regression set, read end to end on
+the Batch API with the v4 rules (`rules-b14ab5cb9c94`), next to the v4 Toolbelt readings stored in
+`scripts/fixtures/a12-regression.json`. Two batch rounds, 701 seconds in all.
+
+| | Batch API job | v4 on Toolbelt |
 |---|---|---|
-| Haiku | $0.00012 to $0.00042 | about $2 to $9 |
-| Sonnet (43% escalated) | $0.0023 to $0.0083 | about $20 to $72 |
-| **Total** | | **about $22 to $80 a month**, backfill about the same |
+| Same verdict (pick and brand) as the other reader | 19 of 20 | 19 of 20 |
+| Agrees with the expected verdict | 19 of 20 | 20 of 20 |
+| Sent to Sonnet | 7 | 7 |
+| Still unsure | 3 | 2 |
+| Right if unsure readings go to an expert | 20 of 20 | 20 of 20 |
 
-Against about $400 a month on Toolbelt, the saving is roughly $320 to $380 a month, mostly Toolbelt's
-per-chat overhead. The cost of the switch is a second place where the reader runs, an Anthropic
-account and key to manage, and readings delayed by up to a day. Who decides: Brian Magazu (tech stack),
-Marc Savy (spend).
+The one difference is 91a24340, an answer the labeller marked borderline (Yamaha and Squier with equal
+billing). Both readers sent it to Sonnet and both marked it unsure; Sonnet read no clear pick (rule 3) here
+and Squier (rule 1) in the v4 run. The v3 Toolbelt run read it as no clear pick too, so this is the
+run-to-run variation between two readings of the same answer, not a code difference (the checks are tested
+equal to the wrench's).
 
-## Failures
+Tokens for the 20 readings: Haiku 22 requests, 23,376 input, 35,000 cache-read, 3,500 cache-write and 20,311
+output tokens (about 920 output tokens a reading, mostly thinking); Sonnet 7 requests, 6,567 input, 10,500
+cache-read, 1,750 cache-write and 2,237 output tokens (about 320 a reading). The rules block was read from the
+cache on 19 of 20 first requests. At Batch API prices (half of list):
+
+| | Measured | Per month (about 20,100 readings by a model) |
+|---|---|---|
+| Haiku (2 second tries included) | $0.00033 a reading | about $7 |
+| Sonnet (35% escalated here) | $0.0029 a reading sent to it | about $20 |
+| **Total** | **$0.00136 a reading** | **about $27 a month**, 30-day backfill about the same |
+
+The feasibility estimate was $22 to $80 a month; the measured figure is near its low end because Sonnet
+writes far less than assumed. Against about $400 a month on Toolbelt (v3 measured), the saving is about
+$370 a month. Cost per batch is logged in `command.ai_answer_reader_batches` (`usage`, `cost_usd`) and in the
+workflow log.
+
+## Failures (Toolbelt wrench)
 
 - Model reply fails a check: retried once in the same pass; then `failed`, retried by a later pass, at
   most 3 attempts. Failed rows never count as covered.

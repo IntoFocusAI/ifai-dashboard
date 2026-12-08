@@ -24,5 +24,8 @@ supabase/migrations/20261207201046_ai_answer_readings_certainty.sql
 supabase/migrations/20261207210625_ai_answer_readings_escalation.sql
 supabase/migrations/20261207213858_client_brand_family.sql
 supabase/migrations/20261207214400_ai_answer_reviews.sql
+# command.ai_engine_error_marks (A-13), not in the snapshot
+supabase/tests/fixtures/50_ai_engine_error_marks.sql
+supabase/migrations/20261208153351_ai_answer_reader_batches.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql
