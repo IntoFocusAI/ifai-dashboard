@@ -255,6 +255,23 @@ test("a slide whose data is missing is left out, never shown as Not available*",
   assert.doesNotMatch(JSON.stringify(deck.slides), /Not available\*/);
 });
 
+test("X-35: a client with no stored reading gets one cover slide, so the deck opens", async () => {
+  const input = await fixture();
+  const deck = buildDeck({
+    ...input,
+    brand: "Northline Rods",
+    tabAi: null,
+    retail: { phase: "error" },
+    findability: { phase: "ready", dealerBundleLoaded: true, rows: [] },
+    stockLoss: null,
+    phaseOneLift: null,
+    enterprisePotential: null,
+  });
+  assert.deepEqual(deck.slides.map((slide) => slide.id), ["s1"]);
+  assert.equal(deck.slides[0]!.headline, "No reading for Northline Rods is stored yet.");
+  assert.ok(deck.omitted.some((item) => item.id === "s1"));
+});
+
 test("deck copy keeps the brand voice: no em dashes, no contractions, no fees", async () => {
   const deck = buildDeck(await fixture());
   const text = JSON.stringify(deck.slides.map(({ headline, why, note, markers, steps }) => ({ headline, why, note, markers, steps })));
