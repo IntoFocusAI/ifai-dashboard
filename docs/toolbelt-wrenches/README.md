@@ -4,6 +4,35 @@ Source for Toolbelt wrench versions that are written but **not yet active**. Too
 code; these files exist so a reviewer can read a change before it ships and so the draft isn't lost.
 Once a version is activated in Toolbelt, delete its file here in the same PR that records it.
 
+## Live: X-40 Ledlenser API-engine fact checks (activated 8 Dec 2026)
+
+Decisions 221-222 (data parity). The Ledlenser sub-chat collector asked only fixed questions, and Ledlenser has
+no fixed fact-check questions (its fact checks are the battery's rotating catalog checks), so its five API lanes
+never stored a fact check. Fender's lanes ask Fender's 2 fixed fact checks.
+
+`ledlenser_ai_subchat_collector.v5.js` is the live code (Ledlenser workspace, d6c36609, Toolbelt version 5):
+
+- `start` copies the plan rows with `repeat_no <= repeats` (9 at the default 3) of `l30`–`l32` from the newest
+  published battery run into this run's own `ledlenser.ai_probe_plan`, and adds those questions to the run.
+- Each is asked once per lane and graded with the battery's `grade()` (copied unchanged from
+  `ledlenser_ai_search_battery` v7: none / suspected / not_evaluated, never confirmed), with the `probe_*`
+  columns stored.
+- `expected_calls` counts the planned checks; `tick` reads it.
+- New `start` option `probesOnly`, and new action `probe_dryrun` (asks a sample, writes nothing).
+
+| Workspace | Wrench | ID | Rollback file (was live) | Now live |
+|---|---|---|---|---|
+| Ledlenser | ledlenser_ai_subchat_collector | d6c36609 | `ledlenser_ai_subchat_collector.v4.js` | v5 (`.v5.js`) |
+
+Re-save the rollback file with `wrench_update` (scriptContent = the file, setActive true). The live code was
+re-read just before the save (still v4, 4 versions).
+
+- **Dry run:** temporary wrench `zz_tmp_x40_subchat_v5_dryrun` (Ledlenser, db6780ed; the v5 code with only
+  `probe_dryrun` enabled, not scheduled, safe to delete). 15 asks, 12 answered (3 hit the 10-chat limit), 32
+  credits.
+- **Real pass:** run 523bcb05 (`probesOnly`, manual): 45 of 45 answered, 89 credits.
+- **Cost:** about 89 credits per scheduled run, three runs a week.
+
 ## Live: A-12 answer brand reader (7 Dec 2026)
 
 `ai_answer_brand_reader.v4.js` is the code of wrench `ai_answer_brand_reader` v4 (Fender workspace,
