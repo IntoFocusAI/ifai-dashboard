@@ -35,3 +35,7 @@ supabase/tests/fixtures/90_test_accounts.sql
 supabase/migrations/20261208161211_core_reference_backfill.sql
 # X-40 data parity check
 supabase/migrations/20261208165746_data_parity_check.sql
+supabase/migrations/20261208164607_core_history_backfill_3a.sql
+supabase/migrations/20261208165341_core_history_backfill_3b.sql
+supabase/migrations/20261208172527_core_history_backfill_3a_fix.sql
+supabase/migrations/20261208175751_core_content_snapshot_redo.sql
