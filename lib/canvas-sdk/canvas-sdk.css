@@ -4535,7 +4535,7 @@
     /*
      * X-36: a compact hero card (HeroCompact in HeroBand.tsx). The title sits on top; the figure and
      * its pie sit at the left with the detail lines beside them, so the card has no blank half. When
-     * less than 110px is left beside the figure, the detail lines wrap under it. The figure and the
+     * less than 96px is left beside the figure, the detail lines wrap under it. The figure and the
      * lines line up at the top, so every pie in a band sits on one line.
      */
     .hero-compact {
@@ -4549,7 +4549,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
-      gap: 4px 12px;
+      gap: 4px 10px;
       min-width: 0;
     }
 
@@ -4568,7 +4568,7 @@
 
     .hero-compact-details {
       display: flex;
-      flex: 1 1 110px;
+      flex: 1 1 96px;
       flex-direction: column;
       align-items: flex-start;
       gap: 1px;

@@ -330,7 +330,7 @@ test("Category Battlecards opens on the hero pie row, then the chips, the catego
   assert.match(heroes, /focus\("resolved"\)/);
   const css = read("components/v3/live/ai-search/category-battlecards.css");
   assert.match(css, /\.ai-battle-heroes > \[data-ai-run-details-lead\] \{\s*display: contents;/);
-  assert.match(css, /grid-template-columns: fit-content\(26%\) minmax\(0, 1fr\) minmax\(0, 1fr\)/, "on-track card at its own width, two rate cards share the rest");
+  assert.match(css, /grid-template-columns: fit-content\(24%\) minmax\(0, 1fr\) minmax\(0, 1fr\)/, "on-track card at its own width, two rate cards share the rest");
   assert.match(
     css,
     /\.ai-battle-pies \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(max\(140px, calc\(\(100% - 30px\) \/ 6\)\), 1fr\)\);[^}]*gap: 6px;/,

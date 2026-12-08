@@ -161,18 +161,22 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
 /**
  * The hero and the tab's opening sentence share one band under the Engines switch (X-36), so the
  * hero row has no blank half. The sentence leaves the panel header on this tab (engine-group.css).
+ * Both read the selection narrowed by the switch, each once.
  */
 export function CompetitorWinsPanel() {
   return (
-    <EngineGroupScope>
-      <div className="ai-competitor-wins-tab" data-ai-competitor-wins-tab="">
-        <HeroBand
-          heroes={<CompetitorWinsHero />}
-          notes={<CompetitorsSpokeDescription />}
-          bandAttrs={{ "data-ai-competitor-wins-band": "" }}
-        />
+    <div className="ai-competitor-wins-tab" data-ai-competitor-wins-tab="">
+      <EngineGroupScope
+        lead={
+          <HeroBand
+            heroes={<CompetitorWinsHero />}
+            notes={<CompetitorsSpokeDescription />}
+            bandAttrs={{ "data-ai-competitor-wins-band": "" }}
+          />
+        }
+      >
         <AiReadGate>{(snapshot) => <Wins snapshot={snapshot} />}</AiReadGate>
-      </div>
-    </EngineGroupScope>
+      </EngineGroupScope>
+    </div>
   );
 }

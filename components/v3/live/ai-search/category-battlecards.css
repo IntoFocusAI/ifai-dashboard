@@ -23,15 +23,15 @@
    about a quarter, so the two rate cards have room for their lines beside the figure. */
 .ai-battle-heroes {
   display: grid;
-  grid-template-columns: fit-content(26%) minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 14px;
+  grid-template-columns: fit-content(24%) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
   row-gap: 2px;
   align-items: start;
 }
 
 .ai-battle-heroes > .hero-compact + .hero-compact,
 .ai-battle-heroes > [data-ai-run-details-lead] > .hero-compact {
-  padding-left: 14px;
+  padding-left: 12px;
   border-left: 1px solid var(--border-color);
 }
 
@@ -218,8 +218,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 7px 8px;
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background: color-mix(in srgb, var(--border-color) 22%, transparent);
@@ -229,7 +229,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .ai-battle-chip-group[aria-label="Engine"] {
@@ -240,13 +240,13 @@
 .ai-battle-switch {
   display: flex;
   align-items: center;
-  padding-right: 10px;
+  padding-right: 6px;
   border-right: 1px solid var(--border-color);
 }
 
 /* Round 2 (X-36): a tighter switch, so it and the Engine chips share one line at 1280 wide. */
 .ai-battle-switch > .ai-engine-switch {
-  gap: 6px 8px;
+  gap: 6px;
   margin: 0;
 }
 
@@ -256,7 +256,7 @@
 }
 
 .ai-battle-switch .segmented-btn {
-  padding: 4px 9px;
+  padding: 4px 6px;
 }
 
 .ai-battle-shown {
@@ -266,7 +266,7 @@
 }
 
 .ai-battle-chip-group-label {
-  margin-right: 2px;
+  margin-right: 1px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
@@ -278,13 +278,13 @@
   gap: 4px;
   min-height: 24px;
   box-sizing: border-box;
-  padding: 3px 7px;
+  padding: 3px 5px;
   border: 1px solid var(--border-dark);
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.3;
   cursor: pointer;

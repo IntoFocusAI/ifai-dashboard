@@ -3,7 +3,7 @@
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { CitationPieDisc, sliceColor } from "@/components/v3/live/ai-search/CitationPieDisc";
-import { useAiSearch } from "@/components/v3/live/ai-search/AiSearchContext";
+import { useEngineGroupRead } from "@/components/v3/live/ai-search/EngineGroupScope";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
 import { competitorTallies } from "@/lib/ai-search/competitors";
 import {
@@ -103,9 +103,12 @@ function WinsGraph({ snapshot }: { snapshot: AiSearchSnapshot }) {
   );
 }
 
-/** The compact hero for the tab's hero band. Nothing renders until a run has loaded. */
+/**
+ * The compact hero for the tab's hero band. It reads the selection narrowed by the Engines switch, so
+ * it sits outside the scope's narrowed read. Nothing renders until a run has loaded.
+ */
 export function CompetitorWinsHero() {
-  const read = useAiSearch();
+  const { read } = useEngineGroupRead();
   if (read.phase !== "ready") return null;
   return <HeroFigure snapshot={read.snapshot} mixed={hasMixedScoringMethods(read.snapshot)} />;
 }
