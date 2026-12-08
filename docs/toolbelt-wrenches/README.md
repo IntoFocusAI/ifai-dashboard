@@ -26,6 +26,24 @@ link. Workflow `a12_weekly_check_sheet` (3926bb20) runs it Mondays 12:00 UTC wit
 `a12_review_sheet.inputs.json`. Spec and the Monday steps: `docs/answer-brand-reader.md`, "Expert check".
 Until the reader's workflow runs, the sheet is empty ("None this week").
 
+## Rollback copies: D-05 required field capture (activated 8 Dec 2026)
+
+Brian Magazu, 8 Dec 2026 (decision 221): launch on the 17 Nov lists. Both spec checks now read every field on
+the listing's product type list in `public.amazon_required_fields` (no list is kept in the wrench) and store
+`amazon_spec_values.d05` = `{product_type, list_source, expected, found, missing[], fields{}}`. A product type
+with no list stores `expected: 0` and the dashboard reads Not available*. Built on the live v16 / v11 code, so
+the D-09 changes stay. The older drafts (Fender v14, `zz_draft_*_d05` 87323e95 and 9b512628) were not used.
+
+| Workspace | Wrench | ID | Rollback file (was live) | Live now |
+|---|---|---|---|---|
+| Fender | fender_spec_readiness_audit | db3c834c | `fender_spec_readiness_audit.v16.js` | v17 |
+| Ledlenser | ledlenser_spec_readiness_audit | 74cb4763 | `ledlenser_spec_readiness_audit.v11.js` | v12 |
+
+Dry runs (temporary wrenches 9390f813 and 5b22a1c3, no writes): Fender 118 of 136 field slots filled on 8
+guitars (86.8%), Ledlenser 121 of 176 on 8 flashlights (68.8%). First live Fender rows landed 8 Dec 17:04 UTC.
+Re-save a rollback file with `wrench_update` (scriptContent = the file, setActive true); the dashboard then
+reads Not available* for listings without a capture.
+
 ## Rollback copies: D-09 unread variants on Fender, Ledlenser product page session (activated 7 Dec 2026)
 
 Watson approved, 7 Dec 2026. The Fender checkers had the flaw the Ledlenser recheck had before v10 (PR #360):

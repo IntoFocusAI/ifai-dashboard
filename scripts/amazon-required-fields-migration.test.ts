@@ -7,7 +7,7 @@
 // AMAZON_FIELD_LISTS and AMAZON_NO_LIST_PRODUCT_TYPES (commit a0277096). Once PR 212 merges, the
 // last test also compares the fixture with the list file on the branch.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -127,16 +127,4 @@ test("migration is additive, read-only for anon, with undo and an APPLIED status
   assert.match(sql, /-- Status: APPLIED to production 30 Nov 2026 by Brian Watson/);
 });
 
-test("fixture matches lib/findability/amazon-field-lists.ts once PR 212 is merged", async (t) => {
-  const path = join(root, "lib/findability/amazon-field-lists.ts");
-  if (!existsSync(path) || !readFileSync(path, "utf8").includes("decision 100")) {
-    t.skip("PR 212 lists not on this branch yet; the fixture is the copy from commit a0277096");
-    return;
-  }
-  const mod = (await import("../lib/findability/amazon-field-lists.ts")) as {
-    AMAZON_FIELD_LISTS: Record<string, unknown>;
-    AMAZON_NO_LIST_PRODUCT_TYPES?: Record<string, string>;
-  };
-  assert.deepEqual(JSON.parse(JSON.stringify(Object.values(mod.AMAZON_FIELD_LISTS))), fixture.lists);
-  assert.deepEqual({ ...mod.AMAZON_NO_LIST_PRODUCT_TYPES }, fixture.noListProductTypes);
-});
+// The lists now live only in public.amazon_required_fields (D-05, decision 221): no copy in the code to compare.

@@ -312,10 +312,10 @@ export function amazonCompletenessHero(
     id: "amazon_completeness",
     label: "Amazon attribute completeness",
     definition: checkedDefinition(
-      `Filled Amazon attribute fields out of the fields each listing should have, averaged across ${across}. It is an average per listing, not the share of listings with every field filled.`,
+      `Required Amazon attribute fields filled, out of the fields on the list for each listing's Amazon product type, across ${across} that have a list. It counts fields, not listings with every field filled.`,
       checkedAt,
     ),
-    percent: ready ? formatPct(pct) : pendingLabel(),
+    percent: ready ? formatPct(pct) : READ_NOT_AVAILABLE,
     ratio: share.label,
     color: tone ? TONE_COLOR[tone] : null,
     tone,

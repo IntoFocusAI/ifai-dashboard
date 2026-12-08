@@ -8,10 +8,11 @@ import type { AmazonSpecRowsRead } from "@/components/v3/live/FenderSpecPanel";
 import {
   amazonSpecsHeroes,
   resolveAmazonFieldTotals,
-  sumAmazonFieldTotals,
   type AiReadinessHeroModel,
 } from "@/lib/fender-canvas/ai-readiness-lead";
 import type { PartialFigure } from "@/lib/fender-canvas/canvas-reads";
+import { requiredFieldBundlePartial } from "@/lib/fender-canvas/required-field-metrics";
+import { mergePartial } from "@/lib/fender-canvas/row-stale";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import { amazonSpecsStale, newestAmazonSpecCheckAt } from "@/lib/findability/last-checked";
 
@@ -69,24 +70,19 @@ function ReadinessHero({ hero, stale }: { hero: AiReadinessHeroModel; stale: Par
  * Amazon Specs lead: Amazon attribute completeness only. Last checked and the required-field lines
  * sit beside it in the tab's hero band (CatalogReadinessSpec, X-36).
  * Page-found and brand-site figures live on the bubble / Brand-Site Specs.
- * Field totals come from the metrics row when stored; otherwise from the listing rows.
+ * Field totals are the D-05 required-field totals the bundle puts on the metrics row
+ * (lib/fender-canvas/required-field-metrics); the asterisk names listings left out of them.
  * The hero's definition names the same check time as Last checked.
  */
 export function AiReadinessLead({ bundle, specRows }: { bundle: CanvasBundle; specRows: AmazonSpecRowsRead }) {
-  const metricsTotals = resolveAmazonFieldTotals(bundle.m, null);
-  const needsRowTotals = metricsTotals == null;
+  const totals = resolveAmazonFieldTotals(bundle.m, null);
   const rows = specRows.phase === "ready" ? specRows.rows : null;
-  const rowTotals = useMemo(
-    () => (needsRowTotals && rows ? sumAmazonFieldTotals(rows) : null),
-    [needsRowTotals, rows],
-  );
-
   const checkedAt = useMemo(() => (rows ? newestAmazonSpecCheckAt(rows) : null), [rows]);
-  const heroes = amazonSpecsHeroes(bundle.m, metricsTotals ?? rowTotals, checkedAt).map((hero) =>
-    // While the listing rows load, the field totals are still coming, not unavailable.
-    needsRowTotals && specRows.phase === "loading" ? { ...hero, ratio: null } : hero,
+  const heroes = amazonSpecsHeroes(bundle.m, totals, checkedAt);
+  const stale = useMemo(
+    () => mergePartial(requiredFieldBundlePartial(bundle), rows ? amazonSpecsStale(rows) : null),
+    [bundle, rows],
   );
-  const stale = useMemo(() => (rows ? amazonSpecsStale(rows) : null), [rows]);
 
   return (
     <div className="ai-readiness-lead" data-ai-readiness-lead="" data-amazon-specs-lead="">

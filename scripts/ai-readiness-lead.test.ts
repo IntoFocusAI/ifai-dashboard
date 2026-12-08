@@ -134,7 +134,8 @@ test("Amazon Specs keeps Amazon completeness and does not invent listings at 100
   assert.match(amazon.ratio ?? "", /^\d/);
   assert.doesNotMatch(amazon.ratio ?? "", /^Across\b/);
   assert.match(amazon.definition, /Amazon listings of the 925 checked SKUs/i);
-  assert.match(amazon.definition, /average per listing, not the share of listings with every field filled/i);
+  assert.match(amazon.definition, /on the list for each listing's Amazon product type/i);
+  assert.match(amazon.definition, /counts fields, not listings with every field filled/i);
   assert.ok(amazon.pie);
   assert.equal(amazon.pie.total, 100);
   const filled = amazon.pie.slices.find((slice) => slice.key === "matched");

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tabSlug } from "../lib/canvas-sdk/canvas-url-state.ts";
 import { cells } from "./fixtures/retailer-rows.ts";
+import { d05Capture, requiredInputs } from "./fixtures/d05-required.ts";
 import {
   amazonSpecGapsFinding,
   FENDER_RETAIL_HEADLINE_RANK,
@@ -350,49 +351,51 @@ test("a failed bundle read is unavailable and is not replaced by the catalog cou
   assert.equal(reading.detail, null);
 });
 
-test("Amazon spec gaps come from the stored semicolon list", () => {
+test("Amazon spec gaps count each listing against its product type's required list (D-05)", () => {
   const rows: AmazonSpecRow[] = [
-    {
-      asin: "B000000002",
-      title: "Tele",
-      amazon_checked: true,
-      amazon_missing_fields: "neck_material_type; fretboard_material_type; ;color",
-    },
-    {
-      asin: "B000000001",
-      title: "Strat",
-      amazon_checked: true,
-      amazon_missing_fields: "",
-    },
-    {
-      asin: "B000000003",
-      title: "Jazz",
-      amazon_checked: false,
-      amazon_missing_fields: null,
-    },
+    // The 13-field check's own missing list is ignored: only the product-type list counts.
+    { asin: "B000000002", title: "Tele", amazon_checked: true, amazon_missing_fields: "upc;item_weight", d05: d05Capture("GUITARS", ["color"]) },
+    { asin: "B000000001", title: "Strat", amazon_checked: true, amazon_missing_fields: "upc", d05: d05Capture("GUITARS", ["neck_material_type", "fretboard_material_type", "color"]) },
+    { asin: "B000000003", title: "Jazz", amazon_checked: false, amazon_missing_fields: null },
+    // No list for its type: left out of both counts.
+    { asin: "B000000004", title: "Strap", amazon_checked: true, amazon_missing_fields: "color", d05: null },
+    // A listed type not read against its list yet: left out too.
+    { asin: "B000000005", title: "Jag", amazon_checked: true, amazon_missing_fields: "color" },
   ];
-  const reading = amazonSpecGapsFinding(rows);
+  const required = requiredInputs({ B000000001: "GUITARS", B000000002: "GUITARS", B000000003: "GUITARS", B000000004: "SHIRT", B000000005: "GUITARS" });
+  const reading = amazonSpecGapsFinding(rows, { required });
   assert.equal(reading.status, "incomplete");
   assert.equal(reading.issueCount, 1);
   assert.equal(reading.detail?.checked, 2);
   assert.equal(reading.detail?.unchecked, 1);
   assert.deepEqual(reading.detail?.gaps, [
-    {
-      asin: "B000000002",
-      modelOrTitle: "Tele",
-      missingFields: ["neck_material_type", "fretboard_material_type", "color"],
-    },
+    { asin: "B000000002", modelOrTitle: "Tele", missingFields: ["neck_material_type", "fretboard_material_type"] },
   ]);
   assert.match(reading.missingMessage ?? "", /not counted as zero/);
+  assert.equal(reading.stale?.reason, "coverage");
+  assert.match(reading.stale?.missing ?? "", /1 checked listing has no required field list .*shirt \(1\)/);
+  assert.match(reading.stale?.missing ?? "", /1 checked listing has not been read against/);
+  assert.equal(reading.stale?.coverage, "2 of 4 checked listings");
+});
+
+test("Specs Complete is Not available* without the lists, or with no listing judged", () => {
+  const row: AmazonSpecRow = { asin: "B000000001", title: "Strat", amazon_checked: true, amazon_missing_fields: null };
+  assert.equal(amazonSpecGapsFinding([row]).status, "unavailable");
+  assert.equal(amazonSpecGapsFinding([row], { required: null }).status, "unavailable");
+  const noList = amazonSpecGapsFinding([row], { required: requiredInputs({ B000000001: "ELECTRIC_LANTERN" }) });
+  assert.equal(noList.status, "unavailable");
+  assert.equal(noList.issueCount, null);
 });
 
 test("a finished spec read with no missing fields is a stored zero", () => {
-  const reading = amazonSpecGapsFinding([
-    { asin: "B000000001", title: "Strat", amazon_checked: true, amazon_missing_fields: null },
-  ]);
+  const reading = amazonSpecGapsFinding(
+    [{ asin: "B000000001", title: "Strat", amazon_checked: true, amazon_missing_fields: "upc", d05: d05Capture("FLASHLIGHT", ["light_output_maximum", "runtime"]) }],
+    { required: requiredInputs({ B000000001: "FLASHLIGHT" }) },
+  );
   assert.equal(reading.status, "available_with_zero");
   assert.equal(reading.issueCount, 0);
   assert.equal(reading.detail?.gaps.length, 0);
+  assert.equal(reading.detail?.required?.complete, 1);
 });
 
 test("an empty spec source is unavailable rather than zero gaps", () => {
@@ -512,7 +515,7 @@ test("query columns stay on the stored finding fields", () => {
   assert.match(RETAIL_CATALOG_GOVERNANCE_COLUMNS, /buybox_seller_id/);
   assert.match(RETAIL_CATALOG_GOVERNANCE_COLUMNS, /buybox_status/);
   assert.doesNotMatch(RETAIL_CATALOG_GOVERNANCE_COLUMNS, /authorized/);
-  assert.match(RETAIL_AMAZON_SPEC_COLUMNS, /amazon_missing_fields/);
+  assert.match(RETAIL_AMAZON_SPEC_COLUMNS, /d05_missing:amazon_spec_values->d05->missing/);
   assert.doesNotMatch(RETAIL_AMAZON_SPEC_COLUMNS, /fender_missing_fields/);
 });
 
@@ -537,9 +540,10 @@ test("a failed page read is unavailable and a stored page zero stays zero", asyn
     catalogBundleCount: async () => null,
     specRows: async () => ({
       ok: true,
-      rows: [{ asin: "B000000001", title: "Strat", amazon_checked: true, amazon_missing_fields: "color" }],
+      rows: [{ asin: "B000000001", title: "Strat", amazon_checked: true, amazon_missing_fields: null, d05: d05Capture("GUITARS", ["neck_material_type"]) }],
       truncated: false,
     }),
+    requiredFieldInputs: async () => requiredInputs({ B000000001: "GUITARS" }),
   });
   assert.equal(storedZero.suppressedListings.status, "available_with_zero");
   assert.equal(storedZero.mapLeakage.status, "available_with_zero");
