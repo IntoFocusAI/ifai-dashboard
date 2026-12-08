@@ -197,7 +197,7 @@ Pass is ✅, fail is ❌.
   open "reader's instructions" item. A Batch API reader is being built now.
 - **X-35 (rows 1, 2, 21, 22, 38).** The made-up third-client test, which PR 314 holds up, will show every place
   guitar or flashlight wording leaks into Northline Rods.
-- **A-08 (rows 24, 25).** It closes when the Ledlenser run publishes. Row 24 passes now; row 25 needs gap F.
+- **A-08 (rows 24, 25).** CURRENT since 8 Dec (PR 399): the Ledlenser run from the store published. Row 24 passes; row 25 still needs gap F.
 
 ## Open questions
 
