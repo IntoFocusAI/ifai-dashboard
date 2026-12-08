@@ -209,38 +209,33 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM35 handed off 3 Dec 2026; PM36 is on. Launch scope 91 of 102 CURRENT (Launch and Launch aid only rows, LATER
-  excluded). Badge 34.15. Decisions 175-203 in docs/pm23-decisions.md. Check that log before asking Brian
-  anything: he does not want approved items brought back. Watson merges his own PRs (decision 195).
-- **Biggest issue: "wins" are wrong.** Worker 35.5's audit (docs/data-foundations-audit.md, PR 348): in 103 of 186
-  sampled answers (55%) the brand counted as named first is not the brand the answer recommends, almost always
-  in the client's favour. Fixes are new Launch rows: A-12 (record every brand each answer names and the brand
-  it recommends; rivals come from the answers, not the hand-typed list kept in three copies) and A-13 (engine
-  errors never stored or counted as answers; 7% of sampled rows were error text). Next: Brian approves the
-  audit's "recommends" rule; pick owners (A-12 a Toolbelt step like the site-type classifier; A-13 touches
-  Watson's collectors); Ryan costs A-12. Hold the ST-04 (339) and C-05 builds until A-12 lands.
-- **Open, mine:**
-  - 339 ST-04 headline spec: on hold until A-12.
-  - 344 Done estimate (Worker 35.3): table APPLIED to production 3 Dec (version 20261203200837). Run its e2e
-    specs (the worker could not sign in), then mark ready and merge. Later: load-order.txt and changelog rows
-    once Watson's 271/277/315/238 settle. Not on the sandbox/mirror/claude copies (sandbox lacks
-    private.can_read_set_aside_client; the claude copy is not enabled on the Toolbelt assistant).
-- **PM36 first:** Marc Savy replied in Brian's Slack DM (D0BSZRGUJAK, after 3 Dec 20:09 UTC) about which
-  DataForSEO and SerpApi accounts and plans we hold. Read it, then run the X-38/X-39 sample test (under $5;
-  docs/store-data-services-survey.md). Fender is on TikTok Shop via retailers; Ledlenser is not.
-- Merged 3 Dec: 342 (store rows X-30/X-37/X-38/X-39), 343 (C-05 spec), 346 (survey), 347 (/clarify skill),
-  348 (audit), 349, 350 (A-12, A-13).
-- Fender's catalog is electric guitars only; 29 of 59 Fender questions (amps, acoustics, basses) have little
-  or no catalog behind them. Brian wants questions and catalog aligned before adding matchup questions;
-  widening the catalog needs a cost.
-- One-client-only features are a red flag for Brian (audit section 2): the Prompts editor and Battery Builder
-  save to Fender's table only; Ledlenser has a read-only list; each client has its own collector copies.
-- Watson still owes Brian (DM): stored Priorities order, R-21 no-page share, AI Search re-runs after the 27 Nov
-  outage, D-12 title-read date. N-07 is his (PR 345).
-- Held until Brian says: X-35 third-client test, D-12 Check 1, A-02, R-06, A-07.
-- Not ours: Watson 345, 337, 318, 315, 297, 294, 277, 276, 271, 238, 219; Marc 253; old 42.
-- `/clarify` (.claude/skills/clarify): Brian uses it to ask for a terse, plain-language re-explanation.
-- Ops: `gh pr create` is blocked, use REST. Fresh worktrees need `npm ci` (and `npx next typegen` for tsc).
-  Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Toolbelt (FenderTest MCP) reaches the collectors (wrench_list)
-  and production read/apply (get_project_url shows qftczrlksczfimnzfiov). Isolation logins IFAI_ISO_* only.
-- Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm
+- PM36 handed off 8 Dec 2026; PM37 is on. Badge 36.12. Launch rows open: A-12, A-14, X-35, X-36, X-40, SC-05 (TARGET);
+  X-29, R-09/R-10, D-05, D-09 (REFINE). Decisions 204-223 in docs/pm23-decisions.md: read them before asking Brian.
+- **Do the close-out bump every time** (job 1): the badge sat at 34.15 for 5 days because PM35/36 skipped it.
+- **A-12 (wins = recommended brand)** is Watson's. Reader v4 live (PR 383/395): Haiku reads, Sonnet re-reads unsure,
+  rules 1-9 per decisions 208/218, brand family applied. Not yet run: 30-day backfill. Stack call (decision 220): Anthropic
+  Batch API if Watson's write-up shows <= half of Toolbelt's ~$355/mo and a few days' build, else backfill in Toolbelt.
+  No figure switches until Brian sees before/after. Win rate = recommended in N of M shopping answers (decision 213).
+  Plan docs/a12-plan.md; client-facing draft docs/how-we-score-ai-answers.md (Brian's wording). Marc owns cost (215).
+- **A-14 expert review:** weekly Monday check sheet to Brian by Slack DM, Unbranded Discovery only, 20 + still-unsure
+  win-flippers (decision 217); scheduled by Watson, empty until the backfill runs.
+- **Watson owes (DM thread D0BTDQQDVJB, 8 Dec):** SC-05 score-history bug first (snapshots broken since 23 Nov; must close
+  before launch), Ledlenser API-engine fact checks, SmartScout unit coverage (276 of 379 Fender MAP rows "Awaiting
+  inputs"; asked why), D-05 on the 17 Nov lists, X-40 parity check, Durvet setup log (X-41), Batch API write-up.
+- **Durvet** (animal health; free test via a consultant; internal only): the supervised third-client test (X-35 released
+  by Brian, X-41). Specs Complete reads Not available* until Amazon seller access (Marc).
+- **PM37 first batch (Brian approved the direction):**
+  1. Finish layout round 2: PR 400 (Worker 36.11 stopped mid-run): hero band ~90 px, engine chips one line, category
+     cards fill the row, Competitor Wins hero, Engine Comparison explainer lines into hover text (Brian, 8 Dec).
+     Mockup and builds: ask Brian to re-send if scratch files are gone. Send Brian screenshots + click-by-click guide.
+  2. Layout round 3 (after 1): equal-height hero cards (Suppressed Listings, Catalog Governance, Out of Stock, Amazon
+     Specs, A+ Matrix; MAP Leakage waits on Watson's PR 315); heroes beside the Engines switch on Run Summary, Run
+     Details, Product Fact Checks; Amazon Specs top tidy; Findability colours per decision 223; draft shorter buy-box
+     explainer text for Brian (his wording).
+- Open, not ours: Watson 315, 337, 318, 297, 294, 277, 276, 271, 238, 219; Marc 253; old 42. Mine left open: 339 (ST-04,
+  held until A-12), 351 (store sample test, blocked: SerpApi out of searches and engines missing in Toolbelt; Apexti).
+- Website copy (agentic-teams positioning) waits for the redesign; product name is AI Commerce Control; "views" for
+  Dashboard sections, "module" only for paid add-ons; tagline "An expert owns the loop" (decisions 211, 214).
+- Ops: opening a PR auto-subscribes the session; unsubscribe at once and again if a notice arrives. Slack sends go out
+  when Brian asks (#ext-intofocus is drafts only). `gh pr create` blocked; use REST. Signed-in e2e: env -u
+  E2E_AUTH_BYPASS with IFAI_REVIEW_EMAIL/PASSWORD from IFAI_ISO_*. Toolbelt = FenderTest MCP (prod SELECT via execute_sql).
