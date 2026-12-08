@@ -26,7 +26,7 @@ function Placeholder({ row, label, chips = 0 }: { row: string; label: string; ch
         <span className="today-placeholder-chips">
           {Array.from({ length: chips }, (_, i) => (
             <span key={i} className="today-placeholder-chip" data-today-placeholder="ST-02">
-              Trend ST-02
+              8-wk ST-02
             </span>
           ))}
         </span>
@@ -69,10 +69,12 @@ export function TodayColumn({ today, open, onToggle, onOpen }: Props) {
           <ChevronLeft size={14} aria-hidden />
         </button>
       </div>
+      {/* Marc Savy's "This week" order where it fits at 1280x720: opener, headline, three chips,
+          one dollar figure (the opportunity card, no ledger), the top action, the expert card. */}
+      <Placeholder row="A17" label="Last-week opener" />
       <Placeholder row="ST-04" label="Headline sentence" />
-      <Placeholder row="ST-03" label="Buyer-group chips" chips={3} />
+      <Placeholder row="ST-03" label="Group chips" chips={3} />
       <SlotCard slot={gap} onOpen={onOpen} />
-      <Placeholder row="ST-09" label="Dollar ledger" />
       <SlotCard slot={opportunity} onOpen={onOpen} />
       <SlotCard slot={action} onOpen={onOpen} />
       <Placeholder row="ST-07" label="Expert card" />
