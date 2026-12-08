@@ -315,6 +315,16 @@ over a Supabase Edge Function. Marc Savy owns the spend.
   counts Toolbelt credits; a reused row is 0 as before) and the cost is logged per batch in
   `command.ai_answer_reader_batches.cost_usd`; a failed try is retried in the next round, not the same pass.
   Effort is set to each model's default (Haiku medium, Sonnet high), written out.
+- **One spelling per brand (8 Dec 2026, Brian Magazu):** before it upserts, the job writes
+  `recommended_brand` and each `brands_named[].brand` in the spelling the client's readings use most for that
+  brand ("BOSS" is saved as "Boss"). Spellings are the same brand when they match after dropping case,
+  accents, punctuation, spaces and the word "and" (`brandFoldKey` in `lib/ai-search/brand-fold.ts`); ties go
+  to the spelling not in capitals, then code-point order. Counts come from
+  `command.ai_answer_brand_spellings` (migration `20261208210000_ai_answer_brand_spellings.sql`). A spelling
+  never moves into or out of the client's brand family, so a fold cannot change a win or a loss. A spelling
+  not seen yet is saved as written; if the counts cannot be read, every reading is saved as written. The
+  rules text is unchanged and `first_reading` keeps the first model's spelling. The wrench does not fold.
+  Stored rows are not rewritten: the dashboard folds spellings when it counts (`foldPrimaryBrands`).
 - **Answers that change while in flight:** the reading is dropped and the call goes back to the queue (its
   stored hash no longer matches).
 - **Failures:** a run exits non-zero (GitHub flags it) on a database or API error, or when every request in

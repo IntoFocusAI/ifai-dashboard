@@ -49,6 +49,7 @@ import {
   type RequestResult,
   type UsageByModel,
 } from "../lib/a12/batch-reader.ts";
+import { foldReadingBrands, spellingBook, type SpellingBook } from "../lib/a12/brand-spellings.ts";
 import { rulesVersion } from "../lib/a12/reader-rules.ts";
 
 // Options -------------------------------------------------------------------------------------------------
@@ -150,11 +151,29 @@ async function callsByKey(keys: string[]): Promise<Map<string, CallRow>> {
   return out;
 }
 
+/**
+ * Each client's brand spellings and how often the readings use them (command.ai_answer_brand_spellings), so a
+ * reading saves "Boss" rather than "BOSS". Read once per run; if the read fails, readings save as written.
+ */
+let spellings: SpellingBook | null = null;
+async function loadSpellings(): Promise<SpellingBook> {
+  if (spellings) return spellings;
+  const { data, error } = await command.rpc("ai_answer_brand_spellings", { p_client_keys: clientKey ? [clientKey] : null });
+  if (error) {
+    console.log("::warning::brand spellings read failed, readings save as written: " + error.message);
+    spellings = new Map();
+  } else {
+    spellings = spellingBook(data || []);
+  }
+  return spellings;
+}
+
 async function upsertReadings(rows: ReturnType<typeof readingRow>[]): Promise<number> {
   if (dryRun || !rows.length) return 0;
+  const book = await loadSpellings();
   let n = 0;
   for (let i = 0; i < rows.length; i += 200) {
-    const chunk = rows.slice(i, i + 200);
+    const chunk = rows.slice(i, i + 200).map((row) => foldReadingBrands(row, book));
     const { error } = await command.from("ai_answer_readings").upsert(chunk, { onConflict: "client_key,call_source,call_id" });
     if (error) {
       problem("saving readings failed: " + error.message);
