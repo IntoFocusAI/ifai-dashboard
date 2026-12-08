@@ -284,6 +284,8 @@ export type CanvasSpec = {
   metricWidgets?: CanvasMetricWidgets;
   /** Three slots filled by hovering or focusing a main bubble. Keyed by node id. */
   hubSlots?: Record<string, HubSlotFeed>;
+  /** ST-01 spike: the rest-state Summary Today column's stand-in cards. */
+  hubToday?: HubSlotFeed;
   search?: {
     placeholder?: string;
     matchers?: SearchMatcher[];

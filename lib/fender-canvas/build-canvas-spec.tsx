@@ -20,7 +20,7 @@ import type { AiSearchRead } from "@/lib/ai-search/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import { buildLiveCommandCenter, priorityItems } from "@/lib/fender-canvas/command-center-from-live";
 import { specPageCounts } from "@/lib/fender-canvas/machine-readability";
-import { buildHubSlots } from "@/lib/fender-canvas/hub-slots";
+import { buildHubSlots, buildHubToday, type HubSlotInput } from "@/lib/fender-canvas/hub-slots";
 import { headlineSentence, headlineSurface } from "@/lib/fender-canvas/portfolio-retail-display";
 import { buildLiveMetrics } from "@/lib/fender-canvas/metrics-from-live";
 import { withAiEstimates } from "@/lib/estimates/ai-gap-read";
@@ -122,6 +122,20 @@ export function buildFenderCanvasSpec(
       }
     : undefined;
 
+  const hubInput: HubSlotInput = {
+    suppressed: retail.phase === "ready" ? retail.snapshot.suppressedListings : retail.phase,
+    ai: aiSearch,
+    findability,
+    missingSpecPages: specPageCounts(bundle?.specPages)?.missingSpecBlock ?? null,
+    phaseOneValue: metrics.phaseOneLift.value,
+    phaseOneDetail: metrics.phaseOneLift.detail,
+    // Every ranked item, not only the ten Priorities shows, so each card keeps its bubble's best rank.
+    commandItems: options.plan?.length ? priorityItems(options.plan) : commandCenter.items,
+    plan: options.plan ?? null,
+    estimates: bundle?.estimates?.phase === "ready" ? bundle.estimates.estimates : null,
+    estimatesLoading: bundle?.estimates?.phase === "loading",
+  };
+  const hubSlots = buildHubSlots(hubInput);
   const spec = defineCanvas({
     appearance: "iom",
     commandCenter,
@@ -130,19 +144,8 @@ export function buildFenderCanvasSpec(
     promptsEditor: (close) => <PromptsEditor onClose={close} />,
     promptBuilderHref: `${DASHBOARD_PATH}/battery-builder`,
     glossary: fenderGlossary,
-    hubSlots: buildHubSlots({
-      suppressed: retail.phase === "ready" ? retail.snapshot.suppressedListings : retail.phase,
-      ai: aiSearch,
-      findability,
-      missingSpecPages: specPageCounts(bundle?.specPages)?.missingSpecBlock ?? null,
-      phaseOneValue: metrics.phaseOneLift.value,
-      phaseOneDetail: metrics.phaseOneLift.detail,
-      // Every ranked item, not only the ten Priorities shows, so each card keeps its bubble's best rank.
-      commandItems: options.plan?.length ? priorityItems(options.plan) : commandCenter.items,
-      plan: options.plan ?? null,
-      estimates: bundle?.estimates?.phase === "ready" ? bundle.estimates.estimates : null,
-      estimatesLoading: bundle?.estimates?.phase === "loading",
-    }),
+    hubSlots,
+    hubToday: buildHubToday(hubInput, hubSlots),
     brand: {
       name: "IntoFocus AI Commerce Control",
       subtitle: "",

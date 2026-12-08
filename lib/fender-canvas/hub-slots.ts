@@ -620,3 +620,46 @@ export function buildHubSlots(input: HubSlotInput): Record<string, HubSlotFeed> 
     "spoke-competitors": bubble("spoke-competitors", "Competitive Radar", "competitors", [categoryGap, categoryLead, radarAction], answers),
   };
 }
+
+/** Each data bubble and the spoke its plan items and estimate lines belong to. */
+const BUBBLE_SPOKE: Record<string, string> = {
+  "spoke-retail": "ecommerce",
+  "spoke-aeo": "aeo",
+  "spoke-specs": "specs",
+  "spoke-competitors": "competitors",
+};
+
+/** The tooltip line for one role from a bubble feed's panel tip. */
+const tipLine = (feed: HubSlotFeed | undefined, role: HubSlotRole) =>
+  feed?.tip?.split("\n").find((line) => line.startsWith(`${ROLE_LABEL[role]}:`)) ?? null;
+
+/**
+ * ST-01 layout spike: the rest-state column's stand-in cards. The X-22 rules run across the four
+ * data bubbles instead of within one: the worst gap (status, then reach on the common base), the
+ * largest monthly analyst-estimate figure, and position 1 of the central order. Each card is the
+ * winning bubble's own card, so a figure reads the same at rest and on hover.
+ */
+export function buildHubToday(input: HubSlotInput, feeds: Record<string, HubSlotFeed> = buildHubSlots(input)): HubSlotFeed {
+  const plan = input.plan ?? [];
+  const est = input.estimates ?? null;
+  const reach = planReach(plan);
+  const ids = Object.keys(BUBBLE_SPOKE).filter((id) => feeds[id]);
+  const gapOf = (id: string) => {
+    const card = cardGapCandidate(feeds[id]!.slots[0], reach);
+    return pickGap([...planGapCandidates(plan, BUBBLE_SPOKE[id]!), ...(card ? [card] : [])]);
+  };
+  const gaps = ids.map((id) => ({ id, pick: gapOf(id) })).filter((g) => g.pick);
+  const gapWinner = pickGap(gaps.map((g) => g.pick!));
+  const gapId = gaps.find((g) => g.pick === gapWinner)?.id ?? ids[0]!;
+  const dollars = ids
+    .map((id) => ({ id, pick: pickOpportunity(opportunityCandidates(plan, est, BUBBLE_SPOKE[id]!)) }))
+    .filter((d) => d.pick);
+  const dollarWinner = pickOpportunity(dollars.map((d) => d.pick!));
+  const dollarId = dollars.find((d) => d.pick === dollarWinner)?.id ?? ids[0]!;
+  const fallbackAction = feeds[ids[0]!]!.slots[2];
+  const action = hubSlotInputsPending(input).plan ? fallbackAction : actionSlot(firstMove(input.commandItems), fallbackAction);
+  const tip = [tipLine(feeds[gapId], "gap"), tipLine(feeds[dollarId], "opportunity"), tipLine(feeds[ids[0]!], "action")]
+    .filter(Boolean)
+    .join("\n");
+  return feed("hub-today", "Summary Today", [feeds[gapId]!.slots[0], feeds[dollarId]!.slots[1], action], tip);
+}

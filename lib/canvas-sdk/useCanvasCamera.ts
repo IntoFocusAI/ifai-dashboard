@@ -27,6 +27,11 @@ export function useCanvasCamera({
     startY: 0,
   });
   const cameraTimerRef = useRef(0);
+  /** Where the overview rests, in screen pixels: a pan clear of the Today column (ST-01 spike), never a zoom. */
+  const restOffset = useRef({ x: 0, y: 0 });
+  const setRestOffset = useCallback((x: number) => {
+    restOffset.current.x = x;
+  }, []);
   const [transform, setTransform] = useState("translate(0px, 0px) scale(1)");
 
   const applyTransform = useCallback(() => {
@@ -85,8 +90,8 @@ export function useCanvasCamera({
 
   const frameOverview = useCallback(() => {
     pan.current.scale = 1;
-    pan.current.x = 0;
-    pan.current.y = 0;
+    pan.current.x = restOffset.current.x;
+    pan.current.y = restOffset.current.y;
     runCameraAnimation();
   }, [runCameraAnimation]);
 
@@ -97,8 +102,8 @@ export function useCanvasCamera({
       svg.classList.remove("camera-animating");
     }
     pan.current.scale = 1;
-    pan.current.x = 0;
-    pan.current.y = 0;
+    pan.current.x = restOffset.current.x;
+    pan.current.y = restOffset.current.y;
     applyTransform();
   }, [applyTransform, svgRef]);
 
@@ -134,6 +139,7 @@ export function useCanvasCamera({
     panBy,
     frameOverview,
     frameOverviewInstant,
+    setRestOffset,
     zoomBy,
   };
 }

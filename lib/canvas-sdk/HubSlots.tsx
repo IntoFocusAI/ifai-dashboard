@@ -47,7 +47,7 @@ function SlotChart({ chart }: { chart: HubSlotChart }) {
   );
 }
 
-function SlotCard({ slot, onOpen }: { slot: HubSlot; onOpen: Props["onOpen"] }) {
+export function SlotCard({ slot, onOpen }: { slot: HubSlot; onOpen: Props["onOpen"] }) {
   // An upside dollar figure shows in the status green with no mark (decision 127).
   const mark = slot.upside ? null : dataStatusFromNode(slot.tone);
   // A plan item's dollar opens the trail of its estimate per month, the one its Priorities card opens.

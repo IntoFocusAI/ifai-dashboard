@@ -5,6 +5,8 @@ import "@/lib/canvas-sdk/iom-theme.css";
 import { CanvasDrilldownPanel } from "@/lib/canvas-sdk/CanvasDrilldownPanel";
 import { CanvasShellHeader } from "@/lib/canvas-sdk/CanvasShellHeader";
 import { HubSlots } from "@/lib/canvas-sdk/HubSlots";
+import { TodayColumn } from "@/lib/canvas-sdk/TodayColumn";
+import { useTodayColumn } from "@/lib/canvas-sdk/useTodayColumn";
 import { MetricWidgets } from "@/lib/canvas-sdk/MetricWidgets";
 import { usePanelInteractions } from "@/lib/canvas-sdk/panel-interactions";
 import type { CanvasRenderContext } from "@/lib/canvas-sdk/types";
@@ -29,13 +31,7 @@ import { useIomColumnLayout } from "@/lib/canvas-sdk/useIomColumnLayout";
 import { Route } from "lucide-react";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 
 type Props = {
   spec: CanvasSpecWithViews;
@@ -63,7 +59,7 @@ export function CanvasShell({ spec, children }: Props) {
   const { tourSuspended, tourProgress, hubSlotsVisible, inspectedBubbleId, overviewNonce } = s;
   // V3 / IOM theme: 1.1s camera transition in iom-theme.css (+ buffer), scaled by IOM_MOTION_SCALE
   const cameraAnimationMs = iom ? iomMotionMs(1200) : undefined;
-  const { pan, transform, applyTransform, framePoint, panBy, frameOverview, frameOverviewInstant, zoomBy } =
+  const { pan, transform, applyTransform, framePoint, panBy, frameOverview, frameOverviewInstant, setRestOffset, zoomBy } =
     useCanvasCamera({
       viewBox: spec.viewBox,
       viewportRef,
@@ -186,6 +182,9 @@ export function CanvasShell({ spec, children }: Props) {
   const showingCommand = panelView === "command" && Boolean(commandCenter);
   const panelOpen = showingCommand || Boolean(spoke);
   const tourOverlayVisible = tourActive && !tourSuspended;
+  // ST-01 spike: the Summary Today column at rest on Balanced; the map rests panned clear of it.
+  const todayShown = Boolean(spec.hubToday) && panelLayout === "hidden" && !views.isMinimal && !tourOverlayVisible && !graphColumnLayout && !activeSpoke;
+  const [todayOpen, toggleToday] = useTodayColumn({ spec, viewportRef, setRestOffset, shown: todayShown, slotsVisible: hubSlotsVisible, frameOverview, frameOverviewInstant });
   const canResumeTour = !tourActive && tourProgress !== null && tourProgress > 0;
   const tourLauncherEligible = tourSteps.length > 0 && !tourActive;
   const overviewChromeOpen = !tourLauncherDismissed;
@@ -293,6 +292,8 @@ export function CanvasShell({ spec, children }: Props) {
         {spec.hubSlots ? (
           hubSlotsVisible && panelLayout === "hidden" ? (
             <HubSlots feeds={spec.hubSlots} bubbleId={inspectedBubbleId} onOpen={focusNode} />
+          ) : todayShown ? (
+            <TodayColumn today={spec.hubToday} open={todayOpen} onToggle={toggleToday} onOpen={focusNode} />
           ) : null
         ) : spec.metricWidgets ? (
           <MetricWidgets

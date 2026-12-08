@@ -1,0 +1,107 @@
+/* ST-01 layout spike: the Summary Today column at rest and its collapsed pill.
+   The column reuses .hub-slots (position, width, cards); these rules add the head row,
+   the labeled placeholder slots, and the pill. At 1280x720 the open column fits with a few
+   pixels to spare (no scroll), so the gaps and placeholder padding are kept tight. */
+
+.today-column {
+  gap: 3px;
+}
+
+.today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.today-collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--border-dark);
+  border-radius: 999px;
+  background: var(--bg-glass);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.today-collapse:hover,
+.today-collapse:focus-visible {
+  color: var(--text-main);
+  border-color: var(--accent-cyan);
+}
+
+.today-placeholder {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 12px;
+  border: 1px dashed color-mix(in srgb, var(--text-subtle) 70%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-glass) 55%, transparent);
+}
+
+.today-placeholder-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.today-placeholder-tag {
+  color: var(--text-subtle);
+  font-family: var(--font-geist-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.today-placeholder-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.today-placeholder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.today-placeholder-chip {
+  padding: 1px 6px;
+  border: 1px dashed color-mix(in srgb, var(--text-subtle) 70%, transparent);
+  border-radius: 999px;
+  color: var(--text-subtle);
+  font-family: var(--font-geist-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.today-pill {
+  position: absolute;
+  top: calc(var(--canvas-header-height, 64px) + 14px);
+  left: 18px;
+  z-index: 46;
+  padding: 6px 16px;
+  border: 1px solid var(--border-dark);
+  border-radius: 999px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent-cyan) 12%, transparent), transparent 46%),
+    var(--bg-glass);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.today-pill:hover,
+.today-pill:focus-visible {
+  border-color: var(--accent-cyan);
+}
