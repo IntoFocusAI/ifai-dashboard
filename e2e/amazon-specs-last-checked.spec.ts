@@ -81,7 +81,9 @@ test("Amazon Specs shows Last checked beside its heroes, from checked listings o
   await expect(term).not.toHaveAttribute("data-ifai-tooltip-desc", /spec read|older|stored/);
 
   // Nothing had to open for it, and the heroes and table read the same rows.
-  await expect(page.locator("[data-spec-missing-fields-toggle]")).toHaveAttribute("data-spec-missing-fields-toggle", "preview");
+  // Since PR 411 (D-05) the missing-fields chevron draws only when the required-field reads list more
+  // fields than the preview, which this mock does not serve; nothing may be opened either way.
+  await expect(page.locator("[data-spec-missing-fields-toggle='all']")).toHaveCount(0);
   await expect(page.locator("#spec-readiness-by-asin .content-box-title .tag-badge")).toHaveText("5 rows");
   await expect(lead.locator("[data-amazon-specs-hero]").first()).toBeVisible();
 });

@@ -61,15 +61,20 @@ export function EngineGroupSwitch({
             aria-pressed={active === value}
             disabled={!enabled(value)}
             data-ai-engine-choice={value}
-            {...(ENGINE_GROUP_TIPS[value]
-              ? {
-                  "data-ifai-tooltip-title": ENGINE_GROUP_TIPS[value].title,
-                  "data-ifai-tooltip-desc": ENGINE_GROUP_TIPS[value].desc,
-                }
-              : {})}
             onClick={() => onChoose(value)}
           >
-            {label}
+            {/* Decision 228: live web against model memory, in the shared custom tooltip. */}
+            {ENGINE_GROUP_TIPS[value] ? (
+              <span
+                className="ifai-term"
+                data-ifai-tooltip-title={ENGINE_GROUP_TIPS[value].title}
+                data-ifai-tooltip-desc={ENGINE_GROUP_TIPS[value].desc}
+              >
+                {label}
+              </span>
+            ) : (
+              label
+            )}
           </button>
         ))}
         {custom ? (

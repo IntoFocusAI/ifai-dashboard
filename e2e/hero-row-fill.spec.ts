@@ -349,7 +349,7 @@ for (const client of CLIENTS) {
         const button = page.locator(`.ai-engine-switch [data-ai-engine-choice='${choice}']`);
         await expect(button).toBeEnabled({ timeout: 120_000 });
         await expect(button).not.toHaveAttribute("title");
-        await button.hover();
+        await button.locator(".ifai-term").hover();
         await expect(tip).toContainText(title);
         await page.mouse.move(0, 0);
       }

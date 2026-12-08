@@ -188,7 +188,7 @@ test("decision 228: Without API and API only explain live web and model memory i
   assert.equal(ENGINE_GROUP_TIPS.api?.title, "Model memory");
   assert.match(ENGINE_GROUP_TIPS.api?.desc ?? "", /training data, with web search off/);
   const source = readFileSync(new URL("../components/v3/live/ai-search/EngineGroupSwitch.tsx", import.meta.url), "utf8");
-  assert.match(source, /"data-ifai-tooltip-desc": ENGINE_GROUP_TIPS\[value\]\.desc/);
+  assert.match(source, /className="ifai-term"\s+data-ifai-tooltip-title=\{ENGINE_GROUP_TIPS\[value\]\.title\}\s+data-ifai-tooltip-desc=\{ENGINE_GROUP_TIPS\[value\]\.desc\}/);
   assert.doesNotMatch(source, /\btitle=/);
 });
 
