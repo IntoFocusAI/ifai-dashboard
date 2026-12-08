@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { Info } from "lucide-react";
 import { FigureTip, figureTipAttrs } from "@/components/v3/live/FigureTip";
-import { EstimateTrail } from "@/components/v3/live/estimates/EstimateTrail";
+import { TrailButton } from "@/components/v3/live/progress/TrailButton";
 import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import { byWindow, snapshotEstimate, type ProgressEntry } from "@/lib/roadmap/progress";
 import {
@@ -16,6 +15,8 @@ import {
   NO_ESTIMATE_TIP,
   NO_SNAPSHOT_TIP,
   NOT_AVAILABLE_TIP,
+  NOT_ADDED_TITLE,
+  notAddedTip,
   OTHER_WINDOW_TIP,
   progressDate,
   rowEstimateText,
@@ -23,13 +24,7 @@ import {
 } from "@/components/v3/live/progress/progress-copy";
 
 /** The estimate a Done item carried, opening its inputs, sources and formula (the shared trail drawer). */
-function CarriedEstimate({ entry }: { entry: ProgressEntry }) {
-  const [host, setHost] = useState<Element | null>(null);
-  const ref = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => {
-    setHost(null);
-    ref.current?.focus();
-  }, []);
+function CarriedEstimate({ entry, added }: { entry: ProgressEntry; added: boolean }) {
   if (!entry.monthly) {
     const reason = entry.snapshot?.reason_code;
     if (reason === "not_available") {
@@ -47,27 +42,27 @@ function CarriedEstimate({ entry }: { entry: ProgressEntry }) {
   }
   const result = snapshotEstimate(entry.snapshot);
   const text = rowEstimateText(entry.monthly.mid);
-  if (!result) return <span>{text}</span>;
+  const figure = result ? (
+    <TrailButton result={result} testId={entry.record.id}>
+      {text}
+    </TrailButton>
+  ) : (
+    <span>{text}</span>
+  );
+  if (added) return figure;
+  // Overlap rules 2 and 6: listed, not added. The reason lives in the tooltip (let the data speak).
   return (
-    <>
-      <button
-        ref={ref}
-        type="button"
-        className="estimate-trail-trigger progress-trail-trigger"
-        onClick={() => setHost(ref.current?.closest(".ifai-canvas") ?? document.body)}
-        aria-haspopup="dialog"
-        aria-expanded={host != null}
-        data-progress-trail={entry.record.id}
-      >
-        {text}
-      </button>
-      {host ? createPortal(<EstimateTrail result={result} onClose={close} />, host) : null}
-    </>
+    <span className="progress-not-added" data-progress-not-added="">
+      {figure}
+      <span {...figureTipAttrs(NOT_ADDED_TITLE, notAddedTip(entry.snapshot?.estimate_line ?? null), "progress-not-added")} className="ifai-term progress-info">
+        <Info size={12} aria-hidden />
+      </span>
+    </span>
   );
 }
 
 /** Done items by 30-60-90 window, newest first, each with its date done and the estimate it carried. */
-export function ProgressDoneList({ entries }: { entries: readonly ProgressEntry[] }) {
+export function ProgressDoneList({ entries, added }: { entries: readonly ProgressEntry[]; added: ReadonlySet<string> }) {
   const groups = byWindow(entries);
   return (
     <section className="content-box progress-list" data-progress-list={entries.length}>
@@ -103,7 +98,7 @@ export function ProgressDoneList({ entries }: { entries: readonly ProgressEntry[
                   <td>{entry.label}</td>
                   <td className="progress-date">{progressDate(entry.doneAt)}</td>
                   <td className="table-num">
-                    <CarriedEstimate entry={entry} />
+                    <CarriedEstimate entry={entry} added={added.has(entry.record.id)} />
                   </td>
                 </tr>
               ))}

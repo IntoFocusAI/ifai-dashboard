@@ -137,3 +137,20 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.progress-figure-tip {
+  display: inline;
+}
+
+.progress-not-added {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.progress-info {
+  display: inline-flex;
+  border-bottom: none;
+  cursor: help;
+}

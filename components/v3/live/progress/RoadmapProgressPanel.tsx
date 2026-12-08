@@ -10,6 +10,7 @@ import { ROADMAP_SET_ASIDE_NAME } from "@/components/v3/live/RoadmapFindingsPane
 import { useCheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { ProgressChart } from "@/components/v3/live/progress/ProgressChart";
 import { ProgressDoneList } from "@/components/v3/live/progress/ProgressDoneList";
+import { TrailButton } from "@/components/v3/live/progress/TrailButton";
 import {
   ANALYST_ESTIMATE_MONTH_TIP,
   ANALYST_ESTIMATE_TITLE,
@@ -17,6 +18,7 @@ import {
   CHART_TITLE,
   PROGRESS_NOTE,
   READ_ERROR_TITLE,
+  STILL_OPEN_ERROR_TIP,
   STILL_OPEN_LABEL,
   WON_BACK_LABEL,
   monthText,
@@ -24,17 +26,22 @@ import {
   stillOpenTip,
   wonBackTip,
 } from "@/components/v3/live/progress/progress-copy";
-import { roadmapItems, roadmapSetAsideKey, withoutSetAsides } from "@/lib/export/roadmap-csv";
+import { roadmapSetAsideKey } from "@/lib/export/roadmap-csv";
+import type { EstimateResult } from "@/lib/estimates/types";
+import { FIX_ROW_LINES } from "@/lib/fender-canvas/action-items-fix-list";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import type { PlanPhase } from "@/lib/fender-canvas/roadmap-plan";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
-import { cumulativeSeries, progressEntries, stillOpen, wonBack, type ProgressSum } from "@/lib/roadmap/progress";
+import { closedLines, cumulativeSeries, progressEntries, stillOpen, wonBack, type ProgressSum } from "@/lib/roadmap/progress";
 import { useDoneProgress } from "@/lib/roadmap/progress-read";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 
-type Figure = { phase: "loading" } | { phase: "error"; message: string } | { phase: "ready"; sum: ProgressSum; tip: string };
+type Figure =
+  | { phase: "loading" }
+  | { phase: "error"; message: string; tip?: string }
+  | { phase: "ready"; sum: ProgressSum; tip: string; trail?: EstimateResult };
 
 /** One hero figure: the monthly sum, its label, and the visible "analyst estimate" word. */
 function Hero({ figure, label, testId }: { figure: Figure; label: string; testId: string }) {
@@ -44,9 +51,15 @@ function Hero({ figure, label, testId }: { figure: Figure; label: string; testId
         {figure.phase === "loading" ? (
           <PendingFigure value={BRIEFING_LOADING} />
         ) : figure.phase === "error" ? (
-          <FigureTip title={READ_ERROR_TITLE} desc={readErrorTip(figure.message)} testId={`${testId}-error`}>
+          <FigureTip title={READ_ERROR_TITLE} desc={figure.tip ?? readErrorTip(figure.message)} testId={`${testId}-error`}>
             {READ_NOT_AVAILABLE}
           </FigureTip>
+        ) : figure.trail ? (
+          <span {...figureTipAttrs(label, figure.tip, testId)} className="progress-figure-tip">
+            <TrailButton result={figure.trail} testId={testId}>
+              {monthText(figure.sum)}
+            </TrailButton>
+          </span>
         ) : (
           <FigureTip title={label} desc={figure.tip} testId={testId}>
             {monthText(figure.sum)}
@@ -87,21 +100,35 @@ export function RoadmapProgressPanel({ read, bundle }: { read: RetailCanvasRead;
         : [],
     [done, phaseByKey],
   );
-  const open = useMemo(() => (planPending ? [] : roadmapItems(withoutSetAsides(ranked, ctl.active))), [ctl.active, planPending, ranked]);
+  const estimates = bundle?.estimates;
+  const closed = useMemo(
+    () => closedLines(FIX_ROW_LINES, (itemId) => ctl.active.has(roadmapSetAsideKey({ id: itemId }))),
+    [ctl.active],
+  );
+  const open = useMemo(
+    () => (estimates?.phase === "ready" ? stillOpen(estimates.estimates.phase1, estimates.estimates.catalog, closed, estimates.estimates.dataAsOf) : null),
+    [closed, estimates],
+  );
+  const won = useMemo(() => wonBack(entries), [entries]);
 
-  const won: Figure =
+  const wonFigure: Figure =
     done.phase === "loading" || (done.phase === "ready" && planPending)
       ? { phase: "loading" }
       : done.phase === "error"
         ? done
-        : { phase: "ready", sum: wonBack(entries), tip: wonBackTip(wonBack(entries)) };
-  const still: Figure = planPending ? { phase: "loading" } : { phase: "ready", sum: stillOpen(open), tip: stillOpenTip(stillOpen(open)) };
-  const settled = won.phase !== "loading";
+        : { phase: "ready", sum: won, tip: wonBackTip(won) };
+  const still: Figure =
+    planPending || !estimates || estimates.phase === "loading"
+      ? { phase: "loading" }
+      : estimates.phase === "error" || !open
+        ? { phase: "error", message: estimates.phase === "error" ? estimates.message : "no Phase 1 figure", tip: STILL_OPEN_ERROR_TIP }
+        : { phase: "ready", sum: open.sum, tip: stillOpenTip(open.sum), trail: open.result };
+  const settled = wonFigure.phase !== "loading";
 
   return (
     <div data-roadmap-progress="" data-progress-done={done.phase === "ready" ? entries.length : undefined}>
       <div className="content-box progress-hero">
-        <Hero figure={won} label={WON_BACK_LABEL} testId="progress-won-back" />
+        <Hero figure={wonFigure} label={WON_BACK_LABEL} testId="progress-won-back" />
         <Hero figure={still} label={STILL_OPEN_LABEL} testId="progress-still-open" />
         <p className="progress-note" data-progress-note="">
           {PROGRESS_NOTE}
@@ -110,9 +137,9 @@ export function RoadmapProgressPanel({ read, bundle }: { read: RetailCanvasRead;
       <div className="progress-body">
         <section className="content-box progress-chart-box">
           <h3 className="progress-box-title">{CHART_TITLE}</h3>
-          {settled ? <ProgressChart points={cumulativeSeries(entries, today)} /> : <PendingFigure value={BRIEFING_LOADING} />}
+          {settled ? <ProgressChart points={cumulativeSeries(entries, today, undefined, won.added)} /> : <PendingFigure value={BRIEFING_LOADING} />}
         </section>
-        {settled ? <ProgressDoneList entries={entries} /> : null}
+        {settled ? <ProgressDoneList entries={entries} added={won.added} /> : null}
       </div>
     </div>
   );

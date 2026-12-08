@@ -36,12 +36,21 @@ export function monthText(sum: Pick<ProgressSum, "mid">): string {
 
 export function wonBackTip(sum: ProgressSum): string {
   const range = sum.priced ? ` Range: ${formatMoneySpan(sum.low, sum.high)} a month.` : "";
-  return `The monthly analyst estimate each Done item carried when it was marked Done, added up. ${formatInt(sum.priced)} of ${formatInt(sum.total)} Done items since ${TRACKING_START_LABEL} carried an estimate.${range}`;
+  return `The monthly analyst estimate each Done listing fix carried when it was marked Done, added up under the same overlap rules as Phase 1: each line once, MAP and the AI Search shares listed but not added. ${formatInt(sum.priced)} of ${formatInt(sum.total)} Done items since ${TRACKING_START_LABEL} are added.${range}`;
 }
 
 export function stillOpenTip(sum: ProgressSum): string {
-  const range = sum.priced ? ` Range: ${formatMoneySpan(sum.low, sum.high)} a month.` : "";
-  return `The monthly analyst estimate of each to-do on the Roadmap that is not Done or set aside, added up the same way. ${formatInt(sum.priced)} of ${formatInt(sum.total)} to-dos carry an estimate.${range}`;
+  const range = ` Range: ${formatMoneySpan(sum.low, sum.high)} a month.`;
+  return `Phase 1 divided by 12, from the listing fixes not marked Done or set aside: ${formatInt(sum.priced)} of ${formatInt(sum.total)} lines. With none marked, it equals the Phase 1 lift divided by 12.${range} Opens its inputs, sources and formula.`;
+}
+
+export const STILL_OPEN_ERROR_TIP = "Phase 1 could not be read, so the figure still open is not shown.";
+
+export const NOT_ADDED_TITLE = "Listed, not added";
+export function notAddedTip(line: string | null): string {
+  if (line === "map_leakage") return "MAP leakage is retail value below MAP, not lost brand revenue. It sits beside Phase 1 and is never added (overlap rule 2).";
+  if (line && /^(ai_|brand_site_pages)/.test(line)) return "This estimate is a share of the AI Search lines, so it is never added (overlap rule 6).";
+  return "Another Done item on the same line is already counted, so this one is not added again.";
 }
 
 export const ANALYST_ESTIMATE_MONTH_TIP =
