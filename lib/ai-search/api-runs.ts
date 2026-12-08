@@ -1,4 +1,5 @@
 import { defaultWindowRuns, runDay } from "@/lib/ai-search/default-window";
+import { withAnswerReadings } from "@/lib/ai-search/answer-readings";
 import { loadEngineErrorMarks, withEngineErrorCounts, withoutEngineErrors } from "@/lib/ai-search/engine-errors";
 import { API_REPEAT_CAP, capApiRepeats, shoppingQuestionCount } from "@/lib/ai-search/engine-group";
 import { compareRuns, utcDay, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
@@ -275,7 +276,8 @@ export async function loadApiRunSnapshot(
     };
     // FDD A-13: engine errors stored as answers count as error calls. The run's counts came from the
     // run list, which already moved them.
-    const counted = withoutEngineErrors(snapshot, engineErrors, { runCounts: false });
+    // FDD A-12: wins and rivals from what each answer recommends, once the run is fully read.
+    const counted = await withAnswerReadings(withoutEngineErrors(snapshot, engineErrors, { runCounts: false }));
     return { phase: "ready", snapshot: capApiRepeats(counted, API_REPEAT_CAP, run.repeats) };
   } catch (error) {
     return { phase: "error", message: messageOf(error) };

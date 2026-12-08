@@ -1,3 +1,4 @@
+import { withAnswerReadings } from "@/lib/ai-search/answer-readings";
 import { loadEngineErrorMarks, withEngineErrorCounts, withoutEngineErrors } from "@/lib/ai-search/engine-errors";
 import type { HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
 import {
@@ -322,7 +323,8 @@ export async function loadHistorySnapshot(
       loadEngineErrorMarks(client, options.limit ?? historyReadLimit),
     ]);
     // FDD A-13: an engine error stored as an answer counts as an error call.
-    return { phase: "ready", snapshot: withoutEngineErrors(snapshot, engineErrors) };
+    // FDD A-12: wins and rivals from what each answer recommends, once the run is fully read.
+    return { phase: "ready", snapshot: await withAnswerReadings(withoutEngineErrors(snapshot, engineErrors)) };
   } catch (error) {
     return { phase: "error", message: error instanceof Error ? error.message : String(error) };
   }

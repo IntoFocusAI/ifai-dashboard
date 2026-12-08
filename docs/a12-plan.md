@@ -242,7 +242,9 @@ helper first.
   switch, including dollar estimates that use win gaps.
 - **Misreads.** Mitigated by the regression set, the stored pick quote, and the live spot check.
 - **Brand spelling splits** (one maker under two names) understate a rival until staff merge them.
-  Show unmerged near-duplicates on the staff screen.
+  Show unmerged near-duplicates on the staff screen. Since 8 Dec 2026 spellings of one name ("Boss" and
+  "BOSS", "Mesa/Boogie" and "Mesa Boogie") fold automatically, when figures are counted and when the batch
+  reader saves (`lib/ai-search/brand-fold.ts`); aliases ("PRS" and "Paul Reed Smith") still wait for staff.
 - **Rule 9 depends on counting.** Product-line words must map to the right maker; the reader lists
   them, code counts them.
 - **Coverage gaps** if the wrench fails: the window keeps today's figure, which differs. The daily

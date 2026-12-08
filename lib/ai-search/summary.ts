@@ -1,3 +1,4 @@
+import { MIXED_BASIS_NOTE, winBasis, winVerb } from "@/lib/ai-search/answer-readings";
 import { citationEvidence, groupCitations } from "@/lib/ai-search/citations";
 import type { DataStatus } from "@/lib/canvas-sdk/data-status";
 import { largestCompetitorGap, type CategoryBattle, competitorTallies } from "@/lib/ai-search/competitors";
@@ -153,9 +154,17 @@ export function roleRateLead(
 /** Lives in the lead rate's tooltip, never as a line under the rates. */
 export const LEAD_RATE_BASIS = "A provider error or an answer with no clear leader is neither a win nor a loss.";
 
+/** FDD A-12: the same note once runs read what each answer recommends. */
+export const PICK_RATE_BASIS = "A provider error or an answer with no clear pick is neither a win nor a loss.";
+
 /** Tooltip on a lead rate: its N of M, then what stays outside it. */
 export function leadRateTip(tally: Pick<RoleTally, "fenderWins" | "resolved">): string {
-  return `${formatInt(tally.fenderWins)} of ${formatInt(tally.resolved)} resolved answers named ${leadBrand()} most. ${LEAD_RATE_BASIS}`;
+  const basis = winBasis();
+  if (basis === "named_most") {
+    return `${formatInt(tally.fenderWins)} of ${formatInt(tally.resolved)} resolved answers named ${leadBrand()} most. ${LEAD_RATE_BASIS}`;
+  }
+  const mixed = basis === "mixed" ? ` ${MIXED_BASIS_NOTE}` : "";
+  return `${formatInt(tally.fenderWins)} of ${formatInt(tally.resolved)} resolved answers recommended ${leadBrand()}. ${PICK_RATE_BASIS}${mixed}`;
 }
 
 /** Visible label on a rate that is too small to rank against the rows beside it. */
@@ -222,5 +231,5 @@ export function resolvedPhrase(tally: OutcomeTally): string {
 
 /** The two rates that lead AI Search. Shopping guidance and product-fact questions are not in either one. */
 export function headlineLine(summary: AiRunSummary): string {
-  return `Unbranded Discovery: ${leadBrand()} named most in ${resolvedPhrase(summary.roles.unbranded)}. Branded Consideration: ${resolvedPhrase(summary.roles.branded)}.`;
+  return `Unbranded Discovery: ${leadBrand()} ${winVerb()} in ${resolvedPhrase(summary.roles.unbranded)}. Branded Consideration: ${resolvedPhrase(summary.roles.branded)}.`;
 }

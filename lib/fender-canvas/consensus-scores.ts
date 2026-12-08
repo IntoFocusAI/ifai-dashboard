@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 import { activeClient, activeClientSettings } from "@/lib/client/active-client";
 import { placeholderSpecFieldSet, placeholderSpecTooltip } from "@/lib/findability/placeholder-spec-fields";
 import { leadBrand } from "@/lib/brand-copy";
@@ -418,7 +419,7 @@ export const FOUNDATION_COMPONENT_SPECS: ScoreComponentSpec[] = [
   {
     id: "unbranded_named_most",
     get name() {
-      return `Resolved unbranded answers where ${leadBrand()} is named most`;
+      return `Resolved unbranded answers where ${leadBrand()} is ${winVerb()}`;
     },
     weight: 20,
   },

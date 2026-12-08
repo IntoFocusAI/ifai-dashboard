@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { classifySource, isValidCitationUrl, type SourceClass } from "@/lib/ai-search/citations";
 import { brandName, leadBrand } from "@/lib/brand-copy";
@@ -57,7 +58,7 @@ function plural(n: number, one: string, many: string): string {
 }
 
 function summarize(winner: string | null, mentioned: boolean | null, pages: WhyNotPage[]): string {
-  const named = winner ? `${winner} was named most.` : "Another brand was named most.";
+  const named = winner ? `${winner} was ${winVerb()}.` : "Another brand was ${winVerb()}.";
   const mention =
     mentioned === null ? "" : mentioned ? ` ${leadBrand()} was mentioned, but named less often.` : ` ${leadBrand()} was not mentioned.`;
   if (pages.length === 0) return `${named}${mention} No cited page was stored.`;
