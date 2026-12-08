@@ -377,9 +377,7 @@ function SummaryBody({ snapshot }: { snapshot: AiSearchSnapshot }) {
   const trend = useTrendSlot();
   return (
     <>
-      <EngineSwitchBand>
-        <SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} />
-      </EngineSwitchBand>
+      <EngineSwitchBand><SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} /></EngineSwitchBand>
       {trend ? <div style={{ marginTop: 12 }}>{trend}</div> : null}
       <WinCard snapshot={snapshot} />
       <EngineTable snapshot={snapshot} showSmallSample={showSmallSample} />
