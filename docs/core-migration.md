@@ -77,7 +77,23 @@ Fixes on the day:
 - `20261208172527_core_history_backfill_3a_fix.sql` (applied): 28 price-search rows have no retailer, only a domain. Their channel is now the retailer list's slug for that domain, else the domain (for example `chucklevins.com`). The two failed chunks were re-run.
 - `20261208175751_core_content_snapshot_redo.sql` (applied 8 Dec 2026 17:57 UTC by Claude, approved by Brian Watson; it emptied `core.content_snapshot`). The first content copy kept 318,306 snapshots (679 MB) because older legacy rows carry `checked_at`, `raw_payload_ref` and `keepa_last_update`, which change on every read. Re-copied without them: Fender 17,266 snapshots (10,924 Oct, 5,245 Nov, 1,097 Dec), Ledlenser 1,696; 57 MB.
 
-Before Phase 4: a catch-up copy of the rows written since 8 Dec. The AI copy is re-runnable through the crosswalk; Keepa, retailer checks, Buy Box history, content and specs need a chunk limited to rows after the first copy.
+### Catch-up copy (applied 8 Dec 2026)
+
+`20261208182114_core_history_catchup.sql`, applied 8 Dec 2026 18:21 UTC by Claude for Brian Watson. Adds one catch-up function per source (`migration.bf_cu_*`) and makes `migration.bf_ai` fill gaps: answers added to an audit run already copied join its engine run, late citations and probe plans are filled in, and audit runs still in progress at the first copy get their status, end time and counts refreshed. Each function copies only what core does not have yet, so it can run any number of times. A Keepa day already copied keeps its first values.
+
+First run (8 Dec, 18:22–18:35 UTC): Ledlenser 60 retailer checks; Fender 1 Featured Offer change, 1 new audit run, 10 spec readiness rows (15 observations), 6 findability attempts. Nothing else had changed since the first copy.
+
+To run it again (do this just before Phase 4 switches the collectors), as a migration:
+
+```sql
+insert into migration.backfill_queue (phase, fn, client_key, month)
+select '3c', fn, client_key, current_date from migration.backfill_queue
+where phase = '3c' and month = date '2026-12-08' on conflict do nothing;
+select cron.schedule('core_phase3_backfill', '* * * * *',
+  'set statement_timeout = ''25min''; select migration.run_backfill_chunk()');
+```
+
+Core reference data (products, listings, MAP, sellers) is not refreshed by the catch-up: re-run the Phase 2 file for that. On 8 Dec no legacy ASIN was missing from core.
 
 ## What the snapshot shows (things the core read layer must settle)
 
