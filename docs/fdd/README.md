@@ -1,4 +1,4 @@
-**Documentation version: 36.12**
+**Documentation version: 37.1**
 
 > **Source of truth.** This FDD moved from Google Docs into the repo on 10 Nov 2026 at version 24.4. Rows by status: [register.md](register.md). Views: [cross-dashboard](cross-dashboard.md), [summary and score model](summary.md), [catalog health](catalog-health.md), [AI search](ai-search.md), [AI readiness](ai-readiness.md), [competitive radar](competitive-radar.md), [action items](action-items.md), [roadmap](roadmap.md), [story layer, LATER](story-layer.md), [minimal](minimal.md), [launch readiness and registers](launch-and-registers.md). History: [changelog.md](changelog.md). Editing rules: "Design documents" in AGENTS.md.
 
@@ -10,7 +10,7 @@ Client dashboard for ecommerce performance and AI Consensus Truth.
 
 | **Field** | **Value** |
 |---|---|
-| Version | 36.12 (moved into the repo at 24.4) |
+| Version | 37.1 (moved into the repo at 24.4) |
 | Date | December 1, 2026 (PM34 close-out); stale lines caught up 3 Dec 2026 |
 | Product owners | Brian Magazu, product. Brian Watson, implementation notes. |
 | Example client | Fender Musical Instruments Corporation (FMIC). A pilot, not the only client shape. |

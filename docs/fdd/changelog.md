@@ -233,3 +233,6 @@
 | 2026-12-08 | X-36: one-row panel header on most views, engine switch in the filter box on Category Battlecards, compact hero band; tables start 90-240 px higher. X-36 stays TARGET (round 2 in PR 400, unfinished). | Brian Magazu approved the mockup direction. | PR 396, Worker 36.10 |
 | 2026-12-08 | Stale browser tests fixed (11 failing plus 4 timing out); the TSX size test skips agent worktrees. Test code only. | Brian Magazu. | PR 402, Worker 36.12 |
 | 2026-12-08 | Header badge and documentation version set to 36.12 (had stayed at 34.15 since 3 Dec because PM close-outs skipped the bump). | PM job 1. | PM36 |
+| 2026-12-08 | X-36 round 2 on Competitive Radar: compact hero band, one-line Engine filters, full-width category cards, Competitor Wins hero band, Engine Comparison counts in the bar tooltip. X-36 stays TARGET (round 3 open). | Brian Magazu approved PR 400. | PR 400, Worker 36.11 |
+| 2026-12-08 | X-36 round 2 evidence (signed in, both clients, 1440/1100/390); Engine chips kept on one line with nine engines; branch brought current with main. | Brian Magazu approved PR 400. | PR 400, Worker 37.1 |
+| 2026-12-08 | Header badge and documentation version set to 37.1. | PM job 1. | PM37 |
