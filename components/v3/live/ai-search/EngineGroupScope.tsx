@@ -100,12 +100,18 @@ export function EngineGroupScope({
   children,
   showSwitch = true,
   trailing = null,
+  lead = null,
   readChoice,
 }: {
   children: ReactNode;
   showSwitch?: boolean;
   /** Sits at the right end of the switch row. It reads the same narrowed selection as the tab. */
   trailing?: ReactNode;
+  /**
+   * Sits under the switch row, above the tab body, outside the narrowed read: a part that narrows
+   * itself (useEngineGroupRead) goes here, so the API runs are not added twice (X-36).
+   */
+  lead?: ReactNode;
   /** The group the tab body reads, when the tab narrows further itself and draws its own switch. */
   readChoice?: EngineGroupChoice;
 }) {
@@ -126,6 +132,7 @@ export function EngineGroupScope({
   return (
     <>
       {claims > 0 ? null : engineSwitch}
+      {lead}
       <SwitchClaim.Provider value={claim}>
         <SwitchSlot.Provider value={engineSwitch}>
           <AiSearchProvider read={read}>{children}</AiSearchProvider>

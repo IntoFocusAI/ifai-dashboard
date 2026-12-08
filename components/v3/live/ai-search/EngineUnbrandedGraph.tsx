@@ -15,7 +15,8 @@ const SIM = AI_TABS.simulations;
 
 /**
  * Unbranded Discovery by engine. One mark per engine with resolved answers.
- * Weakest Fender-lead share first. Counts stay visible beside the bar.
+ * Weakest Fender-lead share first. Counts stay visible inside the bar; the two labelled counts
+ * ("Fender/Squier leads: N", "Rest of resolved answers: N") sit in the bar's custom tooltip (X-36).
  */
 export function EngineUnbrandedGraph({
   engines,
@@ -55,9 +56,12 @@ export function EngineUnbrandedGraph({
                   </EvidenceLink>
                 </span>
                 <div
-                  className="ai-engine-unbranded-bar"
+                  className="ai-engine-unbranded-bar citation-chart-tip ifai-term"
                   role="img"
                   aria-label={`${name}: ${formatInt(tally.fenderWins)} ${leadBrand()} leads, ${formatInt(rest)} rest of resolved answers, of ${formatInt(tally.resolved)} resolved answers.`}
+                  data-ifai-tooltip-title={name}
+                  data-ifai-tooltip-desc={`${leadBrand()} leads: ${formatInt(tally.fenderWins)}. Rest of resolved answers: ${formatInt(rest)}.`}
+                  tabIndex={0}
                 >
                   {tally.fenderWins > 0 ? (
                     <span
@@ -87,10 +91,6 @@ export function EngineUnbrandedGraph({
                     </>
                   ) : null}
                 </span>
-                <div className="ai-engine-unbranded-legend">
-                  <span data-ai-seg-label="fender">{leadBrand()} leads: {formatInt(tally.fenderWins)}</span>
-                  <span data-ai-seg-label="other">Rest of resolved answers: {formatInt(rest)}</span>
-                </div>
               </li>
             );
           })}

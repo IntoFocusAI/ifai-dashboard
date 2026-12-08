@@ -569,9 +569,16 @@ test.describe("Competitive Radar", () => {
     await expect(cards.locator("[data-ai-battle-active-chip]")).toHaveCount(0);
     expect(page.url()).toBe(url);
 
-    await page.locator(".drilldown-tab-btn", { hasText: "Competitor Wins" }).click();
+    await page.locator(".drilldown-tab-btn", { hasText: "Engine Comparison" }).click();
     await expect(desc).toBeVisible();
     await expect(desc).toContainText(/Competitors led [\d,]+ of [\d,]+ resolved Unbranded Discovery answers/);
+
+    // Competitor Wins (X-36): the sentence sits in the hero band beside the figure, not in the header.
+    await page.locator(".drilldown-tab-btn", { hasText: "Competitor Wins" }).click();
+    await expect(desc).toBeHidden();
+    await expect(page.locator("[data-ai-competitor-wins-band] [data-ai-competitor-desc]")).toContainText(
+      /Competitors led [\d,]+ of [\d,]+ resolved Unbranded Discovery answers/,
+    );
   });
 
   test("a battlecard engine chip carries into each evidence link and marks the figures it narrows", async ({ page }) => {
@@ -656,8 +663,11 @@ test.describe("Competitive Radar", () => {
     for (let i = 1; i < shares.length; i++) {
       expect(shares[i]).toBeGreaterThanOrEqual(shares[i - 1]);
     }
-    await expect(graph.locator("[data-ai-seg-label='fender']").first()).toContainText(/Fender\/Squier leads: \d+/);
-    await expect(graph.locator("[data-ai-seg-label='other']").first()).toContainText(/Rest of resolved answers: \d+/);
+    // X-36: the labelled counts sit in the bar's custom tooltip, not on a line under it.
+    await expect(graph.locator(".ai-engine-unbranded-bar").first()).toHaveAttribute(
+      "data-ifai-tooltip-desc",
+      /Fender\/Squier leads: [\d,]+\. Rest of resolved answers: [\d,]+\./,
+    );
 
     const body = page.locator(".drilldown-body");
     await expect(body).not.toContainText("51 of 63");
