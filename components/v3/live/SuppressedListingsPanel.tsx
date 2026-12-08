@@ -9,6 +9,7 @@ import {
   buyBoxListingMid,
   useBuyBoxPeriodLine,
 } from "@/components/v3/live/estimates/BuyBoxEstimate";
+import { ExplainerCallout } from "@/components/v3/live/ExplainerCallout";
 import { DefinedTerm } from "@/components/v3/live/DefinedTerm";
 import { useWithheldListings } from "@/components/v3/live/useWithheldListings";
 import {
@@ -202,23 +203,18 @@ function SuppressedListingsNotes({
   freshness?: CanvasFreshnessRow[] | null;
 }) {
   return (
-    <div
-      className="ceo-callout"
-      data-suppressed-listings-notes=""
+    <ExplainerCallout
+      question="Why can a listing lose the Buy Box?"
+      attrs={{ "data-suppressed-listings-notes": "" }}
       style={NOTES_BOX_STYLE}
     >
-      <div className="ceo-callout-header">
-        <span>Why can a listing lose the Buy Box?</span>
-      </div>
-      <div className="ceo-callout-body">
-        Amazon withholds the <DefinedTerm term="Buy Box" /> when the offer it observed,
-        including shipping, is above Amazon&apos;s reference price: the lowest price it
-        recently found outside Amazon. Amazon does not name that retailer, and a listing can
-        be withheld for other reasons too. A price cause is confirmed only where Amazon
-        published a reference price. <ReadingNotes read={read} freshness={freshness} />{" "}
-        {OBSERVED_OFFER_NOTE}
-      </div>
-    </div>
+      Amazon withholds the <DefinedTerm term="Buy Box" /> when the offer it observed,
+      including shipping, is above Amazon&apos;s reference price: the lowest price it
+      recently found outside Amazon. Amazon does not name that retailer, and a listing can
+      be withheld for other reasons too. A price cause is confirmed only where Amazon
+      published a reference price. <ReadingNotes read={read} freshness={freshness} />{" "}
+      {OBSERVED_OFFER_NOTE}
+    </ExplainerCallout>
   );
 }
 

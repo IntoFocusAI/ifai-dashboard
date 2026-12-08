@@ -2,21 +2,23 @@
 
 import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { StatusMark } from "@/components/v3/live/StatusMark";
-import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
+import { CitationPieDisc } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
+import { pieTip, ratePie } from "@/components/v3/live/ai-search/EngineComparisonLead";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
 import { ENGINE_GROUP_TIPS, type EngineGroup } from "@/lib/ai-search/engine-group";
 import { engineGroupUnbranded } from "@/lib/ai-search/engine-group-tally";
 import type { RoleGroupTally } from "@/lib/ai-search/question-role";
 import { leadRateTip, roleRateLead, UNBRANDED_RATE_BANDS } from "@/lib/ai-search/summary";
-import { formatInt } from "@/lib/fender-canvas/format";
 
 const GROUPS: readonly EngineGroup[] = ["search", "api"];
 
 /**
  * Decision 228: Engine Comparison splits Unbranded Discovery into live web engines (they search the
  * web) and model memory engines (the API lanes, web search off). Each figure follows the Engines
- * switch: a group the switch leaves out, or with no resolved answer, shows no figure.
+ * switch: a group the switch leaves out, or with no resolved answer, shows no figure. Round 3b
+ * (Brian Magazu, 8 Dec 2026): each figure has the same pie as the cards beside it, and its N of M
+ * sits in the percentage's tooltip only, whose title names the Unbranded Discovery rate.
  */
 export function EngineGroupHeroes({ engines, mixed }: { engines: readonly RoleGroupTally[]; mixed: boolean }) {
   const sides = GROUPS.map((group) => ({ group, tally: engineGroupUnbranded(engines, group) })).filter(
@@ -38,25 +40,20 @@ export function EngineGroupHeroes({ engines, mixed }: { engines: readonly RoleGr
               </CopyTip>
             }
             figure={
-              <span
-                className="ai-lead-figure"
-                style={lead.color ? { color: lead.color } : undefined}
-                data-ai-engine-group-rate={group}
-              >
-                <MixedScoringTip mixed={mixed} basis={{ label: `${tip.title} rate`, note: leadRateTip(tally) }}>
-                  {lead.rate}
-                </MixedScoringTip>
-              </span>
-            }
-            details={
               <>
-                {lead.status ? <StatusMark status={lead.status} /> : null}
-                <p className="ai-role-footnote" data-ai-engine-group-total={group}>
-                  <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>: {formatInt(tally.fenderWins)} of{" "}
-                  {formatInt(tally.resolved)} resolved answers
-                </p>
+                <span
+                  className="ai-lead-figure"
+                  style={lead.color ? { color: lead.color } : undefined}
+                  data-ai-engine-group-rate={group}
+                >
+                  <MixedScoringTip mixed={mixed} basis={{ label: `${tip.title}: Unbranded Discovery rate`, note: leadRateTip(tally) }}>
+                    {lead.rate}
+                  </MixedScoringTip>
+                </span>
+                <CitationPieDisc pie={ratePie(`engine-group-${group}`, tip.title, tally)} tip={pieTip(tally)} />
               </>
             }
+            details={lead.status ? <StatusMark status={lead.status} /> : null}
           />
         );
       })}

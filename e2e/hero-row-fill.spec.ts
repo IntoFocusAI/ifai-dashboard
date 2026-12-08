@@ -50,7 +50,8 @@ function measureHeroRow(): HeroRow {
     if (el.closest("table, button, select, input, svg, [role=tooltip], .drilldown-tabs")) return false;
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    if (r.height < 48 || r.width < 80) return false;
+    // Round 3b: a closed explainer bubble (.explainer-callout) is a bordered box one line tall.
+    if ((r.height < 48 && !el.matches(".explainer-callout")) || r.width < 80) return false;
     const sides = (["Top", "Right", "Bottom", "Left"] as const).filter(
       (k) => parseFloat(s[`border${k}Width`]) > 0 && painted(s[`border${k}Color`]),
     ).length;
@@ -276,7 +277,8 @@ for (const client of CLIENTS) {
       for (const [query, row] of [
         ["spoke=aeo&tab=run-details", "[data-hero-band]"],
         ["spoke=aeo&tab=run-summary", "[data-ai-run-summary-lead]"],
-        ["spoke=competitors&tab=engine-comparison", "[data-ai-engine-comparison-lead]"],
+        // Round 3b: the two rates and the two engine-group figures share one band, the hero row.
+        ["spoke=competitors&tab=engine-comparison", "[data-ai-engine-comparison-band]"],
       ] as const) {
         await page.goto(url(client, query));
         await expect(page.locator(`${row} [data-ai-win-rate='unbranded_discovery']`)).toContainText(/\d+\.\d%/, { timeout: 120_000 });
@@ -354,18 +356,88 @@ for (const client of CLIENTS) {
         await page.mouse.move(0, 0);
       }
 
-      // Two hero figures in the band, each with N of M; they follow the Engines switch.
+      // Two hero figures in the band, each with a pie; they follow the Engines switch. Round 3b
+      // (Brian Magazu, 8 Dec 2026): on this tab the N of M sits in each percentage's tooltip only.
       const groups = page.locator("[data-ai-engine-comparison-band] [data-ai-engine-group-hero]");
       await expect(groups).toHaveCount(2);
       for (const group of ["search", "api"] as const) {
-        await expect(page.locator(`[data-ai-engine-group-rate='${group}']`)).toContainText(/\d+\.\d%/);
-        await expect(page.locator(`[data-ai-engine-group-total='${group}']`)).toContainText(/\d[\d,]* of \d[\d,]* resolved answers/);
+        const rate = page.locator(`[data-ai-engine-group-rate='${group}']`);
+        await expect(rate).toContainText(/\d+\.\d%/);
+        await expect(rate.locator(".ifai-term").first()).toHaveAttribute(
+          "data-ifai-tooltip-desc",
+          /\d[\d,]* of \d[\d,]* resolved answers/,
+        );
+        await expect(page.locator(`[data-citation-pie-disc='engine-group-${group}']`)).toBeVisible();
       }
+      const band = page.locator("[data-ai-engine-comparison-band]");
+      await expect(band.locator("[data-citation-pie-disc]")).toHaveCount(4);
+      await expect(band).not.toContainText(/\d of \d[\d,]* resolved answers/);
       await page.locator(".ai-engine-switch [data-ai-engine-choice='api']").click();
       await expect(groups).toHaveCount(1);
       await expect(groups.first()).toHaveAttribute("data-ai-engine-group-hero", "api");
       await page.locator(".ai-engine-switch [data-ai-engine-choice='all']").click();
       await expect(groups).toHaveCount(2);
+    });
+
+    test("round 3b: Catalog Health explainers start closed, so the notes are no taller than the heroes", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const [query, band] of EQUAL_TABS.slice(0, 3)) {
+        await page.goto(url(client, query));
+        const explainer = page.locator(`${band} .explainer-callout`);
+        await expect(explainer).toBeVisible({ timeout: 120_000 });
+        await settle(page);
+        const toggle = explainer.locator("[data-explainer-toggle]");
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await expect(explainer.locator("[data-explainer-body]")).toBeHidden();
+        const heroes = (await page.locator(`${band} [data-hero-band-heroes]`).boundingBox())!;
+        const notes = (await page.locator(`${band} [data-hero-band-notes]`).boundingBox())!;
+        if (Math.abs(notes.y - heroes.y) <= 2) {
+          expect(notes.height, `${query}: notes beside the heroes`).toBeLessThanOrEqual(heroes.height + 1);
+        }
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        await expect(explainer.locator("[data-explainer-body]")).toBeVisible();
+      }
+    });
+
+    test("round 3b: Amazon Specs puts Top missing fields level with the heroes and the table above the fold", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=specs&tab=amazon-specs"));
+      const band = page.locator("[data-amazon-specs-band]");
+      const box = band.locator("[data-hero-band-notes] [data-spec-missing-fields-box]");
+      await expect(box).toBeVisible({ timeout: 120_000 });
+      await settle(page);
+      const heroes = (await band.locator("[data-hero-band-heroes]").boundingBox())!;
+      expect(Math.abs((await box.boundingBox())!.y - heroes.y)).toBeLessThanOrEqual(2);
+      const toggle = band.locator("[data-amazon-specs-required-toggle]");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(band.locator("[data-amazon-specs-required-detail]")).toBeHidden();
+      const table = page.locator("#spec-readiness-by-asin");
+      const finding = page.locator("[data-amazon-specs-mismatch]");
+      const tableBox = (await table.boundingBox())!;
+      expect(tableBox.y).toBeLessThan(720);
+      if (await finding.count()) expect((await finding.boundingBox())!.y).toBeGreaterThan(tableBox.y);
+      await toggle.click();
+      await expect(band.locator("[data-amazon-specs-required-detail]")).toBeVisible();
+      await expect(band.locator("[data-amazon-specs-required-detail]")).toContainText("Required fields");
+    });
+
+    test("round 3b: the panel starts right under the header, even after the header wrapped", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=aeo&tab=product-fact-checks"));
+      const panel = page.locator(".drilldown-panel.open");
+      await expect(panel).toBeVisible({ timeout: 120_000 });
+      await page.setViewportSize({ width: 600, height: 720 });
+      await page.waitForTimeout(800);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(1200);
+      const header = (await page.locator(".top-header").boundingBox())!;
+      const panelBox = (await panel.boundingBox())!;
+      expect(header.height).toBeLessThanOrEqual(64);
+      expect(Math.abs(panelBox.y - (header.y + header.height))).toBeLessThanOrEqual(1);
     });
   });
 }

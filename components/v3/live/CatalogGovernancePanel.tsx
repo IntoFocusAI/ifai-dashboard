@@ -19,6 +19,7 @@ import {
   heroFigureTone,
   specHero,
 } from "@/lib/fender-canvas/retail-overview-lead";
+import { ExplainerCallout } from "@/components/v3/live/ExplainerCallout";
 import { HeroBand } from "@/components/v3/live/HeroBand";
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
@@ -195,14 +196,9 @@ function CatalogGovernanceNotes({ specs }: { specs: RetailReading<unknown> }) {
       data-catalog-governance-notes=""
       style={{ display: "flex", flexDirection: "column", gap: 10 }}
     >
-      <div className="ceo-callout" style={{ margin: 0 }}>
-        <div className="ceo-callout-header">
-          <span>What is catalog governance?</span>
-        </div>
-        <div className="ceo-callout-body">
-          <DefinedCopy text={CATALOG_GOVERNANCE_EXPLAINER} />
-        </div>
-      </div>
+      <ExplainerCallout question="What is catalog governance?">
+        <DefinedCopy text={CATALOG_GOVERNANCE_EXPLAINER} />
+      </ExplainerCallout>
       {showMissing ? <p className="retail-missing">{specs.missingMessage}</p> : null}
     </div>
   );

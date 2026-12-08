@@ -177,6 +177,13 @@
 
     .ifai-canvas {
       --canvas-header-height: 64px;
+      /*
+       * The header's floor. useCanvasShellFrame writes the header's measured height into
+       * --canvas-header-height, so the header must not take its min-height from that variable:
+       * once the header wrapped (a narrow window, a late button), the measured height held itself
+       * up and left an empty band above every panel (X-36 round 3b).
+       */
+      --canvas-header-min-height: 64px;
       --drilldown-width: 620px;
       width: 100%;
       height: 100dvh;
@@ -236,7 +243,7 @@
       left: 0;
       right: 0;
       width: 100%;
-      min-height: var(--canvas-header-height);
+      min-height: var(--canvas-header-min-height);
       z-index: 55;
       background: var(--bg-glass);
       border-bottom: 1px solid var(--border-color);
@@ -4006,6 +4013,34 @@
       transform: rotate(180deg);
     }
 
+    /* X-36 round 3b: an explainer bubble opens from its question (ExplainerCallout.tsx). */
+    .explainer-callout-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .explainer-callout[data-explainer-open="false"] {
+      gap: 0;
+    }
+
+    .explainer-callout-toggle[aria-expanded="true"] .retail-explore-chevron {
+      transform: rotate(180deg);
+    }
+
     .findability-count[aria-expanded="true"] .retail-explore-chevron {
       transform: rotate(180deg);
     }
@@ -4657,13 +4692,31 @@
       min-width: 0;
     }
 
+    /*
+     * Round 3b: the two rates and the two engine-group figures share the band evenly, and each
+     * card's status sits beside its figure and pie (its N of M is in the percentage's tooltip).
+     */
     .ai-engine-comparison-band > [data-ai-engine-comparison-lead] {
-      flex: 2 1 480px;
+      flex: 1 1 440px;
       min-width: 0;
     }
 
+    .ifai-canvas .ai-engine-comparison-band > [data-ai-engine-comparison-lead] {
+      flex-wrap: nowrap;
+      gap: 12px 24px;
+    }
+
+    .ai-engine-comparison-band > [data-ai-engine-comparison-lead] > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ai-engine-comparison-band .hero-compact-details {
+      flex-basis: 52px;
+    }
+
     .ai-engine-group-heroes {
-      flex: 1 1 320px;
+      flex: 1 1 330px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px 24px;
@@ -4676,6 +4729,43 @@
       line-height: 1.45;
       color: var(--text-muted);
       margin: 10px 0 0;
+    }
+
+    /*
+     * X-36 round 3b: under Top missing Amazon fields, Last checked and the label that opens the
+     * required-field lines share one line (AmazonSpecsNotes.tsx), wrapping when the column is narrow.
+     */
+    .amazon-specs-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 14px;
+    }
+
+    .amazon-specs-meta > .findability-last-checked {
+      margin: 0;
+    }
+
+    .amazon-specs-required-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .amazon-specs-required-toggle[aria-expanded="true"] .retail-explore-chevron {
+      transform: rotate(180deg);
+    }
+
+    [data-amazon-specs-required-detail] > .findability-last-checked:first-child {
+      margin-top: 0;
     }
 
     .findability-lead-card {
