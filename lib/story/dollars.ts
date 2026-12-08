@@ -15,7 +15,8 @@ import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import type { StoryInput } from "@/lib/story/build-stories";
 import { NOT_AVAILABLE } from "@/lib/story/evidence";
 import { aiSearchTotal, listingSpokeTotal, monthlyOf, type SpokeTotal, type SpokeTotalId } from "@/lib/story/spoke-totals";
-import { stillOpenResult } from "@/lib/story/won-back";
+import { stillOpen } from "@/lib/roadmap/progress";
+import { monthText, stillOpenTip } from "@/components/v3/live/progress/progress-copy";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import type { StoryDollar, StoryFigureKey } from "@/lib/story/types";
 
@@ -86,14 +87,22 @@ export function spokeDollar(input: StoryInput, id: SpokeTotalId): { dollar: Stor
 }
 
 /**
- * Summary's still-open figure (PM37, 8 Dec 2026, matching Roadmap · Progress in PR 423): Phase 1
- * rebuilt from the listing-fix lines not Done or set aside, a month. The page passes the closed
- * lines; with none it equals Phase 1 divided by 12.
+ * Summary's still-open figure: Roadmap · Progress's own rule and words (lib/roadmap/progress.ts,
+ * PR 423), so the two screens always match. Phase 1 rebuilt from the listing-fix lines not Done or
+ * set aside, a month; the page passes the closed lines, and with none it equals Phase 1 divided by 12.
  */
-export function stillOpenDollar(est: ClientEstimates, closed: ReadonlySet<string> = new Set()): StoryDollar | null {
-  const result = stillOpenResult(est, closed);
-  if (!result) return null;
-  return card("summary-still-open", "Still open", result, { estimates: est }, "The listing fixes not yet marked Done or set aside: Phase 1, a month.");
+export function stillOpenDollar(est: Pick<ClientEstimates, "phase1" | "catalog" | "dataAsOf">, closed: ReadonlySet<string> = new Set()): StoryDollar | null {
+  const open = stillOpen(est.phase1, est.catalog, closed, est.dataAsOf);
+  if (!open) return null;
+  return {
+    key: "summary-still-open",
+    figure: `${monthText(open.sum)}${open.result.asterisk ? "*" : ""}`,
+    monthly: open.sum.mid,
+    label: "Still open",
+    tip: stillOpenTip(open.sum),
+    trail: open.result,
+    fallback: false,
+  };
 }
 
 export function summaryDollar(input: StoryInput): StoryDollar | null {
