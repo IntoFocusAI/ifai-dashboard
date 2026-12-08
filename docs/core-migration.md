@@ -40,6 +40,45 @@ Every step matched its legacy count (2 tenants; 4,359 products; 4,800 listings; 
 
 Fender listing-to-product matching uses the rules of `command.v_fmic_sku_map`, rewritten set-based: the view scans the dealer sheet once per listing and takes several minutes. Both gave the same 969 matches on 8 Dec.
 
+## Phase 3: history backfill (applied 8 Dec 2026)
+
+Brian Watson chose option A on 8 Dec: copy history now, then run a catch-up copy just before Phase 4 switches the collectors to core. Two additive migrations, applied to production 8 Dec 2026 by Claude for Brian Watson:
+
+- `20261208164607_core_history_backfill_3a.sql`: the queue (`migration.backfill_queue`), the runner `migration.run_backfill_chunk()` and a temporary pg_cron job `core_phase3_backfill` that copies one chunk a minute inside the database (the connector stops at 120 seconds) and removes itself when the queue is empty. Each chunk is all-or-nothing and checks its own counts; a failed chunk keeps its error and can be retried by setting it back to `pending`. 3a copies Keepa days (price rows per channel plus a rank/rating row), retailer price checks, and the Buy Box hash log (one offer row per Featured Offer change).
+- `20261208165341_core_history_backfill_3b.sql`: AI audit runs, answers, citations and probe plans; listing content snapshots (a new row only when content changes, not when only stock or fee metrics move); spec readiness (an Amazon and a brand-site observation per row) and findability attempts (web-page observations).
+
+Only the last 13 months go to core (D3): from 1 Nov 2025. Older Keepa days stay in the legacy tables. Legacy tables are read, never changed.
+
+Mapping choices to review before the read layer is built:
+
+- Legacy `prompt_revision_no` is empty on every AI answer, so each answer gets the prompt revision in force when it was made.
+- Winners are matched to `core.competitor_brand` by name ("Fender/Squier" to Fender). "Error" and "Unclear" stay unmatched; the raw winner is kept in `detail`.
+- `fender_win` and `brand_win` both become `client_win`; the legacy value is kept in `detail`.
+- An audit run becomes one `reading_run` plus one `llm_run` per engine. Probe plans belong to the audit run, not one engine, so their `llm_run_id` is empty and `detail.reading_run_id` points to the run.
+
+Results: `select fn, client_key, month, legacy_count, core_count, note from migration.backfill_queue order by id` (also copied to `migration.backfill_check`).
+
+All 44 chunks done on 8 Dec 2026 (16:47–17:31 UTC); the job removed itself. Every check matched; no row landed in a default partition; no legacy row's ASIN was missing from core.
+
+| Copy | Fender | Ledlenser |
+|---|---|---|
+| Keepa days (Nov 2025–8 Dec 2026), each with matching Buy Box price totals | 1,444,786 | 74,552 |
+| Retailer price checks (price totals match to the cent) | 12,103 | 2,497 |
+| Buy Box hash log → Featured Offer changes | 291,286 → 23,856 | 14,814 → 2,492 |
+| AI answers (all with a prompt revision; every named winner matched a brand) | 41,177 | 12,365 |
+| AI citations / probe plans | 102,323 / 1,440 | 30,323 / 561 |
+| Spec readiness → Amazon + brand-site observations | 14,923 → 22,417 | 7,355 → 10,727 |
+| Findability attempts | 5,005 | 7,355 |
+
+Core now holds 1.36M price rows, 1.52M rank rows, 26K offer rows, 54K answers and 133K citations; the database is 3.9 GB.
+
+Fixes on the day:
+
+- `20261208172527_core_history_backfill_3a_fix.sql` (applied): 28 price-search rows have no retailer, only a domain. Their channel is now the retailer list's slug for that domain, else the domain (for example `chucklevins.com`). The two failed chunks were re-run.
+- `20261208175751_core_content_snapshot_redo.sql` (applied 8 Dec 2026 17:57 UTC by Claude, approved by Brian Watson; it emptied `core.content_snapshot`). The first content copy kept 318,306 snapshots (679 MB) because older legacy rows carry `checked_at`, `raw_payload_ref` and `keepa_last_update`, which change on every read. Re-copied without them: Fender 17,266 snapshots (10,924 Oct, 5,245 Nov, 1,097 Dec), Ledlenser 1,696; 57 MB.
+
+Before Phase 4: a catch-up copy of the rows written since 8 Dec. The AI copy is re-runnable through the crosswalk; Keepa, retailer checks, Buy Box history, content and specs need a chunk limited to rows after the first copy.
+
 ## What the snapshot shows (things the core read layer must settle)
 
 Added 8 Dec 2026 from the 33 new or changed views:

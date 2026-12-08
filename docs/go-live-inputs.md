@@ -267,6 +267,18 @@ lanes rarely put links in an answer, so neither client has citations from them. 
 
 Fender's collectors were not changed.
 
+## Asked of the client at onboarding
+
+What the account expert requests from a new client. Added by PM37, 8 Dec 2026, at Brian Magazu's request.
+
+| Request | Feeds | How the client grants it | Status |
+|---|---|---|---|
+| Annual US sales, and the share sold on Amazon | Row 37; every dollar estimate (H-09) | Tells the account expert | Fender and Ledlenser on public stand-ins |
+| MAP price list | Row 14 | Sends a price file | Loaded by script today (open question 3) |
+| Amazon seller account access (brand-led) | Specs Complete, seller data | Marc Savy owns the application | Durvet waits on it |
+| Shopify store, read-only (X-37) | Brand-store checks; Shopify sales | Installs IntoFocus's private app from a link | Not built; owner not decided |
+| Google Merchant Center access (X-38) | Google price benchmark, best-seller rank, clicks and impressions, item issues | A Merchant Center admin adds an IntoFocus Google account under Settings, People and access, at the lowest level that shows reports | Brian Magazu is asking Ledlenser (8 Dec 2026). Open: which IntoFocus account receives it; an automated read may need Admin (survey open question) |
+
 ## Open questions
 
 Each one blocks X-40 until answered.
