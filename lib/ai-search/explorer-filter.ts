@@ -3,6 +3,7 @@ import type { EvidenceFocus } from "@/lib/ai-search/evidence-focus";
 import { questionRole, type QuestionRole } from "@/lib/ai-search/question-role";
 import { callOutcome, modelKey, type CallOutcome } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow } from "@/lib/ai-search/types";
+import { sameBrand } from "@/lib/ai-search/brand-fold";
 
 export type PromptScope = "commercial" | "probe" | "all";
 
@@ -128,7 +129,7 @@ export function applyExplorerFilter(rows: AiCallRow[], filter: ExplorerFilter): 
     }
     // Only fact-check rows have a fact-check result; every other row reads "n/a".
     if (filter.accuracy && (row.prompt_kind !== "probe" || accuracyState(row) !== filter.accuracy)) return false;
-    if (filter.brand && (row.primary_brand ?? "") !== filter.brand) return false;
+    if (filter.brand && !sameBrand(row.primary_brand, filter.brand)) return false;
     if (filter.role && questionRole(row) !== filter.role) return false;
     return true;
   });
