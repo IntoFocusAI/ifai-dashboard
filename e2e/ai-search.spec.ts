@@ -568,9 +568,16 @@ test.describe("Competitive Radar", () => {
     await expect(cards.locator("[data-ai-battle-active-chip]")).toHaveCount(0);
     expect(page.url()).toBe(url);
 
-    await page.locator(".drilldown-tab-btn", { hasText: "Competitor Wins" }).click();
+    await page.locator(".drilldown-tab-btn", { hasText: "Engine Comparison" }).click();
     await expect(desc).toBeVisible();
     await expect(desc).toContainText(/Competitors led [\d,]+ of [\d,]+ resolved Unbranded Discovery answers/);
+
+    // Competitor Wins (X-36): the sentence sits in the hero band beside the figure, not in the header.
+    await page.locator(".drilldown-tab-btn", { hasText: "Competitor Wins" }).click();
+    await expect(desc).toBeHidden();
+    await expect(page.locator("[data-ai-competitor-wins-band] [data-ai-competitor-desc]")).toContainText(
+      /Competitors led [\d,]+ of [\d,]+ resolved Unbranded Discovery answers/,
+    );
   });
 
   test("a battlecard engine chip carries into each evidence link and marks the figures it narrows", async ({ page }) => {
