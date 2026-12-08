@@ -1,0 +1,372 @@
+/* ST-01 story column (docs/st01-story-spec.md section 1). Sits where the X-22 cards sat: 18px in,
+   268px wide, below the header. Text sizes are today's: 11px labels, 12 to 13px body, 15px title,
+   30px card figure. Nothing scrolls: every story fits 540px or less at 1280x720. */
+
+.story-column {
+  position: absolute;
+  top: calc(var(--canvas-header-height, 64px) + 14px);
+  left: 18px;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 268px;
+  pointer-events: auto;
+}
+
+.story-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 22px;
+}
+
+.story-head-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.story-head-week {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.story-fold {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border-dark);
+  border-radius: 999px;
+  background: var(--bg-glass);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.story-fold:hover,
+.story-fold:focus-visible {
+  border-color: var(--accent-cyan);
+  color: var(--text-main);
+}
+
+.story-eyebrow {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-headline {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* Every card: today's glass card, a thin accent edge, no scroll. */
+.story-evidence,
+.story-dollar,
+.story-ledger,
+.story-action,
+.story-action-rows {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 12px 6px 14px;
+  border: 1px solid var(--border-dark);
+  border-radius: 12px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent-cyan) 10%, transparent), transparent 46%),
+    var(--bg-glass);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+}
+
+/* A card that carries the shared tooltip keeps its own border (the term underline goes on the figure). */
+.story-column .ifai-term.story-has-tip {
+  border-bottom: 1px solid var(--border-dark);
+}
+
+/* Borderless parts (a ledger cell, an action row) keep no line at all. */
+.story-column .ifai-term.story-has-tip.story-ledger-cell,
+.story-column .ifai-term.story-has-tip.story-action-row {
+  border-bottom: 0;
+}
+
+.story-has-tip [data-story-figure-text] {
+  text-decoration: underline dotted color-mix(in srgb, var(--text-muted) 70%, transparent);
+  text-underline-offset: 3px;
+}
+
+.story-evidence,
+.story-dollar,
+.story-action,
+.story-ledger-cell,
+.story-action-row,
+.story-why {
+  cursor: pointer;
+}
+
+.story-evidence:focus-visible,
+.story-dollar:focus-visible,
+.story-action:focus-visible,
+.story-ledger-cell:focus-visible,
+.story-action-row:focus-visible,
+.story-why:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.story-evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.story-evidence-label {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-evidence-figure-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 17px;
+}
+
+.story-evidence-figure {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 17px;
+}
+
+/* The words after N of M ("listings with an active offer") read lighter than the count. */
+.story-evidence-unit {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.story-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.story-mark svg {
+  width: 12px;
+  height: 12px;
+}
+
+.story-dollar-role,
+.story-action-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.story-dollar-figure,
+.story-ledger-figure {
+  color: var(--success-text, var(--status-good));
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.story-dollar-label {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.story-ledger-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.story-ledger-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.story-ledger-figure {
+  font-size: 26px;
+}
+
+.story-action-rank {
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-action-role svg {
+  width: 12px;
+  height: 12px;
+}
+
+.story-action.tone-danger .story-action-role svg { color: var(--danger-text); }
+.story-action.tone-warning .story-action-role svg { color: var(--warning-text); }
+
+.story-action-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.story-action-context {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-action-rows {
+  gap: 4px;
+}
+
+.story-action-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.story-action-row .story-action-rank {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.story-action-row-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.story-why {
+  align-self: flex-start;
+  height: 18px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--accent-cyan);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.story-why:hover {
+  text-decoration: underline;
+}
+
+.story-pill {
+  position: absolute;
+  top: calc(var(--canvas-header-height, 64px) + 14px);
+  left: 18px;
+  z-index: 46;
+  padding: 6px 16px;
+  border: 1px solid var(--border-dark);
+  border-radius: 999px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent-cyan) 12%, transparent), transparent 46%),
+    var(--bg-glass);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.story-pill:hover,
+.story-pill:focus-visible {
+  border-color: var(--accent-cyan);
+}

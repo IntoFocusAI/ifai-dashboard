@@ -1,0 +1,300 @@
+// ST-01 story column (Worker 37.6): the story picks, the P1 spoke totals, the ledger, the clash
+// rule and the no-repeat rule (docs/st01-story-spec.md sections 2 to 4).
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import type { AiCallRow, AiCitationRow, AiSearchRead, AiSearchSnapshot } from "../lib/ai-search/types.ts";
+import type { PriorityItem } from "../lib/canvas-sdk/types.ts";
+import { resetActiveClientForTests } from "../lib/client/active-client.ts";
+import type { ClientEstimates } from "../lib/estimates/live-inputs.ts";
+import { catalogSalesCoverage, emptySalesSplit } from "../lib/estimates/sales-coverage.ts";
+import type { EstimateLineId, EstimateResult } from "../lib/estimates/types.ts";
+import { storyRestPan, STORY_COLUMN_RIGHT } from "../lib/canvas-sdk/story/useStoryRest.ts";
+import type { CanvasSpec } from "../lib/canvas-sdk/types.ts";
+import { brandFamilyWords } from "../lib/story/brand-words.ts";
+import type { PlanItem } from "../lib/fender-canvas/roadmap-plan.ts";
+import { storyActions } from "../lib/story/actions.ts";
+import { buildStories, type StoryInput } from "../lib/story/build-stories.ts";
+import { catalogHeadline, readinessHeadline, searchHeadline, radarHeadline } from "../lib/story/headline.ts";
+import { FIGURE_OWNER, noRepeatProblems, storyFigures } from "../lib/story/no-repeat.ts";
+import { aiSearchTotal, listingSpokeTotal } from "../lib/story/spoke-totals.ts";
+import { storyForBubble, type Stories } from "../lib/story/types.ts";
+import { wonBackTotal } from "../lib/story/won-back.ts";
+import type { DoneEstimateSnapshotRow } from "../lib/set-aside/done-estimate.ts";
+
+afterEach(() => resetActiveClientForTests(null));
+
+let next = 0;
+function call(category: string, outcome: "fender_win" | "competitor_win", brand: string, engine = "chatgpt"): AiCallRow {
+  next += 1;
+  return {
+    id: `c${next}`,
+    audit_run_id: "run-a",
+    sim_id: next,
+    engine,
+    model: "m",
+    category,
+    prompt: `best ${category} for the money`,
+    prompt_key: `k${next}`,
+    prompt_kind: "commercial",
+    call_status: "answered",
+    outcome,
+    primary_brand: brand,
+    material_hallucination: "none",
+    hallucination_evidence: null,
+    root_cause: null,
+    remediation_patch: null,
+    error_message: null,
+    attempt_no: 1,
+    repeat_no: 1,
+    created_at: "2026-11-10T00:00:00Z",
+  } as AiCallRow;
+}
+
+const RUN = { audit_run_id: "run-a", completed_at: "2026-11-27T00:00:00Z", published_at: "2026-11-27T00:00:00Z" };
+const many = (n: number, make: () => AiCallRow) => Array.from({ length: n }, make);
+
+function cite(c: AiCallRow, domain: string, position = 1): AiCitationRow {
+  return { audit_run_id: "run-a", sim_id: c.sim_id, simulation_id: c.id, prompt_key: c.prompt_key, prompt_kind: "commercial", category: c.category, engine: c.engine, position, url: `https://${domain}/p/${c.id}`, domain, title: null };
+}
+
+/** Acoustics lost to Taylor, Electrics won; stores cited most; a guide in rival-led answers. */
+function aiRead(): AiSearchRead {
+  const acoustics = [...many(4, () => call("acoustics", "fender_win", "Fender")), ...many(14, () => call("acoustics", "competitor_win", "Taylor"))];
+  const electrics = [...many(16, () => call("electrics", "fender_win", "Fender", "gemini")), ...many(4, () => call("electrics", "competitor_win", "Gibson", "gemini"))];
+  const calls = [...acoustics, ...electrics];
+  const citations = [
+    ...calls.slice(0, 20).map((c) => cite(c, "sweetwater.com")),
+    ...acoustics.filter((c) => c.outcome === "competitor_win").slice(0, 6).map((c) => cite(c, "guitarworld.com", 2)),
+  ];
+  const snapshot = { run: { audit_run_id: "run-a", completed_at: "2026-11-27T00:00:00Z", published_at: "2026-11-27T00:00:00Z" }, calls, probes: [], citations } as unknown as AiSearchSnapshot;
+  return { phase: "ready", snapshot };
+}
+
+function item(id: string, spokeId: string, title: string): PriorityItem {
+  return { id, title, why: "", impact: `${title}: 3 of 10`, severity: "high", spokeId, subTab: "Tab" } as PriorityItem;
+}
+
+const COMMAND: PriorityItem[] = [
+  item("a1", "ecommerce", "Restock the listings"),
+  item("a2", "specs", "Fill the specs"),
+  item("a3", "ecommerce", "Win back the Buy Box"),
+  item("a4", "aeo", "Pitch the guides"),
+  item("a5", "ecommerce", "Merge the splintered listings"),
+  item("a6", "competitors", "Publish comparison content"),
+  item("a7", "specs", "Add A+ content"),
+];
+
+const PLAN = [
+  { id: "signal:out_of_stock", tone: "danger", statusLabel: "Critical", open: { spokeId: "ecommerce", tab: "Out of Stock" }, inputs: {}, count: { label: "Out of stock", affected: 12, base: 200, unit: "listings", common: 300, partial: false } },
+] as unknown as PlanItem[];
+
+function input(patch: Partial<StoryInput> = {}): StoryInput {
+  return {
+    brand: "Fender",
+    brandFamily: "Fender and Squier",
+    site: "fender.com",
+    sellerLed: false,
+    ai: aiRead(),
+    offers: { brand: 0, oneP: 40, threeP: 50, unknown: 10, noOffer: 5, active: 100 },
+    listingContent: { rows: [], bulletsRead: 0, fullBullets: 0, aplusPresent: 0, aplusLivePresent: 30, aplusLiveRead: 90, videoPresent: 0, videoLivePresent: 0, videoLiveRead: 0 },
+    requiredFields: { checked: 100, judged: 80, complete: 20, fieldsFound: 0, fieldsExpected: 0, noList: [{ productType: "ELECTRIC_LANTERN", label: "electric lantern", listings: 20 }], noListListings: 20, notCaptured: 0, notJudged: 0, byAsin: new Map() },
+    plan: PLAN,
+    planPending: false,
+    commandItems: COMMAND,
+    estimates: null,
+    estimatesLoading: false,
+    ...patch,
+  };
+}
+
+const DIGIT = /\d/;
+
+test("Summary: the ST-04 headline names the lost category's rival and the won category, with no figures", () => {
+  const stories = buildStories(input());
+  assert.equal(stories.summary.headline, "AI sends Acoustics shoppers to Taylor. Electrics shoppers still get Fender.");
+  for (const story of Object.values(stories)) assert.ok(!DIGIT.test(story.headline), `${story.id} headline has a figure: ${story.headline}`);
+  const [lost, won, buyBox] = stories.summary.evidence;
+  assert.equal(lost.label, "Fender named first in Acoustics answers");
+  assert.equal(lost.figure, "4 of 18");
+  assert.deepEqual([lost.tone, lost.statusWord], ["danger", "Behind"]);
+  assert.equal(won.figure, "16 of 20");
+  assert.deepEqual([won.tone, won.statusWord], ["success", "On track"]);
+  assert.equal(buyBox.label, "Amazon holds the Buy Box");
+  assert.equal(buyBox.figure, "40 of 100 listings with an active offer");
+});
+
+test("Summary: a brand-led client reads its own store, from the seller_type setting", () => {
+  const stories = buildStories(input({ sellerLed: true, brand: "Ledlenser", offers: { brand: 70, oneP: 5, threeP: 20, unknown: 5, noOffer: 0, active: 100 } }));
+  assert.equal(stories.summary.evidence.at(-1)?.label, "Ledlenser's own store holds the Buy Box");
+  assert.equal(stories.summary.evidence.at(-1)?.figure, "70 of 100 listings with an active offer");
+});
+
+test("Summary headline fallbacks: every category won, and too few answers to compare", () => {
+  const won = [...many(16, () => call("electrics", "fender_win", "Fender")), ...many(12, () => call("amps", "fender_win", "Fender"))];
+  const read = { phase: "ready", snapshot: { run: RUN, calls: won, probes: [], citations: [] } } as unknown as AiSearchRead;
+  assert.equal(buildStories(input({ ai: read })).summary.headline, "AI names Fender first for every category we track.");
+  const thin = { phase: "ready", snapshot: { run: RUN, calls: many(3, () => call("amps", "fender_win", "Fender")), probes: [], citations: [] } } as unknown as AiSearchRead;
+  assert.equal(buildStories(input({ ai: thin })).summary.headline, "Early read: too few AI answers in any category to compare yet.");
+});
+
+test("spoke evidence: out of stock on the common base, required fields with the asterisk, A+ on live pages", () => {
+  const stories = buildStories(input());
+  assert.deepEqual(stories.retail.evidence.map((e) => e.key), ["retail-out-of-stock", "retail-price-match"]);
+  assert.equal(stories.retail.evidence[0].figure, "12 of 300 monitored listings");
+  assert.equal(stories.retail.evidence[1].live, "price-match");
+  assert.equal(stories.specs.evidence[0].figure, "20* of 80");
+  assert.match(stories.specs.evidence[0].tip ?? "", /electric lantern/);
+  assert.equal(stories.specs.evidence[1].figure, "30 of 90 live Amazon pages read");
+});
+
+test("AI Search and Radar evidence read the window's answers and citations", () => {
+  const stories = buildStories(input());
+  assert.equal(stories.aeo.headline, "AI learns about Fender mostly from stores, not fender.com.");
+  assert.deepEqual(stories.aeo.evidence.map((e) => e.figure), ["20 of 38 shopping answers", "20 of 26 cited links", "in 20 of 38 answers"]);
+  assert.equal(stories.aeo.evidence[2].label, "Most cited site: sweetwater.com");
+  assert.equal(stories.competitors.headline, "Taylor is the brand AI names most in place of Fender. It wins with guides Fender is missing from.");
+  assert.deepEqual(stories.competitors.evidence.map((e) => [e.label, e.figure]), [
+    ["Taylor named first", "in 14 of 38 unbranded answers"],
+    ["guitarworld.com cited", "in 6 of 18 answers a rival led"],
+  ]);
+});
+
+test("Radar leaves out the top rival's share when the Radar bubble shows that same share (no category Behind)", () => {
+  const calls = [...many(20, () => call("electrics", "fender_win", "Fender")), ...many(5, () => call("electrics", "competitor_win", "Gibson"))];
+  const read = { phase: "ready", snapshot: { run: RUN, calls, probes: [], citations: [] } } as unknown as AiSearchRead;
+  const keys = buildStories(input({ ai: read })).competitors.evidence.map((e) => e.key);
+  assert.ok(!keys.includes("competitors-top-rival"));
+});
+
+test("clash rule: a spoke never repeats Action Items #1; with three rows it skips Summary's three", () => {
+  assert.deepEqual(storyActions(COMMAND, null, 1).map((a) => a.rank), [1]);
+  assert.deepEqual(storyActions(COMMAND, "ecommerce", 1).map((a) => a.rank), [3]);
+  assert.deepEqual(storyActions(COMMAND, null, 3).map((a) => a.rank), [1, 2, 3]);
+  assert.deepEqual(storyActions(COMMAND, "ecommerce", 3).map((a) => a.rank), [5]);
+  assert.deepEqual(storyActions(COMMAND, "specs", 3).map((a) => a.rank), [7]);
+  assert.equal(storyActions(COMMAND, "ecommerce", 1)[0].context, "Win back the Buy Box: 3 of 10");
+});
+
+test("no-repeat: every figure sits in its owner story, none twice, none equal to a visible hero, no action twice", () => {
+  const stories = buildStories(input());
+  const heroes = ["61.0%", "6.3%", "68.0%*", "58.6%", "+$1.69M* est."];
+  assert.deepEqual(noRepeatProblems(stories, heroes, 1), []);
+  assert.deepEqual(noRepeatProblems(stories, heroes, 3), []);
+  for (const f of storyFigures(stories)) assert.equal(FIGURE_OWNER[f.key], f.story);
+});
+
+test("no-repeat catches a figure that repeats a hero or another story", () => {
+  const stories = buildStories(input());
+  assert.match(noRepeatProblems(stories, ["4 of 18"]).join("\n"), /summary-lost-named-first repeats a map hero/);
+  const twice: Stories = { ...stories, aeo: { ...stories.aeo, evidence: [{ ...stories.summary.evidence[0] }] } };
+  assert.match(noRepeatProblems(twice, []).join("\n"), /summary-lost-named-first shows in aeo/);
+});
+
+function line(lineId: EstimateLineId, mid: number | null): EstimateResult {
+  const range = mid == null ? null : { low: mid / 2, mid, high: mid * 2 };
+  return {
+    lineId,
+    status: range ? "estimated" : "not_available",
+    range,
+    label: "analyst estimate",
+    asterisk: false,
+    countsInTotal: true,
+    trail: { lineId, title: lineId, means: "", formula: "", inputs: [], coverage: { total: 0, measured: 0, estimated: 0, notAvailable: 0, partial: false, tooltip: null, sentence: "" }, salesSources: emptySalesSplit(), benchmarks: [], sources: [], confidence: "medium", confidenceReason: "", notes: [], listings: [] },
+  };
+}
+
+function estimates(lines: EstimateResult[], ai?: ClientEstimates["ai"]): ClientEstimates {
+  return { lines, catalog: catalogSalesCoverage([]), dataAsOf: "2026-12-01", phase1: line("phase_1", 1200), ai } as unknown as ClientEstimates;
+}
+
+test("P1 spoke totals: the sum of the spoke's lines, MAP left out; adding the lows and the highs", () => {
+  const est = estimates([line("out_of_stock", 1200), line("buy_box", 600), line("splintered", 240), line("map_leakage", 9999), line("missing_specs", 120)]);
+  const total = listingSpokeTotal(est, "catalog_health_total");
+  assert.equal(total.complete, true);
+  assert.deepEqual(total.result.range, { low: 1020, mid: 2040, high: 4080 });
+  assert.deepEqual(total.result.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered"]);
+  const readiness = listingSpokeTotal(est, "ai_readiness_total");
+  assert.equal(readiness.complete, false, "A+ and bullets are missing, so the story falls back to the largest line");
+});
+
+test("P1 AI Search total: lines 8 and 9 less the retailer share", () => {
+  const ai = { phase: "ready", unbranded: line("ai_unbranded", 1000), branded: line("ai_branded", 200), retailerShare: 0.25, rates: { unbranded: null, branded: null } } as ClientEstimates["ai"];
+  const total = aiSearchTotal(estimates([], ai));
+  assert.equal(total?.complete, true);
+  assert.deepEqual(total?.result.range, { low: 450, mid: 900, high: 1800 });
+});
+
+test("the spoke story's dollar is the P1 total a month, and its headline names the largest line", () => {
+  const est = estimates([line("out_of_stock", 12_000), line("buy_box", 24_000), line("splintered", 1_200)]);
+  const stories = buildStories(input({ estimates: est }));
+  assert.equal(stories.retail.dollar?.figure, "$3.10K");
+  assert.equal(stories.retail.dollar?.label, "Catalog Health total");
+  assert.match(stories.retail.dollar?.tip ?? "", /^Range: /);
+  assert.equal(stories.retail.headline, "A held-back Buy Box costs Fender the most on Amazon.");
+});
+
+test("an action's context line never repeats an evidence figure (the same N of M, or the same count in its story)", () => {
+  const items = [item("a1", "ecommerce", "Restock"), { ...item("r1", "competitors", "Publish comparison content"), impact: "Taylor leads Acoustics: 14 of 38" }];
+  const stories = buildStories(input({ commandItems: items }));
+  assert.equal(stories.competitors.evidence[0].figure, "in 14 of 38 unbranded answers");
+  assert.equal(stories.competitors.actions.one[0].context, "");
+});
+
+test("a spoke's fallback dollar is never MAP leakage, which sits beside the totals", () => {
+  const map = { ...line("map_leakage", 99_000), countsInTotal: false };
+  const est = estimates([line("out_of_stock", 12_000), line("buy_box", null), line("splintered", 1_200), map]);
+  const dollar = buildStories(input({ estimates: est, plan: [] })).retail.dollar;
+  assert.equal(dollar?.fallback, true);
+  assert.equal(dollar?.label, "out_of_stock");
+  assert.equal(dollar?.figure, "$1.00K");
+});
+
+test("headline patterns and their fallbacks", () => {
+  assert.equal(catalogHeadline("out_of_stock", "Fender"), "Out-of-stock days cost Fender the most on Amazon.");
+  assert.equal(catalogHeadline(null, "Fender"), "Fender's Amazon listings are selling as they should.");
+  assert.equal(readinessHeadline("missing_specs", "Ledlenser"), "AI cannot read Ledlenser's Amazon specs.");
+  assert.equal(readinessHeadline(null, "Ledlenser"), "AI can read Ledlenser's product facts on Amazon.");
+  assert.equal(searchHeadline("fender_owned", "Fender", "fender.com"), "AI learns about Fender mostly from fender.com.");
+  assert.equal(radarHeadline(null, "Fender", false), "No rival is named first in place of Fender.");
+});
+
+test("won back to date: the current Done snapshots' monthly estimates; $0 before any; a reopened record counts nothing", () => {
+  const rec = (id: string, outcome = "done", status = "active") => ({ id, status, outcome, set_at: "2026-12-05T10:00:00Z" });
+  const snap = (id: string, mid: number | null) => ({ set_aside_id: id, done_at: "2026-12-05T10:00:00Z", captured_at: "2026-12-05T10:01:00Z", monthly_low: mid && mid / 2, monthly_mid: mid, monthly_high: mid && mid * 2 }) as DoneEstimateSnapshotRow;
+  assert.deepEqual(wonBackTotal([], []), { mid: 0, low: 0, high: 0, priced: 0, done: 0 });
+  const total = wonBackTotal([rec("a"), rec("b"), rec("c", "done", "reopened")], [snap("a", 100), snap("b", null), snap("c", 500)]);
+  assert.deepEqual(total, { mid: 100, low: 50, high: 200, priced: 1, done: 2 });
+});
+
+test("hover map: only the four data spokes swap the column", () => {
+  assert.equal(storyForBubble("spoke-retail"), "retail");
+  assert.equal(storyForBubble("spoke-competitors"), "competitors");
+  assert.equal(storyForBubble("spoke-fixes"), "summary");
+  assert.equal(storyForBubble(null), "summary");
+});
+
+test("rest pan: pans right only as far as the open column needs, never zooms", () => {
+  const spec = (minX: number) => ({ viewBox: { w: 1600, h: 1000 }, nodes: [{ id: "hub", x: 800, y: 500, r: 100 }, { id: "left", x: minX + 130, y: 500, r: 100 }] }) as unknown as CanvasSpec;
+  const size = { w: 1600, h: 1000, left: 0 };
+  assert.equal(storyRestPan(spec(500), size), 0);
+  assert.equal(storyRestPan(spec(100), size), STORY_COLUMN_RIGHT - 100);
+  assert.equal(storyRestPan(spec(100), { w: 0, h: 0, left: 0 }), 0);
+});
+
+test("eyebrow brand words come from the lead brand label, never a client name in code", () => {
+  assert.equal(brandFamilyWords("Fender/Squier"), "Fender and Squier");
+  assert.equal(brandFamilyWords("Ledlenser"), "Ledlenser");
+  const stories = buildStories(input());
+  assert.equal(stories.summary.eyebrow, "Fender and Squier · 2 AI engines");
+  assert.equal(stories.summary.eyebrowTip, "AI engines that answered in the date pill's window: ChatGPT, Gemini.");
+});
+
+test("an action's context line that is a visible hero's share keeps the title only, on the story where that hero shows", () => {
+  // "Win back the Buy Box: 3 of 10" is 30.0%: a satellite of Catalog Health prints 30.0%.
+  const heroes = { main: ["60.1%"], satellites: { "spoke-retail": ["30.0%*"] } };
+  const stories = buildStories(input({ heroes }));
+  assert.equal(stories.retail.actions.one[0].context, "");
+  assert.equal(stories.specs.actions.one[0].context, "Fill the specs: 3 of 10", "a hero on another spoke's satellite is not visible there");
+  assert.deepEqual(noRepeatProblems(stories, [...heroes.main, ...heroes.satellites["spoke-retail"]]), []);
+  assert.match(noRepeatProblems(stories, ["22.2%"]).join("\n"), /summary-lost-named-first repeats a map hero \(4 of 18\)/, "4 of 18 is the 22.2% a hero prints");
+});

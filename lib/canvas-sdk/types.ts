@@ -208,6 +208,17 @@ export type HubSlot = {
   trail?: EstimateResult | null;
 };
 
+/** ST-01: the five stories, and the parts the page draws from reads the map does not load. */
+export type CanvasStory = {
+  stories: import("@/lib/story/types").Stories;
+  /** A live evidence figure ("price-match"). */
+  liveFigure?: (live: "price-match") => ReactNode;
+  /** Summary's won-back-to-date figure, from the Done records. */
+  wonBack?: ReactNode;
+  /** The slim expert row; the action is the story's top action. */
+  expert?: (action: import("@/lib/story/types").StoryAction | null) => ReactNode;
+};
+
 export type HubSlotFeed = {
   bubbleId: string;
   title: string;
@@ -284,6 +295,8 @@ export type CanvasSpec = {
   metricWidgets?: CanvasMetricWidgets;
   /** Three slots filled by hovering or focusing a main bubble. Keyed by node id. */
   hubSlots?: Record<string, HubSlotFeed>;
+  /** ST-01: the story column on Balanced. Replaces `hubSlots` when set. */
+  story?: CanvasStory;
   search?: {
     placeholder?: string;
     matchers?: SearchMatcher[];

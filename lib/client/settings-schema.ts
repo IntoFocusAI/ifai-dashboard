@@ -120,6 +120,11 @@ export type ClientSettings = {
   /** Optional short client note for the Briefing (decision 105). */
   briefing_note?: string | null;
   /**
+   * The account's IntoFocus expert, a person, by name (ST-07): the story column's expert row.
+   * Omitted or null: the row is left out. Never a name in code.
+   */
+  expert_name?: string | null;
+  /**
    * The Amazon category the client's sales ranks are counted in. Names the stored rank curve used
    * when too few listings are tracked to calibrate one (lib/estimates/benchmarks.ts RANK_CURVES).
    */
@@ -196,10 +201,11 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "catalog_rotation_rule",
   "category_short_labels",
   "briefing_note",
+  "expert_name",
   "amazon_rank_category",
   "prompt_battery",
 ];
-const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "amazon_rank_category", "prompt_battery"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "amazon_rank_category", "prompt_battery"]);
 
 type Problems = string[];
 type Obj = Record<string, unknown>;
@@ -332,6 +338,7 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   }
   if (isText(raw.logo_src) && !raw.logo_src.startsWith("/")) out.push("logo_src must be a path under public/, starting with /");
   if ("briefing_note" in raw && raw.briefing_note !== undefined) textOrNull(raw, "briefing_note", out);
+  if ("expert_name" in raw && raw.expert_name !== undefined) textOrNull(raw, "expert_name", out);
   if ("amazon_rank_category" in raw && raw.amazon_rank_category !== undefined) textOrNull(raw, "amazon_rank_category", out);
   for (const f of ["is_default", "regional_site_rule"]) bool(raw, f, out);
   texts(raw, "brand_name_terms", out, { nonEmpty: true, lower: true });

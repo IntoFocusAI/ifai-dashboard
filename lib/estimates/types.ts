@@ -26,6 +26,9 @@ export type EstimateLineId =
   | "phase_1" // A: near-term upside
   | "monthly_potential" // Phase 1 divided by 12 (Briefing card)
   | "measured_total" // B
+  | "catalog_health_total" // ST-01 P1 spoke total: lines 1 + 2 + 4 (approved 8 Dec 2026)
+  | "ai_readiness_total" // ST-01 P1 spoke total: lines 5 + 7 + bullets
+  | "ai_search_total" // ST-01 P1 spoke total: (lines 8 + 9) x (1 minus the retailer share)
   | "enterprise_potential"; // C (chunk E6)
 
 /**
