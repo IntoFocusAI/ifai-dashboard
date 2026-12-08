@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 // Lines 8 and 9: the AI Search gaps (proposal section 3, decision 112, chunk E5 light v1, approved 18 Nov).
 //
 //   8  Unbranded Discovery gap: brand sales x share of sales shaped by an unbranded AI answer
@@ -63,7 +64,7 @@ export function unbrandedTarget(inputs: Pick<AiGapInputs, "unbranded" | "topRiva
   const current = inputs.unbranded.resolved > 0 ? inputs.unbranded.wins / inputs.unbranded.resolved : 0;
   const rival = inputs.topRival && inputs.topRival.resolved > 0 ? inputs.topRival.wins / inputs.topRival.resolved : null;
   if (inputs.topRival && rival != null && rival > current) {
-    return { rate: rival, basis: `${inputs.topRival.brand}, the rival named most: ${formatInt(inputs.topRival.wins)} of ${formatInt(inputs.topRival.resolved)} (${pct(rival)})` };
+    return { rate: rival, basis: `${inputs.topRival.brand}, the rival ${winVerb()}: ${formatInt(inputs.topRival.wins)} of ${formatInt(inputs.topRival.resolved)} (${pct(rival)})` };
   }
   return { rate: UNBRANDED_GOOD_BAND, basis: `The dashboard's Good band, ${pct(UNBRANDED_GOOD_BAND)}` };
 }
@@ -95,7 +96,7 @@ const COPY: Record<LineKind, { lineId: "ai_unbranded" | "ai_branded"; title: str
     formula:
       "Brand sales x share of sales shaped by an unbranded AI answer x relative gap to target x share of added recommendations that become purchases. The relative gap is (target minus current) / current, capped at 100%.",
     share: AI_UNBRANDED_SHARE,
-    rateLabel: "Unbranded Discovery: brand named most",
+    rateLabel: `Unbranded Discovery: brand ${winVerb()}`,
   },
   branded: {
     lineId: "ai_branded",

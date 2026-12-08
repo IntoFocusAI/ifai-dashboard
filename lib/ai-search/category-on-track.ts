@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 import { headlineCompetitorWins, type RoleGroupTally } from "@/lib/ai-search/question-role";
 import { categoryLabel, engineLabel, isCommercial, isError } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow } from "@/lib/ai-search/types";
@@ -32,13 +33,13 @@ export const LEAD_STATUS_LABELS: Record<CategoryLeadStatus, string> = {
 
 const LEAD_STATUS_DEFINITIONS: Record<Exclude<CategoryLeadStatus, "not_available">, string> = {
   get on_track() {
-    return `${leadBrandOr()} was named most in more of this category's resolved Unbranded Discovery answers than any single other brand.`;
+    return `${leadBrandOr()} was ${winVerb()} in more of this category's resolved Unbranded Discovery answers than any single other brand.`;
   },
   get tied() {
-    return `${leadBrand()} and the top other brand were each named most in the same number of this category's resolved Unbranded Discovery answers.`;
+    return `${leadBrand()} and the top other brand were each ${winVerb()} in the same number of this category's resolved Unbranded Discovery answers.`;
   },
   get behind() {
-    return `One other brand was named most in more of this category's resolved Unbranded Discovery answers than ${leadBrandOr()}.`;
+    return `One other brand was ${winVerb()} in more of this category's resolved Unbranded Discovery answers than ${leadBrandOr()}.`;
   },
 };
 
@@ -93,7 +94,7 @@ export function categoryLeads(groups: readonly RoleGroupTally[], calls: readonly
 }
 
 export function onTrackDefinition(): string {
-  return `A category is on track when ${leadBrandOr()} is named most in more of its resolved Unbranded Discovery answers than any single other brand. Level with the top other brand reads Tied. Branded Consideration is not part of this test. The pie counts every category, including any the Who leads chip hides.`;
+  return `A category is on track when ${leadBrandOr()} is ${winVerb()} in more of its resolved Unbranded Discovery answers than any single other brand. Level with the top other brand reads Tied. Branded Consideration is not part of this test. The pie counts every category, including any the Who leads chip hides.`;
 }
 
 /** The two hero rates ignore the Who leads chip, like the on-track pie. */
@@ -102,11 +103,11 @@ export const HERO_RATES_NOTE = "These count every category, including any the Wh
 /** Battlecard table caveats. They sit in each column header's tooltip, not on screen. */
 export const BATTLE_COLUMN_NOTES = {
   competitor:
-    "The other brand named most in the most of this category's resolved Unbranded Discovery answers, and how many it led. Branded Consideration and the questions listed under the table are not counted.",
+    `The other brand ${winVerb()} in the most of this category's resolved Unbranded Discovery answers, and how many it led. Branded Consideration and the questions listed under the table are not counted.`,
   leads:
-    "Resolved Unbranded Discovery answers in this category where another brand was named most. Branded Consideration and the questions listed under the table are not counted.",
+    `Resolved Unbranded Discovery answers in this category where another brand was ${winVerb()}. Branded Consideration and the questions listed under the table are not counted.`,
   get leader() {
-    return `Unbranded Discovery and Branded Consideration answers in this category where no brand was named most. They stay out of both ${brandName()}-lead rates.`;
+    return `Unbranded Discovery and Branded Consideration answers in this category where no brand was ${winVerb()}. They stay out of both ${brandName()}-lead rates.`;
   },
   get errors() {
     return `Unbranded Discovery and Branded Consideration calls in this category where the AI engine returned no answer. They stay out of both ${brandName()}-lead rates.`;

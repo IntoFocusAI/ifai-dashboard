@@ -20,7 +20,7 @@ the `RULES` text word for word against `docs/data-foundations-audit.md`; rule 9 
 reading goes to Sonnet 5.5, whose reading is final. Readings that are still unsure go to the expert review
 list (A-14, built later).
 
-No dashboard figure reads the table yet. Figures switch in a later, approved change.
+Dashboard figures read the readings since 8 Dec 2026 (Brian Magazu approved; `lib/ai-search/answer-readings.ts`, details in `docs/a12-before-after.md`, "The switch").
 
 ## Where it runs
 

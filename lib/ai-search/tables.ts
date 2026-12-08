@@ -51,6 +51,7 @@ import {
 import { SCORING_LABELS } from "@/lib/ai-search/review-runs";
 import {
   OUTCOME_LABELS,
+  rowOutcomeLabel,
   callOutcome,
   categoryLabel,
   cleanPrompt,
@@ -154,8 +155,7 @@ export function runCategoryTable(snapshot: AiSearchSnapshot, single: boolean): A
 export const SIMULATION_HEADER = ["Prompt", "Outcome", "Engine", "Model", "Category", "Fact check", "Cited links", "Checked"];
 
 export function simulationOutcomeLabel(row: AiCallRow): string {
-  const outcome = callOutcome(row);
-  return outcome === "competitor_win" && row.primary_brand ? `${row.primary_brand} named most` : OUTCOME_LABELS[outcome];
+  return rowOutcomeLabel(row);
 }
 
 export function simulationCategoryLabel(row: AiCallRow): string {
@@ -367,7 +367,7 @@ export function trendPointCells(row: TrendPointRow): string[] {
   return [
     cleanPrompt(row.call.prompt),
     engineLabel(row.call.engine),
-    OUTCOME_LABELS[callOutcome(row.call)],
+    rowOutcomeLabel(row.call),
     row.inRate ? "In the rate" : "Not counted in the rate",
   ];
 }
