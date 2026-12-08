@@ -38,4 +38,4 @@ supabase/migrations/20261208165746_data_parity_check.sql
 supabase/migrations/20261208164607_core_history_backfill_3a.sql
 supabase/migrations/20261208165341_core_history_backfill_3b.sql
 supabase/migrations/20261208172527_core_history_backfill_3a_fix.sql
-supabase/migrations/20261208180000_core_content_snapshot_redo.sql
+supabase/migrations/20261208175751_core_content_snapshot_redo.sql

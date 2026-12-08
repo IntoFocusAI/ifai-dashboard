@@ -75,7 +75,7 @@ Core now holds 1.36M price rows, 1.52M rank rows, 26K offer rows, 54K answers an
 Fixes on the day:
 
 - `20261208172527_core_history_backfill_3a_fix.sql` (applied): 28 price-search rows have no retailer, only a domain. Their channel is now the retailer list's slug for that domain, else the domain (for example `chucklevins.com`). The two failed chunks were re-run.
-- `20261208180000_core_content_snapshot_redo.sql` (**not applied; waits for Brian Watson**: it empties `core.content_snapshot`). The first content copy kept 318,306 snapshots (679 MB) because older legacy rows carry `checked_at`, `raw_payload_ref` and `keepa_last_update`, which change on every read. Leaving those out, Fender has 17,266 real content changes. The file empties the table, re-copies with the corrected list, and re-queues the six content chunks.
+- `20261208175751_core_content_snapshot_redo.sql` (applied 8 Dec 2026 17:57 UTC by Claude, approved by Brian Watson; it emptied `core.content_snapshot`). The first content copy kept 318,306 snapshots (679 MB) because older legacy rows carry `checked_at`, `raw_payload_ref` and `keepa_last_update`, which change on every read. Re-copied without them: Fender 17,266 snapshots (10,924 Oct, 5,245 Nov, 1,097 Dec), Ledlenser 1,696; 57 MB.
 
 Before Phase 4: a catch-up copy of the rows written since 8 Dec. The AI copy is re-runnable through the crosswalk; Keepa, retailer checks, Buy Box history, content and specs need a chunk limited to rows after the first copy.
 

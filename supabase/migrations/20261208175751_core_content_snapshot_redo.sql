@@ -1,7 +1,10 @@
 -- Core multi-tenant migration, Phase 3b redo: listing content snapshots.
 --
 -- NOT ADDITIVE: empties core.content_snapshot (rows the Phase 3b copy wrote on 8 Dec; nothing reads core yet)
--- and copies it again. Waits for Brian Watson (AGENTS.md "Database changes").
+-- and copies it again.
+--
+-- Applied: production, 8 Dec 2026 17:57 UTC, by Claude after Brian Watson said "apply the redo" (version
+-- 20261208175751; shorter header in the applied text). Result: Fender 17,266 snapshots, Ledlenser 1,696; 57 MB.
 --
 -- Why: the first copy kept 318,306 snapshots (Fender 316,610, Ledlenser 1,696; 679 MB) because older legacy
 -- rows carry three bookkeeping fields that change on every read (checked_at, raw_payload_ref,

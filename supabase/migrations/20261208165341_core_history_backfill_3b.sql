@@ -31,7 +31,7 @@
 --
 -- Applied: production, 8 Dec 2026 16:53 UTC, by Claude for Brian Watson (version 20261208165341; the applied
 -- text had a shorter header, same statements). Content snapshots are to be redone by
--- 20261208180000_core_content_snapshot_redo.sql (waits for Brian Watson). Results: docs/core-migration.md.
+-- 20261208175751_core_content_snapshot_redo.sql (waits for Brian Watson). Results: docs/core-migration.md.
 --
 -- Watch:
 --   select fn, client_key, month, status, legacy_count, core_count, note, error
