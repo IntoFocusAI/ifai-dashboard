@@ -231,6 +231,18 @@ Also for Brian: approve or reject **P1** (section 4), and the headline patterns 
 
 ---
 
+
+### Brian Magazu's answers, 8 Dec 2026 (decisions 226-228)
+
+1. Label: **This week**.
+2. Trend window: **follows the date pill** (decision 83).
+3. Collapse: **start folded below 1366 px**, but the goal is that the hub-and-spoke map and the open story column both fit, with no scroll, on a smaller laptop screen (1280 by 720). The build tries that first and folds only if it cannot fit.
+4. Dollars on Summary: **the ledger now**, with both lines: won back to date (from Done records, decision 194; $0 until real fixes are measured) and still open. The won-back line shows the viewer that acting wins money back.
+5. Actions: **1 action**; the build tests 3 compact rows.
+6. Hover: **returns to Summary when the pointer leaves** the spoke.
+7. Expert: **a slim row on every story**.
+8. **P1 Spoke total approved**, and the five headline patterns approved (wording stays Brian's).
+
 ## 6. Proposed FDD changes (not made here)
 
 **ST-01** (`docs/fdd/story-layer.md`), stays LATER until Brian approves this spec; then TARGET.
