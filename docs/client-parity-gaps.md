@@ -10,7 +10,7 @@ the lint file:line below are current). Delete a line here when its fix lands and
 
 | Check | Command | Needs |
 |---|---|---|
-| Layout and foreign-content test | build with `NEXT_PUBLIC_TEST_CLIENT_FILES="$(node scripts/test-client-files.mjs)" npm run build`, run `E2E_AUTH_BYPASS=1 npx next start -p 3199`, then `E2E_BASE_URL=http://localhost:3199 npx playwright test --project=parity-compare --workers=2 --trace off` | about 7 minutes; reads production, so one suite at a time |
+| Layout and foreign-content test | `NEXT_PUBLIC_TEST_CLIENT_FILES="$(node scripts/test-client-files.mjs)" npx playwright test --project=parity-compare --workers=2 --trace off` (starts its own `next dev` with the E2E bypass) | about 6 minutes; reads production, so one suite at a time. Needs a login in `.env.local` (`IFAI_REVIEW_*`, else `IFAI_STAFF_*`, else `TEST_LOGIN_*`): since X-16 a signed-out browser reads no client view, so `e2e/parity-auth.ts` adds a real session |
 | Re-compare saved captures only | `npx playwright test --project=parity-compare --no-deps` | a finished collect run in `e2e-parity-out/` (set `PARITY_DIR` to move it) |
 | Lint | `npm run lint:clients` (exit 1 on a finding), `node scripts/lint-client-branches.mjs --report` (always exit 0, for CI) | none |
 | Unit tests for both | `npm test` (`scripts/client-parity.test.ts`) | none |
@@ -22,7 +22,18 @@ Neither check is in the unit-test workflow, and neither blocks a pull request ye
 The test answers every read for the fixture's schema with an empty list, which is what a new client looks
 like before its data is loaded.
 
-## Counts (main `bcbc996` plus worker 28.22, run of 17 Nov 2026)
+## Run of 8 Dec 2026 (X-35 close-out, branch watson/x35-third-client)
+
+| Check | Result |
+|---|---|
+| Foreign content, all three clients | 0 hits: pass |
+| Layout, Fender and Ledlenser | 7 differences, all sections that draw only when the data has rows: "Answers that contradict a {brand} fact" (Fender has contradictions, Ledlenser none) and Amazon Specs "Potentially Miscategorized" plus its row count (Ledlenser has flagged listings) |
+| Layout, all three clients | 105. The 7 above plus 98 where the fishing client, which has no data, draws each tab's "No published AI run" notice instead of its tables (AI Search 41, Competitive Radar 19), and the deck leaves out slides with no reading (28; C-01 rule: a slide without data is left out, never shown as Not available*), plus Suppressed Listings tables (5), Amazon Specs (5), Action Items headline value (4), minimal picker (2), Scores over time (1) |
+
+The 17 Nov counts below are history. The run before this fix read "permission denied" for every real
+client (signed-out browser after X-16), so its counts were not real.
+
+ plus worker 28.22, run of 17 Nov 2026)
 
 | Check | Count | Before the allow-list | Notes |
 |---|---|---|---|

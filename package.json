@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/gen-client-files.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/gen-client-files.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "pretest": "node scripts/gen-client-files.mjs",
     "test": "node --experimental-strip-types --import ./scripts/unit-test-env.mjs --import ./scripts/register-alias.mjs --import ./scripts/register-ts-extensions.mjs --test scripts/*.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
