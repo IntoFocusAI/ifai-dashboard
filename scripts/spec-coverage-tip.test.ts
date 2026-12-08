@@ -5,15 +5,24 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { amazonSpecGapsFinding, type PortfolioRetailSnapshot } from "../lib/fender-canvas/portfolio-retail.ts";
 import { specHero } from "../lib/fender-canvas/retail-overview-lead.ts";
+import { d05Capture, requiredInputs } from "./fixtures/d05-required.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const panel = readFileSync(join(root, "components/v3/live/CatalogGovernancePanel.tsx"), "utf8");
 
 function snapshotWith(rows: Parameters<typeof amazonSpecGapsFinding>[0]): PortfolioRetailSnapshot {
-  return { amazonSpecGaps: amazonSpecGapsFinding(rows) } as PortfolioRetailSnapshot;
+  const required = requiredInputs(Object.fromEntries((rows ?? []).map((row) => [row.asin ?? "", "GUITARS"])));
+  return { amazonSpecGaps: amazonSpecGapsFinding(rows, { required }) } as PortfolioRetailSnapshot;
 }
 
-const checked = (asin: string, missing: string | null) => ({ asin, title: asin, amazon_checked: true, amazon_missing_fields: missing });
+// D-05: a listing is missing a field when its product type's list says so, not the 13-field check.
+const checked = (asin: string, missing: string | null) => ({
+  asin,
+  title: asin,
+  amazon_checked: true,
+  amazon_missing_fields: null,
+  d05: d05Capture("GUITARS", missing ? ["neck_material_type"] : ["neck_material_type", "fretboard_material_type", "color"]),
+});
 const unchecked = (asin: string) => ({ asin, title: asin, amazon_checked: false, amazon_missing_fields: null });
 
 test("the unchecked-listings caveat rides in the spec figure's tooltip", () => {

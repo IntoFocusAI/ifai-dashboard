@@ -15,6 +15,7 @@ import {
 import { cells, LEDLENSER_RETAILERS } from "./fixtures/retailer-rows.ts";
 import { combineStale, mergePartial, RECHECK_DAYS, rowCoverage, rowsStale } from "../lib/fender-canvas/row-stale.ts";
 import { lostSalesPartial, lostSalesStale, sumLostSales, type StockLossRow } from "../lib/fender-canvas/stock-loss.ts";
+import { d05Capture, requiredInputs } from "./fixtures/d05-required.ts";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-11-11T12:00:00Z");
@@ -180,10 +181,11 @@ test("Splintered Listings: each live bundle's catalog_checked_at and featured_of
 });
 
 test("Amazon specs: each checked listing's spec_readiness.checked_at, stale after 14 days", () => {
-  const spec = (asin: string, checked: boolean, at: string | null) => ({ asin, title: asin, amazon_checked: checked, amazon_missing_fields: null, checked_at: at });
-  const reading = amazonSpecGapsFinding([spec("A", true, ago(1)), spec("B", true, ago(15)), spec("C", false, ago(90))], { now: NOW });
+  const spec = (asin: string, checked: boolean, at: string | null) => ({ asin, title: asin, amazon_checked: checked, amazon_missing_fields: null, checked_at: at, d05: d05Capture("GUITARS", ["color"]) });
+  const required = requiredInputs({ A: "GUITARS", B: "GUITARS", C: "GUITARS" });
+  const reading = amazonSpecGapsFinding([spec("A", true, ago(1)), spec("B", true, ago(15)), spec("C", false, ago(90))], { now: NOW, required });
   assert.equal(reading.stale?.missing, "1 of 2 listings has no Amazon spec check in 14 days");
-  assert.equal(amazonSpecGapsFinding([spec("A", true, ago(14))], { now: NOW }).stale ?? null, null);
+  assert.equal(amazonSpecGapsFinding([spec("A", true, ago(14))], { now: NOW, required }).stale ?? null, null);
 });
 
 function stockRow(

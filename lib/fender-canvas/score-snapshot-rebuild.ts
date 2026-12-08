@@ -12,7 +12,7 @@ import {
 } from "@/lib/fender-canvas/consensus-scores";
 import type { ClientBasis } from "@/lib/fender-canvas/actuation-records";
 import { buildSpecPages, type SpecPageSourceRow } from "@/lib/fender-canvas/machine-readability";
-import { amazonSpecGapsFinding, type AmazonSpecRow } from "@/lib/fender-canvas/portfolio-retail";
+import { storedAmazonSpecGaps, type AmazonSpecRow } from "@/lib/fender-canvas/portfolio-retail";
 import { pillarRecord, type ScoreSnapshot } from "@/lib/fender-canvas/score-snapshot";
 
 /**
@@ -150,9 +150,7 @@ export function rebuildSnapshot(args: {
 
   // AI and spec inputs, as of the original save.
   const specPages = reads.specRows ? buildSpecPages(reads.specRows) : null;
-  const specGaps = reads.specRows
-    ? amazonSpecGapsFinding(reads.specRows, { now: Date.parse(stored.saved_at) }).detail
-    : null;
+  const specGaps = storedAmazonSpecGaps(reads.specRows);
   const asOfFoundation = foundationInputsFromLive({
     findability: { phase: "error", message: "kept from the stored row" },
     specPages,

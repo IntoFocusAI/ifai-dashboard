@@ -137,7 +137,7 @@ export function missingReads(reads: ScoreSnapshotReads): string[] {
     if (snapshot.mapLeakage?.detail == null) missing.push("retail MAP prices");
     if (snapshot.mapApprovedExceptionsFailed) missing.push("MAP set-asides");
     if (snapshot.unnestedBundles?.detail == null) missing.push("retail bundles");
-    if (snapshot.amazonSpecGaps?.detail == null) missing.push("Amazon specs");
+    if (snapshot.amazonSpecStored == null) missing.push("Amazon specs");
     if (snapshot.controlledBuyBox == null) missing.push("Buy Box sellers");
   }
   if (reads.ai.phase !== "ready") missing.push("AI answers");

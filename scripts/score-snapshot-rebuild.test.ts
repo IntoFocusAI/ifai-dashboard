@@ -30,6 +30,7 @@ function completeReads(patch: Partial<PortfolioRetailSnapshot> = {}): ScoreSnaps
     unnestedBundles: { detail: { bundlesInRead: 10, opportunities: [1, 2, 3] } },
     mapLeakage: { detail: { decided: 8, violations: 1 } },
     amazonSpecGaps: { detail: { gaps: [], checked: 4, unchecked: 0 } },
+    amazonSpecStored: { gaps: [], checked: 4 },
     ...patch,
   } as unknown as PortfolioRetailSnapshot;
   return {
@@ -45,7 +46,10 @@ function completeReads(patch: Partial<PortfolioRetailSnapshot> = {}): ScoreSnaps
 test("a client is saved only when every read and every part of the retail read loaded", () => {
   assert.deepEqual(missingReads(completeReads()), []);
   // The 23 Nov to 7 Dec Fender saves: retail "ready" but its Amazon specs part empty.
-  assert.deepEqual(missingReads(completeReads({ amazonSpecGaps: { detail: null } as never })), ["Amazon specs"]);
+  assert.deepEqual(missingReads(completeReads({ amazonSpecStored: null })), ["Amazon specs"]);
+  // The score's spec component reads the stored check, so a listing not yet judged against its
+  // D-05 list (Specs Complete reads Not available*) does not stop the weekly save.
+  assert.deepEqual(missingReads(completeReads({ amazonSpecGaps: { detail: null } as never })), []);
   assert.deepEqual(missingReads(completeReads({ mapApprovedExceptionsFailed: true })), ["MAP set-asides"]);
   const partial = { ...completeReads(), specPages: null, ai: { phase: "error", message: "x" } as AiSearchRead, actuation: null };
   assert.deepEqual(missingReads(partial), ["spec pages", "AI answers", "Actuation basis"]);
