@@ -2,7 +2,7 @@
 // ST-01 story column evidence (Worker 37.6): signed-in screenshots of the Balanced map, Summary at
 // rest and each data spoke's hover, with script checks: no scroll at 1280x720, no main bubble or
 // visible satellite under the open column, no column figure repeated or equal to a visible hero.
-//   node scripts/st01-story-shots.mjs <baseUrl> <outDir> [--only fender|ledlenser] [--actions 3] [--widths 1280,1920] [--fold]
+//   node scripts/st01-story-shots.mjs <baseUrl> <outDir> [--only fender|ledlenser] [--actions 3] [--widths 1280,1920] [--fold] [--rest]
 // Needs IFAI_REVIEW_EMAIL and IFAI_REVIEW_PASSWORD (never printed).
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -20,6 +20,8 @@ const clients = flag("only") ? [flag("only")] : ["fender", "ledlenser"];
 const actions = flag("actions") === "3" ? 3 : 1;
 const sizes = (flag("widths") ?? "1280,1920").split(",").map((w) => (w === "1280" ? [1280, 720] : w === "1366" ? [1366, 768] : [1920, 1080]));
 const fold = args.includes("--fold");
+/** Summary at rest only (no spoke hovers); checks go to checks-rest*.json. */
+const restOnly = args.includes("--rest");
 const SPOKES = [
   ["retail", "spoke-retail"],
   ["specs", "spoke-specs"],
@@ -123,7 +125,7 @@ async function main() {
         const rest = await page.evaluate(check, "summary");
         await page.screenshot({ path: join(outDir, `${tag}-summary.png`) });
         report.push({ shot: `${tag}-summary`, ...rest });
-        if (actions === 3) continue;
+        if (actions === 3 || restOnly) continue;
         for (const [story, id] of SPOKES) {
           const node = page.locator(`[data-graph-node-id="${id}"]`).first();
           await node.hover({ force: true });
@@ -162,7 +164,7 @@ async function main() {
     byGroup.set(group, seen);
   }
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, `checks${actions === 3 ? "-3actions" : ""}${fold ? "-pill" : ""}.json`), JSON.stringify(report, null, 2));
+  writeFileSync(join(outDir, `checks${restOnly ? "-rest" : ""}${actions === 3 ? "-3actions" : ""}${fold ? "-pill" : ""}.json`), JSON.stringify(report, null, 2));
   for (const r of report) console.log(`${r.shot}: ${r.height ?? ""}px ${r.problems?.length ? r.problems.join("; ") : "ok"}`);
 }
 
