@@ -53,7 +53,8 @@ function rounded(value: number | null | undefined): number | null {
   return Math.round(value * 100) / 100;
 }
 
-function pillarRecord(pillar: ConsensusScore["foundation"]) {
+/** One pillar as the saved inputs record it. */
+export function pillarRecord(pillar: ConsensusScore["foundation"]) {
   return {
     score: rounded(pillar.score),
     weight: rounded(pillar.weight),
@@ -116,6 +117,32 @@ export function scoreSnapshotFromReads(
       commit: savedFrom.commit,
     },
   };
+}
+
+/**
+ * Every read the scores need that did not load, by plain name; empty when all loaded (SC-05). The
+ * retail read can be "ready" while a part of it failed (its finding then has no detail), so each part
+ * is checked too. The weekly save stores a client only when this is empty: a partial read scores the
+ * missing components as absent and saves a wrong figure (Fender's Foundation 34.4 saved as 8.3).
+ */
+export function missingReads(reads: ScoreSnapshotReads): string[] {
+  const missing: string[] = [];
+  if (reads.findability.phase !== "ready") missing.push("findability");
+  if (!reads.specPages) missing.push("spec pages");
+  if (reads.retail.phase !== "ready") {
+    missing.push("retail");
+  } else {
+    const snapshot = reads.retail.snapshot;
+    if (snapshot.suppressedListings?.detail == null) missing.push("retail suppression");
+    if (snapshot.mapLeakage?.detail == null) missing.push("retail MAP prices");
+    if (snapshot.mapApprovedExceptionsFailed) missing.push("MAP set-asides");
+    if (snapshot.unnestedBundles?.detail == null) missing.push("retail bundles");
+    if (snapshot.amazonSpecGaps?.detail == null) missing.push("Amazon specs");
+    if (snapshot.controlledBuyBox == null) missing.push("Buy Box sellers");
+  }
+  if (reads.ai.phase !== "ready") missing.push("AI answers");
+  if (!reads.actuation) missing.push("Actuation basis");
+  return missing;
 }
 
 function sqlNumber(value: number | null): string {

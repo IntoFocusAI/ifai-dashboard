@@ -16,6 +16,7 @@ import {
   type ScoreSnapshotRow,
 } from "../lib/fender-canvas/score-history.ts";
 import {
+  missingReads,
   scoreSnapshotFromReads,
   snapshotSaveSql,
   weekStartUtc,
@@ -209,9 +210,12 @@ test("the script keeps no second copy of the formula and saves every client", ()
   for (const source of [script, compute, read("lib/fender-canvas/score-snapshot-reads.ts")]) {
     assert.doesNotMatch(source, /consensusScore\(|foundationScore\(|commerceScore\(|nominalWeight/);
   }
-  assert.match(script, /for \(const key of listClientKeys\(\)\)/);
-  // Scored inside the client's scope: the brand name and required spec fields follow the client.
-  assert.match(script, /runWithClient\(key, async \(\) =>\s*scoreSnapshotFromReads\(client, weekStart, await loadScoreSnapshotReads\(\)/);
+  assert.match(script, /const clientKeys: ClientKey\[\] = listClientKeys\(\)/);
+  assert.match(script, /for \(const key of clientKeys\)/);
+  // Read inside the client's scope as the review-bot: brand name and required spec fields follow the client.
+  assert.match(script, /runWithViewerToken\(viewerToken, \(\) => runWithClient\(key, fn\)\)/);
+  assert.match(script, /asClient\(key, \(\) => loadScoreSnapshotReads\(\)\)/);
+  assert.match(script, /scoreSnapshotFromReads\(client, weekStart, reads, \{ commit \}\)/);
   assert.match(script, /SCORE_SNAPSHOT_DB_URL is not set/);
 });
 
