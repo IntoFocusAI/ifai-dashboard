@@ -11,7 +11,7 @@
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import { add, ZERO } from "@/lib/estimates/line";
 import { perMonth } from "@/lib/estimates/monthly";
-import { rollup, rollupMeasuredTotal, type RollupLineId, type RollupSpec } from "@/lib/estimates/rollup";
+import { rollup, type RollupLineId, type RollupSpec } from "@/lib/estimates/rollup";
 import type { EstimateLineId, EstimateRange, EstimateResult } from "@/lib/estimates/types";
 
 export type SpokeTotalId = Extract<RollupLineId, "catalog_health_total" | "ai_readiness_total" | "ai_search_total">;
@@ -86,17 +86,6 @@ export function aiSearchTotal(est: ClientEstimates): SpokeTotal | null {
   const result = rollup("ai_search_total", SPECS.ai_search_total, parts, range, est.catalog, est.dataAsOf);
   result.trail.inputs.push({ key: "retailer_share", label: "Retailer share of AI sources", value: share, unit: "share", kind: "collected", source: "canvas_site_types.site_type" });
   return { result, complete: parts.length === 2 && share != null };
-}
-
-/** Summary's still-open figure: the approved measured total (Phase 1 + the AI lines net of the retailer share). */
-export function measuredTotal(est: ClientEstimates): SpokeTotal | null {
-  const ai = est.ai;
-  if (!ai || ai.phase === "loading") return null;
-  const ready = ai.phase === "ready";
-  const unbranded = ready && priced(ai.unbranded) ? ai.unbranded.range : null;
-  const branded = ready && priced(ai.branded) ? ai.branded.range : null;
-  const result = rollupMeasuredTotal(est.phase1, { unbranded, branded, retailerShare: ready ? (ai.retailerShare ?? 0) : 0 }, est.catalog, est.dataAsOf);
-  return { result, complete: priced(est.phase1) && Boolean(unbranded && branded) };
 }
 
 /** The monthly figure on screen: the yearly result divided by 12, with the same trail (X-11). */

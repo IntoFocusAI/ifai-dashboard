@@ -14,7 +14,9 @@ import type { EstimateResult } from "@/lib/estimates/types";
 import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import type { StoryInput } from "@/lib/story/build-stories";
 import { NOT_AVAILABLE } from "@/lib/story/evidence";
-import { aiSearchTotal, listingSpokeTotal, measuredTotal, monthlyOf, type SpokeTotal, type SpokeTotalId } from "@/lib/story/spoke-totals";
+import { aiSearchTotal, listingSpokeTotal, monthlyOf, type SpokeTotal, type SpokeTotalId } from "@/lib/story/spoke-totals";
+import { stillOpenResult } from "@/lib/story/won-back";
+import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import type { StoryDollar, StoryFigureKey } from "@/lib/story/types";
 
 const SPOKE_OF: Record<SpokeTotalId, { spokeId: string; key: StoryFigureKey }> = {
@@ -25,13 +27,13 @@ const SPOKE_OF: Record<SpokeTotalId, { spokeId: string; key: StoryFigureKey }> =
 
 const joinTip = (...lines: Array<string | null | undefined>) => lines.filter(Boolean).join("\n") || null;
 
-function freshness(input: StoryInput): string | null {
+function freshness(input: Pick<StoryInput, "estimates">): string | null {
   const day = input.estimates ? formatLastCheckDay(input.estimates.dataAsOf) : null;
   return day ? `Sales data as of ${day}.` : null;
 }
 
 /** A monthly result as a card: the middle figure, the range and any asterisk's reason in the tooltip. */
-function card(key: StoryFigureKey, label: string, monthly: EstimateResult, input: StoryInput, note: string | null = null): StoryDollar {
+function card(key: StoryFigureKey, label: string, monthly: EstimateResult, input: Pick<StoryInput, "estimates">, note: string | null = null): StoryDollar {
   const range = monthly.status === "estimated" ? monthly.range : null;
   if (!range) return { key, figure: NOT_AVAILABLE, monthly: null, label, tip: monthly.trail.notes.join(" ") || null, trail: monthly, fallback: false };
   return {
@@ -83,15 +85,20 @@ export function spokeDollar(input: StoryInput, id: SpokeTotalId): { dollar: Stor
   };
 }
 
-/** Summary's still-open figure: the measured total, a month. */
+/**
+ * Summary's still-open figure (PM37, 8 Dec 2026, matching Roadmap · Progress in PR 423): Phase 1
+ * rebuilt from the listing-fix lines not Done or set aside, a month. The page passes the closed
+ * lines; with none it equals Phase 1 divided by 12.
+ */
+export function stillOpenDollar(est: ClientEstimates, closed: ReadonlySet<string> = new Set()): StoryDollar | null {
+  const result = stillOpenResult(est, closed);
+  if (!result) return null;
+  return card("summary-still-open", "Still open", result, { estimates: est }, "The listing fixes not yet marked Done or set aside: Phase 1, a month.");
+}
+
 export function summaryDollar(input: StoryInput): StoryDollar | null {
-  const key: StoryFigureKey = "summary-measured-total";
-  if (input.estimatesLoading) return pending(key, "Still open");
-  const est = input.estimates;
-  if (!est) return null;
-  const total = measuredTotal(est);
-  if (!total) return pending(key, "Still open");
-  return card(key, "Still open", perMonth(total.result), input, "Includes Phase 1.");
+  if (input.estimatesLoading) return pending("summary-still-open", "Still open");
+  return input.estimates ? stillOpenDollar(input.estimates) : null;
 }
 
 /** Competitive Radar: the outreach slice (approved 30 Nov 2026), a month. */

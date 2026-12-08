@@ -18,7 +18,8 @@ import { catalogHeadline, readinessHeadline, searchHeadline, radarHeadline } fro
 import { FIGURE_OWNER, noRepeatProblems, storyFigures } from "../lib/story/no-repeat.ts";
 import { aiSearchTotal, listingSpokeTotal } from "../lib/story/spoke-totals.ts";
 import { storyForBubble, type Stories } from "../lib/story/types.ts";
-import { wonBackTotal } from "../lib/story/won-back.ts";
+import { closedLines, wonBackTotal, type LedgerDoneRecord } from "../lib/story/won-back.ts";
+import { stillOpenDollar } from "../lib/story/dollars.ts";
 import type { DoneEstimateSnapshotRow } from "../lib/set-aside/done-estimate.ts";
 
 afterEach(() => resetActiveClientForTests(null));
@@ -258,12 +259,44 @@ test("headline patterns and their fallbacks", () => {
   assert.equal(radarHeadline(null, "Fender", false), "No rival is named first in place of Fender.");
 });
 
-test("won back to date: the current Done snapshots' monthly estimates; $0 before any; a reopened record counts nothing", () => {
-  const rec = (id: string, outcome = "done", status = "active") => ({ id, status, outcome, set_at: "2026-12-05T10:00:00Z" });
-  const snap = (id: string, mid: number | null) => ({ set_aside_id: id, done_at: "2026-12-05T10:00:00Z", captured_at: "2026-12-05T10:01:00Z", monthly_low: mid && mid / 2, monthly_mid: mid, monthly_high: mid && mid * 2 }) as DoneEstimateSnapshotRow;
+test("won back to date (PR 423's rules): Phase 1 lines only, each line once, no tests, none before 3 Dec, no reopened", () => {
+  const rec = (id: string, at: string, patch: Partial<LedgerDoneRecord> = {}): LedgerDoneRecord => ({ id, status: "active", outcome: "done", note: null, set_at: at, ...patch });
+  const snap = (id: string, at: string, line: string | null, mid: number | null) =>
+    ({ set_aside_id: id, done_at: at, captured_at: at, estimate_line: line, reason_code: null, monthly_low: mid && mid / 2, monthly_mid: mid, monthly_high: mid && mid * 2 }) as DoneEstimateSnapshotRow;
   assert.deepEqual(wonBackTotal([], []), { mid: 0, low: 0, high: 0, priced: 0, done: 0 });
-  const total = wonBackTotal([rec("a"), rec("b"), rec("c", "done", "reopened")], [snap("a", 100), snap("b", null), snap("c", 500)]);
-  assert.deepEqual(total, { mid: 100, low: 50, high: 200, priced: 1, done: 2 });
+  const at = (d: number) => `2026-12-0${d}T10:00:00Z`;
+  const records = [
+    rec("new-oos", at(6)),
+    rec("old-oos", at(5)),
+    rec("map", at(5)),
+    rec("ai", at(5)),
+    rec("test", at(5), { note: "Test run" }),
+    rec("early", "2026-12-01T10:00:00Z"),
+    rec("reopened", at(5), { status: "reopened" }),
+    rec("specs", at(4)),
+  ];
+  const snaps = [
+    snap("new-oos", at(6), "out_of_stock", 100),
+    snap("old-oos", at(5), "out_of_stock", 90),
+    snap("map", at(5), "map_leakage", 500),
+    snap("ai", at(5), "ai_unbranded", 700),
+    snap("test", at(5), "buy_box", 300),
+    snap("early", "2026-12-01T10:00:00Z", "buy_box", 300),
+    snap("reopened", at(5), "buy_box", 300),
+    snap("specs", at(4), "missing_specs", 20),
+  ];
+  assert.deepEqual(wonBackTotal(records, snaps), { mid: 120, low: 60, high: 240, priced: 2, done: 5 });
+});
+
+test("still open (PR 423's rules): Phase 1 from the listing fixes not Done or set aside, a month", () => {
+  const parts = [line("out_of_stock", 1200), line("buy_box", 2400), line("missing_specs", 120)];
+  const est = { ...estimates(parts), phase1: { ...line("phase_1", 3720), parts } } as unknown as ClientEstimates;
+  assert.equal(stillOpenDollar(est)?.figure, "$310");
+  assert.equal(stillOpenDollar(est)?.key, "summary-still-open");
+  const closed = closedLines((itemId) => itemId === "finding:buy_box");
+  assert.deepEqual([...closed], ["buy_box"]);
+  assert.equal(stillOpenDollar(est, closed)?.figure, "$110");
+  assert.match(stillOpenDollar(est, closed)?.trail?.trail.formula ?? "", /^Phase 1 from the listing fixes not marked Done or set aside, divided by 12\./);
 });
 
 test("hover map: only the four data spokes swap the column", () => {

@@ -13,15 +13,15 @@
       },
       {
         "key": "summary-buy-box-holder",
-        "text": "66 of 1,014"
+        "text": "80 of 1,014"
       },
       {
         "key": "summary-won-back",
         "text": "$0"
       },
       {
-        "key": "summary-measured-total",
-        "text": "$144K*"
+        "key": "summary-still-open",
+        "text": "$142K*"
       }
     ],
     "heroes": [
@@ -32,7 +32,7 @@
       "+$1.70M* est."
     ],
     "height": 499,
-    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Beginner shoppers still get Fender.\n\nFender named first in Acoustics answers\n107 of 1,950\nBehind\nFender named first in Beginner answers\n263 of 268\nOn track\nAmazon holds the Buy Box\n66 of 1,014 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$144K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nPublish one fender.com page for each exact product\nListings without an exact official product page: 988 of 1,076\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Beginner shoppers still get Fender.\n\nFender named first in Acoustics answers\n107 of 1,950\nBehind\nFender named first in Beginner answers\n263 of 268\nOn track\nAmazon holds the Buy Box\n80 of 1,014 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$142K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nPublish one fender.com page for each exact product\nListings without an exact official product page: 988 of 1,076\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "fender-1280x720-retail",
@@ -70,7 +70,7 @@
     "figures": [
       {
         "key": "specs-required-fields",
-        "text": "2* of 66"
+        "text": "2* of 77"
       },
       {
         "key": "specs-aplus",
@@ -92,7 +92,7 @@
       "+$1.70M* est."
     ],
     "height": 413,
-    "text": "THIS WEEK\nAI Readiness\n\nFender and Squier · 8 AI engines\n\nAI cannot read Fender's Amazon specs.\n\nListings with every required field\n2* of 66\nListings with A+ content\n318 of 904 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$41.7K*\nAI Readiness total\nNEXT ACTION\n#2\nCRITICAL\nAdd machine-readable specs to fender.com product pages\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nAI Readiness\n\nFender and Squier · 8 AI engines\n\nAI cannot read Fender's Amazon specs.\n\nListings with every required field\n2* of 77\nListings with A+ content\n318 of 904 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$41.7K*\nAI Readiness total\nNEXT ACTION\n#2\nCRITICAL\nAdd machine-readable specs to fender.com product pages\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "fender-1280x720-aeo",
@@ -183,8 +183,8 @@
         "text": "$0"
       },
       {
-        "key": "summary-measured-total",
-        "text": "$7.94K*"
+        "key": "summary-still-open",
+        "text": "$7.39K*"
       }
     ],
     "heroes": [
@@ -192,10 +192,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 499,
-    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Flashlights shoppers to Fenix. Work lights shoppers still get Ledlenser.\n\nLedlenser named first in Flashlights answers\n126 of 992\nBehind\nLedlenser named first in Work lights answers\n281 of 572\nOn track\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$7.94K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nAdd machine-readable specs to ledlenserusa.com product pages\nListings whose ledlenserusa.com page lacks machine-readable specs: 87 of 87\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Flashlights shoppers to Fenix. Work lights shoppers still get Ledlenser.\n\nLedlenser named first in Flashlights answers\n126 of 992\nBehind\nLedlenser named first in Work lights answers\n281 of 572\nOn track\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$7.39K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nAdd machine-readable specs to ledlenserusa.com product pages\nListings whose ledlenserusa.com page lacks machine-readable specs: 87 of 87\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1280x720-retail",
@@ -211,7 +211,7 @@
       },
       {
         "key": "retail-total",
-        "text": "$3.74K*"
+        "text": "$3.79K*"
       }
     ],
     "heroes": [
@@ -222,10 +222,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 413,
-    "text": "THIS WEEK\nCatalog Health\n\nLedlenser · 8 AI engines\n\nOut-of-stock days cost Ledlenser the most on Amazon.\n\nListings out of stock\n179 of 214 monitored listings\nSuppressed listings with a price match\n2 of 3\nANALYST ESTIMATE, A MONTH\n$3.74K*\nOut of stock\nNEXT ACTION\n#2\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nCatalog Health\n\nLedlenser · 8 AI engines\n\nOut-of-stock days cost Ledlenser the most on Amazon.\n\nListings out of stock\n179 of 214 monitored listings\nSuppressed listings with a price match\n2 of 3\nANALYST ESTIMATE, A MONTH\n$3.79K*\nOut of stock\nNEXT ACTION\n#2\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1280x720-specs",
@@ -241,7 +241,7 @@
       },
       {
         "key": "specs-total",
-        "text": "$1.01K*"
+        "text": "$1.02K*"
       }
     ],
     "heroes": [
@@ -252,10 +252,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 430,
-    "text": "THIS WEEK\nAI Readiness\n\nLedlenser · 8 AI engines\n\nAI cannot read Ledlenser's Amazon specs.\n\nListings with every required field\n0* of 15\nListings with A+ content\n49 of 155 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$1.01K*\nAI Readiness total\nNEXT ACTION\n#4\nAT RISK\nPublish one ledlenserusa.com page for each exact product\nListings without an exact official product page: 122 of 192\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nAI Readiness\n\nLedlenser · 8 AI engines\n\nAI cannot read Ledlenser's Amazon specs.\n\nListings with every required field\n0* of 15\nListings with A+ content\n49 of 155 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$1.02K*\nAI Readiness total\nNEXT ACTION\n#4\nAT RISK\nPublish one ledlenserusa.com page for each exact product\nListings without an exact official product page: 122 of 192\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1280x720-aeo",
@@ -275,7 +275,7 @@
       },
       {
         "key": "aeo-total",
-        "text": "$611*"
+        "text": "$616*"
       }
     ],
     "heroes": [
@@ -286,10 +286,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 484,
-    "text": "THIS WEEK\nAI Search Visibility\n\nLedlenser · 8 AI engines\n\nAI learns about Ledlenser mostly from ledlenserusa.com.\n\nAnswers that showed sources\n2,372 of 7,760 shopping answers\nCited links that go to stores\n1,803 of 14,401 cited links\nMost cited site: ledlenser.com\nin 614 of 7,760 answers\nANALYST ESTIMATE, A MONTH\n$611*\nAI Search Visibility total\nNEXT ACTION\n#8\nWord the ledlenserusa.com product pages to answer these questions\nAnswers behind the best question: 1,093 of 1,205. \"Best tactical flashlight for law enforcement\" (252 of 262); \"Best compact keychain flashlight that charges with USB-C\" (239 of 251); \"Best rechargeable EDC flashlight under $100\" (214 of 233); \"Best rechargeable headlamp for backpacking and hiking\" (209 of 230); \"Best headlamp for kids going camping\" (179 of 229)\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nAI Search Visibility\n\nLedlenser · 8 AI engines\n\nAI learns about Ledlenser mostly from ledlenserusa.com.\n\nAnswers that showed sources\n2,372 of 7,760 shopping answers\nCited links that go to stores\n1,803 of 14,401 cited links\nMost cited site: ledlenser.com\nin 614 of 7,760 answers\nANALYST ESTIMATE, A MONTH\n$616*\nAI Search Visibility total\nNEXT ACTION\n#8\nWord the ledlenserusa.com product pages to answer these questions\nAnswers behind the best question: 1,093 of 1,205. \"Best tactical flashlight for law enforcement\" (252 of 262); \"Best compact keychain flashlight that charges with USB-C\" (239 of 251); \"Best rechargeable EDC flashlight under $100\" (214 of 233); \"Best rechargeable headlamp for backpacking and hiking\" (209 of 230); \"Best headlamp for kids going camping\" (179 of 229)\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1280x720-competitors",
@@ -315,7 +315,7 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 451,
     "text": "THIS WEEK\nCompetitive Radar\n\nLedlenser · 8 AI engines\n\nPetzl is the brand AI names most in place of Ledlenser. It wins with guides Ledlenser is missing from.\n\nPetzl named first\nin 461 of 2,991 unbranded answers\ncleverhiker.com cited\nin 118 of 2,067 answers a rival led\nANALYST ESTIMATE, A MONTH\n$7.56K*\nOutreach to buying-guide sites\nNEXT ACTION\n#11\nPublish comparison content on ledlenserusa.com for Flashlights against Fenix\nFenix leads Flashlights: 301 of 2,991\nWhy: Competitor Wins\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
@@ -339,15 +339,15 @@
       },
       {
         "key": "summary-buy-box-holder",
-        "text": "66 of 1,014"
+        "text": "80 of 1,014"
       },
       {
         "key": "summary-won-back",
         "text": "$0"
       },
       {
-        "key": "summary-measured-total",
-        "text": "$144K*"
+        "key": "summary-still-open",
+        "text": "$142K*"
       }
     ],
     "heroes": [
@@ -358,7 +358,7 @@
       "+$1.70M* est."
     ],
     "height": 499,
-    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Beginner shoppers still get Fender.\n\nFender named first in Acoustics answers\n107 of 1,950\nBehind\nFender named first in Beginner answers\n263 of 268\nOn track\nAmazon holds the Buy Box\n66 of 1,014 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$144K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nPublish one fender.com page for each exact product\nListings without an exact official product page: 988 of 1,076\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Beginner shoppers still get Fender.\n\nFender named first in Acoustics answers\n107 of 1,950\nBehind\nFender named first in Beginner answers\n263 of 268\nOn track\nAmazon holds the Buy Box\n80 of 1,014 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$142K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nPublish one fender.com page for each exact product\nListings without an exact official product page: 988 of 1,076\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "fender-1920x1080-retail",
@@ -396,7 +396,7 @@
     "figures": [
       {
         "key": "specs-required-fields",
-        "text": "2* of 66"
+        "text": "2* of 77"
       },
       {
         "key": "specs-aplus",
@@ -418,7 +418,7 @@
       "+$1.70M* est."
     ],
     "height": 413,
-    "text": "THIS WEEK\nAI Readiness\n\nFender and Squier · 8 AI engines\n\nAI cannot read Fender's Amazon specs.\n\nListings with every required field\n2* of 66\nListings with A+ content\n318 of 904 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$41.7K*\nAI Readiness total\nNEXT ACTION\n#2\nCRITICAL\nAdd machine-readable specs to fender.com product pages\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nAI Readiness\n\nFender and Squier · 8 AI engines\n\nAI cannot read Fender's Amazon specs.\n\nListings with every required field\n2* of 77\nListings with A+ content\n318 of 904 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$41.7K*\nAI Readiness total\nNEXT ACTION\n#2\nCRITICAL\nAdd machine-readable specs to fender.com product pages\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "fender-1920x1080-aeo",
@@ -509,8 +509,8 @@
         "text": "$0"
       },
       {
-        "key": "summary-measured-total",
-        "text": "$7.94K*"
+        "key": "summary-still-open",
+        "text": "$7.39K*"
       }
     ],
     "heroes": [
@@ -518,10 +518,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 499,
-    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Flashlights shoppers to Fenix. Work lights shoppers still get Ledlenser.\n\nLedlenser named first in Flashlights answers\n126 of 992\nBehind\nLedlenser named first in Work lights answers\n281 of 572\nOn track\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$7.94K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nAdd machine-readable specs to ledlenserusa.com product pages\nListings whose ledlenserusa.com page lacks machine-readable specs: 87 of 87\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Flashlights shoppers to Fenix. Work lights shoppers still get Ledlenser.\n\nLedlenser named first in Flashlights answers\n126 of 992\nBehind\nLedlenser named first in Work lights answers\n281 of 572\nOn track\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$7.39K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nAdd machine-readable specs to ledlenserusa.com product pages\nListings whose ledlenserusa.com page lacks machine-readable specs: 87 of 87\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1920x1080-retail",
@@ -537,7 +537,7 @@
       },
       {
         "key": "retail-total",
-        "text": "$3.74K*"
+        "text": "$3.79K*"
       }
     ],
     "heroes": [
@@ -548,10 +548,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 413,
-    "text": "THIS WEEK\nCatalog Health\n\nLedlenser · 8 AI engines\n\nOut-of-stock days cost Ledlenser the most on Amazon.\n\nListings out of stock\n179 of 214 monitored listings\nSuppressed listings with a price match\n2 of 3\nANALYST ESTIMATE, A MONTH\n$3.74K*\nOut of stock\nNEXT ACTION\n#2\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nCatalog Health\n\nLedlenser · 8 AI engines\n\nOut-of-stock days cost Ledlenser the most on Amazon.\n\nListings out of stock\n179 of 214 monitored listings\nSuppressed listings with a price match\n2 of 3\nANALYST ESTIMATE, A MONTH\n$3.79K*\nOut of stock\nNEXT ACTION\n#2\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1920x1080-specs",
@@ -567,7 +567,7 @@
       },
       {
         "key": "specs-total",
-        "text": "$1.01K*"
+        "text": "$1.02K*"
       }
     ],
     "heroes": [
@@ -578,10 +578,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 430,
-    "text": "THIS WEEK\nAI Readiness\n\nLedlenser · 8 AI engines\n\nAI cannot read Ledlenser's Amazon specs.\n\nListings with every required field\n0* of 15\nListings with A+ content\n49 of 155 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$1.01K*\nAI Readiness total\nNEXT ACTION\n#4\nAT RISK\nPublish one ledlenserusa.com page for each exact product\nListings without an exact official product page: 122 of 192\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nAI Readiness\n\nLedlenser · 8 AI engines\n\nAI cannot read Ledlenser's Amazon specs.\n\nListings with every required field\n0* of 15\nListings with A+ content\n49 of 155 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$1.02K*\nAI Readiness total\nNEXT ACTION\n#4\nAT RISK\nPublish one ledlenserusa.com page for each exact product\nListings without an exact official product page: 122 of 192\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1920x1080-aeo",
@@ -601,7 +601,7 @@
       },
       {
         "key": "aeo-total",
-        "text": "$611*"
+        "text": "$616*"
       }
     ],
     "heroes": [
@@ -612,10 +612,10 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 484,
-    "text": "THIS WEEK\nAI Search Visibility\n\nLedlenser · 8 AI engines\n\nAI learns about Ledlenser mostly from ledlenserusa.com.\n\nAnswers that showed sources\n2,372 of 7,760 shopping answers\nCited links that go to stores\n1,803 of 14,401 cited links\nMost cited site: ledlenser.com\nin 614 of 7,760 answers\nANALYST ESTIMATE, A MONTH\n$611*\nAI Search Visibility total\nNEXT ACTION\n#8\nWord the ledlenserusa.com product pages to answer these questions\nAnswers behind the best question: 1,093 of 1,205. \"Best tactical flashlight for law enforcement\" (252 of 262); \"Best compact keychain flashlight that charges with USB-C\" (239 of 251); \"Best rechargeable EDC flashlight under $100\" (214 of 233); \"Best rechargeable headlamp for backpacking and hiking\" (209 of 230); \"Best headlamp for kids going camping\" (179 of 229)\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nAI Search Visibility\n\nLedlenser · 8 AI engines\n\nAI learns about Ledlenser mostly from ledlenserusa.com.\n\nAnswers that showed sources\n2,372 of 7,760 shopping answers\nCited links that go to stores\n1,803 of 14,401 cited links\nMost cited site: ledlenser.com\nin 614 of 7,760 answers\nANALYST ESTIMATE, A MONTH\n$616*\nAI Search Visibility total\nNEXT ACTION\n#8\nWord the ledlenserusa.com product pages to answer these questions\nAnswers behind the best question: 1,093 of 1,205. \"Best tactical flashlight for law enforcement\" (252 of 262); \"Best compact keychain flashlight that charges with USB-C\" (239 of 251); \"Best rechargeable EDC flashlight under $100\" (214 of 233); \"Best rechargeable headlamp for backpacking and hiking\" (209 of 230); \"Best headlamp for kids going camping\" (179 of 229)\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1920x1080-competitors",
@@ -641,7 +641,7 @@
       "6.5%",
       "45.3%",
       "30.3%",
-      "+$88.0K* est."
+      "+$88.7K* est."
     ],
     "height": 451,
     "text": "THIS WEEK\nCompetitive Radar\n\nLedlenser · 8 AI engines\n\nPetzl is the brand AI names most in place of Ledlenser. It wins with guides Ledlenser is missing from.\n\nPetzl named first\nin 461 of 2,991 unbranded answers\ncleverhiker.com cited\nin 118 of 2,067 answers a rival led\nANALYST ESTIMATE, A MONTH\n$7.56K*\nOutreach to buying-guide sites\nNEXT ACTION\n#11\nPublish comparison content on ledlenserusa.com for Flashlights against Fenix\nFenix leads Flashlights: 301 of 2,991\nWhy: Competitor Wins\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"

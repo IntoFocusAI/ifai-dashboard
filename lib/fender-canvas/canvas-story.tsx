@@ -1,5 +1,5 @@
 import { ExpertRow } from "@/components/v3/story/ExpertRow";
-import { PriceMatchFigure, WonBackFigure } from "@/components/v3/story/StoryLiveFigures";
+import { PriceMatchFigure, StoryLedger } from "@/components/v3/story/StoryLiveFigures";
 import type { AiSearchRead } from "@/lib/ai-search/types";
 import { brandName, brandSite } from "@/lib/brand-copy";
 import { satelliteClusters } from "@/lib/canvas-sdk/satellite-clusters";
@@ -63,7 +63,7 @@ export function buildCanvasStory({
   return {
     stories,
     liveFigure: () => <PriceMatchFigure />,
-    wonBack: <WonBackFigure />,
+    ledger: (onOpen) => <StoryLedger estimates={estimates} pending={stories.summary.dollar} onOpen={onOpen} />,
     expert: (action) => <ExpertRow name={settings.expert_name} action={action} />,
   };
 }

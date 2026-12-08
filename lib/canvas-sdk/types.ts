@@ -213,8 +213,8 @@ export type CanvasStory = {
   stories: import("@/lib/story/types").Stories;
   /** A live evidence figure ("price-match"). */
   liveFigure?: (live: "price-match") => ReactNode;
-  /** Summary's won-back-to-date figure, from the Done records. */
-  wonBack?: ReactNode;
+  /** Summary's ledger (won back to date, still open), drawn from the Done and set-aside records. */
+  ledger?: (onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
   /** The slim expert row; the action is the story's top action. */
   expert?: (action: import("@/lib/story/types").StoryAction | null) => ReactNode;
 };

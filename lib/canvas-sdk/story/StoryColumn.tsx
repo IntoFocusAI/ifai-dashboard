@@ -53,7 +53,7 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
         ))}
       </div>
       {story.ledger ? (
-        <LedgerCard open={story.dollar} wonBack={slots.wonBack ?? null} onOpen={onOpen} />
+        (slots.ledger?.(onOpen) ?? <LedgerCard open={story.dollar} wonBack={null} onOpen={onOpen} />)
       ) : story.dollar ? (
         <DollarCard dollar={story.dollar} onOpen={onOpen} />
       ) : null}

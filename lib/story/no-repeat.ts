@@ -11,7 +11,7 @@ export const FIGURE_OWNER: Record<StoryFigureKey, keyof Stories> = {
   "summary-lost-named-first": "summary",
   "summary-won-named-first": "summary",
   "summary-buy-box-holder": "summary",
-  "summary-measured-total": "summary",
+  "summary-still-open": "summary",
   "summary-won-back": "summary",
   "retail-out-of-stock": "retail",
   "retail-price-match": "retail",

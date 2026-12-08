@@ -29,7 +29,7 @@ export type StoryFigureKey =
   | "summary-lost-named-first"
   | "summary-won-named-first"
   | "summary-buy-box-holder"
-  | "summary-measured-total"
+  | "summary-still-open"
   | "summary-won-back"
   | "retail-out-of-stock"
   | "retail-price-match"
