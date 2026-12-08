@@ -5,6 +5,11 @@ name: Weekly score save
 # dashboard's own code (scripts/save-score-snapshots.ts) and written through
 # public.canvas_score_snapshot_save.
 #
+# SC-05: the reads sign in as the read-only review-bot (repository secrets IFAI_REVIEW_EMAIL and
+# IFAI_REVIEW_PASSWORD, PR 273). A client is saved only when every read loads; otherwise nothing is
+# saved for it, the run fails, and #operations is told (SLACK_OPERATIONS_WEBHOOK_URL).
+# Past weeks are re-saved by hand with --rebuild (see the script), not from here.
+#
 # Mondays 18:17 UTC: 10:17 Pacific in standard time, 11:17 in daylight time.
 # Run it now from the Actions tab with "Run workflow".
 
@@ -28,10 +33,12 @@ jobs:
     env:
       SCORE_SNAPSHOT_DB_URL: ${{ secrets.SCORE_SNAPSHOT_DB_URL }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      # Since the 23 Nov login lockdown the publishable key reads no client data, so the reads use the
-      # server key (repository secret SUPABASE_SERVICE_ROLE_KEY, same value as in Netlify). The script
-      # only reads with it; the save still goes through SCORE_SNAPSHOT_DB_URL.
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      # The publishable key plus the review-bot login: the reads see what an Org User sees. The server
+      # key (SUPABASE_SERVICE_ROLE_KEY) is not used here; it stays for the A-12 batch reader.
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      IFAI_REVIEW_EMAIL: ${{ secrets.IFAI_REVIEW_EMAIL }}
+      IFAI_REVIEW_PASSWORD: ${{ secrets.IFAI_REVIEW_PASSWORD }}
+      SLACK_OPERATIONS_WEBHOOK_URL: ${{ secrets.SLACK_OPERATIONS_WEBHOOK_URL }}
     steps:
       - name: Check the database secret
         id: secret
