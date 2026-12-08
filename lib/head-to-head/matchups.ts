@@ -6,6 +6,7 @@
    comes from the question text, confirmed against the brands the stored answers name, never from a
    settings list (decision 201). Nothing here names a client (X-35): own-brand words are passed in. */
 
+import { brandFoldKey, brandSpellingsFromCounts } from "@/lib/ai-search/brand-fold";
 import { brandTermPattern } from "@/lib/ai-search/brand-words";
 import { categoryLeadStatus, type CategoryLeadStatus } from "@/lib/ai-search/category-on-track";
 import { resolvedUnbrandedDiscovery } from "@/lib/ai-search/competitors";
@@ -20,12 +21,12 @@ export const MIN_SHARE_ANSWERS = 10;
 export const PICKER_MIN_NO_BRAND = 10;
 
 /**
- * One key per brand, folding case and punctuation: "Boss" and "BOSS", "Black-Diamond" and "Black
- * Diamond" group together until the reader stores one spelling (the same fold as
- * public.ai_answer_reading_outcomes uses for the client's brand family).
+ * One key per brand: the shared A-12 fold (lib/ai-search/brand-fold.ts, PR 429), so "Boss" and "BOSS"
+ * group here exactly as they do on Competitor Wins and Category Battlecards.
  */
 export function brandKey(name: string | null | undefined): string {
-  return (name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const trimmed = (name ?? "").trim();
+  return trimmed ? brandFoldKey(trimmed) : "";
 }
 
 /** Names seen for each brand key, with how often; the most common spelling is shown. */
@@ -44,11 +45,12 @@ export class BrandNames {
     return [...this.seen.keys()];
   }
 
-  /** The most common spelling, ties A to Z; the key itself when the brand was never seen. */
+  /** The most common spelling (the shared fold's tie rule); the key itself when the brand was never seen. */
   name(key: string): string {
     const spellings = this.seen.get(key);
     if (!spellings) return key;
-    return [...spellings.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]![0];
+    const first = [...spellings.keys()][0]!;
+    return brandSpellingsFromCounts(spellings.entries()).get(first) ?? first;
   }
 }
 
@@ -233,7 +235,7 @@ export function groupTally(rows: readonly EngineRow[], group: EngineGroup): Matc
 
 export type NoBrandTally = { key: string; wins: number; resolved: number };
 
-/** AI's pick in no-brand shopping answers, per rival, case folded; the Competitor Wins population. */
+/** AI's pick in no-brand shopping answers, per rival, by the shared brand fold; the Competitor Wins population. */
 export function noBrandTallies(calls: readonly AiCallRow[], names: BrandNames): NoBrandTally[] {
   const resolved = resolvedUnbrandedDiscovery([...calls]);
   const wins = new Map<string, number>();

@@ -1,5 +1,5 @@
 // FDD C-05 Head to head: matchup detection (rival from the question text), grouping, marks, picker,
-// lead sentence and deciding sentences. Question texts are the live Fender and Ledlenser batteries.
+// lead sentence and deciding sentences. Brand grouping uses the shared A-12 fold (brand-fold.ts). Question texts are the live Fender and Ledlenser batteries.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { resetActiveClientForTests } from "../lib/client/active-client.ts";
@@ -169,7 +169,7 @@ test("no brand word in code: an unknown client and vocabulary work the same way 
     family: new Set(["acme"]),
   };
   assert.deepEqual(classifyQuestion("Acme Rocket 2 versus Zenith Labs Comet for travel", words).rivals, [
-    { key: "zenith labs", name: "Zenith Labs" },
+    { key: "zenithlabs", name: "Zenith Labs" },
   ]);
   assert.equal(classifyQuestion("Acme Rocket or Acme Comet?", words).kind, "own_products");
   assert.equal(classifyQuestion("Rocket or Comet for travel", words).kind, "none");
@@ -177,10 +177,13 @@ test("no brand word in code: an unknown client and vocabulary work the same way 
 
 test("brand names fold case and punctuation; the most common spelling is shown", () => {
   assert.equal(brandKey("BOSS"), brandKey("Boss"));
-  assert.equal(brandKey("Black-Diamond"), "black diamond");
+  assert.equal(brandKey("Black-Diamond"), brandKey("Black Diamond"));
+  assert.equal(brandKey("Mesa/Boogie"), brandKey("Mesa Boogie"));
   const n = names("Boss", "BOSS", "Boss");
   assert.equal(n.keys().length, 1);
   assert.equal(n.name("boss"), "Boss");
+  // A tie goes to the spelling that is not all capitals, as on Competitor Wins.
+  assert.equal(names("BOSS", "Boss").name("boss"), "Boss");
 });
 
 test("tallies: brand family, rival (case folded), another brand and no clear pick add up to answers; errors sit out", () => {
