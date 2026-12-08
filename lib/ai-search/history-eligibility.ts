@@ -1,4 +1,5 @@
 import { activeClient, type ClientProfile } from "@/lib/client/active-client";
+import { clientRegistry } from "@/lib/client/registry";
 
 /**
  * Which AI Search runs may enter the client-safe history.
@@ -11,12 +12,12 @@ import { activeClient, type ClientProfile } from "@/lib/client/active-client";
 export const TRUSTED_COLLECTOR_VERSION = "v11";
 
 /**
- * The collector a client's history view pins. Fender's view admits only v11. Ledlenser's view
- * has no collector pin (its collector is named ledlenser_ai_v1), so its runs pass on the other
- * rules alone.
+ * The collector a client's history view pins, from the client's settings (collector_version_pin),
+ * so no client is named here (X-40). Fender's view admits only v11. Ledlenser's view has no
+ * collector pin (its collector is named ledlenser_ai_v1), so its runs pass on the other rules alone.
  */
 export function trustedCollectorVersion(schema: ClientProfile["schema"] = activeClient().schema): string | null {
-  return schema === "public" ? TRUSTED_COLLECTOR_VERSION : null;
+  return clientRegistry().find((c) => c.data_schema === schema)?.collector_version_pin ?? null;
 }
 
 export type HistoryRunSummary = {
