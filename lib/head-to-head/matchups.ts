@@ -172,6 +172,29 @@ export function tallyCalls(calls: readonly AiCallRow[], rivalKey: string): Match
   return calls.reduce((t, row) => addCall(t, row, rivalKey), EMPTY_TALLY);
 }
 
+export type ReadSplit = { read: AiCallRow[]; unread: { all: number; search: number; api: number } };
+
+/**
+ * This tab counts only answers with an A-12 reading (PM37, 8 Dec: C-05 was released on what each
+ * answer recommends). A run the A-12 gate still counts by the brand named most (runs before 9 Nov,
+ * or a run with a reading missing) is left out here, and its answers are counted for the asterisk.
+ */
+export function splitByReading(calls: readonly AiCallRow[]): ReadSplit {
+  const read: AiCallRow[] = [];
+  const unread = { all: 0, search: 0, api: 0 };
+  for (const row of calls) {
+    if (row.reading) {
+      read.push(row);
+      continue;
+    }
+    const outcome = callOutcome(row);
+    if (outcome !== "fender_win" && outcome !== "fender_win_disqualified" && outcome !== "competitor_win" && outcome !== "unresolved") continue;
+    unread.all += 1;
+    unread[engineGroup(row.engine)] += 1;
+  }
+  return { read, unread };
+}
+
 /** The calls of the questions that name this rival. */
 export function rivalCalls(calls: readonly AiCallRow[], questions: readonly MatchupQuestion[], rivalKey: string): AiCallRow[] {
   const keys = new Set(questions.filter((q) => q.rivals.some((r) => r.key === rivalKey)).map((q) => q.key));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FigureTip } from "@/components/v3/live/FigureTip";
 import { HeroBand } from "@/components/v3/live/HeroBand";
 import { PendingRing } from "@/components/v3/live/PendingFigure";
@@ -13,7 +13,9 @@ import { MatchupEngineTable, MatchupQuestionsTable } from "@/components/v3/live/
 import { MatchupReasons } from "@/components/v3/live/head-to-head/MatchupReasons";
 import { useMatchupReadings } from "@/components/v3/live/head-to-head/useMatchupReadings";
 import "@/components/v3/live/head-to-head/head-to-head.css";
+import { RADAR_TABS } from "@/lib/ai-search/canvas-surfaces";
 import { resolvedUnbrandedDiscovery } from "@/lib/ai-search/competitors";
+import { takeEvidenceRestore } from "@/lib/canvas-sdk/evidence-return";
 import type { AiSearchSnapshot } from "@/lib/ai-search/types";
 import { leadBrand } from "@/lib/brand-copy";
 import { matchupModel } from "@/lib/head-to-head/client-words";
@@ -24,6 +26,7 @@ import {
   groupTally,
   leadSentence,
   rivalCalls,
+  splitByReading,
   tallyCalls,
   type PickerRival,
 } from "@/lib/head-to-head/matchups";
@@ -87,19 +90,31 @@ function Body({ snapshot }: { snapshot: AiSearchSnapshot }) {
 
   const view = useMemo(() => {
     if (!rival) return null;
-    const calls = rivalCalls(snapshot.calls, model.questions, rival.key);
+    const { read: calls, unread } = splitByReading(rivalCalls(snapshot.calls, model.questions, rival.key));
     const engines = engineRows(calls, rival.key);
     const resolved = resolvedUnbrandedDiscovery([...snapshot.calls]).length;
     const wins = model.noBrand.find((t) => t.key === rival.key)?.wins ?? 0;
     return {
       calls,
-      matchup: rival.headToHead && calls.length > 0 ? tallyCalls(calls, rival.key) : null,
+      matchup: rival.headToHead ? tallyCalls(calls, rival.key) : null,
+      unread,
       live: groupTally(engines, "search"),
       memory: groupTally(engines, "api"),
       noBrand: { key: rival.key, wins, resolved },
       shown: shownCalls(snapshot.calls),
     };
   }, [rival, snapshot.calls, model]);
+
+  // Back from "Open the answer": scroll to the question the viewer left, once the sentences are drawn.
+  const ready = load.phase !== "pending" && rival != null;
+  useEffect(() => {
+    if (!ready) return;
+    const restore = takeEvidenceRestore("competitors", RADAR_TABS.headToHead);
+    if (!restore?.anchor) return;
+    const anchor = restore.anchor;
+    const timer = window.setTimeout(() => document.querySelector(anchor)?.scrollIntoView({ block: "center" }), 150);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   if (load.phase === "pending") return <PendingRing />;
   if (!rival || !view) {
@@ -118,6 +133,7 @@ function Body({ snapshot }: { snapshot: AiSearchSnapshot }) {
             live={view.live}
             memory={view.memory}
             noBrand={view.noBrand}
+            unread={view.unread}
           />
         }
         notes={

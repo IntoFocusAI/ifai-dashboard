@@ -18,11 +18,21 @@ import {
   questionSides,
   rivalCalls,
   shareText,
+  splitByReading,
   tallyCalls,
   type DetectionWords,
   type MatchupTally,
 } from "../lib/head-to-head/matchups.ts";
 import {
+  getEvidenceReturn,
+  resetEvidenceReturn,
+  setEvidenceReturn,
+  startEvidenceReturn,
+  subscribeEvidenceReturn,
+  takeEvidenceRestore,
+} from "../lib/canvas-sdk/evidence-return.ts";
+import {
+  countRulePicks,
   namedBrands,
   plainQuote,
   readMatchupReadings,
@@ -372,4 +382,59 @@ test("readMatchupReadings: one filtered, ordered read per page until a short pag
   assert.deepEqual(seen[0]!.order, ["called_at", "call_id"]);
   assert.deepEqual(await readMatchupReadings(fake([]) as never, "fender", [], "a", "b"), []);
   await assert.rejects(readMatchupReadings(fake([], { message: "denied" }) as never, "fender", ["p02"], "a", "b"), /denied/);
+});
+
+test("only answers with an A-12 reading count; answers from runs still on named most are counted for the asterisk", () => {
+  const reading = { outcome: "win" as const, recommended_brand: "Fender", pick_rule: 1, certainty: "sure" };
+  const calls = [
+    win("Fender", { reading, engine: "chatgpt" }),
+    loss("Yamaha", { reading: { ...reading, outcome: "loss", recommended_brand: "Yamaha" }, engine: "claude_api" }),
+    // A run the A-12 gate keeps on the brand named most (8 Nov, or a reading missing): left out.
+    win("Fender", { engine: "openai_api" }),
+    win("Fender", { engine: "gemini" }),
+    noPick({ engine: "grok_api" }),
+    // Errors never count either way.
+    call({ call_status: "error", outcome: "error", engine: "perplexity" }),
+  ];
+  const { read, unread } = splitByReading(calls);
+  assert.equal(read.length, 2);
+  assert.deepEqual(unread, { all: 3, search: 1, api: 2 });
+  assert.deepEqual(tallyCalls(read, "yamaha"), { brand: 1, rival: 1, another: 0, noPick: 0 });
+});
+
+test("rule 9 picks count but never show their quote as a deciding sentence", () => {
+  const rows = [
+    reading({ call_id: "a", prompt_key: "p16", recommended_brand: "Fender", pick_rule: 9, pick_quote: "Choose Yamaha if: You want to learn on an acoustic guitar" }),
+    reading({ call_id: "b", prompt_key: "p16", recommended_brand: "Fender", pick_rule: 9, pick_quote: "Neither brand is automatically better." }),
+    reading({ call_id: "c", prompt_key: "p16", recommended_brand: "Yamaha", pick_rule: 1, pick_quote: "For most beginners, Yamaha is the safer first purchase" }),
+  ];
+  const shown = shownCalls([{ id: "a" }, { id: "b" }, { id: "c" }]);
+  const family = { family: new Set(["fender"]) };
+  assert.deepEqual(reasons(rows, "p16", family, shown), []);
+  assert.equal(countRulePicks(rows, "p16", family, shown), 2);
+  assert.deepEqual(reasons(rows, "p16", { rivalKey: "yamaha" }, shown).map((r) => r.callId), ["c"]);
+  assert.equal(countRulePicks(rows, "p16", { rivalKey: "yamaha" }, shown), 0);
+});
+
+test("evidence return: set by the link, used once by the bar, restored once on the origin tab", () => {
+  resetEvidenceReturn();
+  let heard = 0;
+  subscribeEvidenceReturn(() => (heard += 1));
+  const back = {
+    spokeId: "competitors",
+    tab: "Head to head",
+    label: "Head to head (Yamaha)",
+    focus: { field: "competitor" as const, value: "Yamaha" },
+    anchor: '[data-h2h-reason-question="p16"]',
+  };
+  setEvidenceReturn(back);
+  assert.deepEqual(getEvidenceReturn(), back);
+  assert.equal(takeEvidenceRestore("competitors", "Head to head"), null);
+  assert.deepEqual(startEvidenceReturn(), back);
+  assert.equal(getEvidenceReturn(), null);
+  assert.equal(takeEvidenceRestore("aeo", "Run Details"), null);
+  assert.deepEqual(takeEvidenceRestore("competitors", "Head to head"), back);
+  assert.equal(takeEvidenceRestore("competitors", "Head to head"), null);
+  assert.equal(heard, 2);
+  resetEvidenceReturn();
 });

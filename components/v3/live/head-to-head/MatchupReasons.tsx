@@ -5,10 +5,11 @@ import { PendingRing } from "@/components/v3/live/PendingFigure";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { COPY, TIPS } from "@/components/v3/live/head-to-head/copy";
 import type { MatchupReadingsLoad } from "@/components/v3/live/head-to-head/useMatchupReadings";
-import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
+import { AI_TABS, RADAR_TABS } from "@/lib/ai-search/canvas-surfaces";
+import { setEvidenceReturn } from "@/lib/canvas-sdk/evidence-return";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import type { MatchupQuestion } from "@/lib/head-to-head/matchups";
-import { reasons, type Reason } from "@/lib/head-to-head/readings";
+import { countRulePicks, reasons, type Reason } from "@/lib/head-to-head/readings";
 
 function day(iso: string | null): string {
   if (!iso) return "";
@@ -16,21 +17,25 @@ function day(iso: string | null): string {
   return Number.isNaN(at.getTime()) ? "" : at.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-function Quotes({ heading, items }: { heading: string; items: Reason[] }) {
+function Quotes({ heading, items, byCount, onOpen }: { heading: string; items: Reason[]; byCount: number; onOpen: () => void }) {
   return (
     <div className="h2h-reason-side">
       <div className="h2h-reason-heading">{heading}</div>
       {items.length === 0 ? (
-        <p className="h2h-empty">{COPY.noReason}</p>
+        <p className="h2h-empty" data-h2h-by-count={byCount || undefined}>
+          {byCount > 0 ? COPY.byCount(byCount) : COPY.noReason}
+        </p>
       ) : (
         items.map((item) => (
           <blockquote key={item.callId} className="h2h-quote" data-h2h-quote={item.callId}>
             <p>&ldquo;{item.quote}&rdquo;</p>
             <footer>
               {engineLabel(item.engine)} · {day(item.calledAt)} ·{" "}
-              <EvidenceLink focus={{ field: "sim", value: item.openId }} tab={AI_TABS.simulations}>
-                {COPY.openAnswer}
-              </EvidenceLink>
+              <span onClickCapture={onOpen}>
+                <EvidenceLink focus={{ field: "sim", value: item.openId }} tab={AI_TABS.simulations}>
+                  {COPY.openAnswer}
+                </EvidenceLink>
+              </span>
             </footer>
           </blockquote>
         ))
@@ -80,6 +85,15 @@ export function MatchupReasons({
     );
   }
   const own = questions.filter((q) => q.rivals.some((r) => r.key === rivalKey));
+  // "Open the answer" leaves a way back to this rival and question (C-05 return path).
+  const remember = (questionKey: string) =>
+    setEvidenceReturn({
+      spokeId: "competitors",
+      tab: RADAR_TABS.headToHead,
+      label: COPY.backLabel(rival),
+      focus: { field: "competitor", value: rival },
+      anchor: `[data-h2h-reason-question="${questionKey}"]`,
+    });
   return (
     <div className="content-box h2h-reasons" data-h2h-reasons="">
       <div className="content-box-title">{title}</div>
@@ -87,8 +101,18 @@ export function MatchupReasons({
         <div key={q.key} className="h2h-reason-question" data-h2h-reason-question={q.key}>
           <div className="h2h-reason-text">{q.text}</div>
           <div className="h2h-reason-sides">
-            <Quotes heading={COPY.forRival(rival)} items={reasons(load.readings, q.key, { rivalKey }, shown)} />
-            <Quotes heading={COPY.forBrand(brand)} items={reasons(load.readings, q.key, { family }, shown)} />
+            <Quotes
+              heading={COPY.forRival(rival)}
+              items={reasons(load.readings, q.key, { rivalKey }, shown)}
+              byCount={countRulePicks(load.readings, q.key, { rivalKey }, shown)}
+              onOpen={() => remember(q.key)}
+            />
+            <Quotes
+              heading={COPY.forBrand(brand)}
+              items={reasons(load.readings, q.key, { family }, shown)}
+              byCount={countRulePicks(load.readings, q.key, { family }, shown)}
+              onOpen={() => remember(q.key)}
+            />
           </div>
         </div>
       ))}

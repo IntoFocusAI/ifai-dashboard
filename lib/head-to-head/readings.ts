@@ -15,11 +15,12 @@ export type MatchupReading = {
   status: string;
   pick: string | null;
   recommended_brand: string | null;
+  pick_rule?: number | null;
   pick_quote: string | null;
   brands_named: Array<{ brand?: unknown }> | null;
 };
 
-const FIELDS = "call_id,prompt_key,engine,called_at,status,pick,recommended_brand,pick_quote,brands_named";
+const FIELDS = "call_id,prompt_key,engine,called_at,status,pick,recommended_brand,pick_rule,pick_quote,brands_named";
 const PAGE = 1000;
 const MAX_PAGES = 20;
 
@@ -70,6 +71,28 @@ export function namedBrands(readings: readonly MatchupReading[], into: BrandName
 
 // Deciding sentences ------------------------------------------------------------------------------
 
+/**
+ * Reader rule 9 (decision 218): one brand named at least twice as often as the next, and the model
+ * found no pick. Its stored quote is not a deciding sentence, so it is never shown as one.
+ */
+export const COUNT_RULE = 9;
+
+type Side = { family: ReadonlySet<string> } | { rivalKey: string };
+
+/** Read answers to this question, in this selection, that recommend this side. */
+function sidePicks(
+  readings: readonly MatchupReading[],
+  questionKey: string,
+  side: Side,
+  shown: ReadonlyMap<string, string>,
+): MatchupReading[] {
+  return readings.filter((r) => {
+    if (r.prompt_key !== questionKey || r.status !== "read" || r.pick !== "brand" || !shown.has(r.call_id)) return false;
+    const key = brandKey(r.recommended_brand);
+    return "family" in side ? side.family.has(key) : key === side.rivalKey;
+  });
+}
+
 /** A sentence with a price is never shown as a reason (spec section 7, seller wording R-15). */
 const PRICE = /[$€£¥]\s?\d|\d\s?(?:usd|eur|gbp|dollars?|euros?|pounds?)\b/i;
 
@@ -105,16 +128,14 @@ export type Reason = { callId: string; openId: string; quote: string; engine: st
 export function reasons(
   readings: readonly MatchupReading[],
   questionKey: string,
-  side: { family: ReadonlySet<string> } | { rivalKey: string },
+  side: Side,
   shown: ReadonlyMap<string, string>,
   limit = 2,
 ): Reason[] {
-  const picked = readings.filter((r) => {
-    if (r.prompt_key !== questionKey || r.status !== "read" || r.pick !== "brand" || !shown.has(r.call_id)) return false;
+  const picked = sidePicks(readings, questionKey, side, shown).filter((r) => {
+    if (r.pick_rule === COUNT_RULE) return false;
     const quote = r.pick_quote?.trim();
-    if (!quote || PRICE.test(quote)) return false;
-    const key = brandKey(r.recommended_brand);
-    return "family" in side ? side.family.has(key) : key === side.rivalKey;
+    return Boolean(quote) && !PRICE.test(quote!);
   });
   const seen = new Set<string>();
   const out: Reason[] = [];
@@ -127,4 +148,14 @@ export function reasons(
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/** Picks for this side made by the count rule (rule 9): they count as wins but carry no deciding sentence. */
+export function countRulePicks(
+  readings: readonly MatchupReading[],
+  questionKey: string,
+  side: Side,
+  shown: ReadonlyMap<string, string>,
+): number {
+  return sidePicks(readings, questionKey, side, shown).filter((r) => r.pick_rule === COUNT_RULE).length;
 }

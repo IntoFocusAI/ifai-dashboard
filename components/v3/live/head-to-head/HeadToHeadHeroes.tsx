@@ -1,6 +1,6 @@
 "use client";
 
-import { FigureTip } from "@/components/v3/live/FigureTip";
+import { FigureTip, figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { StatusFigure } from "@/components/v3/live/StatusMark";
 import { LEAD_STATUS_LABELS } from "@/lib/ai-search/category-on-track";
@@ -15,9 +15,20 @@ import {
 import { MARK_STATUS, TIPS } from "@/components/v3/live/head-to-head/copy";
 
 /** "Fender/Squier 12% of 255" with the On track, Tied or Behind mark; counts only under 10 answers. */
-export function MatchupFigure({ tally, brand }: { tally: MatchupTally; brand: string }) {
+export function MatchupFigure({ tally, brand, unread = 0 }: { tally: MatchupTally; brand: string; unread?: number }) {
   const status = matchupStatus(tally);
-  const value = shareText(tally.brand, resolvedOf(tally));
+  const share = shareText(tally.brand, resolvedOf(tally));
+  const value =
+    unread > 0 ? (
+      <>
+        {share}
+        <span {...figureTipAttrs(TIPS.unread.title, TIPS.unread.desc(unread), "h2h-unread")} className="ifai-term partial-figure-mark">
+          *
+        </span>
+      </>
+    ) : (
+      share
+    );
   return (
     <StatusFigure
       status={status ? MARK_STATUS[status] : null}
@@ -45,19 +56,20 @@ function MatchupDetails({ tally, rival }: { tally: MatchupTally; rival: string }
   );
 }
 
-function GroupHero({ heading, tip, tally, brand, rival, attr }: {
+function GroupHero({ heading, tip, tally, brand, rival, attr, unread }: {
   heading: string;
   tip: { title: string; desc: string };
   tally: MatchupTally;
   brand: string;
   rival: string;
   attr: string;
+  unread: number;
 }) {
   return (
     <HeroCompact
       attrs={{ [`data-h2h-hero-${attr}`]: "" }}
       heading={<FigureTip title={tip.title} desc={tip.desc}>{heading}</FigureTip>}
-      figure={answeredOf(tally) > 0 ? <MatchupFigure tally={tally} brand={brand} /> : <span className="h2h-hero-none">No answers</span>}
+      figure={answeredOf(tally) > 0 ? <MatchupFigure tally={tally} brand={brand} unread={unread} /> : <span className="h2h-hero-none">No answers</span>}
       details={answeredOf(tally) > 0 ? <MatchupDetails tally={tally} rival={rival} /> : null}
     />
   );
@@ -75,6 +87,7 @@ export function HeadToHeadHeroes({
   live,
   memory,
   noBrand,
+  unread,
 }: {
   brand: string;
   rival: string;
@@ -82,14 +95,15 @@ export function HeadToHeadHeroes({
   live: MatchupTally;
   memory: MatchupTally;
   noBrand: NoBrandTally | null;
+  unread: { all: number; search: number; api: number };
 }) {
   return (
     <>
       {matchup ? (
         <>
-          <GroupHero heading={`${brand} against ${rival}`} tip={TIPS.matchup(brand, rival)} tally={matchup} brand={brand} rival={rival} attr="matchup" />
-          <GroupHero heading="Live web" tip={TIPS.liveWeb} tally={live} brand={brand} rival={rival} attr="live" />
-          <GroupHero heading="Model memory" tip={TIPS.memory} tally={memory} brand={brand} rival={rival} attr="memory" />
+          <GroupHero heading={`${brand} against ${rival}`} tip={TIPS.matchup(brand, rival)} tally={matchup} brand={brand} rival={rival} attr="matchup" unread={unread.all} />
+          <GroupHero heading="Live web" tip={TIPS.liveWeb} tally={live} brand={brand} rival={rival} attr="live" unread={unread.search} />
+          <GroupHero heading="Model memory" tip={TIPS.memory} tally={memory} brand={brand} rival={rival} attr="memory" unread={unread.api} />
         </>
       ) : null}
       {matchup ? null : (

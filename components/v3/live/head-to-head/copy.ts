@@ -39,6 +39,11 @@ export const TIPS = {
     title: "Deciding sentence",
     desc: "The sentence in each answer that decides its pick, copied word for word by the answer reader. Sentences with a price are left out. Open the answer to read it in full with its cited pages.",
   },
+  unread: {
+    title: "Runs not fully read",
+    desc: (n: number) =>
+      `${n.toLocaleString("en-US")} answers in this selection are left out: their runs are not fully read yet (runs before 9 Nov, or a run with a reading still missing), so they would count the brand named most instead of the brand the answer recommends.`,
+  },
   picker: {
     title: "Rivals",
     desc: `Every brand a head-to-head question names, plus every brand AI recommends in ${MIN_SHARE_ANSWERS} or more answers that name no brand. Nobody types this list.`,
@@ -55,6 +60,9 @@ export const COPY = {
   forRival: (rival: string) => `When AI recommends ${rival}`,
   forBrand: (brand: string) => `When AI recommends ${brand}`,
   noReason: "No deciding sentence in this selection.",
+  byCount: (n: number) =>
+    `No deciding sentence: picked by how often each brand is named (${n.toLocaleString("en-US")} ${n === 1 ? "answer" : "answers"}).`,
+  backLabel: (rival: string) => `Head to head (${rival})`,
   openAnswer: "Open the answer",
   noRivals: "No rival is recommended in this selection.",
   noEngineAnswers: "No head-to-head answers for these engines.",

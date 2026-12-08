@@ -6,6 +6,7 @@ import { CitationEcosystemPanel } from "@/components/v3/live/ai-search/CitationE
 import { CompetitorWinsPanel } from "@/components/v3/live/ai-search/CompetitorWinsPanel";
 import { EngineComparisonPanel } from "@/components/v3/live/ai-search/EngineComparisonPanel";
 import { HeadToHeadPanel } from "@/components/v3/live/head-to-head/HeadToHeadPanel";
+import { EvidenceReturnBar } from "@/components/v3/live/EvidenceReturnBar";
 import { AiSearchSurface } from "@/components/v3/live/ai-search/AiSearchSurface";
 import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { RunHistoryControl } from "@/components/v3/live/ai-search/RunHistoryControl";
@@ -92,6 +93,7 @@ const TAB_OVERRIDES: Partial<
     ),
     1: () => (
       <AiSearchSurface>
+        <EvidenceReturnBar />
         <SimulationsExplorer />
       </AiSearchSurface>
     ),
