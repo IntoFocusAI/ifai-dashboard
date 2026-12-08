@@ -234,6 +234,7 @@ for (const client of CLIENTS) {
       const engineBox = (await chips.locator(".ai-battle-chip-group[aria-label='Engine']").boundingBox())!;
       expect(engineBox.x, "the Engine chips sit beside the switch").toBeGreaterThan(switchBox.x + switchBox.width);
       expect(engineBox.y).toBeLessThan(switchBox.y + switchBox.height);
+      expect(engineBox.height, "the Engine chips keep one line").toBeLessThanOrEqual(switchBox.height + 2);
       const leadsBox = (await chips.locator(".ai-battle-chip-group[aria-label='Who leads']").boundingBox())!;
       const shownBox = (await chips.locator("[data-ai-battle-shown]").boundingBox())!;
       expect(shownBox.y + shownBox.height / 2, "the count ends the Who leads row").toBeGreaterThan(leadsBox.y);
