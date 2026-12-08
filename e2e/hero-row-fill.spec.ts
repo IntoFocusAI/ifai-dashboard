@@ -285,3 +285,74 @@ for (const client of CLIENTS) {
     });
   });
 }
+
+/* X-36 round 3, for both clients at 1280 by 720: the hero cards on Suppressed Listings, Catalog
+   Governance, Out of Stock, Amazon Specs and Amazon A+ Matrix are one height, and on Run Summary, Run
+   Details and Product Fact Checks the hero card sits beside the Engines switch, not under it. */
+
+const EQUAL_TABS = [
+  ["spoke=ecommerce&tab=suppressed-listings", "[data-suppressed-listings-top]"],
+  ["spoke=ecommerce&tab=catalog-governance", "[data-catalog-governance-lead-row]"],
+  ["spoke=ecommerce&tab=out-of-stock", "[data-stock-loss-lead]"],
+  ["spoke=specs&tab=amazon-specs", "[data-amazon-specs-band]"],
+  ["spoke=specs&tab=amazon-a-matrix", "[data-aplus-matrix-lead]"],
+] as const;
+
+const SWITCH_TABS = ["run-summary", "run-details", "product-fact-checks"] as const;
+
+for (const client of CLIENTS) {
+  test.describe(`X-36 round 3 (${client})`, () => {
+    test.beforeEach(async ({ page }) => guest(page));
+
+    test("hero cards on a row share one height", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const [query, band] of EQUAL_TABS) {
+        await page.goto(url(client, query));
+        const heroes = page.locator(`${band} [data-hero-band-heroes] .findability-lead-card`);
+        await expect(heroes.first()).toBeVisible({ timeout: 120_000 });
+        await settle(page);
+        const boxes = (await heroes.evaluateAll((cards) =>
+          cards.map((card) => {
+            const r = card.getBoundingClientRect();
+            return { top: Math.round(r.top), height: Math.round(r.height) };
+          }),
+        ));
+        const firstRow = boxes.filter((box) => Math.abs(box.top - boxes[0].top) <= 2);
+        const heights = firstRow.map((box) => box.height);
+        expect(Math.max(...heights) - Math.min(...heights), `${query}: ${heights.join(", ")}`).toBeLessThanOrEqual(1);
+      }
+    });
+
+    test("Run Summary, Run Details and Product Fact Checks put the hero beside the Engines switch", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const tab of SWITCH_TABS) {
+        await page.goto(url(client, `spoke=aeo&tab=${tab}`));
+        const band = page.locator("[data-ai-engine-band]");
+        await expect(band.locator("[data-ai-engine-switch='ready']")).toBeVisible({ timeout: 120_000 });
+        await expect(page.locator(".ai-engine-switch")).toHaveCount(1);
+        const switchBox = (await band.locator(".ai-engine-switch").boundingBox())!;
+        const heroBox = (await band.locator(".ai-engine-band-main").boundingBox())!;
+        expect(heroBox.x, `${tab}: the hero starts right of the switch`).toBeGreaterThan(switchBox.x + switchBox.width);
+        expect(heroBox.y, `${tab}: the hero shares the switch's band`).toBeLessThan(switchBox.y + switchBox.height);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+      }
+    });
+
+    test("Engine Comparison: Without API and API only explain live web and model memory (decision 228)", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=competitors&tab=engine-comparison"));
+      const tip = page.locator(".node-tooltip.node-tooltip-definition.visible");
+      for (const [choice, title] of [["search", "Live web"], ["api", "Model memory"]] as const) {
+        const button = page.locator(`.ai-engine-switch [data-ai-engine-choice='${choice}']`);
+        await expect(button).toBeEnabled({ timeout: 120_000 });
+        await expect(button).not.toHaveAttribute("title");
+        await button.hover();
+        await expect(tip).toContainText(title);
+        await page.mouse.move(0, 0);
+      }
+    });
+  });
+}

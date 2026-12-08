@@ -15,6 +15,7 @@ import {
   API_ENGINES,
   choiceLabel,
   ENGINE_GROUP_CHOICES,
+  ENGINE_GROUP_TIPS,
   engineGroup,
   filterSnapshotByEngineGroup,
   isApiEngine,
@@ -158,6 +159,17 @@ test("the switch reads All, Without API, API only, with All first", () => {
   assert.deepEqual(ENGINE_GROUP_CHOICES.map(([, label]) => label), ["All", "Without API", "API only"]);
   assert.equal(ENGINE_GROUP_CHOICES[0][0], "all");
   assert.equal(choiceLabel("search"), "Without API");
+});
+
+test("decision 228: Without API and API only explain live web and model memory in a custom tooltip", () => {
+  assert.equal(ENGINE_GROUP_TIPS.all, undefined);
+  assert.equal(ENGINE_GROUP_TIPS.search?.title, "Live web");
+  assert.match(ENGINE_GROUP_TIPS.search?.desc ?? "", /search the web/);
+  assert.equal(ENGINE_GROUP_TIPS.api?.title, "Model memory");
+  assert.match(ENGINE_GROUP_TIPS.api?.desc ?? "", /training data, with web search off/);
+  const source = readFileSync(new URL("../components/v3/live/ai-search/EngineGroupSwitch.tsx", import.meta.url), "utf8");
+  assert.match(source, /"data-ifai-tooltip-desc": ENGINE_GROUP_TIPS\[value\]\.desc/);
+  assert.doesNotMatch(source, /\btitle=/);
 });
 
 test("Without API keeps the search engines and every fact check, rotating ones included", () => {
