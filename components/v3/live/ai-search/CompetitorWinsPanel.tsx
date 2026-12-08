@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
@@ -8,6 +9,7 @@ import { AiReadGate, EmptyRows, mutedText } from "@/components/v3/live/ai-search
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CompetitorWinsBars, CompetitorWinsHero } from "@/components/v3/live/ai-search/CompetitorWinsHero";
+import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { WhyNotFender } from "@/components/v3/live/ai-search/WhyNotFender";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
@@ -156,10 +158,21 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
   );
 }
 
+/**
+ * The hero and the tab's opening sentence share one band under the Engines switch (X-36), so the
+ * hero row has no blank half. The sentence leaves the panel header on this tab (engine-group.css).
+ */
 export function CompetitorWinsPanel() {
   return (
-    <EngineGroupScope trailing={<CompetitorWinsHero />}>
-      <AiReadGate>{(snapshot) => <Wins snapshot={snapshot} />}</AiReadGate>
+    <EngineGroupScope>
+      <div className="ai-competitor-wins-tab" data-ai-competitor-wins-tab="">
+        <HeroBand
+          heroes={<CompetitorWinsHero />}
+          notes={<CompetitorsSpokeDescription />}
+          bandAttrs={{ "data-ai-competitor-wins-band": "" }}
+        />
+        <AiReadGate>{(snapshot) => <Wins snapshot={snapshot} />}</AiReadGate>
+      </div>
     </EngineGroupScope>
   );
 }

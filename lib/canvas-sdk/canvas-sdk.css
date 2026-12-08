@@ -4549,7 +4549,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
-      gap: 4px 14px;
+      gap: 4px 12px;
       min-width: 0;
     }
 
@@ -4557,7 +4557,13 @@
       display: flex;
       flex: none;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    /* Round 2 (X-36): a 40px pie, the size of the category pies, keeps each card about 90px tall. */
+    .hero-compact .hero-compact-figure .citation-pie-disc {
+      width: 40px;
+      height: 40px;
     }
 
     .hero-compact-details {
@@ -4565,10 +4571,10 @@
       flex: 1 1 110px;
       flex-direction: column;
       align-items: flex-start;
-      gap: 2px;
+      gap: 1px;
       min-width: 0;
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: 12.5px;
+      line-height: 1.35;
       color: var(--text-muted);
     }
 

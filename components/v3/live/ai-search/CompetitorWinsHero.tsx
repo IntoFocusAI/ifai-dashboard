@@ -22,7 +22,7 @@ function brandKey(brand: string): string {
   return brand.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "other";
 }
 
-/** Compact hero: colored percentage, N of M, and the pie. It sits on the Engines switch row. */
+/** Compact hero: colored percentage, N of M, and the pie. It opens the tab's hero band (X-36). */
 function HeroFigure({ snapshot, mixed }: { snapshot: AiSearchSnapshot; mixed: boolean }) {
   const summary = summarizeRun(snapshot);
   const competitorWins = summary.competitorWins;
@@ -103,7 +103,7 @@ function WinsGraph({ snapshot }: { snapshot: AiSearchSnapshot }) {
   );
 }
 
-/** The compact hero for the Engines switch row. Nothing renders until a run has loaded. */
+/** The compact hero for the tab's hero band. Nothing renders until a run has loaded. */
 export function CompetitorWinsHero() {
   const read = useAiSearch();
   if (read.phase !== "ready") return null;
