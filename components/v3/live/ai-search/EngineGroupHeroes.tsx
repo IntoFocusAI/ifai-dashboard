@@ -1,0 +1,65 @@
+"use client";
+
+import { HeroCompact } from "@/components/v3/live/HeroBand";
+import { StatusMark } from "@/components/v3/live/StatusMark";
+import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
+import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
+import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
+import { ENGINE_GROUP_TIPS, type EngineGroup } from "@/lib/ai-search/engine-group";
+import { engineGroupUnbranded } from "@/lib/ai-search/engine-group-tally";
+import type { RoleGroupTally } from "@/lib/ai-search/question-role";
+import { leadRateTip, roleRateLead, UNBRANDED_RATE_BANDS } from "@/lib/ai-search/summary";
+import { formatInt } from "@/lib/fender-canvas/format";
+
+const GROUPS: readonly EngineGroup[] = ["search", "api"];
+
+/**
+ * Decision 228: Engine Comparison splits Unbranded Discovery into live web engines (they search the
+ * web) and model memory engines (the API lanes, web search off). Each figure follows the Engines
+ * switch: a group the switch leaves out, or with no resolved answer, shows no figure.
+ */
+export function EngineGroupHeroes({ engines, mixed }: { engines: readonly RoleGroupTally[]; mixed: boolean }) {
+  const sides = GROUPS.map((group) => ({ group, tally: engineGroupUnbranded(engines, group) })).filter(
+    ({ tally }) => tally.resolved > 0,
+  );
+  if (!sides.length) return null;
+  return (
+    <div className="ai-engine-group-heroes" data-ai-engine-group-heroes="">
+      {sides.map(({ group, tally }) => {
+        const tip = ENGINE_GROUP_TIPS[group]!;
+        const lead = roleRateLead(tally, UNBRANDED_RATE_BANDS);
+        return (
+          <HeroCompact
+            key={group}
+            attrs={{ "data-ai-engine-group-hero": group }}
+            heading={
+              <CopyTip label={tip.title} description={tip.desc}>
+                {tip.title}
+              </CopyTip>
+            }
+            figure={
+              <span
+                className="ai-lead-figure"
+                style={lead.color ? { color: lead.color } : undefined}
+                data-ai-engine-group-rate={group}
+              >
+                <MixedScoringTip mixed={mixed} basis={{ label: `${tip.title} rate`, note: leadRateTip(tally) }}>
+                  {lead.rate}
+                </MixedScoringTip>
+              </span>
+            }
+            details={
+              <>
+                {lead.status ? <StatusMark status={lead.status} /> : null}
+                <p className="ai-role-footnote" data-ai-engine-group-total={group}>
+                  <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>: {formatInt(tally.fenderWins)} of{" "}
+                  {formatInt(tally.resolved)} resolved answers
+                </p>
+              </>
+            }
+          />
+        );
+      })}
+    </div>
+  );
+}

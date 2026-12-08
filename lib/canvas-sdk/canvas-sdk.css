@@ -4577,8 +4577,8 @@
      * X-36 round 3: equal-height hero cards (HeroBand equalHeights). Every card on a row takes the
      * row's height. Several cards set align-self: flex-start inline for their other homes, so the
      * band's rule needs !important. A wrapper around a card group (the Amazon Specs lead) passes
-     * the height on. A card's detail sentence wraps to the width its title and figure need, so it
-     * does not push the last card onto a second row.
+     * the height on. On Amazon A+ Matrix a card's detail sentence wraps to the width its title and
+     * figure need, so it does not push the last card onto a second row.
      */
     .hero-band-equal > .hero-band-heroes > * {
       align-self: stretch !important;
@@ -4612,14 +4612,15 @@
       width: auto;
     }
 
-    .hero-band-equal .findability-lead-card > .metric-card-sub {
+    .hero-band-equal [data-content-hero] > .metric-card-sub {
       display: block;
       contain: inline-size;
     }
 
     /*
      * X-36 round 3: the engine switch beside the tab's hero card (EngineSwitchBand.tsx), as on
-     * Competitive Radar. When the card would be narrower than 420px it wraps under the switch.
+     * Competitive Radar. When the card would be narrower than 600px (about 1100 wide and below) it
+     * wraps under the switch, so its figures do not squeeze onto extra lines.
      */
     .ai-engine-band {
       display: flex;
@@ -4635,12 +4636,38 @@
     }
 
     .ai-engine-band > .ai-engine-band-main {
-      flex: 1 1 420px;
+      flex: 1 1 600px;
       min-width: 0;
     }
 
     .ai-engine-band > .ai-engine-band-main > * {
       margin-top: 0;
+    }
+
+    /*
+     * Decision 228: Engine Comparison's hero band holds the two rates and, beside them, the live web
+     * and model memory figures (EngineGroupHeroes.tsx). When the row is too narrow, the two group
+     * figures wrap under the rates.
+     */
+    .ai-engine-comparison-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px 24px;
+      min-width: 0;
+    }
+
+    .ai-engine-comparison-band > [data-ai-engine-comparison-lead] {
+      flex: 2 1 480px;
+      min-width: 0;
+    }
+
+    .ai-engine-group-heroes {
+      flex: 1 1 320px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px 24px;
+      min-width: 0;
     }
 
     /* Official-page read freshness under the hero band (X-12). */

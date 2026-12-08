@@ -161,6 +161,26 @@ test("the switch reads All, Without API, API only, with All first", () => {
   assert.equal(choiceLabel("search"), "Without API");
 });
 
+test("decision 228: live web and model memory add up their own engines' Unbranded Discovery rows", async () => {
+  const { engineGroupUnbranded } = await import("../lib/ai-search/engine-group-tally.ts");
+  const tally = (fenderWins: number, resolved: number) => ({
+    calls: resolved, answered: resolved, resolved, fenderWins, disqualified: 0,
+    competitorWins: resolved - fenderWins, unresolved: 0, errors: 0, unsupported: 0, winPct: null,
+  });
+  const row = (key: string, wins: number, resolved: number) =>
+    ({ key, models: [], roles: { unbranded_discovery: tally(wins, resolved) } }) as unknown as Parameters<typeof engineGroupUnbranded>[0][number];
+  const engines = [row("chatgpt", 5, 10), row("perplexity", 3, 10), row("openai_api", 7, 10), row("claude_api", 1, 5)];
+  const web = engineGroupUnbranded(engines, "search");
+  const memory = engineGroupUnbranded(engines, "api");
+  assert.deepEqual([web.fenderWins, web.resolved], [8, 20]);
+  assert.deepEqual([memory.fenderWins, memory.resolved], [8, 15]);
+  // The switch leaves a group out: its figure has nothing to add up.
+  assert.equal(engineGroupUnbranded(engines.filter((e) => e.key.endsWith("_api")), "search").resolved, 0);
+  const heroes = readFileSync(new URL("../components/v3/live/ai-search/EngineGroupHeroes.tsx", import.meta.url), "utf8");
+  assert.match(heroes, /filter\(\s*\(\{ tally \}\) => tally\.resolved > 0/);
+  assert.match(heroes, /ENGINE_GROUP_TIPS\[group\]/);
+});
+
 test("decision 228: Without API and API only explain live web and model memory in a custom tooltip", () => {
   assert.equal(ENGINE_GROUP_TIPS.all, undefined);
   assert.equal(ENGINE_GROUP_TIPS.search?.title, "Live web");

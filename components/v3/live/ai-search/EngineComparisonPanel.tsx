@@ -8,6 +8,7 @@ import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScop
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { EngineCategoryGrid } from "@/components/v3/live/ai-search/EngineCategoryGrid";
 import { EngineComparisonLead } from "@/components/v3/live/ai-search/EngineComparisonLead";
+import { EngineGroupHeroes } from "@/components/v3/live/ai-search/EngineGroupHeroes";
 import { EngineUnbrandedGraph } from "@/components/v3/live/ai-search/EngineUnbrandedGraph";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { RoleCount, largestResolved, roleColumn, roleRateSort } from "@/components/v3/live/ai-search/RoleRateTable";
@@ -80,7 +81,10 @@ function Comparison({ snapshot }: { snapshot: AiSearchSnapshot }) {
   return (
     <>
       <div className="content-box ai-engine-comparison ai-role-rates">
-        <EngineComparisonLead engines={engines} mixed={mixed} />
+        <div className="ai-engine-comparison-band" data-ai-engine-comparison-band="">
+          <EngineComparisonLead engines={engines} mixed={mixed} />
+          <EngineGroupHeroes engines={engines} mixed={mixed} />
+        </div>
         <EngineUnbrandedGraph engines={engines} showSmallSample={showSmallSample} />
         <div className="content-box-title">Commercial outcomes by engine</div>
         <ResizableTable

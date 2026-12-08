@@ -353,6 +353,19 @@ for (const client of CLIENTS) {
         await expect(tip).toContainText(title);
         await page.mouse.move(0, 0);
       }
+
+      // Two hero figures in the band, each with N of M; they follow the Engines switch.
+      const groups = page.locator("[data-ai-engine-comparison-band] [data-ai-engine-group-hero]");
+      await expect(groups).toHaveCount(2);
+      for (const group of ["search", "api"] as const) {
+        await expect(page.locator(`[data-ai-engine-group-rate='${group}']`)).toContainText(/\d+\.\d%/);
+        await expect(page.locator(`[data-ai-engine-group-total='${group}']`)).toContainText(/\d[\d,]* of \d[\d,]* resolved answers/);
+      }
+      await page.locator(".ai-engine-switch [data-ai-engine-choice='api']").click();
+      await expect(groups).toHaveCount(1);
+      await expect(groups.first()).toHaveAttribute("data-ai-engine-group-hero", "api");
+      await page.locator(".ai-engine-switch [data-ai-engine-choice='all']").click();
+      await expect(groups).toHaveCount(2);
     });
   });
 }
