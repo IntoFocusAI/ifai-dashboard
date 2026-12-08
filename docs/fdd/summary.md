@@ -149,4 +149,15 @@ These are approved design formulas. AI Foundation, AI Commerce, and AI Consensus
 - **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 92, commits 7bf55cf and b5c6ce2. Published on main at 65e2c79.
 - **Open decision:** None.
 
+**SC-05 TARGET** · Launch
+
+**Status source:** Explicit (Brian Magazu, 8 Dec 2026, decision 222)
+
+- **Current:** The weekly score snapshot still runs, but since the 23 Nov access change it cannot read its inputs: Actuation saves blank after 16 Nov and other parts save wrong (Fender's saved Foundation fell from 34.4 to 8.3). The scores-over-time chart is wrong for 23 Nov, 30 Nov and 7 Dec. The live on-screen score is correct.
+- **Desired:** Every weekly snapshot saves Foundation, Commerce, Actuation and AI Consensus exactly as the live screen computes them, for every client.
+- **User value:** The score history shows real movement, never a false drop.
+- **Acceptance:** Before launch: the snapshot job passes the access check; the three bad weeks are re-saved for both clients; each saved point matches the live computation for its date; a snapshot that saves any failed read raises an alert instead of saving a wrong score.
+- **Evidence:** Found by Worker 36.13, 8 Dec 2026 (snapshots 16 Nov to 7 Dec; failed reads in the saved rows). Owner: Watson.
+- **Open decision:** None.
+
 *Whether seller type itself should change a score is LATER. Until validated, score performance against the assigned model rather than ranking models as inherently superior.*
