@@ -32,4 +32,4 @@ supabase/migrations/20261208160050_core_schema.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql
 # Core Phase 2 copies the legacy rows, so it loads after them
-supabase/migrations/20261208171000_core_reference_backfill.sql
+supabase/migrations/20261208161211_core_reference_backfill.sql

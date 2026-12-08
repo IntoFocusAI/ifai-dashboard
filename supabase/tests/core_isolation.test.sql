@@ -1,4 +1,4 @@
--- Core migration Phase 1 (20261208170000) and Phase 2 (20261208171000): the core schema is closed
+-- Core migration Phase 1 (20261208160050) and Phase 2 (20261208161211): the core schema is closed
 -- to anon, every core table (partitions included) has row-level security, backend-only tables are
 -- closed to signed-in users, and tenant rows are seen only by their own organization's members and
 -- by IntoFocus staff. Accounts come from fixtures/40_command_accounts.sql and 90_test_accounts.sql:
@@ -130,7 +130,7 @@ select 'tenant' t, count(*) n from core.tenant union all select 'product', count
 union all select 'listing', count(*) from core.listing union all select 'rule', count(*) from core.product_price_rule
 union all select 'seller_auth', count(*) from core.seller_auth union all select 'crosswalk', count(*) from migration.crosswalk
 union all select 'prompt_revision', count(*) from core.prompt_revision;
-\ir ../migrations/20261208171000_core_reference_backfill.sql
+\ir ../migrations/20261208161211_core_reference_backfill.sql
 do $$
 declare bad text;
 begin

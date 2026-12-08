@@ -34,7 +34,11 @@ Plan documents (shared Drive, 17 Nov 2026): `rm-multi-tenant-migration-plan.md`,
 
 ## Phase 2: reference data (applied 8 Dec 2026)
 
-`supabase/migrations/20261208171000_core_reference_backfill.sql` (renamed to its applied version once recorded). Copies tenants, brands and competitors, products and identifiers, listings, listing-to-product matches, MAP/MSRP, sellers, seller authorization, the question store and the sandbox metric registry, and maps sandbox rows in `migration.crosswalk` (D4). Re-runnable. Results: `select * from migration.backfill_check where phase = '2' order by id`.
+`supabase/migrations/20261208161211_core_reference_backfill.sql`, applied to production 8 Dec 2026 by Claude for Brian Watson (version 20261208161211). Copies tenants, brands and competitors, products and identifiers, listings, listing-to-product matches, MAP/MSRP, sellers, seller authorization, the question store and the sandbox metric registry, and maps sandbox rows in `migration.crosswalk` (D4). Re-runnable. Results: `select * from migration.backfill_check where phase = '2' order by id`.
+
+Every step matched its legacy count (2 tenants; 4,359 products; 4,800 listings; 1,105 listing-to-product matches; 5,099 MAP/MSRP rules; 91 sellers; 100 questions with all revisions; 25 metrics) except Ledlenser identifiers, 362 → 340: 17 values are claimed by two SKUs. 11 are model numbers shared across editions (expected). **5 UPCs and 1 GTIN repeat on the Ledlenser brand sheet**: a sheet problem to raise with the client; core keeps the first SKU for each.
+
+Fender listing-to-product matching uses the rules of `command.v_fmic_sku_map`, rewritten set-based: the view scans the dealer sheet once per listing and takes several minutes. Both gave the same 969 matches on 8 Dec.
 
 ## What the snapshot shows (things the core read layer must settle)
 

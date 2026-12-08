@@ -19,7 +19,7 @@
 --                       Fender SKU map matches them). A value claimed by two products keeps the first.
 --   5. listing          command.fmic_electric_catalog, ledlenser.catalog (retailer amazon).
 --                       Current prices, ranks and Buy Box columns are observations (Phase 3).
---   6. listing_product  Fender: command.v_fmic_sku_map (its match_method). Ledlenser: catalog.brand_sku.
+--   6. listing_product  Fender: the command.v_fmic_sku_map rules (its match_method), set-based. Ledlenser: catalog.brand_sku.
 --   7. product_price_rule  Product MAP/MSRP from the dealer sheet / brand sheet; listing MAP from
 --                       retail_buybox_map.map_price (the per-ASIN MAP staff edit today).
 --   8. seller           command.fmic_sellers, ledlenser.sellers, sandbox.seller (one row per seller id).
@@ -33,6 +33,18 @@
 -- Check after applying:
 --   select step, client_key, legacy_count, core_count, note from migration.backfill_check
 --     where phase = '2' order by id;
+--
+-- Applied: 8 Dec 2026 ~16:12 UTC by Claude for Brian Watson, via Toolbelt apply_migration (recorded as version
+-- 20261208161211; the file is named with it). Two earlier attempts saved nothing: the first used
+-- command.v_fmic_sku_map directly and ran past the connector's 120-second limit (cancelled), the second
+-- stopped on 63 questions with no updated_at (now created_at). Results (legacy -> core): tenants 2 -> 2;
+-- competitor brands Fender 13 -> 13, Ledlenser 10 -> 10 (sandbox 9 of 9 mapped); products Fender 4,262 ->
+-- 4,262, Ledlenser 97 -> 97; identifiers Fender 8,524 -> 8,524, Ledlenser 362 -> 340 (17 values claimed by
+-- two SKUs: 11 model numbers shared across editions, 5 UPCs and 1 GTIN repeated on the brand sheet);
+-- listings Fender 3,854 -> 3,854 (sandbox 3,691 of 3,691 mapped), Ledlenser 946 -> 946; listing-product
+-- Fender 969 -> 969, Ledlenser 136 -> 136; MAP/MSRP rules Fender 4,895 -> 4,895, Ledlenser 204 -> 204;
+-- sellers 91 -> 91; seller authorization Fender 3 (Austin Bazaar has two seller ids, GearTree one),
+-- Ledlenser 2; questions Fender 68 -> 68, Ledlenser 32 -> 32 (all revisions); metric registry 25 -> 25.
 --
 -- Undo (core is not read by anything yet):
 --   truncate core.prompt_revision, core.prompt, core.seller_auth, core.seller, core.product_price_rule,
@@ -240,13 +252,40 @@ select '2', 'listing', 'ledlenser', (select count(*) from ledlenser.catalog),
        'ledlenser.catalog ASINs';
 
 -- ===== 6. Listing to product =====
+-- Same rules and priority as command.v_fmic_sku_map (part number, then the 10-digit core of the part
+-- number, then UPC/EAN, then Amazon model number; ties by model number), set-based: the view scans the
+-- dealer sheet once per listing and takes several minutes. On 8 Dec 2026 both gave 969 matches
+-- (382 part_number, 432 part_number_core, 142 upc, 13 amazon_model).
+create temporary table _sku_best as
+with d as (
+  select distinct on (model_number) model_number, ltrim(upc, '0') as upc_norm
+  from command.fmic_dealer_catalog
+  order by model_number, report_date desc
+), c as (
+  select c.asin, c.upc, c.ean, c.model_number, lc.part_number
+  from command.fmic_electric_catalog c
+  left join command.fmic_listing_content lc on lc.asin = c.asin
+), cand as (
+  select c.asin, d.model_number, 'part_number' as match_method, 1 as pri
+  from c join d on c.part_number is not null and d.model_number = c.part_number
+  union all
+  select c.asin, d.model_number, 'part_number_core', 2
+  from c join d on c.part_number is not null and d.model_number = substring(c.part_number from '(\d{10})')
+  union all
+  select c.asin, d.model_number, 'upc', 3
+  from c join d on d.upc_norm <> '' and d.upc_norm in (ltrim(c.upc, '0'), ltrim(c.ean, '0'))
+  union all
+  select c.asin, d.model_number, 'amazon_model', 4
+  from c join d on c.model_number is not null and d.model_number = c.model_number
+)
+select distinct on (asin) asin, model_number, match_method from cand order by asin, pri, model_number;
+
 insert into core.listing_product (listing_id, product_id, tenant_id, match_method)
-select l.id, p.id, t.id, coalesce(m.match_method, 'sku_map')
-from command.v_fmic_sku_map m
+select l.id, p.id, t.id, b.match_method
+from _sku_best b
 join core.tenant t on t.client_key = 'fender'
-join core.listing l on l.tenant_id = t.id and l.retailer = 'amazon' and l.external_id = m.asin
-join core.product p on p.tenant_id = t.id and p.sku = m.fender_model_number
-where m.fender_model_number is not null
+join core.listing l on l.tenant_id = t.id and l.retailer = 'amazon' and l.external_id = b.asin
+join core.product p on p.tenant_id = t.id and p.sku = b.model_number
 on conflict do nothing;
 
 insert into core.listing_product (listing_id, product_id, tenant_id, match_method)
@@ -259,9 +298,9 @@ on conflict do nothing;
 
 insert into migration.backfill_check (phase, step, client_key, legacy_count, core_count, note)
 select '2', 'listing_product', 'fender',
-       (select count(*) from command.v_fmic_sku_map where fender_model_number is not null),
+       (select count(*) from _sku_best),
        (select count(*) from core.listing_product lp join core.tenant t on t.id = lp.tenant_id where t.client_key = 'fender'),
-       'command.v_fmic_sku_map matched rows'
+       'listings matched by the command.v_fmic_sku_map rules'
 union all
 select '2', 'listing_product', 'ledlenser',
        (select count(*) from ledlenser.catalog where brand_sku is not null),
@@ -403,7 +442,7 @@ from core.tenant t;
 insert into core.prompt (tenant_id, prompt_key, category, question_type, prompt_kind, probe_mode, probe_slots,
                          is_active, current_rev, created_at, updated_at)
 select t.id, q.prompt_key, q.category, q.question_type, q.prompt_kind, q.probe_mode, q.probe_slots,
-       q.active, q.version_no, q.created_at, q.updated_at
+       q.active, q.version_no, q.created_at, coalesce(q.updated_at, q.created_at)
 from command.client_questions q join core.tenant t on t.client_key = q.client_key
 on conflict (tenant_id, prompt_key) do nothing;
 
@@ -454,5 +493,5 @@ insert into migration.backfill_check (phase, step, client_key, legacy_count, cor
 select '2', 'metric_registry', null, (select count(*) from sandbox.metric_registry),
        (select count(*) from core.metric_registry), 'sandbox.metric_registry';
 
-drop table _cfg, _fender_dealer, _ident, _rule, _seller_src, _auth;
+drop table _cfg, _fender_dealer, _ident, _sku_best, _rule, _seller_src, _auth;
 reset statement_timeout;

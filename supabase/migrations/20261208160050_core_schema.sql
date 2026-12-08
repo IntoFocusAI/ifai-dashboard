@@ -4,7 +4,7 @@
 -- security policies, monthly partitions for the observation series, one helper function and one
 -- pg_cron job that adds future partitions. No existing table, view, function, grant or row changes.
 -- Nothing reads or writes these tables yet: the dashboard and every collector still use
--- command.*, ledlenser.* and sandbox.*. Phase 2 (20261208171000_core_reference_backfill.sql) copies
+-- command.*, ledlenser.* and sandbox.*. Phase 2 (20261208161211_core_reference_backfill.sql) copies
 -- reference data in; observations stay empty until Phase 3.
 --
 -- Design (plan §3, with the decisions in docs/core-migration.md):
