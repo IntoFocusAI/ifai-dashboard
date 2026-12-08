@@ -658,6 +658,28 @@ export function amazonMissingFields(value: string | null | undefined): string[] 
     .filter((field) => field.length > 0);
 }
 
+export type StoredAmazonSpecGaps = { gaps: AmazonSpecGap[]; checked: number };
+
+/**
+ * The spec check's own stored gaps (amazon_missing_fields, its fixed field set), for the AI
+ * Foundation score's placeholder component (SC-01, P-29) and its weekly save (SC-05). That
+ * component keeps its own placeholder field sets until D-05 replaces them in the score, so it does
+ * not follow the required lists. Null when no listing was checked.
+ */
+export function storedAmazonSpecGaps(rows: AmazonSpecRow[] | null): StoredAmazonSpecGaps | null {
+  if (rows == null) return null;
+  const gaps: AmazonSpecGap[] = [];
+  let checked = 0;
+  for (const row of rows) {
+    if (row.amazon_checked !== true) continue;
+    checked += 1;
+    const asin = text(row.asin);
+    const missingFields = amazonMissingFields(row.amazon_missing_fields);
+    if (asin && missingFields.length > 0) gaps.push({ asin, modelOrTitle: text(row.title), missingFields });
+  }
+  return checked > 0 ? { gaps, checked } : null;
+}
+
 /**
  * Specs Complete (D-05, decision 221): each checked listing judged against the required field list
  * for its Amazon product type (public.amazon_required_fields). A gap is a judged listing missing a
@@ -928,6 +950,8 @@ export type PortfolioRetailSnapshot = PortfolioRetailFindings & {
   mapRead?: { rows: MapLeakageRow[]; truncated: boolean } | null;
   /** True when the MAP set-aside read failed, so no approved exception could be left out. */
   mapApprovedExceptionsFailed?: boolean;
+  /** The spec check's stored gaps for the score's placeholder component (storedAmazonSpecGaps). */
+  amazonSpecStored?: StoredAmazonSpecGaps | null;
 };
 
 export async function loadPortfolioRetailSnapshot(
@@ -966,5 +990,6 @@ export async function loadPortfolioRetailSnapshot(
     ...findings,
     headline: selectRetailHeadline(findings),
     mapRead: mapRows.ok ? { rows: mapRows.rows, truncated: mapRows.truncated } : null,
+    amazonSpecStored: storedAmazonSpecGaps(spec.ok ? spec.rows : null),
   };
 }

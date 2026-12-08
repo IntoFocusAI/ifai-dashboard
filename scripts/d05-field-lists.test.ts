@@ -23,6 +23,7 @@ import {
   requiredMissingFieldRows,
 } from "../lib/findability/product-type-required-fields.ts";
 import { withRequiredFieldTotals } from "../lib/fender-canvas/required-field-metrics.ts";
+import { storedAmazonSpecGaps } from "../lib/fender-canvas/portfolio-retail.ts";
 import { failedMetricsRow, readFailure } from "../lib/fender-canvas/canvas-reads.ts";
 import type { CanvasBundle, CanvasMetricsRow } from "../lib/fender-canvas/types.ts";
 import { d05Capture, requiredInputs, TEST_LIST_ROWS, TEST_LISTS } from "./fixtures/d05-required.ts";
@@ -189,4 +190,20 @@ test("Amazon Specs reads the lists, shows Not available* for types without one, 
   assert.match(metrics, /withRequiredFieldTotals\(/);
   // The headline figures read the lists and the spec check's capture, not the product types (worker 34.1).
   assert.doesNotMatch(read("lib/fender-canvas/required-field-metrics.ts"), /loadAmazonProductTypes|loadRequiredFieldInputs\(/);
+});
+
+test("the score's placeholder spec component keeps reading the spec check's stored gaps (SC-01)", () => {
+  const rows = [
+    { asin: "B000000001", title: "One", amazon_checked: true, amazon_missing_fields: "color; upc" },
+    { asin: "B000000002", title: "Two", amazon_checked: true, amazon_missing_fields: "" },
+    { asin: "B000000003", title: "Three", amazon_checked: false, amazon_missing_fields: null },
+  ];
+  assert.deepEqual(storedAmazonSpecGaps(rows), {
+    gaps: [{ asin: "B000000001", modelOrTitle: "One", missingFields: ["color", "upc"] }],
+    checked: 2,
+  });
+  assert.equal(storedAmazonSpecGaps(null), null);
+  assert.equal(storedAmazonSpecGaps([rows[2]]), null);
+  const live = readFileSync(join(root, "lib/fender-canvas/consensus-scores-from-live.ts"), "utf8");
+  assert.match(live, /retail\.snapshot\.amazonSpecStored/);
 });
