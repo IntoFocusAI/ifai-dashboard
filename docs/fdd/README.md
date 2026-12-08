@@ -10,7 +10,7 @@ Client dashboard for ecommerce performance and AI Consensus Truth.
 
 | **Field** | **Value** |
 |---|---|
-| Version | 36.12 (moved into the repo at 24.4) |
+| Version | 37.1 (moved into the repo at 24.4) |
 | Date | December 1, 2026 (PM34 close-out); stale lines caught up 3 Dec 2026 |
 | Product owners | Brian Magazu, product. Brian Watson, implementation notes. |
 | Example client | Fender Musical Instruments Corporation (FMIC). A pilot, not the only client shape. |
