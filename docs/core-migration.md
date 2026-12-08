@@ -107,6 +107,7 @@ Each collector keeps writing its legacy table and also sends the same rows to a 
 | Catalog listings and listing content | `core.record_catalog_content(client, run key, catalog rows, content rows)` (migration 20261208194718) | Ledlenser `ledlenser_catalog_harvester` v4 (c9086050), `ledlenser_keepa_content_enrich` v3 (e95ed157) | 8 Dec 2026 |
 | Featured Offer state and sellers | `core.record_offers(client, run key, map rows, seller rows)` (migration 20261208195145) | Ledlenser `ledlenser_omnichannel_audit_sync` v4 (0b870a0d, map rows), `ledlenser_buybox_seller_harvester` v3 (cd9cb626, sellers) | 8 Dec 2026 |
 | AI answers (battery and sub-chat) | `core.record_ai_runs(client, audit run ids)` (migration 20261208195946) | Ledlenser `ledlenser_ai_search_battery` v8 (4858570e: finalize, publish, stale-run close), `ledlenser_ai_subchat_collector` v6 (d6c36609: finalize) | 8 Dec 2026 |
+| SmartScout product estimates | new table `core.market_estimate` and `core.record_smartscout(client, snapshot date)` (migration 20261208211300) | Ledlenser `ledlenser_smartscout_snapshot` v3 (cf36be66: after the legacy upsert) | 8 Dec 2026 |
 
 First checks (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price). Fender, same check on 2 listings: 6 days re-read, 4 unchanged, 2 written, 16 of 16 December days equal `command.fmic_keepa_daily`; the sandbox, mirror and claude copies still written.
 
@@ -124,7 +125,9 @@ The battery and sub-chat edits were saved with `zz_tool_wrench_patcher` (e5712d9
 
 `record_keepa_days` keeps one reading_run per collector run. Collectors re-read the last two days on every run, so a day that has not changed since the latest core reading is skipped; a changed day gets a new reading. Readers take the latest reading of each listing and day.
 
-Next: SmartScout (`ledlenser_smartscout_snapshot`) has no core table yet; then the Fender collectors, the Fender prompt tasks after each becomes a workflow wrench step.
+SmartScout had no core table, so `core.market_estimate` is new (additive). It keeps every ASIN SmartScout returns, with `listing_id` null when the ASIN is not a core listing (decision: Brian Watson, 8 Dec 2026; most Fender SmartScout ASINs are not core listings). Money is in cents; one row per ASIN per snapshot, and a same-day re-run that changed values adds a newer row. The function reads the snapshot from the client's legacy table, so the collector change is one call and the catch-up copy uses the same code: all 38,884 legacy rows (13 snapshots, both clients) were copied on 8 Dec 2026.
+
+Next: the Fender collectors (including `fender_smartscout_snapshot`, whose history is already in core), the Fender prompt tasks after each becomes a workflow wrench step.
 
 ## What the snapshot shows (things the core read layer must settle)
 
