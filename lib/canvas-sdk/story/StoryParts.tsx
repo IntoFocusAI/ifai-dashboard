@@ -49,7 +49,7 @@ function Figure({ text }: { text: string }) {
 /** One evidence row: the plain label, then the figure as N of M with its status mark. */
 export function EvidenceRow({ row, live, onOpen }: { row: StoryEvidence; live?: ReactNode; onOpen: Open }) {
   return (
-    <button type="button" {...tip(row.label, row.tip, `story-evidence tone-${row.tone}`)} data-story-figure={row.key} onClick={go(onOpen, row.open)}>
+    <button type="button" {...tip(row.label, row.tip, `story-evidence tone-${row.tone}`)} data-story-figure={row.key} data-story-tab={row.open.subTab ?? ""} onClick={go(onOpen, row.open)}>
       <span className="story-evidence-label">{row.label}</span>
       <span className="story-evidence-figure-row">
         <span className="story-evidence-figure">{live ? <span data-story-figure-text>{live}</span> : <Figure text={row.figure} />}</span>
@@ -83,6 +83,7 @@ export function DollarCard({ dollar, onOpen, compact = false }: { dollar: StoryD
         type="button"
         {...tip(dollar.label || "Analyst estimate", dollar.tip, `story-dollar${compact ? " is-compact" : ""}`)}
         data-story-figure={dollar.key}
+        data-story-trail={dollar.trail?.lineId ?? undefined}
         aria-haspopup={dollar.trail ? "dialog" : undefined}
         onClick={dollar.trail ? showTrail : go(onOpen, ESTIMATES)}
       >
@@ -114,6 +115,7 @@ export function LedgerCard({ open, wonBack, onOpen }: { open: StoryDollar | null
             type="button"
             {...tip("Still open", open.tip, "story-ledger-cell")}
             data-story-figure={open.key}
+            data-story-trail={open.trail?.lineId ?? undefined}
             aria-haspopup={open.trail ? "dialog" : undefined}
             onClick={open.trail ? showTrail : go(onOpen, ESTIMATES)}
           >
@@ -135,7 +137,7 @@ export function ActionCard({ action, onOpen }: { action: StoryAction; onOpen: Op
   // Red never alone: the mark carries the central ranking's word.
   const word = action.tone === "danger" ? "Critical" : action.tone === "warning" ? "At risk" : null;
   return (
-    <button type="button" {...tip(action.title, action.context || null, `story-action tone-${action.tone}`)} data-story-action={action.id} onClick={go(onOpen, action.open)}>
+    <button type="button" {...tip(action.title, action.context || null, `story-action tone-${action.tone}`)} data-story-action={action.id} data-story-tab={action.open.subTab ?? ""} onClick={go(onOpen, action.open)}>
       <span className="story-action-role">
         Next action <span className="story-action-rank">#{action.rank}</span>
         {status && word ? (
@@ -157,7 +159,7 @@ export function ActionRows({ actions, onOpen }: { actions: StoryAction[]; onOpen
     <div className="story-action-rows" data-story-action-rows>
       <span className="story-dollar-role">Next actions</span>
       {actions.map((action) => (
-        <button key={action.id} type="button" {...tip(action.title, action.context || null, `story-action-row tone-${action.tone}`)} data-story-action={action.id} onClick={go(onOpen, action.open)}>
+        <button key={action.id} type="button" {...tip(action.title, action.context || null, `story-action-row tone-${action.tone}`)} data-story-action={action.id} data-story-tab={action.open.subTab ?? ""} onClick={go(onOpen, action.open)}>
           <span className="story-action-rank">#{action.rank}</span>
           <span className="story-action-row-title">{action.title}</span>
         </button>

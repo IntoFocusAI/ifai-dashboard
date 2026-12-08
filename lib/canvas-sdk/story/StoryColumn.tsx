@@ -62,7 +62,7 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
       ) : actions[0] ? (
         <ActionCard action={actions[0]} onOpen={onOpen} />
       ) : null}
-      <button type="button" className="story-why" data-story-why onClick={() => onOpen(story.why.open.spokeId, story.why.open.subTab)}>
+      <button type="button" className="story-why" data-story-why data-story-tab={story.why.open.subTab ?? ""} onClick={() => onOpen(story.why.open.spokeId, story.why.open.subTab)}>
         {story.why.label}
       </button>
       {slots.expert ? slots.expert(actions[0] ?? null) : null}

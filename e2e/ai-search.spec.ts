@@ -53,10 +53,10 @@ test.describe("AI Search Visibility", () => {
     await expect(page.locator(".ifai-canvas.panel-hidden")).toHaveCount(1);
 
     await page.locator("[data-graph-node-id='spoke-aeo']").focus();
-    const slots = page.locator("[data-hub-slots]");
-    // X-22: the worst status figure on the common base, N of all resolved AI answers.
-    await expect(slots.locator("[data-hub-slot='gap']")).toContainText(/of [\d,]+ (resolved AI )?answers/);
-    await expect(slots).not.toContainText("Overall AI Win Rate");
+    const story = page.locator("[data-story-column='aeo']");
+    // ST-01: the AI Search Visibility story counts answers as N of M.
+    await expect(story.locator("[data-story-figure='aeo-answers-with-sources']")).toContainText(/[\d,]+ of [\d,]+ shopping answers/);
+    await expect(story).not.toContainText("Overall AI Win Rate");
   });
 
   test("a headline count opens the rows behind it", async ({ canvas, page }) => {

@@ -9,8 +9,9 @@ const TRAVEL = 6;
 
 /**
  * Brian Magazu, 8 Dec 2026 (answer 6): the column returns to Summary when the pointer leaves the
- * spoke. The spoke's story stays while the pointer is on a bubble or on the column itself, and
- * while keyboard focus is on one; Escape returns to Summary at once.
+ * spoke. The spoke's story stays while the pointer is on a bubble, on the column itself or on a
+ * trail or dialog the column opened, and while keyboard focus is on one; Escape returns to
+ * Summary at once, unless it is closing such a trail or dialog.
  */
 export function useStoryLeave({ active, onLeave }: { active: boolean; onLeave: () => void }) {
   const timer = useRef(0);
@@ -24,7 +25,7 @@ export function useStoryLeave({ active, onLeave }: { active: boolean; onLeave: (
     if (!active) return;
     last.current = null;
     const keep = (target: EventTarget | null) =>
-      target instanceof Element && Boolean(target.closest(".graph-node, [data-story-column], .node-tooltip"));
+      target instanceof Element && Boolean(target.closest(".graph-node, [data-story-column], .node-tooltip, [data-estimate-trail-layer], dialog[open]"));
     const onMove = (event: PointerEvent) => {
       const prev = last.current;
       last.current = { x: event.clientX, y: event.clientY };
@@ -45,7 +46,9 @@ export function useStoryLeave({ active, onLeave }: { active: boolean; onLeave: (
       if (!keep(event.target)) leave.current();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") leave.current();
+      if (event.key !== "Escape") return;
+      if (document.querySelector("[data-estimate-trail-layer], dialog[open]")) return;
+      leave.current();
     };
     const onOut = (event: PointerEvent) => {
       // The pointer left the window.
@@ -58,13 +61,13 @@ export function useStoryLeave({ active, onLeave }: { active: boolean; onLeave: (
     };
     document.addEventListener("pointermove", onMove);
     document.addEventListener("focusin", onFocus);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerout", onOut);
     return () => {
       window.clearTimeout(timer.current);
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("focusin", onFocus);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("pointerout", onOut);
     };
   }, [active]);
