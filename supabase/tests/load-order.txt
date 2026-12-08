@@ -42,3 +42,4 @@ supabase/migrations/20261208175751_core_content_snapshot_redo.sql
 supabase/migrations/20261208182114_core_history_catchup.sql
 supabase/migrations/20261208190250_core_record_keepa_days.sql
 supabase/migrations/20261208193408_core_record_retail_checks.sql
+supabase/migrations/20261208194003_core_record_spec_checks.sql

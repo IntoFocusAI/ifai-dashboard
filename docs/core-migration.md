@@ -103,10 +103,13 @@ Each collector keeps writing its legacy table and also sends the same rows to a 
 |---|---|---|---|
 | Keepa daily history | `core.record_keepa_days(client, run key, rows)` (migration 20261208190250) | Ledlenser `ledlenser_keepa_history_harvester` v3 (1ce2e69b); Fender `fender_keepa_history_harvester` v4 (3eb4e871, prod only, not the three copies) | 8 Dec 2026 |
 | Retailer price checks | `core.record_retail_checks(client, run key, rows)` (migration 20261208193408) | Ledlenser `ledlenser_walmart_price_audit` v12 (c9e882ff) | 8 Dec 2026 |
+| Spec readiness and findability | `core.record_spec_checks(client, run key, readiness rows, attempt rows)` (migration 20261208194003) | Ledlenser `ledlenser_spec_readiness_audit` v13 (74cb4763) | 8 Dec 2026 |
 
 First checks (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price). Fender, same check on 2 listings: 6 days re-read, 4 unchanged, 2 written, 16 of 16 December days equal `command.fmic_keepa_daily`; the sandbox, mirror and claude copies still written.
 
 Walmart, first check (8 Dec, manual run for 3 listings): 3 legacy observations, 3 core rows, all fields equal, one reading_run. `record_retail_checks` takes the same rows as the legacy `retail_price_observations` insert, keeps priced, no_match and check_failed rows, uses the Phase 3 channel mapping, and skips a row already in core (same listing, channel and time), so a retry or the catch-up copy adds nothing. Its reading_run key is the one the Phase 3 copy used (`<legacy table>:<run id>`).
+
+Spec, first check (8 Dec, manual run for 2 listings): 2 Amazon, 1 brand-site and 2 web_page observations; Amazon and brand-site completeness, page URL and Amazon field values equal the legacy rows. The collector passes the rows it just wrote, read back from `spec_readiness` (its batch) and `spec_findability_attempt` (its attempt keys), so core gets exactly what the legacy tables hold; mapping is the Phase 3 one.
 
 `record_keepa_days` keeps one reading_run per collector run. Collectors re-read the last two days on every run, so a day that has not changed since the latest core reading is skipped; a changed day gets a new reading. Readers take the latest reading of each listing and day.
 
