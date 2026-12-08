@@ -28,5 +28,8 @@ supabase/migrations/20261208153309_client_brand_family_edit.sql
 # command.ai_engine_error_marks (A-13), not in the snapshot
 supabase/tests/fixtures/50_ai_engine_error_marks.sql
 supabase/migrations/20261208153351_ai_answer_reader_batches.sql
+supabase/migrations/20261208160050_core_schema.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql
+# Core Phase 2 copies the legacy rows, so it loads after them
+supabase/migrations/20261208161211_core_reference_backfill.sql
