@@ -209,33 +209,30 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM36 handed off 8 Dec 2026; PM37 is on. Badge 36.12. Launch rows open: A-12, A-14, X-35, X-36, X-40, SC-05 (TARGET);
-  X-29, R-09/R-10, D-05, D-09 (REFINE). Decisions 204-223 in docs/pm23-decisions.md: read them before asking Brian.
-- **Do the close-out bump every time** (job 1): the badge sat at 34.15 for 5 days because PM35/36 skipped it.
-- **A-12 (wins = recommended brand)** is Watson's. Reader v4 live (PR 383/395): Haiku reads, Sonnet re-reads unsure,
-  rules 1-9 per decisions 208/218, brand family applied. Not yet run: 30-day backfill. Stack call (decision 220): Anthropic
-  Batch API if Watson's write-up shows <= half of Toolbelt's ~$355/mo and a few days' build, else backfill in Toolbelt.
-  No figure switches until Brian sees before/after. Win rate = recommended in N of M shopping answers (decision 213).
-  Plan docs/a12-plan.md; client-facing draft docs/how-we-score-ai-answers.md (Brian's wording). Marc owns cost (215).
-- **A-14 expert review:** weekly Monday check sheet to Brian by Slack DM, Unbranded Discovery only, 20 + still-unsure
-  win-flippers (decision 217); scheduled by Watson, empty until the backfill runs.
-- **Watson owes (DM thread D0BTDQQDVJB, 8 Dec):** SC-05 score-history bug first (snapshots broken since 23 Nov; must close
-  before launch), Ledlenser API-engine fact checks, SmartScout unit coverage (276 of 379 Fender MAP rows "Awaiting
-  inputs"; asked why), D-05 on the 17 Nov lists, X-40 parity check, Durvet setup log (X-41), Batch API write-up.
-- **Durvet** (animal health; free test via a consultant; internal only): the supervised third-client test (X-35 released
-  by Brian, X-41). Specs Complete reads Not available* until Amazon seller access (Marc).
-- **PM37 first batch (Brian approved the direction):**
-  1. Finish layout round 2: PR 400 (Worker 36.11 stopped mid-run): hero band ~90 px, engine chips one line, category
-     cards fill the row, Competitor Wins hero, Engine Comparison explainer lines into hover text (Brian, 8 Dec).
-     Mockup and builds: ask Brian to re-send if scratch files are gone. Send Brian screenshots + click-by-click guide.
-  2. Layout round 3 (after 1): equal-height hero cards (Suppressed Listings, Catalog Governance, Out of Stock, Amazon
-     Specs, A+ Matrix; MAP Leakage waits on Watson's PR 315); heroes beside the Engines switch on Run Summary, Run
-     Details, Product Fact Checks; Amazon Specs top tidy; Findability colours per decision 223; draft shorter buy-box
-     explainer text for Brian (his wording).
-- Open, not ours: Watson 315, 337, 318, 297, 294, 277, 276, 271, 238, 219; Marc 253; old 42. Mine left open: 339 (ST-04,
-  held until A-12), 351 (store sample test, blocked: SerpApi out of searches and engines missing in Toolbelt; Apexti).
-- Website copy (agentic-teams positioning) waits for the redesign; product name is AI Commerce Control; "views" for
-  Dashboard sections, "module" only for paid add-ons; tagline "An expert owns the loop" (decisions 211, 214).
-- Ops: opening a PR auto-subscribes the session; unsubscribe at once and again if a notice arrives. Slack sends go out
-  when Brian asks (#ext-intofocus is drafts only). `gh pr create` blocked; use REST. Signed-in e2e: env -u
-  E2E_AUTH_BYPASS with IFAI_REVIEW_EMAIL/PASSWORD from IFAI_ISO_*. Toolbelt = FenderTest MCP (prod SELECT via execute_sql).
+- PM37 on (8 Dec 2026), mid-session checkpoint. Badge 37.1. Decisions 224-229 added today (read before asking Brian).
+- **Merged today:** PR 400 (X-36 round 2), 415 (onboarding requests list in docs/go-live-inputs.md), 419/430 (close-outs),
+  421 (ST-01 story spec, docs/st01-story-spec.md), 423 (S-03 Progress tab), 424 (every Done with a dollar saves its estimate).
+- **Workers running (check PR bodies for state):**
+  - 37.2 local subagent, PR 426: X-36 round 3 (equal heroes; AI Search heroes beside the switch; Amazon Specs top; Findability
+    colours per 223) plus live web vs model memory heroes on Engine Comparison (228). Brian lifted its budget cap.
+  - 37.6 cloud session session_014cLKpF2kbYCKHGcaY3yos6, PR 427: ST-01 story column replacing X-22 cards. Sent back to reuse
+    lib/roadmap/progress-read.ts for the ledger (one source with the Progress tab) and to baseline 23 e2e failures on main.
+    Close PR 416 (trial) when 427 merges; X-22 code deletion is a follow-up PR.
+  - 37.9 cloud session session_014cLKpCn8j9zBPugy26n5hw: C-05 head-to-head tab on A-12 readings via
+    lib/ai-search/answer-readings.ts; new files only; tab registration after PR 426 merges.
+  - 37.4 not started: Google Shopping sample (docs/store-data-services-survey.md step 2). Waits on Marc opening an IntoFocus
+    DataForSEO account ($50 min); then request_credential for api.dataforseo.com. Sonnet.
+- **Next:** A-14 (expert review grouping) is now ours (Brian, 8 Dec): start from Watson's draft branch once pushed; his
+  tables command.ai_answer_unsure_groups / _group_rules / _group_rule_hits are in prod (migration 20261208211332). Goal: one
+  Brian decision becomes a rule that settles similar unsure answers. Opus. MAP listings Done fix after Watson's PR 410.
+- **A-12 live** (Watson PR 428): wins = recommended brand. Fender Branded Consideration 96% to 62% is real (7 head-to-head
+  questions drive it). Boss/BOSS merged (PR 429). Aliases: Watson to merge true aliases automatically; ESP LTD in ESP family.
+- **Open with others:** Marc: DataForSEO account, Shopify API account, info@intofocus.ai as a Google account for Ledlenser's
+  Merchant Center (first add refused). Watson: push A-14 draft, sheet cap 30, aliases.
+- **Ledger rule (benchmark register):** still open = Phase 1 listing-fix lines not Done/set aside, / 12; AI lines 8/9 out
+  (ST-10 note, decision 229). Fender $142K, Ledlenser ~$7.3K a month.
+- Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04), 351 (store sample).
+- Website copy waits for the redesign; product name AI Commerce Control; tagline "An expert owns the loop" (211, 214).
+- Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives (it always does). Send preview links
+  only after Netlify has built. Slack: send when Brian asks. `gh pr create` blocked; use REST. Browser-heavy workers go in
+  their own cloud session (create_session). Toolbelt = FenderTest MCP (prod SELECT via execute_sql).
