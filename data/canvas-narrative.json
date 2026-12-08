@@ -114,11 +114,13 @@
       "title": "Roadmap",
       "desc": "{retail_headline}",
       "tabs": [
-        "30-60-90 Days"
+        "30-60-90 Days",
+        "Progress"
       ],
       "navLabel": "Roadmap",
       "next": "aeo",
       "tabTemplates": [
+        "",
         ""
       ]
     }

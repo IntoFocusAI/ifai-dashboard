@@ -1,5 +1,7 @@
 "use client";
 
+import { winVerb } from "@/lib/ai-search/answer-readings";
+
 import { useMemo, useState } from "react";
 import { HeroBand } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
@@ -88,7 +90,7 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
       {competitorWins === 0 ? (
         <div className="content-box" style={{ marginTop: 12 }}>
           <EmptyRows>
-            No competitor was named most in a resolved <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>{" "}
+            No competitor was {winVerb()} in a resolved <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>{" "}
             answer in this {emptyUnit}.
           </EmptyRows>
         </div>

@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 /**
  * Roadmap and Action Items: always a focus (decision 21 d, Brian, 11 Nov 2026).
  *
@@ -203,7 +204,7 @@ export function weakestEngine(snapshot: AiSearchSnapshot): FocusRead {
     label,
     numerator: weakest.tally.fenderWins,
     denominator: weakest.tally.resolved,
-    fact: `${leadBrand()} is named most in ${formatRatio(weakest.tally.fenderWins, weakest.tally.resolved)} resolved Unbranded Discovery answers on ${engine}, the lowest of the engines checked.`,
+    fact: `${leadBrand()} is ${winVerb()} in ${formatRatio(weakest.tally.fenderWins, weakest.tally.resolved)} resolved Unbranded Discovery answers on ${engine}, the lowest of the engines checked.`,
     action: tier === "priority" ? `Review the ${engine} answers that name another brand most, and the sources they cite.` : `Watch ${engine}.`,
     open: RUN_DETAILS,
     evidence: { field: "role", value: "unbranded_discovery/resolved", engine: weakest.key },
@@ -250,7 +251,7 @@ export function weakestQuestions(snapshot: AiSearchSnapshot): FocusRead {
       label: `"${entry.question}"`,
       numerator: entry.tally.fenderWins,
       denominator: entry.tally.resolved,
-      fact: `${leadBrand()} is named most in ${formatRatio(entry.tally.fenderWins, entry.tally.resolved)} resolved answers to "${entry.question}".`,
+      fact: `${leadBrand()} is ${winVerb()} in ${formatRatio(entry.tally.fenderWins, entry.tally.resolved)} resolved answers to "${entry.question}".`,
       action: tier === "priority" ? `Word the ${brandSite()} product pages to answer this question.` : "Watch this question.",
       open: RUN_DETAILS,
       evidence: entry.category
@@ -372,7 +373,7 @@ function questionGroup(questions: readonly FocusAction[]): FocusAction {
     label: priority ? `The ${n} weakest questions` : `${n} questions to watch`,
     numerator,
     denominator,
-    fact: `${leadBrand()} is named most in ${formatRatio(numerator, denominator)} resolved answers to these ${n} questions: ${listed}.`,
+    fact: `${leadBrand()} is ${winVerb()} in ${formatRatio(numerator, denominator)} resolved answers to these ${n} questions: ${listed}.`,
     action: priority ? `Word the ${brandSite()} product pages to answer these questions.` : "Watch these questions.",
     evidence:
       categories.length === 1

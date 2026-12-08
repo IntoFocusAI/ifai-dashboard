@@ -18,6 +18,7 @@ import { MapChannelPanel } from "@/components/v3/live/MapChannelPanel";
 import { RetailOverview } from "@/components/v3/live/RetailOverview";
 import { ActionItemsPanel } from "@/components/v3/live/ActionItemsPanel";
 import { RoadmapFindingsPanel } from "@/components/v3/live/RoadmapFindingsPanel";
+import { RoadmapProgressPanel } from "@/components/v3/live/progress/RoadmapProgressPanel";
 import { StockLossPanel } from "@/components/v3/live/StockLossPanel";
 import { SuppressedListingsPanel } from "@/components/v3/live/SuppressedListingsPanel";
 import { CatalogReadinessSpec } from "@/components/v3/live/CatalogReadinessSpec";
@@ -122,6 +123,8 @@ const TAB_OVERRIDES: Partial<
   },
   roadmap: {
     0: (bundle, _vars, retail) => <RoadmapFindingsPanel read={retail} bundle={bundle} />,
+    // S-03: Progress, the work completed against the estimates it carried (Brian Magazu, 8 Dec 2026).
+    1: (bundle, _vars, retail) => <RoadmapProgressPanel read={retail} bundle={bundle} />,
   },
 };
 

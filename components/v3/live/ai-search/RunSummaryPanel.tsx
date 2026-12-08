@@ -1,5 +1,7 @@
 "use client";
 
+import { noPickPart } from "@/lib/ai-search/answer-readings";
+
 import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
@@ -183,7 +185,7 @@ function SummaryLead({ snapshot, unit, mixed }: { snapshot: AiSearchSnapshot; un
 
 function keptOut(tally: RoleTally): string {
   const parts = [resolvedPhrase(tally)];
-  if (tally.unresolved > 0) parts.push(`${formatInt(tally.unresolved)} with no clear leader`);
+  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered));
   if (tally.errors > 0) parts.push(`${formatInt(tally.errors)} provider errors`);
   return parts.join(", ");
 }

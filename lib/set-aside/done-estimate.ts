@@ -1,5 +1,5 @@
 import { ALL_BENCHMARKS } from "@/lib/estimates/benchmarks";
-import type { EstimateResult, EstimateTrailInput } from "@/lib/estimates/types";
+import type { EstimateListingRow, EstimateResult, EstimateTrailInput } from "@/lib/estimates/types";
 import { getPublicCanvasSupabase } from "@/lib/supabase/canvas-client";
 
 /* The estimate a to-do carried when it was marked Done (Worker 35.3, approved by Brian Magazu
@@ -156,6 +156,22 @@ export function buildDoneEstimateSnapshot(shown: EstimateResult | null | undefin
     reasonCode: null,
     trail,
   };
+}
+
+/**
+ * The figure one listing row showed (its own range from the line's listings), as an EstimateResult,
+ * so a Done on a table row saves what the row showed, through the same snapshot as Priorities.
+ * Null when there is no line to read yet. A listing with no range reads not_available, as its cell
+ * does (Not available*), never a made-up figure.
+ */
+export function listingRowEstimate(
+  line: EstimateResult | null | undefined,
+  row: EstimateListingRow | null | undefined,
+): EstimateResult | null {
+  if (!line) return null;
+  const trail = { ...line.trail, listings: row ? [row] : [] };
+  if (row?.range) return { ...line, status: "estimated", range: row.range, trail };
+  return { ...line, status: "not_available", range: null, trail };
 }
 
 /** Arguments for public.save_done_estimate_snapshot. */

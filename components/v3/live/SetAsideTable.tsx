@@ -5,6 +5,7 @@ import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import type { RetailColumn } from "@/components/v3/live/ResizableTable";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
 export { SetAsideFormRow } from "@/components/v3/live/SetAsideFormRow";
+import type { EstimateResult } from "@/lib/estimates/types";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { SET_ASIDE_CHECKS, activeSetAsideClientKey } from "@/lib/set-aside/keys";
 import { ReopenForm } from "@/lib/set-aside/SetAsideForm";
@@ -63,11 +64,22 @@ export type CheckSetAsides = ReturnType<typeof useSetAsides> & {
   closeForm: () => void;
 };
 
-export function useCheckSetAsides(checkKey: string, checkName: string): CheckSetAsides {
+/**
+ * `estimateFor` gives the analyst estimate a row shows (the same figure as its cell), so Done saves
+ * it with the Done record like Priorities does. A table whose rows show no dollar omits it and
+ * saves no_estimate.
+ */
+export function useCheckSetAsides(
+  checkKey: string,
+  checkName: string,
+  estimateFor?: (entityKey: string) => EstimateResult | null,
+): CheckSetAsides {
   const setAsides = useSetAsides(activeSetAsideClientKey(), checkKey);
   const [formFor, setFormFor] = useState<{ key: string; mode: FormMode } | null>(null);
   return {
     ...setAsides,
+    markDone: (input) =>
+      setAsides.markDone(input.estimate !== undefined ? input : { ...input, estimate: estimateFor?.(input.entityKey) ?? null }),
     checkKey,
     checkName,
     formFor,

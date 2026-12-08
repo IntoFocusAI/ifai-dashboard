@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 /**
  * Roadmap and Action Items: other signals as actions (decision 21 d), where the client has the
  * figure. Each one is the figure its home tab leads with, read from the same rows:
@@ -124,7 +125,7 @@ function rivalLedCategories(ai: AiSearchRead): SignalAction[] {
         share: rival.wins / resolved,
         numerator: rival.wins,
         denominator: resolved,
-        fact: `${rival.brand} is named most in ${formatRatio(rival.wins, lead.resolved)} resolved Unbranded Discovery answers in ${lead.label} (${formatPct((100 * rival.wins) / lead.resolved)}). ${leadBrand()} is named most in ${formatInt(lead.fenderLeads)}.`,
+        fact: `${rival.brand} is ${winVerb()} in ${formatRatio(rival.wins, lead.resolved)} resolved Unbranded Discovery answers in ${lead.label} (${formatPct((100 * rival.wins) / lead.resolved)}). ${leadBrand()} is ${winVerb()} in ${formatInt(lead.fenderLeads)}.`,
         action: `Publish comparison content on ${brandSite()} for ${lead.label} against ${rival.brand}.`,
         open: { spokeId: "competitors", tab: "Category Battlecards" },
         partial: null,
