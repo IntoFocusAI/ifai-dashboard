@@ -84,11 +84,13 @@
       "tabs": [
         "Category Battlecards",
         "Competitor Wins",
-        "Engine Comparison"
+        "Engine Comparison",
+        "Head to head"
       ],
       "navLabel": "Competitive Radar",
       "next": "roadmap",
       "tabTemplates": [
+        "",
         "",
         "",
         ""

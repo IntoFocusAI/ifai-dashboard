@@ -5,6 +5,7 @@ import { CategoryBattlecardsPanel } from "@/components/v3/live/ai-search/Categor
 import { CitationEcosystemPanel } from "@/components/v3/live/ai-search/CitationEcosystemPanel";
 import { CompetitorWinsPanel } from "@/components/v3/live/ai-search/CompetitorWinsPanel";
 import { EngineComparisonPanel } from "@/components/v3/live/ai-search/EngineComparisonPanel";
+import { HeadToHeadPanel } from "@/components/v3/live/head-to-head/HeadToHeadPanel";
 import { AiSearchSurface } from "@/components/v3/live/ai-search/AiSearchSurface";
 import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { RunHistoryControl } from "@/components/v3/live/ai-search/RunHistoryControl";
@@ -115,6 +116,7 @@ const TAB_OVERRIDES: Partial<
     0: () => <CategoryBattlecardsPanel />,
     1: () => <CompetitorWinsPanel />,
     2: () => <EngineComparisonPanel />,
+    3: () => <HeadToHeadPanel />,
   },
   // Action Items and the Roadmap read the same plan on the map's AI population (decision 7).
   suggestions: {
