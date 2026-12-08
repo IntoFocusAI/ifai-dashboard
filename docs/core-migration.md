@@ -101,13 +101,13 @@ Each collector keeps writing its legacy table and also sends the same rows to a 
 
 | Source | Function | Collectors writing to core | Since |
 |---|---|---|---|
-| Keepa daily history | `core.record_keepa_days(client, run key, rows)` (migration 20261208190250) | Ledlenser `ledlenser_keepa_history_harvester` v3 (1ce2e69b) | 8 Dec 2026 |
+| Keepa daily history | `core.record_keepa_days(client, run key, rows)` (migration 20261208190250) | Ledlenser `ledlenser_keepa_history_harvester` v3 (1ce2e69b); Fender `fender_keepa_history_harvester` v4 (3eb4e871, prod only, not the three copies) | 8 Dec 2026 |
 
-First check (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price).
+First checks (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price). Fender, same check on 2 listings: 6 days re-read, 4 unchanged, 2 written, 16 of 16 December days equal `command.fmic_keepa_daily`; the sandbox, mirror and claude copies still written.
 
 `record_keepa_days` keeps one reading_run per collector run. Collectors re-read the last two days on every run, so a day that has not changed since the latest core reading is skipped; a changed day gets a new reading. Readers take the latest reading of each listing and day.
 
-Next: Fender Keepa history (task f8306707, wrench 3eb4e871), then the other Ledlenser workflows (all wrench-only), then the Fender prompt tasks after each becomes a workflow wrench step.
+Next: the other Ledlenser workflows (all wrench-only), then the Fender prompt tasks after each becomes a workflow wrench step.
 
 ## What the snapshot shows (things the core read layer must settle)
 
