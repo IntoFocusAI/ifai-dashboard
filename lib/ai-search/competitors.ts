@@ -9,6 +9,7 @@ import {
 import type { AiCallRow } from "@/lib/ai-search/types";
 import { leadBrand } from "@/lib/brand-copy";
 import { formatInt } from "@/lib/fender-canvas/format";
+import { foldPrimaryBrands } from "@/lib/ai-search/brand-fold";
 
 /** Unbranded Discovery rows only (commercial buying prompts that name no brand). */
 export function isUnbrandedDiscovery(row: AiCallRow): boolean {
@@ -43,7 +44,7 @@ export function competitorTallies(rows: AiCallRow[]): CompetitorTally[] {
   const resolved = resolvedUnbrandedDiscovery(rows);
   const resolvedByCategory = countBy(resolved, (row) => row.category ?? "");
   const resolvedByEngine = countBy(resolved, (row) => (row.engine ?? "").toLowerCase());
-  const losses = resolved.filter((row) => callOutcome(row) === "competitor_win");
+  const losses = foldPrimaryBrands(resolved.filter((row) => callOutcome(row) === "competitor_win"));
 
   const brands = new Map<string, AiCallRow[]>();
   for (const row of losses) {
@@ -79,7 +80,7 @@ export type CategoryBattle = {
 /** Per Unbranded Discovery category: who out-mentions Fender/Squier, and how often. */
 export function categoryBattles(rows: AiCallRow[]): CategoryBattle[] {
   const byCategory = new Map<string, AiCallRow[]>();
-  for (const row of rows.filter(isUnbrandedDiscovery)) {
+  for (const row of foldPrimaryBrands(rows.filter(isUnbrandedDiscovery))) {
     const key = row.category ?? "";
     byCategory.set(key, [...(byCategory.get(key) ?? []), row]);
   }
