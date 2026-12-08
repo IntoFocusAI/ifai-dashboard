@@ -12,4 +12,4 @@ CREATE OR REPLACE VIEW public.canvas_listing_stock_episodes AS
     end_day,
     days,
     ongoing
-   FROM command.mv_listing_stock_episodes;
+   FROM private.mv__command__mv_listing_stock_episodes() mv_listing_stock_episodes(asin, state, start_day, end_day, days, ongoing);

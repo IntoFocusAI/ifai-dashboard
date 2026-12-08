@@ -23,6 +23,6 @@ CREATE OR REPLACE VIEW ledlenser_private.ai_current_run AS
     completed_at,
     published_at
    FROM ledlenser.audit_runs r
-  WHERE is_published AND run_kind = 'ai_simulation'::text
-  ORDER BY published_at DESC, id DESC
+  WHERE is_published AND run_kind = 'ai_simulation'::text AND command.ai_run_is_complete('ledlenser'::text, id, run_state, expected_calls, answered_calls)
+  ORDER BY started_at DESC, id DESC
  LIMIT 1;

@@ -1377,6 +1377,40 @@
    "type": "bigint"
   }
  ],
+ "ledlenser.canvas_ai_error_calls": [
+  {
+   "column": "id",
+   "type": "uuid"
+  },
+  {
+   "column": "audit_run_id",
+   "type": "uuid"
+  },
+  {
+   "column": "sim_id",
+   "type": "integer"
+  },
+  {
+   "column": "engine",
+   "type": "text"
+  },
+  {
+   "column": "pattern_key",
+   "type": "text"
+  },
+  {
+   "column": "label",
+   "type": "text"
+  },
+  {
+   "column": "stored_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "marked_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "ledlenser.canvas_ai_history_calls": [
   {
    "column": "id",
@@ -2243,6 +2277,28 @@
    "type": "timestamp with time zone"
   }
  ],
+ "ledlenser.canvas_findability_unchecked_context": [
+  {
+   "column": "asin",
+   "type": "character varying"
+  },
+  {
+   "column": "catalog_added_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "latest_skip_reason",
+   "type": "text"
+  },
+  {
+   "column": "latest_skip_detail",
+   "type": "text"
+  },
+  {
+   "column": "latest_skip_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "ledlenser.canvas_freshness": [
   {
    "column": "job_key",
@@ -2259,6 +2315,28 @@
   {
    "column": "updated_at",
    "type": "timestamp with time zone"
+  }
+ ],
+ "ledlenser.canvas_listing_catalog_category": [
+  {
+   "column": "asin",
+   "type": "text"
+  },
+  {
+   "column": "catalog_category",
+   "type": "text"
+  },
+  {
+   "column": "catalog_group",
+   "type": "text"
+  },
+  {
+   "column": "catalog_ref",
+   "type": "text"
+  },
+  {
+   "column": "catalog_name",
+   "type": "text"
   }
  ],
  "ledlenser.canvas_listing_channel_price": [
@@ -2549,6 +2627,40 @@
    "type": "timestamp with time zone"
   }
  ],
+ "ledlenser.canvas_map_violation_runs": [
+  {
+   "column": "asin",
+   "type": "text"
+  },
+  {
+   "column": "channel",
+   "type": "text"
+  },
+  {
+   "column": "below_since",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "history_from",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "started_before_history",
+   "type": "boolean"
+  },
+  {
+   "column": "below_days_30d",
+   "type": "numeric"
+  },
+  {
+   "column": "tracked_days_30d",
+   "type": "numeric"
+  },
+  {
+   "column": "computed_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "ledlenser.canvas_metrics": [
   {
    "column": "kpi_audit_run_id",
@@ -2767,6 +2879,150 @@
    "type": "numeric"
   }
  ],
+ "ledlenser.canvas_price_match_checks": [
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "check_id",
+   "type": "bigint"
+  },
+  {
+   "column": "searched_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "last_attempt_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "last_attempt_status",
+   "type": "text"
+  },
+  {
+   "column": "search_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "current_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "benchmark_changed",
+   "type": "boolean"
+  },
+  {
+   "column": "provider",
+   "type": "text"
+  },
+  {
+   "column": "query_type",
+   "type": "text"
+  },
+  {
+   "column": "result_count",
+   "type": "integer"
+  },
+  {
+   "column": "exact_count",
+   "type": "integer"
+  },
+  {
+   "column": "kept_count",
+   "type": "integer"
+  },
+  {
+   "column": "different_count",
+   "type": "integer"
+  }
+ ],
+ "ledlenser.canvas_price_matches": [
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "check_id",
+   "type": "bigint"
+  },
+  {
+   "column": "searched_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "search_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "current_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "benchmark_changed",
+   "type": "boolean"
+  },
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "retailer_name",
+   "type": "text"
+  },
+  {
+   "column": "domain",
+   "type": "text"
+  },
+  {
+   "column": "url",
+   "type": "text"
+  },
+  {
+   "column": "title",
+   "type": "text"
+  },
+  {
+   "column": "seller",
+   "type": "text"
+  },
+  {
+   "column": "item_cents",
+   "type": "integer"
+  },
+  {
+   "column": "shipping_cents",
+   "type": "integer"
+  },
+  {
+   "column": "landed_cents",
+   "type": "integer"
+  },
+  {
+   "column": "match_kind",
+   "type": "text"
+  },
+  {
+   "column": "verdict",
+   "type": "text"
+  },
+  {
+   "column": "verdict_reason",
+   "type": "text"
+  },
+  {
+   "column": "verdict_by",
+   "type": "text"
+  },
+  {
+   "column": "confidence",
+   "type": "numeric(4,3)"
+  },
+  {
+   "column": "observed_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "ledlenser.canvas_retail_listings": [
   {
    "column": "asin",
@@ -2939,6 +3195,250 @@
   {
    "column": "catalog_checked_at",
    "type": "timestamp with time zone"
+  }
+ ],
+ "ledlenser.canvas_retail_price_history": [
+  {
+   "column": "id",
+   "type": "bigint"
+  },
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "domain",
+   "type": "text"
+  },
+  {
+   "column": "observed_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "status",
+   "type": "text"
+  },
+  {
+   "column": "item_cents",
+   "type": "integer"
+  },
+  {
+   "column": "shipping_cents",
+   "type": "integer"
+  },
+  {
+   "column": "msrp_cents",
+   "type": "integer"
+  },
+  {
+   "column": "price",
+   "type": "numeric"
+  },
+  {
+   "column": "url",
+   "type": "text"
+  },
+  {
+   "column": "title",
+   "type": "text"
+  },
+  {
+   "column": "seller",
+   "type": "text"
+  },
+  {
+   "column": "condition",
+   "type": "text"
+  },
+  {
+   "column": "match_confidence",
+   "type": "numeric(4,3)"
+  },
+  {
+   "column": "source",
+   "type": "text"
+  },
+  {
+   "column": "collector",
+   "type": "text"
+  },
+  {
+   "column": "run_id",
+   "type": "text"
+  },
+  {
+   "column": "current_map_price",
+   "type": "numeric(10,2)"
+  },
+  {
+   "column": "leakage_vs_current_map",
+   "type": "numeric"
+  }
+ ],
+ "ledlenser.canvas_retail_prices": [
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "active",
+   "type": "boolean"
+  },
+  {
+   "column": "sort_order",
+   "type": "integer"
+  },
+  {
+   "column": "observed_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "last_attempt_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "status",
+   "type": "text"
+  },
+  {
+   "column": "item_cents",
+   "type": "integer"
+  },
+  {
+   "column": "shipping_cents",
+   "type": "integer"
+  },
+  {
+   "column": "msrp_cents",
+   "type": "integer"
+  },
+  {
+   "column": "price",
+   "type": "numeric"
+  },
+  {
+   "column": "url",
+   "type": "text"
+  },
+  {
+   "column": "title",
+   "type": "text"
+  },
+  {
+   "column": "seller",
+   "type": "text"
+  },
+  {
+   "column": "condition",
+   "type": "text"
+  },
+  {
+   "column": "match_confidence",
+   "type": "numeric(4,3)"
+  },
+  {
+   "column": "source",
+   "type": "text"
+  },
+  {
+   "column": "map_price",
+   "type": "numeric(10,2)"
+  },
+  {
+   "column": "leakage",
+   "type": "numeric"
+  },
+  {
+   "column": "is_below_map",
+   "type": "boolean"
+  }
+ ],
+ "ledlenser.canvas_retailer_metrics": [
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "active",
+   "type": "boolean"
+  },
+  {
+   "column": "sort_order",
+   "type": "integer"
+  },
+  {
+   "column": "checked",
+   "type": "bigint"
+  },
+  {
+   "column": "priced",
+   "type": "bigint"
+  },
+  {
+   "column": "leaks",
+   "type": "bigint"
+  },
+  {
+   "column": "last_observed_at",
+   "type": "timestamp with time zone"
+  }
+ ],
+ "ledlenser.canvas_retailers": [
+  {
+   "column": "slug",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "domains",
+   "type": "text[]"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "active",
+   "type": "boolean"
+  },
+  {
+   "column": "sort_order",
+   "type": "integer"
   }
  ],
  "ledlenser.canvas_spec_findability": [
@@ -3119,6 +3619,20 @@
    "type": "boolean"
   }
  ],
+ "ledlenser.canvas_spec_findability_reasons": [
+  {
+   "column": "asin",
+   "type": "character varying"
+  },
+  {
+   "column": "tried_pages",
+   "type": "text"
+  },
+  {
+   "column": "closest_page_url",
+   "type": "text"
+  }
+ ],
  "ledlenser.canvas_spec_missing_fields": [
   {
    "column": "source",
@@ -3248,6 +3762,36 @@
   },
   {
    "column": "amazon_image_count",
+   "type": "integer"
+  }
+ ],
+ "ledlenser.canvas_withheld_offer_sellers": [
+  {
+   "column": "asin",
+   "type": "text"
+  },
+  {
+   "column": "seller_ids",
+   "type": "text[]"
+  },
+  {
+   "column": "seller_names",
+   "type": "text[]"
+  },
+  {
+   "column": "landed_cents",
+   "type": "integer"
+  },
+  {
+   "column": "checked_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "featured_offer_state",
+   "type": "text"
+  },
+  {
+   "column": "featured_offer_observed_price_cents",
    "type": "integer"
   }
  ],
@@ -4567,6 +5111,40 @@
    "type": "bigint"
   }
  ],
+ "public.canvas_ai_error_calls": [
+  {
+   "column": "id",
+   "type": "uuid"
+  },
+  {
+   "column": "audit_run_id",
+   "type": "uuid"
+  },
+  {
+   "column": "sim_id",
+   "type": "integer"
+  },
+  {
+   "column": "engine",
+   "type": "text"
+  },
+  {
+   "column": "pattern_key",
+   "type": "text"
+  },
+  {
+   "column": "label",
+   "type": "text"
+  },
+  {
+   "column": "stored_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "marked_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "public.canvas_ai_history_calls": [
   {
    "column": "id",
@@ -5361,6 +5939,28 @@
    "type": "timestamp with time zone"
   }
  ],
+ "public.canvas_findability_unchecked_context": [
+  {
+   "column": "asin",
+   "type": "character varying"
+  },
+  {
+   "column": "catalog_added_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "latest_skip_reason",
+   "type": "text"
+  },
+  {
+   "column": "latest_skip_detail",
+   "type": "text"
+  },
+  {
+   "column": "latest_skip_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "public.canvas_freshness": [
   {
    "column": "job_key",
@@ -5450,6 +6050,28 @@
   },
   {
    "column": "outcome",
+   "type": "text"
+  }
+ ],
+ "public.canvas_listing_catalog_category": [
+  {
+   "column": "asin",
+   "type": "text"
+  },
+  {
+   "column": "catalog_category",
+   "type": "text"
+  },
+  {
+   "column": "catalog_group",
+   "type": "text"
+  },
+  {
+   "column": "catalog_ref",
+   "type": "text"
+  },
+  {
+   "column": "catalog_name",
    "type": "text"
   }
  ],
@@ -5873,6 +6495,40 @@
    "type": "boolean"
   }
  ],
+ "public.canvas_map_violation_runs": [
+  {
+   "column": "asin",
+   "type": "text"
+  },
+  {
+   "column": "channel",
+   "type": "text"
+  },
+  {
+   "column": "below_since",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "history_from",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "started_before_history",
+   "type": "boolean"
+  },
+  {
+   "column": "below_days_30d",
+   "type": "numeric"
+  },
+  {
+   "column": "tracked_days_30d",
+   "type": "numeric"
+  },
+  {
+   "column": "computed_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "public.canvas_metrics": [
   {
    "column": "kpi_audit_run_id",
@@ -6095,6 +6751,150 @@
    "type": "timestamp with time zone"
   }
  ],
+ "public.canvas_price_match_checks": [
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "check_id",
+   "type": "bigint"
+  },
+  {
+   "column": "searched_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "last_attempt_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "last_attempt_status",
+   "type": "text"
+  },
+  {
+   "column": "search_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "current_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "benchmark_changed",
+   "type": "boolean"
+  },
+  {
+   "column": "provider",
+   "type": "text"
+  },
+  {
+   "column": "query_type",
+   "type": "text"
+  },
+  {
+   "column": "result_count",
+   "type": "integer"
+  },
+  {
+   "column": "exact_count",
+   "type": "integer"
+  },
+  {
+   "column": "kept_count",
+   "type": "integer"
+  },
+  {
+   "column": "different_count",
+   "type": "integer"
+  }
+ ],
+ "public.canvas_price_matches": [
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "check_id",
+   "type": "bigint"
+  },
+  {
+   "column": "searched_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "search_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "current_benchmark_cents",
+   "type": "integer"
+  },
+  {
+   "column": "benchmark_changed",
+   "type": "boolean"
+  },
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "retailer_name",
+   "type": "text"
+  },
+  {
+   "column": "domain",
+   "type": "text"
+  },
+  {
+   "column": "url",
+   "type": "text"
+  },
+  {
+   "column": "title",
+   "type": "text"
+  },
+  {
+   "column": "seller",
+   "type": "text"
+  },
+  {
+   "column": "item_cents",
+   "type": "integer"
+  },
+  {
+   "column": "shipping_cents",
+   "type": "integer"
+  },
+  {
+   "column": "landed_cents",
+   "type": "integer"
+  },
+  {
+   "column": "match_kind",
+   "type": "text"
+  },
+  {
+   "column": "verdict",
+   "type": "text"
+  },
+  {
+   "column": "verdict_reason",
+   "type": "text"
+  },
+  {
+   "column": "verdict_by",
+   "type": "text"
+  },
+  {
+   "column": "confidence",
+   "type": "numeric(4,3)"
+  },
+  {
+   "column": "observed_at",
+   "type": "timestamp with time zone"
+  }
+ ],
  "public.canvas_retail_listings": [
   {
    "column": "asin",
@@ -6279,6 +7079,250 @@
   {
    "column": "catalog_checked_at",
    "type": "timestamp with time zone"
+  }
+ ],
+ "public.canvas_retail_price_history": [
+  {
+   "column": "id",
+   "type": "bigint"
+  },
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "domain",
+   "type": "text"
+  },
+  {
+   "column": "observed_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "status",
+   "type": "text"
+  },
+  {
+   "column": "item_cents",
+   "type": "integer"
+  },
+  {
+   "column": "shipping_cents",
+   "type": "integer"
+  },
+  {
+   "column": "msrp_cents",
+   "type": "integer"
+  },
+  {
+   "column": "price",
+   "type": "numeric"
+  },
+  {
+   "column": "url",
+   "type": "text"
+  },
+  {
+   "column": "title",
+   "type": "text"
+  },
+  {
+   "column": "seller",
+   "type": "text"
+  },
+  {
+   "column": "condition",
+   "type": "text"
+  },
+  {
+   "column": "match_confidence",
+   "type": "numeric(4,3)"
+  },
+  {
+   "column": "source",
+   "type": "text"
+  },
+  {
+   "column": "collector",
+   "type": "text"
+  },
+  {
+   "column": "run_id",
+   "type": "text"
+  },
+  {
+   "column": "current_map_price",
+   "type": "numeric(10,2)"
+  },
+  {
+   "column": "leakage_vs_current_map",
+   "type": "numeric"
+  }
+ ],
+ "public.canvas_retail_prices": [
+  {
+   "column": "asin",
+   "type": "character varying(12)"
+  },
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "active",
+   "type": "boolean"
+  },
+  {
+   "column": "sort_order",
+   "type": "integer"
+  },
+  {
+   "column": "observed_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "last_attempt_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "status",
+   "type": "text"
+  },
+  {
+   "column": "item_cents",
+   "type": "integer"
+  },
+  {
+   "column": "shipping_cents",
+   "type": "integer"
+  },
+  {
+   "column": "msrp_cents",
+   "type": "integer"
+  },
+  {
+   "column": "price",
+   "type": "numeric"
+  },
+  {
+   "column": "url",
+   "type": "text"
+  },
+  {
+   "column": "title",
+   "type": "text"
+  },
+  {
+   "column": "seller",
+   "type": "text"
+  },
+  {
+   "column": "condition",
+   "type": "text"
+  },
+  {
+   "column": "match_confidence",
+   "type": "numeric(4,3)"
+  },
+  {
+   "column": "source",
+   "type": "text"
+  },
+  {
+   "column": "map_price",
+   "type": "numeric(10,2)"
+  },
+  {
+   "column": "leakage",
+   "type": "numeric"
+  },
+  {
+   "column": "is_below_map",
+   "type": "boolean"
+  }
+ ],
+ "public.canvas_retailer_metrics": [
+  {
+   "column": "retailer",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "active",
+   "type": "boolean"
+  },
+  {
+   "column": "sort_order",
+   "type": "integer"
+  },
+  {
+   "column": "checked",
+   "type": "bigint"
+  },
+  {
+   "column": "priced",
+   "type": "bigint"
+  },
+  {
+   "column": "leaks",
+   "type": "bigint"
+  },
+  {
+   "column": "last_observed_at",
+   "type": "timestamp with time zone"
+  }
+ ],
+ "public.canvas_retailers": [
+  {
+   "column": "slug",
+   "type": "text"
+  },
+  {
+   "column": "display_name",
+   "type": "text"
+  },
+  {
+   "column": "domains",
+   "type": "text[]"
+  },
+  {
+   "column": "map_channel",
+   "type": "boolean"
+  },
+  {
+   "column": "active",
+   "type": "boolean"
+  },
+  {
+   "column": "sort_order",
+   "type": "integer"
   }
  ],
  "public.canvas_set_aside_events": [
@@ -6561,6 +7605,20 @@
    "type": "boolean"
   }
  ],
+ "public.canvas_spec_findability_reasons": [
+  {
+   "column": "asin",
+   "type": "character varying"
+  },
+  {
+   "column": "tried_pages",
+   "type": "text"
+  },
+  {
+   "column": "closest_page_url",
+   "type": "text"
+  }
+ ],
  "public.canvas_spec_missing_fields": [
   {
    "column": "source",
@@ -6690,6 +7748,36 @@
   },
   {
    "column": "amazon_image_count",
+   "type": "integer"
+  }
+ ],
+ "public.canvas_withheld_offer_sellers": [
+  {
+   "column": "asin",
+   "type": "text"
+  },
+  {
+   "column": "seller_ids",
+   "type": "text[]"
+  },
+  {
+   "column": "seller_names",
+   "type": "text[]"
+  },
+  {
+   "column": "landed_cents",
+   "type": "integer"
+  },
+  {
+   "column": "checked_at",
+   "type": "timestamp with time zone"
+  },
+  {
+   "column": "featured_offer_state",
+   "type": "text"
+  },
+  {
+   "column": "featured_offer_observed_price_cents",
    "type": "integer"
   }
  ]

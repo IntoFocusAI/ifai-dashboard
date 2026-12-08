@@ -88,4 +88,4 @@ CREATE OR REPLACE VIEW ledlenser.canvas_listing_sales_loss_v2 AS
     estimate_label,
     awaiting_inputs_reason,
     keepa_checked_at
-   FROM ledlenser.mv_listing_sales_loss_v2;
+   FROM private.mv__ledlenser__mv_listing_sales_loss_v2() mv_listing_sales_loss_v2(asin, title, is_bundle, current_price, featured_offer_state, featured_offer_checked_at, history_from, history_through, last_in_stock_day, offline_now, current_oos_days, observed_days_30, in_stock_days_30, oos_days_30, no_buy_box_days_30, observed_days_90, oos_days_90, no_buy_box_days_90, observed_days_365, in_stock_days_365, oos_days_365, no_buy_box_days_365, current_stretch_rank_drops, sales_rank_current, sales_rank_drops_30, sales_rank_drops_90, smartscout_snapshot_date, smartscout_monthly_units, smartscout_monthly_revenue, smartscout_ttm_revenue, smartscout_prev_12m_revenue, revenue_source, baseline_method, currency, revenue_window_start, revenue_window_end, in_stock_days_used, baseline_daily_revenue, est_lost_revenue_oos_30, est_lost_revenue_oos_90, est_lost_revenue_oos_365, estimate_label, awaiting_inputs_reason, keepa_checked_at);

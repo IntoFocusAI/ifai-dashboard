@@ -7,7 +7,7 @@ Plan documents (shared Drive, 17 Nov 2026): `rm-multi-tenant-migration-plan.md`,
 | ID | Decision | Effect on the plan |
 |---|---|---|
 | D0 | Move to one `core` schema with `tenant_id` on every table. | No new per-brand schemas or brand-named columns, including for Ledlenser. Brand #3 onboards straight into `core`. |
-| D1 | Identity stays on `public.organizations` and its memberships (the plan's default, not yet confirmed). | `core.tenant.org_id` points to it. The duplicate org tables in `command` are dropped in Phase 6. |
+| D1 | Identity stays on `command.organizations` and `command.organization_memberships` (changed 8 Dec 2026: the dashboard login decided on 23 Nov uses `command.*` only, and `public` has no client organizations). | `core.tenant.org_id` points to `command.organizations`. Access checks reuse `command.can_read_organization`. The plan's "drop the `command` org tables" step is cancelled; the unused `public` identity tables are the candidates instead. |
 | D2 | External and dealer users will log in later. | Build `core.member_scope` in Phase 0 so access rules aren't retrofitted. Login and permission UI come later. |
 | D3 | Keep 13 months of raw observations in **monthly** partitions, keep daily rollups forever, and move raw data older than 13 months to cold Parquet storage. | Replaces the "30 days, daily partitions" wording in the plan. Revisit if one tenant's monthly partition passes about 10M rows. |
 | D4 | Sandbox data is backfilled into `core` through the same crosswalk. | Not thrown away. |
@@ -15,13 +15,23 @@ Plan documents (shared Drive, 17 Nov 2026): `rm-multi-tenant-migration-plan.md`,
 
 ## Phase 0 checklist
 
-- [x] Snapshot every live `canvas_*`, `canvas_private.*` and `ledlenser_private.*` view into `supabase/view-snapshots/` with `scripts/snapshot-canvas-views.sh` (87 views on 18 Nov 2026). This becomes the contract the `core`-backed read layer must match. If the CLI has no project access, run the query in the script in the Supabase SQL Editor, copy the JSON result, and pass that file to `scripts/snapshot-canvas-views.py`.
+- [x] Snapshot every live `canvas_*`, `canvas_private.*` and `ledlenser_private.*` view into `supabase/view-snapshots/` with `scripts/snapshot-canvas-views.sh` (87 views on 18 Nov 2026; refreshed 8 Dec 2026: 111 views, 22 new and 11 changed since 18 Nov, every file's definition checked by md5 against production). This becomes the contract the `core`-backed read layer must match. If the CLI has no project access, run the query in the script in the Supabase SQL Editor, copy the JSON result, and pass that file to `scripts/snapshot-canvas-views.py`.
 - [ ] Contract tests: same fixtures, same column names, types and meaning for each view.
 - [x] List every job that writes to the database: [core-migration-writers.md](core-migration-writers.md) (18 Nov 2026). Confirm the per-wrench target tables from wrench source before Phase 4.
-- [ ] Write the `core` DDL, RLS and partitions as migration files. They only add objects.
+- [ ] Write the `core` DDL, RLS and partitions as migration files. They only add objects. (Phase 1, separate pull request.)
 - [ ] Finish the cut-off §9 (crosswalk keys) of the mapping document.
 
 ## What the snapshot shows (things the core read layer must settle)
+
+Added 8 Dec 2026 from the 33 new or changed views:
+
+- Client keys written into view SQL: `command.ai_run_is_complete('fender', …)` in `canvas_private.ai_current_run` (and `'ledlenser'` in its twin); `client_key = 'fender'` / `'ledlenser'` in both `canvas_ai_error_calls`.
+- `ledlenser.canvas_findability_unchecked_context` filters titles with `'%led%lenser%'`; the Fender view has no title filter.
+- `canvas_listing_catalog_category` matches listings to products differently per brand: Fender through `command.fmic_dealer_catalog` (model number, then UPC), Ledlenser by a join to `brand_catalog`. `core.listing_product` replaces both.
+- `ledlenser.canvas_spec_findability_reasons` returns `findability_state` as text; the Fender view returns the enum.
+- The newer generic tables (`command.retailers`, `command.price_match_checks`, `command.retail_price_observations`) already have Ledlenser twins, and the materialized-view refresh functions are per client (`private.mv__command__*`, `private.mv__ledlenser__*`).
+
+From 18 Nov 2026:
 
 - **Fender and Ledlenser count AI wins differently.** `public.canvas_metrics` takes `sim_*` from `canvas_private.sims_all`, which includes the run-1 archive and matches on the winner text 'Fender/Squier'. `ledlenser.canvas_metrics` reads `ledlenser.ai_simulations` by outcome. Pick one definition before porting.
 - **Hard-coded values.** `canvas_private.ai_history_runs`/`ai_history_calls` force two Fender run ids into history and pin `collector_version = 'v11'`. `public.canvas_ai_probe_coverage` defaults models in scope to 180, while Ledlenser counts its brand sheet. `public.canvas_competitor_sov` hard-codes 'Fender/Squier'.

@@ -52,4 +52,4 @@ CREATE OR REPLACE VIEW public.canvas_listing_sales_loss AS
     est_lost_revenue_suppressed_90_max,
     est_lost_revenue_oos_365,
     est_lost_revenue_suppressed_365_max
-   FROM command.mv_listing_sales_loss;
+   FROM private.mv__command__mv_listing_sales_loss() mv_listing_sales_loss(asin, title, smartscout_snapshot_date, smartscout_monthly_units, smartscout_monthly_revenue, smartscout_ttm_revenue, smartscout_prev_12m_revenue, sales_rank_current, sales_rank_drops_30, sales_rank_drops_90, history_through, observed_days_30, in_stock_days_30, observed_days_90, oos_days_90, suppressed_days_90, observed_days_365, in_stock_days_365, oos_days_365, suppressed_days_365, baseline_method, baseline_daily_revenue, est_lost_revenue_oos_90, est_lost_revenue_suppressed_90_max, est_lost_revenue_oos_365, est_lost_revenue_suppressed_365_max);

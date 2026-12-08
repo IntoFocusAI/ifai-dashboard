@@ -16,4 +16,4 @@ CREATE OR REPLACE VIEW ledlenser.canvas_listing_offer_state_v2 AS
     ongoing,
     rank_drops_activity,
     source
-   FROM ledlenser.mv_listing_offer_state_v2;
+   FROM private.mv__ledlenser__mv_listing_offer_state_v2() mv_listing_offer_state_v2(asin, state, start_day, end_day, days, ongoing, rank_drops_activity, source);

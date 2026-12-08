@@ -29,4 +29,4 @@ CREATE OR REPLACE VIEW public.canvas_set_aside_events AS
         END AS note,
     COALESCE(new_value ->> 'outcome'::text, 'set_aside'::text) AS outcome
    FROM audit_log a
-  WHERE entity_table = 'issue_set_asides'::text;
+  WHERE entity_table = 'issue_set_asides'::text AND private.can_read_set_aside_client(new_value ->> 'client_key'::text);
