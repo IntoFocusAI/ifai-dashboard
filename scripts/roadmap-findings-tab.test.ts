@@ -18,14 +18,15 @@ const spec = JSON.parse(read("data/canvas-narrative.json")) as {
 
 test("Roadmap first tab no longer ships the example 30-60-90 phase cards", () => {
   const tabs = spec.spokes.roadmap.tabs;
-  // The KPI and resourcing tabs had no content, so they are gone rather than blank.
-  assert.deepEqual(tabs, ["30-60-90 Days"]);
+  // The KPI and resourcing tabs had no content, so they are gone rather than blank. Progress is S-03 (Worker 37.7).
+  assert.deepEqual(tabs, ["30-60-90 Days", "Progress"]);
 
   const body = spec.spokes.roadmap.tabTemplates[0] ?? "";
   assert.equal(body.trim(), "");
   assert.doesNotMatch(body, /Phase 1|Phase 2|Phase 3|Open details|Days 1 to 30|30-60-90 Days/i);
   assert.doesNotMatch(body, /since last time|what changed|\$680|\$38M/i);
-  assert.equal(spec.spokes.roadmap.tabTemplates.length, 1);
+  assert.equal(spec.spokes.roadmap.tabTemplates.length, 2);
+  assert.equal((spec.spokes.roadmap.tabTemplates[1] ?? "").trim(), "");
   assert.doesNotMatch(JSON.stringify(spec), /Executive KPI Target Matrix|Flexible Resourcing/);
 });
 
