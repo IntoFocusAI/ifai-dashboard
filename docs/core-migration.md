@@ -49,7 +49,7 @@ Brian Watson chose option A on 8 Dec: copy history now, then run a catch-up copy
 
 Only the last 13 months go to core (D3): from 1 Nov 2025. Older Keepa days stay in the legacy tables. Legacy tables are read, never changed.
 
-Mapping choices to review before the read layer is built:
+Mapping choices (approved by Brian Watson, 8 Dec 2026):
 
 - Legacy `prompt_revision_no` is empty on every AI answer, so each answer gets the prompt revision in force when it was made.
 - Winners are matched to `core.competitor_brand` by name ("Fender/Squier" to Fender). "Error" and "Unclear" stay unmatched; the raw winner is kept in `detail`.
@@ -94,6 +94,20 @@ select cron.schedule('core_phase3_backfill', '* * * * *',
 ```
 
 Core reference data (products, listings, MAP, sellers) is not refreshed by the catch-up: re-run the Phase 2 file for that. On 8 Dec no legacy ASIN was missing from core.
+
+## Phase 4: collectors write to core (started 8 Dec 2026)
+
+Each collector keeps writing its legacy table and also sends the same rows to a `core.record_*` function. The core write never fails the collector run: an error is logged in the run's outputs (`core.errors`) and the catch-up copy (Phase 3c) fills the gap. Mapping lives in the database function, so every collector for that source shares it and it is tested locally.
+
+| Source | Function | Collectors writing to core | Since |
+|---|---|---|---|
+| Keepa daily history | `core.record_keepa_days(client, run key, rows)` (migration 20261208190250) | Ledlenser `ledlenser_keepa_history_harvester` v3 (1ce2e69b) | 8 Dec 2026 |
+
+First check (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price).
+
+`record_keepa_days` keeps one reading_run per collector run. Collectors re-read the last two days on every run, so a day that has not changed since the latest core reading is skipped; a changed day gets a new reading. Readers take the latest reading of each listing and day.
+
+Next: Fender Keepa history (task f8306707, wrench 3eb4e871), then the other Ledlenser workflows (all wrench-only), then the Fender prompt tasks after each becomes a workflow wrench step.
 
 ## What the snapshot shows (things the core read layer must settle)
 
