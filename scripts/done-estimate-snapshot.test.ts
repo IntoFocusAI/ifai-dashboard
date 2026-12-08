@@ -6,6 +6,7 @@ import {
   BENCHMARK_REGISTER_VERSION,
   buildDoneEstimateSnapshot,
   currentSnapshot,
+  listingRowEstimate,
   markDoneThenSnapshot,
   saveDoneEstimateSnapshot,
   snapshotRpcArgs,
@@ -179,4 +180,29 @@ test("the Done does not wait for the snapshot, and a failed Done saves no snapsh
   assert.deepEqual(failed, { ok: false, error: "Enter your name." });
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(called, false);
+});
+
+// Worker 37.8: a Done on a table row saves the figure the row showed, the same way Priorities does.
+const ROW = { asin: "B000000009", title: null, salesSource: "smartscout" as const, salesBasis: "measured" as const, annualSales: 9, touchedSales: 9, range: { low: 300, mid: 700, high: 900 }, detail: {} };
+
+test("a table row's Done saves the row's own range, line and trail, like a Priorities Done", () => {
+  const snap = buildDoneEstimateSnapshot(listingRowEstimate(estimate(), ROW));
+  assert.deepEqual([snap.monthlyLow, snap.monthlyMid, snap.monthlyHigh], [300, 700, 900]);
+  assert.equal(snap.estimateLine, "buy_box");
+  assert.equal(snap.reasonCode, null);
+  assert.ok("formula" in snap.trail);
+  if ("formula" in snap.trail) assert.equal(snap.trail.listingCount, 1);
+  const args = snapshotRpcArgs("client-a", "buybox_suppression", ROW.asin, snap);
+  assert.equal(args.p_monthly_mid, 700);
+  assert.equal(args.p_reason_code, null);
+});
+
+test("a table row with no figure saves not_available; no line yet saves no_estimate", () => {
+  const na = buildDoneEstimateSnapshot(listingRowEstimate(estimate(), { ...ROW, range: null }));
+  assert.equal(na.reasonCode, "not_available");
+  assert.equal(na.monthlyMid, null);
+  assert.equal(buildDoneEstimateSnapshot(listingRowEstimate(estimate(), undefined)).reasonCode, "not_available");
+  for (const line of [null, undefined]) {
+    assert.equal(buildDoneEstimateSnapshot(listingRowEstimate(line, ROW)).reasonCode, "no_estimate");
+  }
 });
