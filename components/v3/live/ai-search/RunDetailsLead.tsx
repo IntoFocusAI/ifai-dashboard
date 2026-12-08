@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
@@ -37,6 +39,8 @@ function ratePie(
   };
 }
 
+type Role = "unbranded_discovery" | "branded_consideration";
+
 function RateSide({
   role,
   term,
@@ -45,53 +49,84 @@ function RateSide({
   bands,
   pieId,
   mixed,
+  details,
 }: {
-  role: "unbranded_discovery" | "branded_consideration";
+  role: Role;
   term: AiTermKey;
   label: string;
   tally: RoleTally;
   bands: { redBelow: number; greenAbove: number };
   pieId: string;
   mixed: boolean;
+  /** Lines beside the figure and pie: the card then takes the compact hero layout (X-36). */
+  details?: ReactNode;
 }) {
   const lead = roleRateLead(tally, bands);
+  const heading = <AiTerm term={term}>{label}</AiTerm>;
+  const measured = lead.rate != null && lead.color != null;
+  const figure = measured ? (
+    <>
+      <span
+        className="ai-lead-figure"
+        style={{ color: lead.color ?? undefined }}
+        data-ai-win-rate={role}
+        data-ai-lead-figure={role}
+      >
+        <MixedScoringTip mixed={mixed} basis={{ label: `${label} rate`, note: leadRateTip(tally) }}>
+          {lead.rate}
+        </MixedScoringTip>
+      </span>
+      <AiStaleMark />
+      <CitationPieDisc
+        pie={ratePie(pieId, label, tally)}
+        tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
+      />
+    </>
+  ) : (
+    <span className="ai-lead-figure" data-ai-lead-figure={role}>
+      No resolved answers
+    </span>
+  );
+  const status = measured && lead.status ? <StatusMark status={lead.status} /> : null;
+  if (details !== undefined) {
+    return (
+      <HeroCompact
+        attrs={{ "data-ai-role": role }}
+        heading={heading}
+        figure={figure}
+        details={
+          <>
+            {status}
+            {details}
+          </>
+        }
+      />
+    );
+  }
   return (
     <div data-ai-role={role}>
-      <div>
-        <AiTerm term={term}>{label}</AiTerm>
-      </div>
-      {lead.rate != null && lead.color != null ? (
+      <div>{heading}</div>
+      {measured ? (
         <>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
-          <span
-            className="ai-lead-figure"
-            style={{ color: lead.color }}
-            data-ai-win-rate={role}
-            data-ai-lead-figure={role}
-          >
-            <MixedScoringTip mixed={mixed} basis={{ label: `${label} rate`, note: leadRateTip(tally) }}>
-              {lead.rate}
-            </MixedScoringTip>
-          </span>
-          <AiStaleMark />
-          <CitationPieDisc
-            pie={ratePie(pieId, label, tally)}
-            tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
-          />
-        </div>
-        {lead.status ? <StatusMark status={lead.status} /> : null}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>{figure}</div>
+          {status}
         </>
       ) : (
-        <span className="ai-lead-figure" data-ai-lead-figure={role}>
-          No resolved answers
-        </span>
+        figure
       )}
     </div>
   );
 }
 
 /** Two lead rates for the tab snapshot: Unbranded Discovery and Branded Consideration. */
-export function RunDetailsLead({ snapshot }: { snapshot: AiSearchSnapshot }) {
+export function RunDetailsLead({
+  snapshot,
+  details,
+}: {
+  snapshot: AiSearchSnapshot;
+  /** Lines beside each rate's figure and pie (Category Battlecards' compact hero band, X-36). */
+  details?: Partial<Record<Role, ReactNode>>;
+}) {
   const roles = summarizeRun(snapshot).roles;
   const mixed = hasMixedScoringMethods(snapshot);
   return (
@@ -104,6 +139,7 @@ export function RunDetailsLead({ snapshot }: { snapshot: AiSearchSnapshot }) {
         bands={UNBRANDED_RATE_BANDS}
         pieId="role-unbranded"
         mixed={mixed}
+        details={details?.unbranded_discovery}
       />
       <RateSide
         role="branded_consideration"
@@ -113,6 +149,7 @@ export function RunDetailsLead({ snapshot }: { snapshot: AiSearchSnapshot }) {
         bands={BRANDED_RATE_BANDS}
         pieId="role-branded"
         mixed={mixed}
+        details={details?.branded_consideration}
       />
     </div>
   );

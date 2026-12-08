@@ -10,6 +10,7 @@ import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScop
 import { AiStatusTag, tagToneOf } from "@/components/v3/live/ai-search/AiStatusTag";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { RunDetailsLead } from "@/components/v3/live/ai-search/RunDetailsLead";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { SimulationEvidenceDrawer } from "@/components/v3/live/ai-search/SimulationEvidenceDrawer";
 import { SimulationFilters } from "@/components/v3/live/ai-search/SimulationFilters";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
@@ -145,11 +146,16 @@ function Explorer({ snapshot }: { snapshot: AiSearchSnapshot }) {
 
   return (
     <div className="content-box ai-simulations">
-      <RunDetailsLead snapshot={snapshot} />
-      <p className="ai-lead-explainer" style={mutedText}>
-        Shopping prompts are buying questions, scored by which brand the answer names most. A{" "}
-        <AiTerm term="product fact check">product fact check</AiTerm> tests one published {brandName()} fact instead.
-      </p>
+      {/* X-36: the explainer fills the space beside the two rates. */}
+      <HeroBand
+        heroes={<RunDetailsLead snapshot={snapshot} />}
+        notes={
+          <p className="ai-lead-explainer" style={mutedText}>
+            Shopping prompts are buying questions, scored by which brand the answer names most. A{" "}
+            <AiTerm term="product fact check">product fact check</AiTerm> tests one published {brandName()} fact instead.
+          </p>
+        }
+      />
       <SimulationFilters rows={snapshot.calls} filter={filter} onChange={changeFilter} />
       {filter.role ? (
         <p style={mutedText} data-ai-role-filter={filter.role}>

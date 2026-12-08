@@ -322,7 +322,7 @@ test("Category Battlecards opens on the hero pie row, then the chips, the catego
 
   const heroes = read("components/v3/live/ai-search/CategoryBattleHeroes.tsx");
   const onTrackAt = heroes.indexOf("<OnTrackHero");
-  const ratesAt = heroes.indexOf("<RunDetailsLead snapshot={snapshot}");
+  const ratesAt = heroes.search(/<RunDetailsLead\s+snapshot=\{snapshot\}/);
   assert.ok(onTrackAt >= 0 && ratesAt > onTrackAt, "categories on track, then the two rates");
   assert.match(heroes, /<CitationPieDisc/);
   assert.match(heroes, /value: `\$\{role\}\/\$\{outcome\}`/);

@@ -36,3 +36,31 @@ export function HeroBand({
     </div>
   );
 }
+
+/**
+ * One compact hero card (X-36): the heading on top, then the figure and its pie, with the detail
+ * lines beside them instead of under them, so a card leaves no blank half. When the card is too narrow
+ * for both, the detail lines drop under the figure. Cards sit side by side in
+ * a band (`.ai-battle-heroes`, or HeroBand's hero column). The rule lives in `.hero-compact`.
+ */
+export function HeroCompact({
+  heading,
+  figure,
+  details,
+  attrs,
+}: {
+  heading: ReactNode;
+  figure: ReactNode;
+  details?: ReactNode;
+  attrs?: DataAttrs;
+}) {
+  return (
+    <div className="hero-compact" data-hero-compact="" {...attrs}>
+      <div className="hero-compact-title">{heading}</div>
+      <div className="hero-compact-row">
+        <div className="hero-compact-figure">{figure}</div>
+        {details ? <div className="hero-compact-details">{details}</div> : null}
+      </div>
+    </div>
+  );
+}

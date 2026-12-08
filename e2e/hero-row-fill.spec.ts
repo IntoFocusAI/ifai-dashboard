@@ -156,3 +156,131 @@ for (const client of CLIENTS) {
     }
   });
 }
+
+/* X-36 at 1280 by 720, for both clients: the panel header is one row on Category Battlecards, the
+   active sub-tab shows once, the shared engine switch sits in the tab's filter box, the hero cards
+   carry their detail lines beside the figure, no hero row is more than a third empty, and the table
+   starts above the fold. At 1100 wide the header wraps to two rows with no sideways scroll. */
+
+type Client = (typeof CLIENTS)[number];
+
+const url = (client: Client, query: string) => `/dashboard?${client === "fender" ? "" : `client=${client}&`}${query}`;
+
+async function guest(page: Page) {
+  await page.context().addCookies([
+    { name: "ifai_guest_fender", value: "1", domain: "localhost", path: "/" },
+    { name: "ifai_guest_ledlenser", value: "1", domain: "localhost", path: "/" },
+  ]);
+}
+
+/** Share of the hero row's width that no text, pie or icon covers, in percent. */
+function heroEmptyShare(page: Page, selector: string): Promise<number> {
+  return page.locator(selector).first().evaluate((row) => {
+    const box = row.getBoundingClientRect();
+    const spans: Array<[number, number]> = [];
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      let rects: DOMRect[] = [];
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (!node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        rects = [...range.getClientRects()];
+      } else if (node instanceof SVGSVGElement || (node as Element).matches?.("[data-citation-pie-disc]")) {
+        rects = [(node as Element).getBoundingClientRect()];
+      }
+      for (const rect of rects) if (rect.width > 0) spans.push([Math.max(rect.left, box.left), Math.min(rect.right, box.right)]);
+    }
+    spans.sort((a, b) => a[0] - b[0]);
+    let covered = 0;
+    let current: [number, number] | null = null;
+    for (const [left, right] of spans) {
+      if (!current || left > current[1]) {
+        if (current) covered += current[1] - current[0];
+        current = [left, right];
+      } else current[1] = Math.max(current[1], right);
+    }
+    if (current) covered += current[1] - current[0];
+    return Math.round((1 - covered / box.width) * 100);
+  });
+}
+
+for (const client of CLIENTS) {
+  test.describe(`X-36 compact panel header and hero band (${client})`, () => {
+    test.beforeEach(async ({ page }) => guest(page));
+
+    test("Category Battlecards: one header row, switch in the filter box, heroes with details beside", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=competitors&tab=category-battlecards"));
+      const heroes = page.locator("[data-ai-battle-heroes]");
+      await expect(heroes.locator("[data-ai-ontrack-figure]")).toContainText(/\d+ of \d+/, { timeout: 120_000 });
+
+      const bar = page.locator("[data-drilldown-bar]");
+      const barBox = (await bar.boundingBox())!;
+      expect(barBox.height, "back pill, crumb, sub-tabs, date pill and Close panel share one row").toBeLessThanOrEqual(56);
+      const tabTop = (await page.locator(".drilldown-tab-btn.active").boundingBox())!.y;
+      const dateTop = (await bar.locator("[data-ai-history-trigger]").boundingBox())!.y;
+      const closeTop = (await bar.locator(".drilldown-hide-btn").boundingBox())!.y;
+      expect(Math.abs(dateTop - tabTop)).toBeLessThanOrEqual(6);
+      expect(Math.abs(closeTop - tabTop)).toBeLessThanOrEqual(6);
+      expect((await bar.innerText()).match(/Category Battlecards/g)?.length, "the tab name shows once").toBe(1);
+      await expect(bar.locator(".drilldown-crumb")).toContainText("Competitive Radar");
+
+      const chips = page.locator("[data-ai-battle-chips]");
+      await expect(page.locator(".ai-engine-switch")).toHaveCount(1);
+      await expect(chips.locator(".ai-engine-switch [data-ai-engine-choice='all']")).toBeVisible();
+      const switchBox = (await chips.locator(".ai-engine-switch").boundingBox())!;
+      const engineBox = (await chips.locator(".ai-battle-chip-group[aria-label='Engine']").boundingBox())!;
+      expect(engineBox.x, "the Engine chips sit beside the switch").toBeGreaterThan(switchBox.x + switchBox.width);
+      expect(engineBox.y).toBeLessThan(switchBox.y + switchBox.height);
+      const leadsBox = (await chips.locator(".ai-battle-chip-group[aria-label='Who leads']").boundingBox())!;
+      const shownBox = (await chips.locator("[data-ai-battle-shown]").boundingBox())!;
+      expect(shownBox.y + shownBox.height / 2, "the count ends the Who leads row").toBeGreaterThan(leadsBox.y);
+      expect(shownBox.y + shownBox.height / 2).toBeLessThan(leadsBox.y + leadsBox.height);
+      expect(shownBox.x).toBeGreaterThan(leadsBox.x + leadsBox.width);
+
+      for (const card of await heroes.locator("[data-hero-compact]").all()) {
+        const figure = (await card.locator(".hero-compact-figure").boundingBox())!;
+        const details = (await card.locator(".hero-compact-details").boundingBox())!;
+        expect(details.x, "detail lines sit beside the figure and pie").toBeGreaterThanOrEqual(figure.x + figure.width);
+      }
+      expect(await heroEmptyShare(page, "[data-ai-battle-heroes]"), "no hero row more than a third empty").toBeLessThanOrEqual(33);
+      const theadTop = (await page.locator(".ai-battlecards thead").boundingBox())!.y;
+      expect(theadTop, "the table header starts above the fold").toBeLessThan(720);
+
+      // A filter chip still filters, and the switch still switches; the two stay separate controls.
+      await chips.locator("[data-ai-battle-chip='lead:other']").click();
+      await expect(chips.locator("[data-ai-battle-active-chip]")).toHaveText("Another brand leads");
+      await chips.locator("[data-ai-battle-clear]").click();
+      await expect(chips.locator("[data-ai-battle-active-chip]")).toHaveCount(0);
+    });
+
+    test("the header wraps to two clean rows at 1100 wide", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1100, height: 720 });
+      await page.goto(url(client, "spoke=competitors&tab=category-battlecards"));
+      const bar = page.locator("[data-drilldown-bar]");
+      await expect(bar.locator("[data-ai-history-trigger]")).toBeVisible({ timeout: 120_000 });
+      const barBox = (await bar.boundingBox())!;
+      expect(barBox.height).toBeLessThanOrEqual(90);
+      const close = (await bar.locator(".drilldown-hide-btn").boundingBox())!;
+      expect(close.x + close.width).toBeLessThanOrEqual(barBox.x + barBox.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1100);
+    });
+
+    test("Run Details, Run Summary and Engine Comparison heroes leave no more than a third empty", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const [query, row] of [
+        ["spoke=aeo&tab=run-details", "[data-hero-band]"],
+        ["spoke=aeo&tab=run-summary", "[data-ai-run-summary-lead]"],
+        ["spoke=competitors&tab=engine-comparison", "[data-ai-engine-comparison-lead]"],
+      ] as const) {
+        await page.goto(url(client, query));
+        await expect(page.locator(`${row} [data-ai-win-rate='unbranded_discovery']`)).toContainText(/\d+\.\d%/, { timeout: 120_000 });
+        expect(await heroEmptyShare(page, row), query).toBeLessThanOrEqual(33);
+      }
+    });
+  });
+}
