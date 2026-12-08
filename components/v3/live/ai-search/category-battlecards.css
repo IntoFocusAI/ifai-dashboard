@@ -232,8 +232,10 @@
   gap: 3px;
 }
 
+/* The Engine chips start from their one-line width, so Who leads moves to the next row instead of
+   squeezing them onto two lines when the engine list grows (nine engines from 7 Dec). */
 .ai-battle-chip-group[aria-label="Engine"] {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: min(280px, 100%);
 }
 
