@@ -6,6 +6,7 @@ import { SECURITY_PATH } from "@/app/(canvas)/dashboard/security/security-copy";
 import type { CanvasUserMenu } from "@/lib/canvas-sdk/types";
 import { ProfileSettingsModal } from "@/components/auth/ProfileSettingsModal";
 import { ActuationRecordsMenuLink } from "@/components/staff/ActuationRecordsMenuLink";
+import { BrandFamilyMenuLink } from "@/components/staff/BrandFamilyMenuLink";
 import { SitesToReviewMenuLink } from "@/components/staff/SitesToReviewMenuLink";
 import { Building2, Check, ChevronDown, LogOut, Moon, Settings, Shield, Sun, User, Users } from "lucide-react";
 import Link from "next/link";
@@ -196,6 +197,7 @@ export function UserMenuDropdown({
 
           <SitesToReviewMenuLink />
           <ActuationRecordsMenuLink />
+          <BrandFamilyMenuLink />
 
           {showThemeToggle && onThemeToggle ? (
             <button
