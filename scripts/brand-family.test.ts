@@ -12,7 +12,7 @@ test("brand keys fold case, spaces and punctuation as the database does", () => 
 });
 
 test("a brand name is tidied, and refused when empty, punctuation only or over 80 characters", () => {
-  assert.equal(cleanBrand("  Northline   Rods "), "Northline Rods");
+  assert.equal(cleanBrand("  Durvet   Test  Brand "), "Durvet Test Brand");
   assert.equal(cleanBrand("   "), null);
   assert.equal(cleanBrand("---"), null);
   assert.equal(cleanBrand("x".repeat(81)), null);

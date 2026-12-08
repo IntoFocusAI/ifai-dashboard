@@ -17,20 +17,25 @@ the lint file:line below are current). Delete a line here when its fix lands and
 
 The run writes `e2e-parity-out/layout-gaps.json`, `layout-gaps-with-data.json` and `foreign-<client>.json`.
 Neither check is in the unit-test workflow, and neither blocks a pull request yet. The fixture client
-(`e2e/fixtures/clients/fishingrods.json`, "Northline Rods") is registered only in a build that sets
+(`e2e/fixtures/clients/durvet.json`, "Durvet", an animal-health prospect with no data; until 8 Dec the
+made-up fishing-rod brand "Northline Rods") is registered only in a build that sets
 `NEXT_PUBLIC_TEST_CLIENT_FILES` (`lib/client/registry.ts`, `scripts/test-client-files.mjs`); a normal build does not contain it.
 The test answers every read for the fixture's schema with an empty list, which is what a new client looks
 like before its data is loaded.
 
-## Run of 8 Dec 2026 (X-35 close-out, branch watson/x35-third-client)
+## Run of 8 Dec 2026 (X-35 close-out, branch watson/x35-third-client; repeated with Durvet on watson/x35-durvet)
 
 | Check | Result |
 |---|---|
 | Foreign content, all three clients | 0 hits: pass |
 | Layout, Fender and Ledlenser | 7 differences, all sections that draw only when the data has rows: "Answers that contradict a {brand} fact" (Fender has contradictions, Ledlenser none) and Amazon Specs "Potentially Miscategorized" plus its row count (Ledlenser has flagged listings) |
-| Layout, all three clients | 105. The 7 above plus 98 where the fishing client, which has no data, draws each tab's "No published AI run" notice instead of its tables (AI Search 41, Competitive Radar 19), and the deck leaves out slides with no reading (28; C-01 rule: a slide without data is left out, never shown as Not available*), plus Suppressed Listings tables (5), Amazon Specs (5), Action Items headline value (4), minimal picker (2), Scores over time (1) |
+| Layout, all three clients | 105. The 7 above plus 98 where the third client, which has no data, draws each tab's "No published AI run" notice instead of its tables (AI Search 41, Competitive Radar 19), and the deck leaves out slides with no reading (28; C-01 rule: a slide without data is left out, never shown as Not available*), plus Suppressed Listings tables (5), Amazon Specs (5), Action Items headline value (4), minimal picker (2), Scores over time (1) |
 
-The 17 Nov counts below are history. The run before this fix read "permission denied" for every real
+The first run used the made-up fishing-rod client; the repeat with Durvet in its place (same day, same
+production data) gave the same counts: 0 foreign hits, 7 differences between Fender and Ledlenser, 105 in all.
+Brian Magazu accepted the no-data exception on 8 Dec 2026 and X-35 is CURRENT.
+
+The 17 Nov counts below are history (they name the fishing client used then). The run before this fix read "permission denied" for every real
 client (signed-out browser after X-16), so its counts were not real.
 
  plus worker 28.22, run of 17 Nov 2026)
@@ -131,12 +136,12 @@ Watson's per-client views remove it for real clients.
 
 The scan looks for the other clients' brand names, owned domains, competitor names and domains, product line
 terms, Amazon product types, and a short vertical-word list (guitar, Stratocaster, flashlight, headlamp,
-lumens, lantern, fishing rod, angler and similar), and it skips the client's own words. A client's own data
+lumens, lantern, livestock, cattle, dewormer, veterinary and similar), and it skips the client's own words. A client's own data
 may use its own vertical words (a Fender catalog row names a Stratocaster; a Ledlenser row says Headlamp), so
 vertical words are keyed by the `vertical` setting. Names that are also ordinary words (Coast, Boss, Spark,
 Martin, Taylor) count only when capitalized.
 
-Today no screen shows another client's wording, because the fishing client has no data and the code
+Today no screen shows another client's wording, because the third client (Durvet) has no data and the code
 that would leak (the music lists for Fender and the lighting lists for every other client) only runs when
 data is present. Those leaks are in the lint list below. The scan will start reporting them when a third
 client has data.
