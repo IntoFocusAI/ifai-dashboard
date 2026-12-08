@@ -21,8 +21,15 @@ import {
   AWAITING_INPUTS_LABEL,
   MAP_EXPOSURE_LABEL,
   MAP_EXPOSURE_ORDER,
+  MAP_KEEPA_ESTIMATE_LABEL,
+  MAP_KEEPA_SOURCE,
   MAP_UNITS_LABEL,
   MAP_UNITS_SOURCE,
+  formatKeepaValue,
+  formatMapUnits,
+  keepaRuleSentence,
+  mapExposureTip,
+  mapNoSalesCount,
   awaitingReasonSentence,
   loadMapUnits,
   mapAwaitingSentence,
@@ -70,10 +77,23 @@ function cellText(price: number | null, gap: number | null, note: string | null)
     .join(" ");
 }
 
-/** The exposure cell as the screen reads it: the dollars, or Awaiting inputs with its reason. */
+/** The exposure cell as the screen reads it: the dollars, No sales seen, or Awaiting inputs with its reason. */
 function exposureText(exposure: MapExposure): string {
+  if (exposure.status === "estimated" && exposure.source === "keepa") {
+    return `${formatUsd(exposure.value)} (${MAP_KEEPA_ESTIMATE_LABEL}, range ${formatUsd(exposure.valueLow)} to ${formatUsd(exposure.valueHigh)})`;
+  }
   if (exposure.status === "estimated") return formatUsd(exposure.value);
+  if (exposure.status === "no_sales") return mapExposureTip(exposure);
   return `${AWAITING_INPUTS_LABEL}. ${awaitingReasonSentence(exposure.reason)}`;
+}
+
+/** Which source the units came from, for the CSV's units-source column. */
+function unitsSourceText(exposure: MapExposure): string {
+  if (exposure.status === "estimated" && exposure.source === "keepa") {
+    return `${MAP_KEEPA_SOURCE}: ${exposure.drops} sales-rank ${exposure.drops === 1 ? "drop" : "drops"} in 30 days`;
+  }
+  if (exposure.status === "estimated") return MAP_UNITS_SOURCE;
+  return "";
 }
 
 /** MAP listings in the same order and columns the tab shows before a column header is clicked. */
@@ -98,7 +118,8 @@ export async function loadMapSource(): Promise<SourceRead> {
     if (model.showAmazon) header.push("Amazon");
     if (units) {
       header.push(
-        `${MAP_UNITS_LABEL} (${MAP_UNITS_SOURCE})`,
+        `${MAP_UNITS_LABEL} (${MAP_UNITS_SOURCE} or ${MAP_KEEPA_SOURCE})`,
+        "Units source",
         `${MAP_EXPOSURE_LABEL} a month (${ANALYST_ESTIMATE_LABEL})`,
       );
     }
@@ -119,7 +140,9 @@ export async function loadMapSource(): Promise<SourceRead> {
       if (model.showAmazon) push("amazon", null, false);
       if (units) {
         const exposure = mapExposure(row, units);
-        line.push(exposure.units != null ? String(exposure.units) : "", exposureText(exposure));
+        const shownUnits =
+          exposure.units == null ? "" : exposure.status === "estimated" && exposure.source === "keepa" ? formatMapUnits(exposure.units) : String(exposure.units);
+        line.push(shownUnits, unitsSourceText(exposure), exposureText(exposure));
       }
       for (const column of retailerColumns) push(column.key, facts.get(column.key)?.url ?? null, true);
       return { key: row.asin, cells: line };
@@ -134,7 +157,12 @@ export async function loadMapSource(): Promise<SourceRead> {
           summary.totalValue != null
             ? `${MAP_EXPOSURE_LABEL} (${ANALYST_ESTIMATE_LABEL}, ${MAP_UNITS_SOURCE} units): ${formatUsd(summary.totalValue)} a month.`
             : null,
+          summary.keepaValue
+            ? `${MAP_EXPOSURE_LABEL} (${ANALYST_ESTIMATE_LABEL}, ${MAP_KEEPA_ESTIMATE_LABEL}): ${formatKeepaValue(summary.keepaValue)}.`
+            : null,
           mapExposureCoverage(summary),
+          summary.keepaEstimated > 0 || summary.noSales > 0 ? keepaRuleSentence() : null,
+          mapNoSalesCount(summary),
           mapAwaitingSentence(summary),
         ]
           .filter(Boolean)

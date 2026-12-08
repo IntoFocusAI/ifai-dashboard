@@ -29,8 +29,11 @@ import {
   ANALYST_ESTIMATE_LABEL,
   AWAITING_INPUTS_LABEL,
   MAP_EXPOSURE_LABEL,
+  MAP_KEEPA_SOURCE,
   MAP_UNITS_LABEL,
   MAP_UNITS_SOURCE,
+  NO_SALES_LABEL,
+  formatMapUnits,
   mapExposure,
   mapExposureTip,
   type MapExposure,
@@ -56,7 +59,7 @@ function tagged(name: string, tag: string, estimate = false) {
   );
 }
 
-function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
+function mapColumns(model: MapTabModel, withExposure: boolean, withKeepa: boolean): RetailColumn[] {
   // Widths fit all nine columns in the panel at 1280 wide. A price stacks over its gap.
   const money = (id: string, name: string, width = 108): RetailColumn => ({
     id,
@@ -81,12 +84,14 @@ function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
     { id: "map", name: "MAP", label: "MAP", width: 80, minWidth: 72, className: "money", sort: "number" },
   ];
   if (model.showAmazon) columns.push(money("amazon", "Amazon", 116));
-  // R-09: Amazon gap x SmartScout units = discounted retail value, read left to right.
+  // R-09: Amazon gap x units = discounted retail value, read left to right. Units are SmartScout's,
+  // or a Keepa estimate where SmartScout has none; each Keepa cell carries its own tag.
   if (withExposure) {
+    const unitsSource = withKeepa ? `${MAP_UNITS_SOURCE} or ${MAP_KEEPA_SOURCE}` : MAP_UNITS_SOURCE;
     columns.push({
       id: MAP_UNITS_COLUMN_ID,
-      name: `${MAP_UNITS_LABEL} (${MAP_UNITS_SOURCE})`,
-      label: tagged(MAP_UNITS_LABEL, MAP_UNITS_SOURCE),
+      name: `${MAP_UNITS_LABEL} (${unitsSource})`,
+      label: tagged(MAP_UNITS_LABEL, unitsSource),
       width: 96,
       minWidth: 84,
       className: "money",
@@ -108,16 +113,32 @@ function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
   return columns;
 }
 
+function KeepaTag() {
+  return (
+    <span className="source-tag source-tag-estimate" data-source={MAP_KEEPA_SOURCE}>
+      {MAP_KEEPA_SOURCE}
+    </span>
+  );
+}
+
 function ExposureCells({ exposure }: { exposure: MapExposure }) {
   const tip = mapExposureTip(exposure);
+  const keepa = exposure.status === "estimated" && exposure.source === "keepa";
   return (
     <>
-      <td className="money" data-map-units={exposure.units ?? ""}>
-        {exposure.units != null ? formatInt(exposure.units) : null}
+      <td className="money" data-map-units={exposure.units ?? ""} data-map-units-source={keepa ? "keepa" : undefined}>
+        {exposure.units != null ? (keepa ? formatMapUnits(exposure.units) : formatInt(exposure.units)) : null}
+        {keepa ? <> <KeepaTag /></> : null}
       </td>
-      <td className="money" data-map-exposure-cell={exposure.status}>
+      <td className="money" data-map-exposure-cell={exposure.status} data-map-exposure-source={exposure.status === "estimated" ? exposure.source : undefined}>
         {exposure.status === "estimated" ? (
-          <span {...figureTipAttrs(MAP_EXPOSURE_LABEL, tip, "map-exposure-row")}>{formatUsd(exposure.value)}</span>
+          <span {...figureTipAttrs(MAP_EXPOSURE_LABEL, tip, "map-exposure-row")} className={keepa ? "ifai-term" : undefined}>
+            {formatUsd(exposure.value)}
+          </span>
+        ) : exposure.status === "no_sales" ? (
+          <span {...figureTipAttrs(NO_SALES_LABEL, tip, "map-exposure-row")} className="ifai-term fo-note">
+            {NO_SALES_LABEL}
+          </span>
         ) : (
           <span {...figureTipAttrs(AWAITING_INPUTS_LABEL, tip, "map-exposure-row")} className="ifai-term fo-note">
             {AWAITING_INPUTS_LABEL}
@@ -142,7 +163,13 @@ export function MapListingsTable({
 }) {
   // The two exposure columns appear once the unit read answers. A failed read adds no column.
   const lookup = !pricesNotStored && units ? units : null;
-  const columns = mapColumns(model, lookup != null);
+  const withKeepa =
+    lookup != null &&
+    rows.some((row) => {
+      const exposure = mapExposure(row, lookup);
+      return exposure.status === "estimated" && exposure.source === "keepa";
+    });
+  const columns = mapColumns(model, lookup != null, withKeepa);
   // R-12: approved MAP promotions are recorded here as "Approved exception".
   const setAsides = useCheckSetAsides(SET_ASIDE_CHECKS.mapPricing, RETAIL_FINDING_LABELS.map_leakage);
   const sorted = useClientTableSort(rows, columns, (row, columnId) => {

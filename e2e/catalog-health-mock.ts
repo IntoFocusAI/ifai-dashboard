@@ -150,7 +150,7 @@ export const MAP_UNIT_ROWS: Row[] = [
   { asin: "B00MAP0002", smartscout_monthly_units: 2, smartscout_snapshot_date: FRESH_DAY },
 ];
 
-const MAP_UNITS_SELECT = "asin,smartscout_monthly_units,smartscout_snapshot_date";
+const MAP_UNITS_SELECT = "asin,smartscout_monthly_units,smartscout_snapshot_date,sales_rank_drops_30,keepa_checked_at";
 
 const CHECKED_AT = FRESH_AT;
 

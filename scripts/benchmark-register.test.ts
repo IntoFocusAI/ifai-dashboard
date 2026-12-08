@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { listClients } from "../lib/client/active-client.ts";
 import * as B from "../lib/estimates/benchmarks.ts";
+import { dropsBandLabel } from "../lib/estimates/drops-curve.ts";
 
 type Row = { low: number; mid: number; high: number };
 
@@ -75,4 +76,23 @@ test("each client's brand sales base has a register row whose mid equals its set
     assert.equal(mid, revenue.annual_sales_usd, `${id} mid: register ${cells[3]}, settings ${revenue.annual_sales_usd}`);
     assert.ok(low != null && high != null && low <= revenue.annual_sales_usd && revenue.annual_sales_usd <= high, `${id} low <= mid <= high`);
   }
+});
+
+test("the Keepa drops curve has a register row and its band table equals the code", () => {
+  assert.ok(register.has("keepa_drops_curve"), "keepa_drops_curve has a row");
+  const text = readFileSync("docs/benchmark-register.md", "utf8");
+  const section = text.slice(text.indexOf("## Keepa drops curve"), text.indexOf("## Brand sales bases"));
+  const rows = section
+    .split("\n")
+    .filter((line) => line.startsWith("| ") && !line.startsWith("| Drops"))
+    .map((line) => line.split("|").slice(1, -1).map((c) => c.trim()));
+  assert.equal(rows.length, B.KEEPA_DROPS_CURVE.bands.length);
+  B.KEEPA_DROPS_CURVE.bands.forEach((band, i) => {
+    const [label, listings, low, mid, high] = rows[i];
+    assert.equal(label, dropsBandLabel(band));
+    assert.equal(Number(listings), band.listings);
+    assert.equal(Number(low), band.low);
+    assert.equal(Number(mid), band.mid);
+    assert.equal(Number(high), band.high);
+  });
 });

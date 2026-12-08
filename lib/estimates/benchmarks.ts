@@ -8,6 +8,7 @@
 // Rule (Brian, 18 Nov 2026): use the most recent credible estimate; document and cite it.
 // Changes 1 to 4 of docs/benchmark-register.md were approved on 18 Nov 2026 and applied below.
 
+import type { DropsCurve } from "./drops-curve";
 import type { RankCurve } from "./rank-curve";
 import type { Benchmark, BenchmarkSource } from "./types";
 
@@ -413,6 +414,18 @@ export const SOURCES = {
     // Our own read of the dashboard's views, reproduced by scripts/estimates-sales-coverage.test.ts.
     verified: false,
   } as BenchmarkSource,
+  intofocusDropsCalibration: {
+    id: "intofocusDropsCalibration",
+    title: "IntoFocus calibration: SmartScout monthly units against Keepa sales-rank drops in the last 30 days, on the 463 Fender listings that have both",
+    url: null,
+    date: "8 Dec 2026",
+    usedFor: "Monthly units of a listing below MAP that SmartScout has no units for (MAP Leakage, R-09)",
+    credibility:
+      "Medium. Drops and SmartScout units move together on Fender (Spearman 0.60 on 463 listings), and the bands used for nearly every estimate hold 75 to 162 listings each. Low on Ledlenser's own 30 listings (Spearman 0.14), so Ledlenser uses the Fender bands.",
+    // Our own read of the dashboard's views, 8 Dec 2026, kept in scripts/fixtures/keepa-drops-calibration-2026-12-08.json
+    // and reproduced by scripts/keepa-drops-curve.test.ts.
+    verified: false,
+  } as BenchmarkSource,
 } as const;
 
 // ---------------------------------------------------------------------------------------------
@@ -631,6 +644,31 @@ export const RANK_CURVES: Record<string, RankCurve> = {
     ],
   },
 };
+
+/**
+ * Keepa sales-rank drops to monthly units (MAP Leakage, R-09), from calibrateDropsCurve on the
+ * listings read 8 Dec 2026 (scripts/fixtures/keepa-drops-calibration-2026-12-08.json). Used only
+ * where SmartScout has no units for the listing. Keepa is a sales source for this figure from
+ * Brian Magazu, 8 Dec 2026. Proposed: awaiting Brian's approval of the formula (decision 111).
+ * One curve for every client: Ledlenser's own 30 listings show too little relation to set bands.
+ */
+export const KEEPA_DROPS_CURVE: DropsCurve = {
+  calibratedClient: "fender",
+  calibratedOn: "2026-12-08",
+  basis: "463 Fender listings with both SmartScout monthly units and a Keepa drop count, 388 of them with at least one drop",
+  listings: 463,
+  spearman: 0.6049,
+  bands: [
+    { minDrops: 1, maxDrops: 1, listings: 75, low: 0.1181, mid: 0.2133, high: 0.3086 },
+    { minDrops: 2, maxDrops: 10, listings: 97, low: 1.2606, mid: 1.6907, high: 2.1209 },
+    { minDrops: 11, maxDrops: 20, listings: 162, low: 3.2476, mid: 3.8765, high: 4.5055 },
+    { minDrops: 21, maxDrops: 30, listings: 76, low: 12.544, mid: 32.5658, high: 52.5876 },
+    { minDrops: 31, maxDrops: Number.POSITIVE_INFINITY, listings: 20, low: 0, mid: 264.5, high: 666.6205 },
+  ],
+};
+
+/** Sources behind KEEPA_DROPS_CURVE. */
+export const KEEPA_DROPS_CURVE_SOURCES: BenchmarkSource[] = [SOURCES.intofocusDropsCalibration];
 
 // ---------------------------------------------------------------------------------------------
 // Lines 8 to 11 and Enterprise Potential (built in chunks E5 and E6; values approved with the proposal)

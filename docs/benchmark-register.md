@@ -36,6 +36,24 @@ Basis: "Published source" means the range comes from the cited work. "IntoFocus 
 | rank_curve_methods | Sales-rank method sources (shape of the rank-to-sales relation) | n/a | n/a | n/a | Published shape; figures are IntoFocus calibration | Chevalier and Goolsbee, QME 2003 ([doi](https://doi.org/10.1023/A:1024634613982)); Brynjolfsson, Hu, Smith, Management Science 2003 | Could not open (abstract only) | 18 Nov 2026 |
 | rank_curve:Musical Instruments | Units per 30 in-stock days by sales rank, 7 rank bands (Fender, 653 listings, 17 Nov 2026) | n/a | n/a | n/a | IntoFocus calibration on SmartScout data | IntoFocus calibration | n/a (our own data) | 18 Nov 2026 |
 | rank_curve:Tools & Home Improvement and Sports & Outdoors | Units per 30 in-stock days by sales rank, 3 rank bands (Ledlenser, 54 listings, 17 Nov 2026) | n/a | n/a | n/a | IntoFocus calibration on SmartScout data | IntoFocus calibration | n/a (our own data) | 18 Nov 2026 |
+| keepa_drops_curve | Monthly units by Keepa sales-rank drops in the last 30 days, 5 drop bands (Fender, 463 listings, 8 Dec 2026). MAP Leakage only, where SmartScout has no units; used for every client | n/a | n/a | n/a | IntoFocus calibration on SmartScout data; Keepa as a sales source approved by Brian Magazu, 8 Dec 2026; formula proposed, awaiting Brian | IntoFocus calibration, 8 Dec 2026 ([fixture](../scripts/fixtures/keepa-drops-calibration-2026-12-08.json)) | n/a (our own data) | 8 Dec 2026 |
+
+## Keepa drops curve
+
+The bands behind `keepa_drops_curve` (`KEEPA_DROPS_CURVE` in `lib/estimates/benchmarks.ts`). A test (`scripts/benchmark-register.test.ts`) keeps this table equal to the code, and `scripts/keepa-drops-curve.test.ts` rebuilds the code's values from the stored read.
+
+- **What it does:** a listing below MAP that SmartScout has no units for is given the average SmartScout monthly units of tracked listings with as many Keepa sales-rank drops in the last 30 days. A drop is Keepa's sign of a sale. Zero drops is "No sales seen in 30 days", never an estimate.
+- **Method:** the rank-curve method (decision 112) with drops in place of rank: average units per band, zeros counted; range is the average plus or minus two standard errors, never below zero; a band under 10 listings joins the band below; a band that averages less than the one below is pooled with it. Bands 2 to 3 (18 listings, 1.83 units) and 4 to 10 (79 listings, 1.66 units) were pooled for that reason.
+- **Fit:** Spearman rank correlation 0.60 between drops and SmartScout units on the 463 Fender listings. On Ledlenser's 30 listings it is 0.14, too weak for bands of its own, so Ledlenser uses these bands. Ledlenser's own tracked listings sell more per drop (median 2 to 3.5 units at 1 to 20 drops), so its Keepa figures are likely low.
+- **Source data:** read-only read of `canvas_listing_sales_loss_v2` (columns `sales_rank_drops_30`, `smartscout_monthly_units`) for each client, 8 Dec 2026, stored in `scripts/fixtures/keepa-drops-calibration-2026-12-08.json`.
+
+| Drops in 30 days | Listings | Low | Mid | High |
+|---|---|---|---|---|
+| 1 | 75 | 0.1181 | 0.2133 | 0.3086 |
+| 2 to 10 | 97 | 1.2606 | 1.6907 | 2.1209 |
+| 11 to 20 | 162 | 3.2476 | 3.8765 | 4.5055 |
+| 21 to 30 | 76 | 12.544 | 32.5658 | 52.5876 |
+| 31 or more | 20 | 0 | 264.5 | 666.6205 |
 
 ## Brand sales bases
 
