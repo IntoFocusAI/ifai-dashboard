@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ActuationRecordsView } from "@/components/staff/ActuationRecordsView";
 import { StaffOnlyNotice } from "@/components/staff/StaffOnlyNotice";
-import { CLIENT_PARAM, isClientKey } from "@/lib/client/active-client";
+import { CLIENT_PARAM, defaultClientKey, isClientKey } from "@/lib/client/active-client";
 import { getCommandSession } from "@/lib/command/session";
 import { loadActuationRecords } from "@/lib/fender-canvas/actuation-read";
 import { loadActuationTargets } from "@/lib/fender-canvas/actuation-targets-read";
@@ -39,7 +39,7 @@ export default async function ActuationRecordsPage({ searchParams }: { searchPar
     e2eStaffPreview(),
   ]);
   const raw = params[CLIENT_PARAM];
-  const client = isClientKey(raw) ? raw : "fender";
+  const client = isClientKey(raw) ? raw : defaultClientKey();
   if (!session?.isIntoFocusAdmin && !preview) {
     return <StaffOnlyNotice client={client} title="Actuation records" />;
   }
