@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 /**
  * Summary Briefing executive findings: five compact shares in one row.
  * Retail shares reuse Retail Overview populations. Findability and unbranded
@@ -315,7 +316,7 @@ function unbrandedFinding(read: AiSearchRead, options: BriefingAiOptions): Brief
       ? `${formatInt(tally.fenderWins)} of ${formatInt(tally.resolved)} resolved Unbranded Discovery answers.`
       : null,
     explainer: ready
-      ? `${leadBrand()} named most on unbranded shopping questions.`
+      ? `${leadBrand()} ${winVerb()} on unbranded shopping questions.`
       : "No resolved Unbranded Discovery answers in this window.",
     numerator: ready ? tally.fenderWins : null,
     denominator: ready ? tally.resolved : null,

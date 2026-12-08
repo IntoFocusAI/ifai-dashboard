@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 /**
  * C-01 deck, AI slides. Each figure is computed by the function its tab calls, on the read that
  * tab shows: the shared date-pill window with its API runs, narrowed by the engine switch.
@@ -93,7 +94,7 @@ export function openingSlides(input: DeckInput, snapshot: AiSearchSnapshot | nul
     why: `Shoppers now ask an assistant what to buy before they reach a product page. Every answer that names a rival is a sale ${brand} never gets the chance to win.`,
     figures: [{ ...figures.unbranded, accent: true }],
     sources: [SOURCES.runSummary],
-    note: `Unbranded means the shopper did not name ${brand}. Across ${formatInt(roles.unbranded.resolved)} resolved answers in this window, ${input.leadBrand} was the brand named most in ${formatInt(roles.unbranded.fenderWins)}.`,
+    note: `Unbranded means the shopper did not name ${brand}. Across ${formatInt(roles.unbranded.resolved)} resolved answers in this window, ${input.leadBrand} was the brand ${winVerb()} in ${formatInt(roles.unbranded.fenderWins)}.`,
   };
   const stats = [figures.unbranded, figures.branded, figures.accuracy].filter((f): f is DeckFigure => f != null);
   const brandedAhead = figures.branded != null && roles.branded.fenderWins / roles.branded.resolved > roles.unbranded.fenderWins / roles.unbranded.resolved;

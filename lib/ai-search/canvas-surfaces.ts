@@ -1,3 +1,4 @@
+import { noPickWords, winVerb } from "@/lib/ai-search/answer-readings";
 import type { CanvasMetric, CanvasNode, NodeStatus, PriorityItem } from "@/lib/canvas-sdk/types";
 import { citationEvidence, groupCitations } from "@/lib/ai-search/citations";
 import { factCheckReviewAnswers, factCheckReviewTitle } from "@/lib/ai-search/drift";
@@ -438,7 +439,7 @@ export function competitorsSpokeLead(read: AiSearchRead): { figure: string; expl
   return {
     figure: competitorWinsFigure(s.competitorWins, s.roles.unbranded.resolved),
     explainer:
-      `Which brands AI engines name over ${leadBrand()} on Unbranded Discovery prompts. Branded Consideration, product fact checks, provider errors, and answers with no clear leader are left out.`,
+      `Which brands AI engines name over ${leadBrand()} on Unbranded Discovery prompts. Branded Consideration, product fact checks, provider errors, and answers with ${noPickWords()} are left out.`,
   };
 }
 
@@ -632,8 +633,8 @@ export function aiTourLines(read: AiSearchRead): AiTourLines {
     ],
     competitors: [
       s.topCompetitor
-        ? `${s.topCompetitor.brand} named most in ${formatInt(s.topCompetitor.wins)} of ${formatInt(s.topCompetitor.resolved)} resolved Unbranded Discovery answers`
-        : "No competitor named most in a resolved Unbranded Discovery answer",
+        ? `${s.topCompetitor.brand} ${winVerb()} in ${formatInt(s.topCompetitor.wins)} of ${formatInt(s.topCompetitor.resolved)} resolved Unbranded Discovery answers`
+        : `No competitor ${winVerb()} in a resolved Unbranded Discovery answer`,
       s.largestGap ? battleSentence(s.largestGap) : "No category gap in this run",
       "Unbranded Discovery answers only",
     ],

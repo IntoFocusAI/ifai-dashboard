@@ -62,8 +62,13 @@ const DISCOVERY = /\bbest\b|\balternative\b/i;
 export function questionRole(row: {
   prompt_kind?: string | null;
   prompt?: string | null;
+  question_type?: string | null;
 }): QuestionRole {
   if (row.prompt_kind === "probe") return "probe";
+  // FDD A-12: a run read from the A-08 question store carries each call's stored type.
+  if (row.question_type && (QUESTION_ROLES as readonly string[]).includes(row.question_type)) {
+    return row.question_type as QuestionRole;
+  }
   // A battery that stores each prompt's role is the truth for that client (Ledlenser).
   const stored = storedQuestionRole(activeClientKey(), cleanPrompt(row.prompt));
   if (stored) return stored;

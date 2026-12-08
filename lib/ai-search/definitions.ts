@@ -1,9 +1,13 @@
+import { winBasis, MIXED_BASIS_NOTE } from "@/lib/ai-search/answer-readings";
 import { brandName, leadBrand, leadBrandOr } from "@/lib/brand-copy";
 import { namedBrandsPhrase, ownedSitesOwner, productLineExample } from "@/lib/ai-search/brand-words";
 
 /** Plain-language definitions shown on the dotted AI Search terms. Brand words are getters, read per call. */
 export const AI_DEFINITIONS = {
   get "Fender lead"() {
+    if (winBasis() !== "named_most") {
+      return `An answer that recommends ${leadBrandOr()}: the brand of the one product or brand the answer tells this shopper to buy is in the ${brandName()} brand family. Read from the answer text by IntoFocus's answer reader, which stores the deciding sentence.${mixedNote()}`;
+    }
     return `An answer where ${leadBrandOr()} is named more often than any competitor brand, counted by whole-word brand mentions. It measures mention share. It does not prove the engine recommended a specific ${brandName()} product.`;
   },
   "Unbranded Discovery":
@@ -19,10 +23,17 @@ export const AI_DEFINITIONS = {
   "product-fact question":
     "A question about how a named product is built or how two models differ. These prompts are stored with the shopping prompts, and they are left out of the discovery and consideration rates. They are not the separate product fact checks.",
   get resolved() {
+    if (winBasis() !== "named_most") {
+      return `A shopping answer that recommends a brand: ${leadBrand()} or one rival. Answers with no clear pick and provider errors are not in the denominator; no clear pick is counted on its own line.${mixedNote()}`;
+    }
     return `A commercial answer with a clear leader: ${leadBrand()} or one competitor is named most. Answers with no clear leader and provider errors are not in the denominator.`;
   },
-  "no clear leader":
-    "The answer did not name one brand more than the others. It is neither a win nor a loss, and it is reported on its own line.",
+  get "no clear leader"() {
+    if (winBasis() !== "named_most") {
+      return `No clear pick: the answer recommends no brand, or several equally, so it is neither a win nor a loss. It is reported on its own line as N of M answers.${mixedNote()}`;
+    }
+    return "The answer did not name one brand more than the others. It is neither a win nor a loss, and it is reported on its own line.";
+  },
   "provider error":
     "The AI engine failed to return an answer for this call. It is neither a win nor a loss, and it is reported on its own line.",
   get "product fact check"() {
@@ -63,3 +74,7 @@ export const AI_DEFINITIONS = {
 } as const;
 
 export type AiTermKey = keyof typeof AI_DEFINITIONS;
+
+function mixedNote(): string {
+  return winBasis() === "mixed" ? ` ${MIXED_BASIS_NOTE}` : "";
+}
