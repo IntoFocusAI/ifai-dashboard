@@ -37,7 +37,6 @@ import {
   modelKey,
   modelLabel,
   modelNamer,
-  OUTCOME_LABELS,
   rowOutcomeLabel,
   type CallOutcome,
 } from "@/lib/ai-search/run-metrics";
@@ -61,7 +60,6 @@ const SIM_COLUMNS = [
 ];
 
 function simulationSortValue(row: AiCallRow, columnId: string, cited: number): SortInput {
-  const outcome = callOutcome(row);
   if (columnId === "prompt") return cleanPrompt(row.prompt).trim() || null;
   if (columnId === "outcome") {
     return rowOutcomeLabel(row);

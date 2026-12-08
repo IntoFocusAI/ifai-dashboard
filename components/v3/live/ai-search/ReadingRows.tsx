@@ -17,12 +17,9 @@ function usePickQuote(row: AiCallRow): Quote {
     let live = true;
     if (!row.reading) return;
     const at = row.created_at ? Date.parse(row.created_at) : NaN;
-    if (Number.isNaN(at)) {
-      setQuote({ status: "failed" });
-      return;
-    }
     (async () => {
       try {
+        if (Number.isNaN(at)) throw new Error("no call time");
         const { data, error } = await getPublicCanvasSupabase().rpc("ai_answer_readings_list", {
           p_client_key: activeClientKey(),
           p_from: new Date(at).toISOString(),

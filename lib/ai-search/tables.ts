@@ -52,7 +52,6 @@ import { SCORING_LABELS } from "@/lib/ai-search/review-runs";
 import {
   OUTCOME_LABELS,
   rowOutcomeLabel,
-  callOutcome,
   categoryLabel,
   cleanPrompt,
   engineLabel,
