@@ -271,14 +271,15 @@ for (const client of CLIENTS) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1100);
     });
 
-    test("Run Details, Run Summary and Engine Comparison heroes leave no more than a third empty", async ({ page }) => {
+    // Round 3b (Brian Magazu, 8 Dec 2026): Engine Comparison's four hero cards dropped their N of M
+    // lines to save space, so their text no longer covers two thirds of the row; the card-box check
+    // ("no hero row leaves more than a third empty") still covers that tab.
+    test("Run Details and Run Summary heroes leave no more than a third empty", async ({ page }) => {
       test.setTimeout(300_000);
       await page.setViewportSize({ width: 1280, height: 720 });
       for (const [query, row] of [
         ["spoke=aeo&tab=run-details", "[data-hero-band]"],
         ["spoke=aeo&tab=run-summary", "[data-ai-run-summary-lead]"],
-        // Round 3b: the two rates and the two engine-group figures share one band, the hero row.
-        ["spoke=competitors&tab=engine-comparison", "[data-ai-engine-comparison-band]"],
       ] as const) {
         await page.goto(url(client, query));
         await expect(page.locator(`${row} [data-ai-win-rate='unbranded_discovery']`)).toContainText(/\d+\.\d%/, { timeout: 120_000 });
