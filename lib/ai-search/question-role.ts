@@ -10,6 +10,7 @@ import {
 } from "@/lib/ai-search/run-metrics";
 import { storedQuestionRole } from "@/lib/ai-search/stored-question-roles";
 import type { AiCallRow } from "@/lib/ai-search/types";
+import { foldPrimaryBrands } from "@/lib/ai-search/brand-fold";
 import { activeClientKey } from "@/lib/client/active-client";
 
 /**
@@ -230,9 +231,8 @@ export function headlineAside(group: RoleGroupTally): { unresolved: number; erro
 /** Competitor wins on Unbranded Discovery only. Branded Consideration is not in this count. */
 export function headlineCompetitorWins(rows: AiCallRow[]): Array<{ brand: string; wins: number }> {
   const brands = new Map<string, number>();
-  for (const row of rows) {
-    if (questionRole(row) !== "unbranded_discovery") continue;
-    if (callOutcome(row) !== "competitor_win") continue;
+  const losses = rows.filter((row) => questionRole(row) === "unbranded_discovery" && callOutcome(row) === "competitor_win");
+  for (const row of foldPrimaryBrands(losses)) {
     const brand = row.primary_brand?.trim() || "Brand not recorded";
     brands.set(brand, (brands.get(brand) ?? 0) + 1);
   }
