@@ -252,3 +252,4 @@
 | 2026-12-09 | A-12 Current and Evidence: every win figure counts read answers only; the whole-run coverage gate and its named-most fallback are removed; unread answers are left out with the asterisk ("N of M answers read" in its tooltip). Status unchanged (TARGET). | Brian Magazu, 9 Dec 2026, recorded by PM38. | Worker 38.5, PR worker/38.5-a12-read-only |
 | 2026-12-09 | H-08 Evidence: Guided tour button sits above the map zoom buttons, right edges aligned, same height. Status stays CURRENT. | Brian Magazu approved the look. | PR 440, Worker 37.6 |
 | 2026-12-09 | D-06 text corrected: it said no A+ dollar figure, but decision 112 approved line 7 (A+ content). Status unchanged. | Text contradicted decision 112. | PR 448, Worker 38.11 |
+| 2026-12-09 | X-42 added as LATER: explore cheaper alternatives to point-in-time backups for production. | Brian Magazu asked to explore alternatives to the monthly add-on. | PM38 |

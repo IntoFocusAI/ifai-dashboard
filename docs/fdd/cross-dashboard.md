@@ -242,6 +242,17 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Not started. Watson's X-40 check, PR 401.
 - **Open decision:** None.
 
+**X-42 LATER** · After launch
+
+**Status source:** Explicit (Brian Magazu, 9 Dec 2026, decision 252)
+
+- **Current:** Production has daily backups only. On 9 Dec 2026 Marc Savy approved Supabase point-in-time backups (restore to any minute) at $100 a month for 7 days or $200 a month for 14 days, one charge for the single production database that holds every client, because PM agents now apply additive database changes directly.
+- **Desired:** The cheapest way to recover from a bad change or a broken data job within minutes, compared against the point-in-time add-on: for example, a logged snapshot taken before each migration, per-table history or audit tables for the tables agents and collectors write, a nightly export to storage the company already pays for, or keeping only daily backups plus the "undo" step every migration file already carries.
+- **User value:** A mistake never costs clients more than minutes of data, at the lowest monthly cost.
+- **Acceptance:** A one-page comparison (cost a month, how far back, how long a restore takes, what each misses) for Brian Magazu and Watson, ending in a recommendation; the chosen option is tested once by restoring a copy.
+- **Evidence:** Not started. Watson's #operations request and Marc's approval, 9 Dec 2026.
+- **Open decision:** None.
+
 **X-36 TARGET** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decision 110)
