@@ -149,7 +149,7 @@ function SliceRows({ read, est }: { read: ClientEstimatesRead | undefined; est: 
 
 /**
  * Opportunity (Summary) and Revenue Estimates (Action Items): the same sections for every client,
- * generated from its own listings and settings (H-09, decision 112). Phase 1 adds lines 1, 2, 4, 5
+ * generated from its own listings and settings (H-09, decision 112). Phase 1 adds lines 1, 2, 4, 5, 6
  * and 7; MAP leakage sits beside it; Enterprise Potential scales Phase 1 to the brand's revenue.
  */
 export function OpportunityEstimates({ read }: { read: ClientEstimatesRead | undefined }) {
@@ -194,7 +194,6 @@ export function OpportunityEstimates({ read }: { read: ClientEstimatesRead | und
               ))}
               <Row read={read} result={est?.phase1 ?? null} title="Phase 1 Quick-Win Lift" total />
               <Row read={read} result={est?.mapLeakage ?? null} title="MAP Leakage" tip={MAP_BESIDE_TIP} />
-              <Row read={read} result={est?.miscategorized ?? null} title={est?.miscategorized.trail.title ?? "Miscategorized listings"} />
               <AiRow read={aiRead} result={aiLine("unbranded")} lineId="ai_unbranded" title="AI Search: Unbranded Discovery gap" />
               <AiRow read={aiRead} result={aiLine("branded")} lineId="ai_branded" title="AI Search: Branded Consideration" />
               <SliceRows read={aiRead} est={est} />
