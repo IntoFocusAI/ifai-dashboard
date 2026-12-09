@@ -14,7 +14,7 @@ const MAX_PAGES = 20;
 export type StoryStockRead =
   | { phase: "loading" }
   | { phase: "error" }
-  | { phase: "ready"; rows: StockLossRow[]; population: number | null; end: string | null; stretches: StockStretch[] | null };
+  | { phase: "ready"; rows: StockLossRow[]; end: string | null; stretches: StockStretch[] | null };
 
 /**
  * The Out of Stock tab's stretches (canvas_listing_offer_state_v2, the view its listing drawer
@@ -42,12 +42,13 @@ async function readStretches(end: string): Promise<StockStretch[] | null> {
 }
 
 async function readStock(): Promise<StoryStockRead> {
-  // The same rows and population the Out of Stock tab and the plan read (loadStockLossRows).
+  // The same rows the Out of Stock tab and the plan read (loadStockLossRows). The card counts them
+  // against all monitored listings, the Retail Overview's base (StoryCardLive).
   const stock = await loadStockLossRows();
   if (!stock.available) return { phase: "error" };
   const end = stockDay(stock.rows);
   const stretches = end ? await readStretches(end).catch(() => null) : null;
-  return { phase: "ready", rows: stock.rows, population: stock.populationCount, end, stretches };
+  return { phase: "ready", rows: stock.rows, end, stretches };
 }
 
 // One read per client while the page is open: hovering Catalog Health again does not read again.

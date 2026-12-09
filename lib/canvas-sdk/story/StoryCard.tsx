@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { PendingFigure } from "@/components/v3/live/PendingFigure";
+import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { Mark, tip } from "@/lib/canvas-sdk/story/StoryParts";
 import type { Story, StoryCard, StoryEvidence, StoryTrend } from "@/lib/story/types";
@@ -63,8 +64,12 @@ export function StoryCardView({ card, trend, why, higherIsWorse, onOpen }: { car
       <span className="story-card-sub">{card.subtitle}</span>
       <div className="story-card-hero">
         {/* With no earlier window, why no change shows lives in this tooltip only (let the data speak). */}
-        <span data-story-card-big {...termAttrs("story-card-big", card.title, trend?.delta == null ? (trend?.tip ?? null) : null)}>
-          <PendingFigure value={card.big} />
+        <span className="story-card-figure">
+          <span data-story-card-big {...termAttrs("story-card-big", card.title, trend?.delta == null ? (trend?.tip ?? null) : null)}>
+            <PendingFigure value={card.big} />
+          </span>
+          {/* A-12: unread answers are left out of the count; the same asterisk and tooltip as AI Search Visibility. */}
+          {card.unread ? <UnreadMark tally={card.unread} testId="story-card-unread" /> : null}
         </span>
         {trend && trend.points.length > 1 ? (
           <span {...termAttrs("story-card-trend", "Trend", trend.tip)}>

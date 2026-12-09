@@ -3,6 +3,8 @@
 import { useMemo } from "react";
 import { useAiHistory } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { useFocusWindows } from "@/components/v3/live/useFocusWindows";
+import { usePortfolioRetailSnapshot } from "@/components/v3/live/usePortfolioRetailSnapshot";
+import { monitoredListingsTotal } from "@/lib/fender-canvas/monitored-listings";
 import { useStoryStock, STOCK_TREND_DAYS } from "@/components/v3/story/useStoryStock";
 import { StoryCardView } from "@/lib/canvas-sdk/story/StoryCard";
 import { categoryTrend, stockCard, stockTrend, trendStatus } from "@/lib/story/cards";
@@ -31,16 +33,23 @@ function SummaryCard({ story, card, onOpen }: { story: Story; card: StoryCard; o
   return <StoryCardView card={card} trend={trend} why={story.why} higherIsWorse={false} onOpen={onOpen} />;
 }
 
-/** Catalog Health's card: the Out of Stock tab's rows today, and Keepa's daily stretches as the trend. */
+/**
+ * Catalog Health's card: the Out of Stock tab's rows today, and Keepa's daily stretches as the trend.
+ * One listing base for the whole story (decision 242): all monitored listings, the Retail Overview's
+ * base and the analysis line's (monitoredListingsTotal, the shared retail read).
+ */
 function RetailCard({ story, onOpen }: { story: Story; onOpen: Open }) {
   const read = useStoryStock();
+  const retail = usePortfolioRetailSnapshot();
+  const monitored = retail.phase === "ready" ? monitoredListingsTotal(retail.snapshot) : null;
   const { card, trend } = useMemo(() => {
     if (read.phase !== "ready") return { card: stockCard(read.phase), trend: null };
-    const base = stockCard({ rows: read.rows, population: read.population });
-    if (!read.stretches || !read.end || !read.population) return { card: base, trend: null };
-    const t = stockTrend(read.stretches, read.population, read.end, STOCK_TREND_DAYS);
+    if (retail.phase === "loading") return { card: stockCard("loading"), trend: null };
+    const base = stockCard({ rows: read.rows, population: monitored });
+    if (!read.stretches || !read.end || !monitored) return { card: base, trend: null };
+    const t = stockTrend(read.stretches, monitored, read.end, STOCK_TREND_DAYS);
     return { card: { ...base, status: trendStatus(t.delta, true) }, trend: t };
-  }, [read]);
+  }, [read, retail.phase, monitored]);
   return (
     <div className="story-card-host" data-story-trend-end={trend ? trend.counts[trend.counts.length - 1] : undefined}>
       <StoryCardView card={card} trend={trend} why={story.why} higherIsWorse onOpen={onOpen} />

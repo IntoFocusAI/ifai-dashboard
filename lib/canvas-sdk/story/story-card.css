@@ -103,6 +103,22 @@
   margin-top: 4px;
 }
 
+.story-card-figure {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--text-main);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* At hero size the asterisk's dotted underline falls below the glyph, so the asterisk alone is the
+   tooltip target, as on Summary's score and finding figures (summary.css). */
+.story-card-figure .partial-figure-mark.ifai-term {
+  border-bottom: 0;
+  text-decoration: none;
+}
+
 .story-card-big {
   color: var(--text-main);
   font-size: 40px;

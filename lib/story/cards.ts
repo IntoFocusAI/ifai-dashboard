@@ -9,7 +9,7 @@
 
 import { LEAD_STATUS_LABELS, type CategoryLead } from "@/lib/ai-search/category-on-track";
 import { periodCategoryLeads } from "@/lib/ai-search/category-standing";
-import { headlineCompetitorWins } from "@/lib/ai-search/question-role";
+import { headlineCompetitorWins, roleTally } from "@/lib/ai-search/question-role";
 import { RADAR_TABS } from "@/lib/ai-search/canvas-surfaces";
 import type { AiCallRow } from "@/lib/ai-search/types";
 import type { NodeStatus } from "@/lib/canvas-sdk/types";
@@ -78,6 +78,8 @@ export function aiCategoryCard(key: StoryFigureKey, lead: CategoryLead | null, c
   if (!lead || state) {
     return { ...base, status: null, big: state ?? NOT_AVAILABLE, share: null, countLead: "", count: "", countUnit: "", tip: null, ranks: [] };
   }
+  // A-12: the window's Unbranded Discovery tally, as Category Battlecards' hero reads it (UnreadMark).
+  const { answered, unread } = roleTally([...calls], "unbranded_discovery");
   const rival = lead.topRival ? ` AI recommended ${lead.topRival.brand} in ${nOfM(lead.topRival.wins, lead.resolved)}.` : "";
   return {
     ...base,
@@ -90,6 +92,7 @@ export function aiCategoryCard(key: StoryFigureKey, lead: CategoryLead | null, c
     countUnit: " answers",
     tip: `Resolved answers to ${lead.label} shopping questions that name no brand, in the date pill's window.${rival}`,
     ranks: categoryRanks(lead, calls, brand),
+    unread: { answered, unread },
   };
 }
 
@@ -196,8 +199,9 @@ const STRETCH_GROUPS = [
 ];
 
 /**
- * Catalog Health's card: the Out of Stock tab's listings out of stock today (offline_now) of every
- * listing the Out of Stock tab reads, and how long they have been out. Pending while the rows read.
+ * Catalog Health's card: the Out of Stock tab's listings out of stock today (offline_now) of all
+ * monitored listings (monitoredListingsTotal: the Retail Overview's base, and the story's analysis
+ * line's), and how long they have been out. Pending while the rows read.
  */
 export function stockCard(read: { rows: readonly StockCardRow[]; population: number | null } | "loading" | "error"): StoryCard {
   const base = {
@@ -225,7 +229,7 @@ export function stockCard(read: { rows: readonly StockCardRow[]; population: num
     countLead: "",
     count: nOfM(now.length, read.population),
     countUnit: day ? ` listings on ${dayLabel(day)}` : " listings",
-    tip: "Listings with no new offer from any seller on their newest Keepa day, of every listing the Out of Stock tab reads.",
+    tip: "Listings with no new offer from any seller on their newest Keepa day, of all monitored listings (the Retail Overview's base).",
     ranks: groups.map((group, i) => ({
       rank: i + 1,
       label: group.label,

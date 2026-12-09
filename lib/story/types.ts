@@ -118,6 +118,11 @@ export type StoryCard = {
   ranks: StoryRank[];
   /** The stored category the AI card reads (ai-category only). */
   category?: string;
+  /**
+   * FDD A-12: the window's Unbranded Discovery answers and how many are not read yet, the same
+   * tally Category Battlecards marks (ai-category only). The big figure carries UnreadMark.
+   */
+  unread?: { answered: number; unread: number };
   open: StoryOpen;
 };
 

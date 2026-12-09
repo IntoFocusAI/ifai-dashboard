@@ -1,6 +1,7 @@
 // ST-01 story column (Worker 37.6): the story picks, the P1 spoke totals, the ledger, the clash
 // rule and the no-repeat rule (docs/st01-story-spec.md sections 2 to 4).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import type { AiCallRow, AiCitationRow, AiSearchRead, AiSearchSnapshot } from "../lib/ai-search/types.ts";
 import type { PriorityItem } from "../lib/canvas-sdk/types.ts";
@@ -20,6 +21,7 @@ import { aiSearchTotal, listingSpokeTotal } from "../lib/story/spoke-totals.ts";
 import { storyForBubble, type Stories } from "../lib/story/types.ts";
 import { stillOpenDollar } from "../lib/story/dollars.ts";
 import { categoryTrend, stockCard, stockDay, stockTrend, trendStatus } from "../lib/story/cards.ts";
+import { summarizeRun } from "../lib/ai-search/summary.ts";
 import { PENDING_FIGURE_WORD } from "../lib/pending-figure.ts";
 import { closedLines, stillOpen } from "../lib/roadmap/progress.ts";
 import { monthFigure, monthText, stillOpenFigureTip } from "../components/v3/live/progress/progress-copy.ts";
@@ -394,4 +396,30 @@ test("one formatter prints still open with its asterisk on the story and on Road
   assert.equal(monthFigure({ mid: 142_000 }, { asterisk: true }), "$142K*");
   assert.equal(monthFigure({ mid: 142_000 }, { asterisk: false }), "$142K");
   assert.equal(monthFigure({ mid: 0 }), "$0");
+});
+
+test("A-12: Summary's card carries the unread tally Category Battlecards marks; none unread, no asterisk", () => {
+  const read = aiRead();
+  if (read.phase !== "ready") throw new Error("ready");
+  const clean = buildStories(input()).summary.card;
+  assert.equal(clean?.unread?.unread, 0);
+  const unread = many(3, () => ({ ...call("electrics", "fender_win", "Fender"), outcome: "unread" }) as unknown as AiCallRow);
+  const calls = [...read.snapshot.calls, ...unread];
+  const marked = buildStories(input({ ai: { phase: "ready", snapshot: { ...read.snapshot, calls } } })).summary.card;
+  assert.equal(marked?.unread?.unread, 3);
+  assert.equal(marked?.unread?.answered, (clean?.unread?.answered ?? 0) + 3);
+  // The same tally Category Battlecards' hero passes to UnreadMark.
+  const tally = summarizeRun({ ...read.snapshot, calls }).roles.unbranded;
+  assert.deepEqual(marked?.unread, { answered: tally.answered, unread: tally.unread });
+});
+
+test("one source (decision 242): Catalog Health's card and analysis line both count against all monitored listings", () => {
+  const live = readFileSync(new URL("../components/v3/story/StoryCardLive.tsx", import.meta.url), "utf8");
+  assert.match(live, /monitoredListingsTotal\(retail\.snapshot\)/);
+  assert.match(live, /stockCard\(\{ rows: read\.rows, population: monitored \}\)/);
+  assert.match(live, /stockTrend\(read\.stretches, monitored,/);
+  // The analysis line reads the plan's common base, which rankPlan sets from monitoredListingsTotal.
+  assert.equal(buildStories(input()).retail.evidence[0].figure, "12 of 300 monitored listings");
+  const row = { asin: "A1", title: null, offline_now: true, current_oos_days: 3, history_through: "2026-12-05" };
+  assert.equal(stockCard({ rows: [row], population: 300 }).count, "1 of 300");
 });
