@@ -22,7 +22,7 @@ export const SPOKE_TOTAL_LINES: Record<Exclude<SpokeTotalId, "ai_search_total">,
   catalog_health_total: ["out_of_stock", "buy_box", "splintered"],
   // Each listing's content lifts are already combined under the 30% cap (overlap rule 3).
   // Brand-site pages are a share of the AI lines and stay out (overlap rule 6).
-  ai_readiness_total: ["missing_specs", "aplus", "amazon_bullets"],
+  ai_readiness_total: ["missing_specs", "miscategorized", "aplus", "amazon_bullets"],
 };
 
 const WIDER = "Adding the lows and the highs is wider than the truth, since not every line lands low at once.";
@@ -39,8 +39,8 @@ const SPECS: Record<SpokeTotalId, RollupSpec> = {
   },
   ai_readiness_total: {
     title: "AI Readiness total",
-    means: "Added sales in a year from complete Amazon specs, A+ content and all five Amazon bullets.",
-    formula: "Missing Amazon specs + A+ content + Amazon bullets, each listing's lifts combined under the 30% content cap. The low figure adds the lows and the high figure adds the highs.",
+    means: "Added sales in a year from complete Amazon specs, correctly filed listings, A+ content and all five Amazon bullets.",
+    formula: "Missing Amazon specs + miscategorized listings + A+ content + Amazon bullets, each listing's lifts combined under the 30% content cap. The low figure adds the lows and the high figure adds the highs.",
     confidence: "low",
     confidenceReason: "The content lifts are associations from published studies, not measured on these listings.",
     mostImprovedBy: "The brand's own Amazon sales by listing (onboarding question 4), in place of SmartScout.",

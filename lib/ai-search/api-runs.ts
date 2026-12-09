@@ -276,7 +276,7 @@ export async function loadApiRunSnapshot(
     };
     // FDD A-13: engine errors stored as answers count as error calls. The run's counts came from the
     // run list, which already moved them.
-    // FDD A-12: wins and rivals from what each answer recommends, once the run is fully read.
+    // FDD A-12: wins and rivals from what each read answer recommends; unread answers are left out.
     const counted = await withAnswerReadings(withoutEngineErrors(snapshot, engineErrors, { runCounts: false }));
     return { phase: "ready", snapshot: capApiRepeats(counted, API_REPEAT_CAP, run.repeats) };
   } catch (error) {

@@ -7,6 +7,9 @@ import { utcDay } from "@/lib/ai-search/history-eligibility";
 import { windowQuestionSetChange, type QuestionSetKind } from "@/lib/ai-search/history-trends";
 import { aiSearchStale, aiWindowPartial, questionSetMixed, selectionEndsOnPublishedRun } from "@/lib/ai-search/stale";
 import { PARTIAL_MARK, PARTIAL_TITLE, partialFigureTip, type PartialFigure } from "@/lib/fender-canvas/canvas-reads";
+import { readOf } from "@/components/v3/live/ai-search/UnreadMark";
+import { UNREAD_TIP_TITLE, unreadTip } from "@/lib/ai-search/answer-readings";
+import type { OutcomeTally } from "@/lib/ai-search/run-metrics";
 
 /**
  * The asterisk reading for the AI rates on screen (X-25): stale when the published run is older
@@ -36,15 +39,27 @@ export function useAiStale(questions: QuestionSetKind | null = "commercial"): Pa
   }, [changedOn, mode, run, source]);
 }
 
-/** The asterisk beside a lead figure that is stale or mixes question sets. */
-export function AiStaleMark({ questions = "commercial" }: { questions?: QuestionSetKind | null } = {}) {
+/**
+ * The asterisk beside a lead figure that is stale or mixes question sets. With `unread` (FDD A-12,
+ * 9 Dec 2026) it also marks a figure whose selection holds answers not read yet: one asterisk, and
+ * its tooltip adds "N of M answers read".
+ */
+export function AiStaleMark({
+  questions = "commercial",
+  unread,
+}: { questions?: QuestionSetKind | null; unread?: Pick<OutcomeTally, "answered" | "unread"> } = {}) {
   const stale = useAiStale(questions);
-  if (!stale) return null;
+  const left = unread ? readOf(unread) : null;
+  const unreadLine = left && left.unread > 0 ? unreadTip(left.read, left.unread) : null;
+  if (!stale && !unreadLine) return null;
+  const title = stale ? PARTIAL_TITLE[stale.reason] : UNREAD_TIP_TITLE;
+  const desc = [stale ? partialFigureTip(stale) : null, unreadLine].filter(Boolean).join("\n");
   return (
     <span
-      {...figureTipAttrs(PARTIAL_TITLE[stale.reason], partialFigureTip(stale), "ai-stale")}
+      {...figureTipAttrs(title, desc, "ai-stale")}
       className="ifai-term partial-figure-mark"
       data-ai-stale=""
+      data-ai-unread={left?.unread || undefined}
     >
       {PARTIAL_MARK}
     </span>

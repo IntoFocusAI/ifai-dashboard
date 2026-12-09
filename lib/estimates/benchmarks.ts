@@ -514,7 +514,7 @@ export const SPEC_LIFT_BANDS: Array<{ id: string; label: string; minPct: number;
   },
 ];
 
-/** Lift from refiling a miscategorized listing. Held until the D-12 check exists. */
+/** Lift from refiling a miscategorized listing. Counts only listings the D-12 check flags Likely (released 9 Dec 2026). */
 export const MISCATEGORIZED_LIFT: Benchmark = {
   id: "miscategorized_lift",
   label: "Sales lift from refiling a miscategorized listing",

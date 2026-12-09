@@ -99,7 +99,7 @@ test("Enterprise Potential adds the AI part less the retailer share: Fender abou
   assert.ok(!withAi.trail.notes.includes(ENTERPRISE_AI_MISSING_NOTE));
   assert.ok(est.enterprise.trail.notes.includes(ENTERPRISE_AI_MISSING_NOTE));
   // Never added to Phase 1.
-  assert.deepEqual(est.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"]);
+  assert.deepEqual(est.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "miscategorized", "aplus", "amazon_bullets"]);
 });
 
 test("a failed AI read: the AI lines read Not available* and Enterprise keeps the listing-fix part and its note", () => {

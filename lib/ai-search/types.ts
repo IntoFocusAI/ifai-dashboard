@@ -22,7 +22,8 @@ export type AiCurrentRun = {
   run_kind?: string | null;
 };
 
-export type AiOutcome = "fender_win" | "competitor_win" | "unresolved" | "error" | "not_scored";
+/** `unread`: FDD A-12, an answered counted answer with no reading yet, left out of every win figure. */
+export type AiOutcome = "fender_win" | "competitor_win" | "unresolved" | "error" | "not_scored" | "unread";
 
 export type AiMaterialHallucination =
   | "none"
@@ -71,10 +72,12 @@ export type CallReading = {
 };
 
 /**
- * FDD A-12: whether a run's wins and rivals come from the readings ("readings") or from the stored
- * brand named most ("named_most", the fallback while a counted answer in the run has no reading).
+ * FDD A-12: how a run's wins and rivals are counted. "readings": every counted answer is read.
+ * "partial": read answers count and unread ones are left out (Brian Magazu, 9 Dec 2026: no
+ * named-most fallback for unread answers). "named_most": the readings or the question store could
+ * not be read, so the run keeps the stored brand named most.
  */
-export type RunReadingState = { basis: "readings" | "named_most"; counted: number; covered: number };
+export type RunReadingState = { basis: "readings" | "partial" | "named_most"; counted: number; covered: number };
 
 export type AiProbeRow = {
   audit_run_id: string;
