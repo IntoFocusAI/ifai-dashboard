@@ -51,13 +51,14 @@ export function StoryCardView({ card, trend, why, higherIsWorse, onOpen }: { car
   const status = card.status ? dataStatusFromNode(card.status.tone) : null;
   const delta = trend?.delta ?? null;
   const better = delta != null && (higherIsWorse ? delta < 0 : delta > 0);
-  const deltaStatus = delta == null || Math.abs(delta) < 0.05 ? null : better ? "good" : "bad";
+  // A change under 1 point reads Steady: no status color on it (color never alone, StatusMark rules).
+  const deltaStatus = delta == null || Math.abs(delta) < 1 ? null : better ? "good" : "bad";
   const style = { "--story-card-tone": status ? `var(--status-${status})` : "var(--border-dark)" } as CSSProperties;
   return (
     <div className="story-card" data-story-card={card.kind} data-story-status={status ?? "none"} style={style}>
       <div className="story-card-top">
         <span className="story-card-title">{card.title}</span>
-        {card.status ? <Mark tone={card.status.tone} word={card.status.word} /> : null}
+        {card.status && status ? <Mark tone={card.status.tone} word={card.status.word} /> : card.status ? <span className="story-card-word">{card.status.word}</span> : null}
       </div>
       <span className="story-card-sub">{card.subtitle}</span>
       <div className="story-card-hero">
