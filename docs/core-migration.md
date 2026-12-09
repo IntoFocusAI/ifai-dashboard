@@ -135,6 +135,17 @@ First checks (9 Dec, manual runs): Walmart v20 on 2 listings, 2 legacy observati
 
 Next: check each Fender collector's first scheduled run (output key `core`), then re-run the catch-up before Phase 5.
 
+## Phase 5: read views (started 9 Dec 2026)
+
+Schema `core_read` (migration 20261209152017, applied 9 Dec 2026) holds one view per canvas view the app reads (41 names; 15 unread snapshot views are skipped). Rules for every view:
+
+- `security_invoker = true`; SELECT for authenticated and service_role only. Core RLS decides which tenants' rows a user sees.
+- First column `client_key`, then the current view's columns, in order, under the brand-neutral (Ledlenser) names; outcome values neutral too (`brand_win`). The app already reads neutral names through `lib/client/column-aliases.ts`.
+- Parity: for each client, the core_read rows equal the current view's rows (Fender compared after renaming to neutral names). Differences are listed per view, not hidden.
+- AI wins keep per-client rules (Brian Watson, 9 Dec 2026): Fender counts answers whose winner names a brand in the client's brand family, including the run-1 archive; Ledlenser counts by recorded outcome. The rule is a tenant setting, not view code.
+- Build order: retail prices, MAP and Buy Box; catalog, spec and findability; sales and stock; AI answers; mixed rollups (canvas_metrics, canvas_freshness, divisions, set-asides, site types).
+- The app does not switch to core_read in this phase.
+
 ## What the snapshot shows (things the core read layer must settle)
 
 Added 8 Dec 2026 from the 33 new or changed views:

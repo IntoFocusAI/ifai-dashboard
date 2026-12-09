@@ -47,3 +47,4 @@ supabase/migrations/20261208194718_core_record_catalog_content.sql
 supabase/migrations/20261208195145_core_record_offers.sql
 supabase/migrations/20261208195946_core_record_ai_runs.sql
 supabase/migrations/20261208211300_core_market_estimate.sql
+supabase/migrations/20261209152017_core_read_schema.sql
