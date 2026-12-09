@@ -57,3 +57,5 @@ supabase/migrations/20261209153645_core_read_retail.sql
 # Core Phase 5, AI answer read views (20261209153805, canvas_ai_error_calls, needs the prod-only
 # command.ai_engine_error_patterns and is not loaded)
 supabase/migrations/20261209153801_core_read_ai.sql
+# Core data fixes: retailer lists, item condition, R-15 price matches
+supabase/migrations/20261209155021_core_price_match_retailers.sql
