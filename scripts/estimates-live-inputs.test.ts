@@ -10,6 +10,7 @@ import {
   ESTIMATE_VIEW_COLUMNS,
   joinEstimateListings,
   loadClientEstimates,
+  loadLikelyMiscategorized,
   type EstimateReadClient,
   type EstimateViewRows,
 } from "../lib/estimates/live-inputs.ts";
@@ -92,7 +93,7 @@ test("Phase 1 from the views matches the proposal's section 5, less the retired 
   // The proposal's [603,107, 1,050,952, 1,549,516] less its backward line 2 (R-06, 23 Nov 2026).
   rangeIs(fender.est.phase1, [551015, 939822, 1401051]);
   rangeIs(ledlenser.est.phase1, [10554, 16157, 21888]);
-  assert.deepEqual(fender.est.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"]);
+  assert.deepEqual(fender.est.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "miscategorized", "aplus", "amazon_bullets"]);
 });
 
 test("each line from the views matches the proposal's section 1", () => {
@@ -134,14 +135,16 @@ test("a line whose listings are all measured with no sales reads $0 with its N o
   assert.equal(none.splintered.range, null);
 });
 
-test("MAP sits beside Phase 1 and line 6 is held", () => {
+test("MAP sits beside Phase 1 and line 6 sits in it", () => {
   rangeIs(fender.est.mapLeakage, [25816, 38724, 51632]);
   rangeIs(ledlenser.est.mapLeakage, [23494, 35241, 46988]);
   for (const { est } of [fender, ledlenser]) {
     assert.equal(est.mapLeakage.countsInTotal, false);
     assert.ok(!est.phase1.parts?.some((p) => p.lineId === "map_leakage"));
+    // No D-12 flag in the fixture: line 6 has no listing and reads Not available*, never $0.
     assert.equal(est.miscategorized.status, "not_available");
-    assert.ok(!est.phase1.parts?.some((p) => p.lineId === "miscategorized"));
+    assert.equal(est.miscategorized.countsInTotal, true);
+    assert.ok(est.phase1.parts?.some((p) => p.lineId === "miscategorized"));
     assert.deepEqual(
       est.lines.map((l) => l.lineId),
       ["out_of_stock", "buy_box", "map_leakage", "splintered", "missing_specs", "miscategorized", "aplus", "amazon_bullets"],
@@ -201,6 +204,7 @@ test("the loader pages each view through the read client it is given", async () 
   const client: EstimateReadClient = {
     from: (view) => ({
       select: (columns) => {
+        if (!(view in ESTIMATE_VIEW_COLUMNS)) return { order: () => ({ range: async () => ({ data: [], error: null }) }) };
         assert.equal(columns, ESTIMATE_VIEW_COLUMNS[view as keyof typeof ESTIMATE_VIEW_COLUMNS]);
         asked.push(view);
         return {
@@ -228,4 +232,43 @@ test("a failed read fails the estimate rather than pricing part of the data", as
     }),
   };
   await assert.rejects(loadClientEstimates(client, {}), /canvas_retail_listings: timeout/);
+});
+
+test("line 6 is priced from the Likely D-12 flags only; a Possible flag adds nothing", async () => {
+  const sales = [
+    { asin: "B06ZXXHF6J", title: "Fender Telecaster Neck", smartscout_ttm_revenue: 100_000 },
+    { asin: "B0B6243KP5", title: "Fender Stratocaster Electric Guitar", smartscout_ttm_revenue: 400_000 },
+    { asin: "PLAIN", title: "Fender Strap", smartscout_ttm_revenue: 50_000 },
+  ];
+  const byView: Record<string, unknown[]> = {
+    canvas_listing_sales_loss_v2: sales,
+    canvas_retail_listings: [],
+    canvas_spec_readiness: [
+      { asin: "B06ZXXHF6J", title: "Fender American Channel Bound Telecaster Neck, Modern C", category: "Solid Body" },
+      { asin: "B0B6243KP5", title: "Fender American Vintage II 1973 Stratocaster Electric Guitar, Mocha", category: "Solid Body" },
+    ],
+    canvas_listing_content: [],
+    canvas_amazon_product_types: [
+      { asin: "B06ZXXHF6J", product_type: "GUITARS" },
+      { asin: "B0B6243KP5", product_type: "STRINGED_INSTRUMENTS" },
+    ],
+    canvas_listing_catalog_category: [
+      { asin: "B06ZXXHF6J", catalog_category: "Necks", catalog_group: "Guitar and Bass Parts", catalog_ref: "0990215921", catalog_name: null },
+      { asin: "B0B6243KP5", catalog_category: "Electric Guitars", catalog_group: "Guitars", catalog_ref: null, catalog_name: null },
+    ],
+  };
+  const client: EstimateReadClient = {
+    from: (view) => ({
+      select: () => ({ order: () => ({ range: async (from, to) => ({ data: (byView[view] ?? []).slice(from, to + 1), error: null, count: (byView[view] ?? []).length }) }) }),
+    }),
+  };
+  const likely = await loadLikelyMiscategorized(client);
+  assert.deepEqual([...likely], ["B06ZXXHF6J"]);
+  const est = await loadClientEstimates(client, {}, "2026-12-09");
+  assert.equal(est.miscategorized.trail.coverage.total, 1);
+  assert.deepEqual(
+    est.inputs.filter((l) => l.miscategorized).map((l) => l.asin),
+    ["B06ZXXHF6J"],
+  );
+  assert.equal(est.miscategorized.countsInTotal, true);
 });

@@ -25,6 +25,7 @@ const LINE_SPOKE: Partial<Record<EstimateLineId, string>> = {
   map_leakage: "ecommerce",
   splintered: "ecommerce",
   missing_specs: "specs",
+  miscategorized: "specs",
   aplus: "specs",
   amazon_bullets: "specs",
   brand_site_pages: "specs",
@@ -65,7 +66,6 @@ function estimateLines(est: ClientEstimates | null): EstimateResult[] {
 /**
  * The spoke's dollar candidates: each plan item on the bubble's tab with monthly dollars (the
  * figure Priorities shows), then each estimate line of the bubble that no plan item carries.
- * The held line (miscategorized) is never a candidate: it is not in the line-to-bubble map.
  */
 export function opportunityCandidates(plan: readonly PlanItem[], est: ClientEstimates | null, spokeId: string): OpportunityCandidate[] {
   const lines = estimateLines(est);

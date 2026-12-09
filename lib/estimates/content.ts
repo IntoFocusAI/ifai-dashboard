@@ -1,7 +1,7 @@
 // Lines 4 to 7: added sales in a year from fixing a listing's content.
 //   4 splintered      a bundle with no parent ASIN, nested under the official parent
 //   5 missing specs   required Amazon fields filled
-//   6 miscategorized  refiled under the right product type (held until the D-12 check exists)
+//   6 miscategorized  refiled under the right product type (only listings D-12 flags Likely; released 9 Dec 2026)
 //   7 A+ content      added where it is absent
 //     Amazon bullets  every listing with fewer than five bullets filled (approved 30 Nov 2026)
 //
@@ -110,15 +110,15 @@ const SPECS: Record<ContentLineId, LineSpec> = {
     lineId: "miscategorized",
     title: "Miscategorized listings",
     means: "Added sales in a year if listings filed under the wrong Amazon product type were refiled.",
-    formula: "For each flagged listing: its annual sales x the lift from refiling. Then add the listings.",
+    formula: "For each listing the D-12 check flags Likely miscategorized: its annual sales x the lift from refiling. Then add the listings.",
     inputs: [{ key: "annual_sales", label: "Annual sales of the listing", value: "per listing", unit: "text", kind: "collected", source: "canvas_listing_sales_loss_v2.smartscout_ttm_revenue" }],
     benchmarks: [MISCATEGORIZED_LIFT, CONTENT_LIFT_CAP],
     confidence: "low",
     confidenceReason: "The lift is an IntoFocus assumption. No study measures it.",
-    mostImprovedBy: "The D-12 check itself, then our own before-and-after results.",
-    notes: [COMBINE_NOTE, "Held until the D-12 check exists. It does not count in the total."],
-    // Approval 13: hold this dollar until D-12 exists.
-    countsInTotal: false,
+    mostImprovedBy: "Our own before-and-after results when a listing is refiled.",
+    notes: [COMBINE_NOTE, "Only listings the D-12 check flags Likely count. Possible flags are left out."],
+    // Released 9 Dec 2026 (Brian Magazu): D-12 is CURRENT, so the line joins the total for Likely listings only.
+    countsInTotal: true,
   },
   aplus: {
     lineId: "aplus",

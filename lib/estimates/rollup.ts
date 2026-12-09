@@ -18,10 +18,10 @@ import { catalogSalesCoverage, emptySalesSplit, type CatalogSalesCoverage, type 
 import type { EstimateConfidence, EstimateLineId, EstimateListingInput, EstimateRange, EstimateResult, SalesSource } from "./types";
 
 /**
- * The lines Phase 1 adds, in the proposal's order. Line 6 joins when the D-12 check exists. Amazon
+ * The lines Phase 1 adds, in the proposal's order. Line 6 (Likely D-12 flags only) joined on 9 Dec 2026. Amazon
  * bullets joined on 30 Nov 2026 (Brian, from PR 285, item 4), inside the 30% content cap.
  */
-export const PHASE_1_LINES: EstimateLineId[] = ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"];
+export const PHASE_1_LINES: EstimateLineId[] = ["out_of_stock", "buy_box", "splintered", "missing_specs", "miscategorized", "aplus", "amazon_bullets"];
 
 /** The rollups: Phase 1, the measured total, and the ST-01 spoke totals (P1). */
 export type RollupLineId = "phase_1" | "measured_total" | "catalog_health_total" | "ai_readiness_total" | "ai_search_total";
@@ -102,8 +102,8 @@ export function rollupPhase1(lines: EstimateResult[], catalog: CatalogSalesCover
     "phase_1",
     {
       title: "Near-term upside (Phase 1)",
-      means: "Added sales in a year from every listing fix: out of stock, Buy Box, splintered listings, missing specs, A+ content and Amazon bullets.",
-      formula: "Out of stock + Buy Box + splintered listings + missing Amazon specs + A+ content + Amazon bullets. The low figure adds the lows and the high figure adds the highs.",
+      means: "Added sales in a year from every listing fix: out of stock, Buy Box, splintered listings, missing specs, miscategorized listings, A+ content and Amazon bullets.",
+      formula: "Out of stock + Buy Box + splintered listings + missing Amazon specs + miscategorized listings + A+ content + Amazon bullets. The low figure adds the lows and the high figure adds the highs.",
       confidence: "medium",
       confidenceReason: "The availability lines rest on measured days. The content lines rest on IntoFocus lift assumptions.",
       mostImprovedBy: "The brand's own Amazon sales by listing (onboarding question 4), in place of SmartScout.",
@@ -169,7 +169,7 @@ export type ListingEstimates = {
   mapLeakage: EstimateResult;
   splintered: EstimateResult;
   missingSpecs: EstimateResult;
-  /** Held until the D-12 check exists. */
+  /** Likely D-12 flags only. */
   miscategorized: EstimateResult;
   aplus: EstimateResult;
   /** Fill all five Amazon bullets: a Phase 1 content line. */
@@ -185,7 +185,7 @@ export function estimateListingLines(listings: EstimateListingInput[], ctx: Sale
   const buyBox = estimateBuyBox(listings, ctx);
   const mapLeakage = estimateMapLeakage(listings, ctx);
   const content = estimateContent(listings, ctx);
-  const phase1 = rollupPhase1([outOfStock, buyBox, content.splintered, content.missing_specs, content.aplus, content.amazon_bullets], catalog, ctx.dataAsOf ?? null);
+  const phase1 = rollupPhase1([outOfStock, buyBox, content.splintered, content.missing_specs, content.miscategorized, content.aplus, content.amazon_bullets], catalog, ctx.dataAsOf ?? null);
   return {
     outOfStock,
     buyBox,
