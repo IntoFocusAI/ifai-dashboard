@@ -16,6 +16,8 @@ Part of the miss rate probably comes from our sample. Many Fender picks are disc
 
 **Update, 9 Dec: an automatic matcher fixes most of the matching problem.** Brian Magazu does not want a one-time expert match job, because catalogs change. Instead of GTIN, the matcher scores each Google Shopping candidate on brand, title and model-code agreement and a price band against MAP, and runs again on every check. On these 50 products it auto-accepted 27, of which 25 were the right model and 2 wrong (93%), sent 2 to an expert, and found nothing for 21. Details in "Barcode retest and automatic matcher" below. This was tuned on the same 50 it was measured on, so expect a lower figure on new products.
 
+**Update, 9 Dec (Worker 38.4): on 60 products it had not seen, the matcher is 87% right, not 93%.** It accepted 45 of 60 and 39 of those were the right model: Fender 22 of 25 (88%), Ledlenser 17 of 20 (85%). It found 39 of the 52 products where a right listing exists (75%): Fender 22 of 25, Ledlenser 17 of 27. Five of the six wrong accepts are one pattern that can be fixed. Below MAP, new-condition US sellers only: 15 of 22 Fender and 12 of 17 Ledlenser right matches. But for 13 of the 15 Fender products, fender.com sells at the same price. See "Unseen-products test" below.
+
 Cost: **$0.24** for the 8 Dec run (budget cap was $5) and **$0.08** for the 9 Dec retest. Run time: **about 42 minutes**, because the standard queue returns results in minutes, not seconds.
 
 ## Results per client and store
@@ -107,6 +109,97 @@ It re-runs on each check, so new or changed products are matched again; a stored
 
 The retest cost $0.08 and took about 20 minutes. Raw searches: [dataforseo/barcode-retest.json](store-data-sample-test/dataforseo/barcode-retest.json); matcher decisions: [dataforseo/matcher-output.json](store-data-sample-test/dataforseo/matcher-output.json).
 
+## Unseen-products test (9 Dec, Worker 38.4)
+
+### Short answer
+
+**Ship the matcher's auto-accepts to clients as N of M, after one narrow fix and a recheck.** On 60 products it had never seen, it was right 87% of the time when it accepted a match (39 of 45). That is below the 93% from the tuning set, as expected. Five of the six wrong accepts have the same cause. Our title names a variant (Pro, RGB, Junior), and the matcher accepted the plain model's page even though the variant's own page was in the same results. A rule that treats variant words like model codes should fix most of them. That is a retune, so it must be measured on another fresh sample before it ships. Brian Magazu decides the bar.
+
+**"Below MAP" cannot go to Fender as it stands.** 15 of the 22 right Fender matches have a new-condition US seller below MAP. For 13 of those 15, fender.com sells at the same price. That points to a sitewide December price or a MAP column that no longer matches Fender's policy, not to dealers breaking MAP. Only 7 of the 22 have a US seller below both MAP and fender.com's own price, and one of those is lower by 17 cents. Ledlenser looks different: 12 of 17 are below MAP, and Ledlenser USA is at the same price for only 2 of them.
+
+### Method
+
+- **Sample.** 30 Fender and 30 Ledlenser Amazon products from production (`command.fmic_retail_buybox_map` and `ledlenser.retail_buybox_map`, joined to the listing-content tables; SELECT only). The sample took products with a MAP price and a title, left out the 50 tuning products, and ordered them by `md5('x38-unseen-2026-12-09' || asin)`. **Seed: `x38-unseen-2026-12-09`.** Rerunning that query returns the same 60 products. List: [unseen/sample.tsv](store-data-sample-test/unseen/sample.tsv).
+- **Searches.** The same searches as the 9 Dec test, run through DataForSEO's Google Shopping API (US, English, standard queue, depth 40):
+  - full title for all 60;
+  - short title (first 7 words) for the 27 products whose full-title top result was another brand or empty;
+  - "Ledlenser" + model code for 29 Ledlenser products;
+  - three barcode forms (EAN-13, GTIN-14, brand + UPC-12) for the 25 products with a stored GTIN.
+  
+  191 searches in all, then sellers for the 45 auto-accepted matches.
+- **Matcher.** PR 351 committed the matcher's decisions but not its code. I rebuilt it from the rules in "The matcher" above as [scripts/x38-matcher.py](../scripts/x38-matcher.py). Its penalty weights were read off the recorded scores, not retuned: −0.15 per extra candidate word, −0.4 per missing model code or year, −0.3 outside the price band, and 0 on a conflicting code. Replayed on the 50 tuning products from the stored search files, it reproduces 45 of 50 recorded decisions. Three of the 5 differences are candidates that the stored files do not contain (the earlier run saw more than was saved). In the other 2, the rebuild accepts a right model that the original held back. If anything, the rebuild is slightly more willing to accept. It ran unchanged on the 60.
+- **Hand check.** Each match was compared with our Amazon title, part number and MAP, using the same rule as before: "right" means the same model, including another colour or accessory kit. For recall, I read every brand-matching result returned for each product to see whether a right listing existed at all. One judge, so the labels are my reading, not an independent check. Verdicts with reasons: [unseen/hand-check.tsv](store-data-sample-test/unseen/hand-check.tsv).
+- **Below MAP.** Seller rows of the right auto-accepted matches. A row counts when it is new and US:
+  - new: no "Pre-owned" condition, and no used, refurbished, open box, B-stock or demo wording;
+  - US: no non-US domain or listing wording. By hand, I also excluded the Tradeinn group's "US" storefronts (direct-running, endurance-store, sports-district, tripnbikers, sneakin, trek-expert and others, which ship from Spain) and eibabo (Germany).
+  
+  Base price before shipping is compared with the MAP column. The same rule was rerun on the 8 Dec seller rows for comparison ([scripts/x38-below-map.py](../scripts/x38-below-map.py)).
+
+### Matching results
+
+| Measure | Fender | Ledlenser | Both | Tuning 50 (for comparison) |
+| --- | --- | --- | --- | --- |
+| Auto-accepted | 25 of 30 | 20 of 30 | 45 of 60 | 27 of 50 |
+| Accepted and right (precision) | 22 of 25 (88%) | 17 of 20 (85%) | 39 of 45 (87%) | 25 of 27 (93%) |
+| Products where a right listing exists in the results | 25 of 30 | 27 of 30 | 52 of 60 | not measured this way |
+| Right listing found and accepted (recall) | 22 of 25 (88%) | 17 of 27 (63%) | 39 of 52 (75%) | |
+| Sent to an expert | 1 (right model) | 4 (3 right model, 1 generic page) | 5 of 60 | 2 of 50 |
+| No match | 4 | 6 | 10 of 60 | 21 of 50 |
+| Right listing exists but missed | 2 | 7 | 9 | |
+
+Accept rate rose from 54% (27 of 50) to 75% (45 of 60). This sample has more current catalog items (Player II, Classic Vibe, HF4R) and fewer discontinued signature models.
+
+**The six wrong accepts:**
+
+| Our product | Accepted | Cause |
+| --- | --- | --- |
+| Ledlenser HF4R Pro | plain HF4R | Variant word missing from candidate; the Pro page was in the results |
+| Ledlenser HF7R RGB | plain HF7R | Same; the RGB page was in the results |
+| Ledlenser H9R Pro | plain H9R | Same; the H9R Pro page was in the results |
+| Squier Affinity Stratocaster Jr. HSS | full-size Affinity Stratocaster HSS | Same ("Jr." vs "Junior"); Junior pages were in the results |
+| Fender Player II Modified Telecaster SH | Player II Modified Stratocaster | Body type swapped; no Telecaster SH in any result |
+| "1969 Fender Jaguar in Candy Apple Red" (part number says American Vintage II 1965 Stratocaster) | a vintage 1969 Jaguar at about $10,199 | Our Amazon title is wrong; the matcher trusted it. The price check cut 0.3 but the score stayed at 0.7 |
+
+**The nine misses** (a right listing was in the results but not accepted; the wrong accepts above make up the rest of the recall gap):
+- four that a variant-word rule would not fix:
+  - "Kidbeam 4" written with a space;
+  - an AF2R Work outscored by an AF4R;
+  - a left-handed Classic Vibe Telecaster bundle scored 0.18;
+  - a Kidled2 whose Amazon title has no model name;
+- one cut by the price band: HF6R Core at $91.76 against a $90.94 ceiling;
+- four sent to an expert with the right model, or a near one, on top: Custom Telecaster FMT HH, HF8R Core, P6R and P7.
+
+### Below MAP, new-condition US sellers only
+
+| Measure | Fender, unseen | Ledlenser, unseen | Fender, 8 Dec rows recomputed | Ledlenser, 8 Dec rows recomputed |
+| --- | --- | --- | --- | --- |
+| Right matches with sellers | 22 | 17 | 12 | 14 |
+| Any listing below MAP (the 8 Dec method) | 15 | 16 | 8 (as reported) | 9 (as reported) |
+| New-condition US seller below MAP | **15** | **12** | **6** | **9** |
+| ...and the brand's own store is also below MAP | 13 of 15 | 2 of 12 | 3 of 6 | 4 of 9 |
+| New US seller below MAP and below the brand store's price (or brand store not listed) | 7 | 10 | | |
+| Below-MAP rows dropped as used or non-US | 1 used, 1 non-US | 18 non-US | 3 used | 9 non-US, 1 used |
+
+- **Compared with 8 Dec:** filtering to new-condition US sellers changes little in product counts:
+  - Fender drops from 8 to 6 of 12, because 2 products were below MAP only through used listings.
+  - Ledlenser stays at 9 of 14. The rows dropped were Tradeinn and eibabo storefronts, but each of those products also had a US seller below MAP.
+  
+  The filter matters more for the seller list than for the count. On the unseen set it removed 18 Ledlenser rows, mostly Tradeinn storefronts.
+- **Sellers below MAP, unseen set.**
+  - Fender: Guitar Center 14, Musician's Friend 14, fender.com 13, Music & Arts 12, Sweetwater 11, Reverb 11, Fuller's Guitar 5, and others. These are Fender's main authorized dealers, mostly priced the same to the cent as fender.com.
+  - Ledlenser: InWild US 12 rows on 8 products, Ledlenser USA 2, B&H 2, and single rows from DK Hardware, House of 1000 Kolors, Foggy Forest Outdoors, Central Florida Archery, Hardhatgear, Equipment Leader and one eBay seller.
+- **Why Fender's figure needs a check before it is shown.** When the brand's own store and every major dealer sell at the same price below the MAP column, the likely causes are a December promotion or a MAP column that does not match Fender's current policy. Dealers breaking MAP is unlikely. The 9 Dec decision treats the 5 Oct MAP as current, so this needs a Fender contact to confirm. Until then, the cleaner figure is "below MAP and below fender.com": 7 of 22. Most of those are a few dollars apart, for example $791.82 against $791.99.
+- **InWild US** is labelled US in Google Shopping. I did not confirm where it ships from. It accounts for most of Ledlenser's below-MAP rows.
+
+### Recommendation
+
+1. **Ship the matcher as N of M, auto-accepts only.** At 87% right on unseen products, a client-facing "matched 45 of 60" with a clear way to flag a wrong match is defensible. Expert-review and no-match products are not shown as matched.
+2. **Make one narrow rule change first, then recheck on a new seeded sample.** Treat variant words (Pro, Core, Signature, Work, RGB, Junior or Jr, SH, and the body names Telecaster, Stratocaster, Jaguar, Jazzmaster) like model codes: missing from the candidate means a heavy penalty, and present in the candidate but not ours means a conflict. That addresses 5 of the 6 wrong accepts. It is a retune, so the 87% above no longer holds once the rule changes. The recheck costs about $0.25.
+3. **Do not drop it.** Matching cost $0.19 for 60 products, and the seller data on right matches is rich: 337 seller rows for 45 products.
+4. **Hold Fender below-MAP until MAP is confirmed,** or show it only where a seller is below both MAP and the brand's own store price. Route this to Brian Magazu.
+
+Cost: **$0.236** (searches $0.191, sellers $0.045). DataForSEO balance $48.839 before, $48.603 after; the cap was $3.00. Run time: about 42 minutes for searches; one task took about 25 minutes in the standard queue. Raw files: [unseen/searches.json](store-data-sample-test/unseen/searches.json), [unseen/matcher-output.json](store-data-sample-test/unseen/matcher-output.json), [unseen/sellers.json](store-data-sample-test/unseen/sellers.json), [unseen/below-map-unseen.json](store-data-sample-test/unseen/below-map-unseen.json), [unseen/below-map-earlier-recomputed.json](store-data-sample-test/unseen/below-map-earlier-recomputed.json).
+
 ## Decisions recorded (9 Dec, from Brian Magazu)
 
 - **Below MAP counts only new-condition US sellers.** The 8 Dec "below MAP" figures count any listing, including used and overseas ones, so they overstate; they have not been recomputed.
@@ -137,7 +230,7 @@ Not run: the SerpApi comparison (that account is out of searches), TikTok Shop, 
 
 ## Open questions
 
-1. Is a matcher that auto-accepts at about 93% right, and sends the rest to an expert, accurate enough for X-38? Needs a test on products it has not seen. Brian Magazu to decide the bar.
+1. Is a matcher that auto-accepts at about 93% right, and sends the rest to an expert, accurate enough for X-38? Tested 9 Dec on 60 unseen products: 87% right (39 of 45), 75% recall; see "Unseen-products test". Brian Magazu to decide the bar.
 2. Ledlenser's Merchant Center access is pending; it would give exact matches for its own products. Fender is assumed to grant none.
 3. "Below MAP" counts only new-condition US sellers (decided). Condition and country need to be read from the seller rows; the 8 Dec figures were not filtered that way and should be recomputed.
 4. Can the 21 unmatched products be reached with other searches (the brand's own site, retailer pages)? Many look discontinued or absent from Google Shopping.

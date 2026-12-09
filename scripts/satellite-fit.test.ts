@@ -133,6 +133,28 @@ test("grown satellites clear their parent, each other, and every other bubble", 
   }
 });
 
+test("no satellite strays far past its siblings, and an uncrowded cluster keeps its stored spots", () => {
+  // Brian Magazu, 9 Dec 2026: Fact Checks and Findability sat about 1.8 times as far out as
+  // their siblings, pushed along their own line past the neighbouring cluster.
+  for (const marked of [false, true]) {
+    const input = spec();
+    if (marked) input.nodes = input.nodes!.map((item) => (SATELLITES.includes(item.id as SatelliteId) ? { ...item, status: "danger" } : item));
+    for (const group of fittedSatelliteClusters(input).groups) {
+      const distances = group.nodes.map((sat) => Math.hypot(sat.x - group.parent.x, sat.y - group.parent.y));
+      const ratio = Math.max(...distances) / Math.min(...distances);
+      assert.ok(ratio <= 1.35, `${group.parent.id} satellites range ${ratio.toFixed(2)}x in distance`);
+    }
+  }
+  for (const group of fittedSatelliteClusters(spec()).groups.filter((item) => ["spoke-retail", "spoke-competitors"].includes(item.parent.id))) {
+    for (const sat of group.nodes) {
+      const stored = satelliteNode(sat.id as SatelliteId);
+      const parent = group.parent;
+      const storedDistance = Math.hypot(stored.x - parent.x, stored.y - parent.y);
+      assert.ok(Math.abs(Math.hypot(sat.x - parent.x, sat.y - parent.y) - storedDistance) <= 1, `${sat.id} moved in or out`);
+    }
+  }
+});
+
 test("every satellite cluster grows to fit its hero face", () => {
   const { groups } = fittedSatelliteClusters(spec());
   assert.equal(groups.length, 4);
