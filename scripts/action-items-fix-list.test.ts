@@ -51,7 +51,8 @@ const LIVE = [
 ];
 
 test("critical first, then at risk; within a status the larger share affected leads", () => {
-  const rows = rankFixList(LIVE.map(input));
+  // A brand that sells direct: the MAP finding keeps its Critical tag (map-seller-model-rank.test.ts covers partner-led).
+  const rows = rankFixList(LIVE.map(input), null, {}, false);
   assert.deepEqual(
     rows.map((row) => row.finding.id),
     ["exact_official_product", "map_leakage", "splintered_bundles", "buy_box", "unbranded_discovery"],
@@ -87,7 +88,7 @@ test("a finding with no reading follows the counted ones, and a finding on track
 test("the priority rule names the one central order (Brian Magazu, 23 Nov 2026)", () => {
   assert.equal(FIX_LIST_TITLE, "Fixes in priority order");
   assert.match(FIX_LIST_PRIORITY_RULE, /One ranking for every list: Priorities, this table, the Roadmap, the deck, and the map/);
-  assert.match(FIX_LIST_PRIORITY_RULE, /Critical items come first, then At risk, then the rest\. A Critical or At risk item that touches under 5% of all monitored listings, or of all resolved AI answers, ranks with the rest and keeps its tag\. Within each, first by reach: the share of all resolved AI answers, or of all monitored listings, each gap touches, compared in whole percentage points/);
+  assert.match(FIX_LIST_PRIORITY_RULE, /Critical items come first, then At risk, then the rest\. Prices below MAP rank as At risk, not Critical, for a brand that sells mainly through partners\. A Critical or At risk item that touches under 5% of all monitored listings, or of all resolved AI answers, ranks with the rest and keeps its tag\. Within each, first by reach: the share of all resolved AI answers, or of all monitored listings, each gap touches, compared in whole percentage points/);
   assert.match(FIX_LIST_PRIORITY_RULE, /Ties go to the larger monthly analyst estimate, then to the smaller effort \(small: a listing or offer fix; medium: catalog and site content; large: an outreach program\)/);
   assert.match(FIX_LIST_PRIORITY_RULE, /Unbranded Discovery is the result every fix moves/);
   assert.doesNotMatch(FIX_LIST_PRIORITY_RULE, /\u2014|n't/);

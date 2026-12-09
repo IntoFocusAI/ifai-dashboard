@@ -248,12 +248,13 @@ function livePlan(): PlanItem[] {
 test("one list drives every view: Priorities, Urgent Interventions, deck, map cards, Briefing first move, Roadmap", () => {
   const plan = livePlan();
   const top = plan.slice(0, 5).map((item) => item.id);
-  // Critical first (exact pages, MAP, Buy Box), then At risk (splintered bundles), then the rest by
-  // reach. Common bases: 1,170 monitored listings, 4,978 resolved AI answers (the largest own bases here).
+  // Critical first (exact pages, Buy Box), then At risk (MAP, which is At risk for the default
+  // partner-led client, 9 Dec 2026; then splintered bundles), then the rest by reach. Common bases:
+  // 1,170 monitored listings, 4,978 resolved AI answers (the largest own bases here).
   assert.deepEqual(top, [
     "finding:exact_official_product",
-    "finding:map_leakage",
     "finding:buy_box",
+    "finding:map_leakage",
     "finding:splintered_bundles",
     "signal:missing_specs",
   ]);
