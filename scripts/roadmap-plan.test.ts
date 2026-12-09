@@ -166,12 +166,13 @@ test("one ranking: share of the common base, ties to dollars then effort; column
   // Common bases: 1,088 monitored listings, 60 resolved AI answers. 959 listings without an exact
   // page (88%), 121 (11%), 75 (7%), then the Buy Box (57, 5%) and the site (3 of 60 answers, 5%)
   // tie at 5 points with no dollars: the quicker fix (S) goes first. Then the fact check (1 of 60,
-  // 2%) and out of stock (2 of 1,088, 0%).
+  // 2%) and out of stock (2 of 1,088, 0%). The default client is partner-led, so MAP (121, 11%)
+  // ranks At risk, after the Critical items (9 Dec 2026).
   assert.deepEqual(plan.map((item) => item.id), [
     "finding:exact_official_product",
-    "finding:map_leakage",
     "finding:splintered_bundles",
     "finding:buy_box",
+    "finding:map_leakage",
     "source:guitarworld.com",
     "signal:fact_contradictions",
     "signal:out_of_stock",
@@ -183,11 +184,11 @@ test("one ranking: share of the common base, ties to dollars then effort; column
   // the official pages (Days 1 to 30) and fits in Days 31 to 60.
   assert.deepEqual(phaseItems(plan, "days_1_30").map((item) => item.id), [
     "finding:exact_official_product",
-    "finding:map_leakage",
     "finding:splintered_bundles",
+    "finding:buy_box",
   ]);
   assert.deepEqual(phaseItems(plan, "days_31_60").map((item) => item.id), [
-    "finding:buy_box",
+    "finding:map_leakage",
     "source:guitarworld.com",
     "signal:fact_contradictions",
   ]);
