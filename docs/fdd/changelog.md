@@ -250,3 +250,4 @@
 | 2026-12-09 | S-03 Evidence: Progress's Still open figure carries its asterisk. | Brian Magazu, decision 232. | PR 427 |
 | 2026-12-09 | Documentation version set to 37.11. Decisions 230 to 235 added to docs/pm23-decisions.md. | PM37 close-out. | PM37 |
 | 2026-12-09 | H-08 Evidence: Guided tour button sits above the map zoom buttons, right edges aligned, same height. Status stays CURRENT. | Brian Magazu approved the look. | PR 440, Worker 37.6 |
+| 2026-12-09 | D-06 text corrected: it said no A+ dollar figure, but decision 112 approved line 7 (A+ content). Status unchanged. | Text contradicted decision 112. | PR 448, Worker 38.11 |
