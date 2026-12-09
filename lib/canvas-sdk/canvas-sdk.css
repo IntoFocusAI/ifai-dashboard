@@ -675,8 +675,7 @@
       z-index: 1;
       cursor: grab;
       user-select: none;
-      /* The slot column nudges this over on a laptop-width map (see .hub-slots
-         below). Ease that shift instead of snapping the bubbles under the cursor. */
+      /* Ease any shift of the map's left edge instead of snapping the bubbles under the cursor. */
       transition: left 180ms ease;
       background-color: var(--map-bg);
       background-image:
@@ -1761,6 +1760,45 @@
 
     .drilldown-bar-desc {
       flex-basis: 100%;
+    }
+
+    /*
+     * At laptop widths the sub-tab strip takes the room the row has left (flex basis 0), so the date
+     * pill and Close panel stay on the first row; when its tabs do not fit they wrap inside the strip,
+     * never hidden. Competitive Radar's four tabs fit on one row at 1280x720.
+     */
+    @media (min-width: 641px) {
+      .drilldown-header.drilldown-header-bar {
+        column-gap: 4px;
+      }
+
+      .ifai-canvas .drilldown-panel .drilldown-header-bar .drilldown-tabs {
+        flex: 1 1 0;
+        column-gap: 3px;
+      }
+
+      .drilldown-header-bar .drilldown-tab-btn,
+      .drilldown-header-bar .drilldown-tab-btn.active {
+        padding: 4px 6px;
+        white-space: nowrap;
+      }
+    }
+
+    /* Up to 1366px wide, Close panel shows its X only; the button keeps its name for screen readers. */
+    @media (min-width: 641px) and (max-width: 1366px) {
+      .drilldown-header-bar .drilldown-hide-btn {
+        padding: 0 7px;
+      }
+
+      .drilldown-header-bar .drilldown-hide-btn > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
     }
 
     @media (max-width: 640px) {
@@ -4880,170 +4918,6 @@
     .graph-node:focus-visible .node-circle {
       stroke: var(--accent-cyan);
       stroke-width: 4px;
-    }
-
-    .hub-slots {
-      position: absolute;
-      top: calc(var(--canvas-header-height, 64px) + 14px);
-      left: 18px;
-      z-index: 46;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      width: 268px;
-      max-height: calc(100vh - var(--canvas-header-height, 64px) - 84px);
-      overflow: auto;
-      pointer-events: auto;
-    }
-
-    /* The slot column overlays the map; the map keeps its size (0.72 at 1280x720) so bubble text
-       stays at 11px or more, and the hover slide (useHoverFraming) moves the hovered group clear
-       of the column. */
-
-    .hub-slot-source {
-      margin: 0;
-      color: var(--text-main);
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .hub-slot {
-      position: relative;
-      display: flex;
-      flex: none;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      width: 100%;
-      min-height: 0;
-      padding: 8px 12px 8px 14px;
-      border: 1px solid var(--border-dark);
-      border-radius: 14px;
-      background:
-        linear-gradient(160deg, color-mix(in srgb, var(--accent-cyan) 12%, transparent), transparent 46%),
-        var(--bg-glass);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
-      color: var(--text-main);
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .hub-slot::before {
-      content: "";
-      position: absolute;
-      top: 12px;
-      bottom: 12px;
-      left: -1px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
-      background: var(--accent-cyan);
-    }
-
-    .hub-slot.tone-danger::before { background: var(--danger-text); }
-    .hub-slot.tone-warning::before { background: var(--warning-text); }
-    .hub-slot.tone-success::before { background: var(--success-text); }
-
-    .hub-slot:focus-visible {
-      outline: 2px solid var(--accent-cyan);
-      outline-offset: 3px;
-    }
-
-    .hub-slot-role {
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .hub-slot-figure-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-    }
-
-    .hub-slot-glyph {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      color: var(--text-main);
-    }
-
-    .hub-slot-glyph svg { width: 14px; height: 14px; }
-    .hub-slot.tone-danger .hub-slot-glyph { color: var(--danger-text); }
-    .hub-slot.tone-warning .hub-slot-glyph { color: var(--warning-text); }
-    .hub-slot.tone-success .hub-slot-glyph { color: var(--success-text); }
-
-    .hub-slot-status {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-    }
-
-    .hub-slot-figure {
-      max-width: 100%;
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      font-size: 30px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-
-    .hub-slot.tone-danger .hub-slot-figure { color: var(--danger-text); }
-    .hub-slot.tone-warning .hub-slot-figure { color: var(--warning-text); }
-    .hub-slot.tone-success .hub-slot-figure { color: var(--success-text); }
-    /* An upside dollar figure: the status green, figure only (decision 127). */
-    .hub-slot.is-upside .hub-slot-figure { color: var(--success-text, var(--status-good)); }
-
-    .hub-slot-label,
-    .hub-slot-detail,
-    .hub-slot-note {
-      color: var(--text-muted);
-      font-size: 12px;
-      line-height: 1.3;
-    }
-
-    .hub-slot-label {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .hub-slot-detail,
-    .hub-slot-note {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-    }
-
-    .hub-slot-chart {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 2px;
-      color: var(--text-muted);
-      font-size: 11px;
-      line-height: 1.25;
-    }
-
-    .hub-slot-pie {
-      width: 28px;
-      height: 28px;
-      flex: none;
-      border-radius: 50%;
     }
 
     .citation-pie-disc {

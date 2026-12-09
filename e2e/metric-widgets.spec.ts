@@ -5,7 +5,6 @@ test.describe("story column", () => {
   test("shows Summary at rest and the focused data spoke's story", async ({ canvas, page }) => {
     const column = page.locator("[data-story-column]");
     await expect(column).toHaveAttribute("data-story-column", "summary");
-    await expect(page.locator("[data-hub-slot]")).toHaveCount(0);
     await expect(page.locator(".metric-widget-config")).toHaveCount(0);
 
     // Only the four data spokes swap the story (decisions 125 to 127).

@@ -651,6 +651,6 @@ test("the switch offers only Minimal and Balanced and the shell wiring stays min
   const shell = read("lib/canvas-sdk/CanvasShell.tsx");
   assert.match(read("lib/canvas-sdk/CanvasShellHeader.tsx"), /<ViewModeSwitch views=\{views\} \/>\s*\{spec\.headerSlot\}/);
   assert.match(shell, /<MinimalView views=\{views\} spokes=\{spec\.spokes\} onOpenMetric=\{focusNode\} \/>/);
-  assert.match(shell, /<HubSlots feeds=\{spec\.hubSlots\} bubbleId=\{inspectedBubbleId\} onOpen=\{focusNode\} \/>/);
+  assert.match(shell, /<StoryLayer\s/);
   assert.ok(shell.split("\n").length <= 400, "CanvasShell stays at or under 400 lines");
 });
