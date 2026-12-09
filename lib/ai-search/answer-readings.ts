@@ -17,11 +17,14 @@ import type { AiCallRow, AiSearchSnapshot, CallReading, RunReadingState } from "
  *   not an answer  -> an error call, as A-13 engine errors are
  *   a type that does not count (shopping guidance, product fact) -> not_scored, never a win or loss
  *
- * The gate (plan section 5, "Coverage gate"): a run switches only when every answered call of a
- * counted type has a finished reading (read, error_text or empty), the rule of
- * public.ai_answer_reading_coverage_counted applied to the run's own calls (that function takes a
- * time window, and the app and API runs overlap in time). Until then the run keeps the stored
- * brand named most. A failed read never throws and never shows zero: the run keeps the old figure.
+ * Read answers only (Brian Magazu, 9 Dec 2026, replacing the whole-run coverage gate): every answer
+ * with a finished reading counts what it recommends, in every run. An answered call of a counted
+ * type with no finished reading yet (runs before 9 Nov, or a reading still missing) is `unread`:
+ * it is in no win, loss or no-clear-pick count, and figures show the asterisk with N of M answers
+ * read. When the reader fills a missing reading, the figure fills in with no other change.
+ * Coverage (public.ai_answer_reading_coverage_counted's rule, applied to the run's own calls) still
+ * says whether the run is fully read. A failed read never throws: the run keeps the stored figure
+ * (basis named_most), as before.
  */
 
 export const COUNTED_TYPES: ReadonlySet<string> = new Set([
@@ -76,7 +79,7 @@ function readCall(row: AiCallRow, readings: ReadonlyMap<string, OutcomeRow>, typ
   if (row.call_status !== "answered") return typed;
   if (!type || !COUNTED_TYPES.has(type)) return { ...typed, outcome: "not_scored", primary_brand: null, reading: null };
   const reading = readings.get(row.id);
-  if (!reading?.outcome) return typed;
+  if (!reading?.outcome) return { ...typed, outcome: "unread", primary_brand: null, reading: null };
   const base: CallReading = {
     outcome: reading.outcome,
     recommended_brand: reading.recommended_brand,
@@ -96,8 +99,9 @@ function readCall(row: AiCallRow, readings: ReadonlyMap<string, OutcomeRow>, typ
 }
 
 /**
- * The run with its readings switched on, or unchanged (basis named_most) while a counted answer has no
- * finished reading. An empty type list means the question store could not be read: no switch.
+ * The run counted from its readings: read answers count what they recommend, unread counted answers
+ * are left out (basis partial until every one is read). An empty type list means the question store
+ * could not be read: the run is unchanged (basis named_most).
  */
 export function applyAnswerReadings(
   snapshot: AiSearchSnapshot,
@@ -105,9 +109,8 @@ export function applyAnswerReadings(
   types: ReadonlyMap<string, string>,
 ): AiSearchSnapshot {
   const { counted, covered } = runCoverage(snapshot.calls, readings, types);
-  const switched = types.size > 0 && counted > 0 && covered === counted;
-  const state: RunReadingState = { basis: switched ? "readings" : "named_most", counted, covered };
-  if (!switched) return { ...snapshot, answerReadings: state };
+  if (types.size === 0) return { ...snapshot, answerReadings: { basis: "named_most", counted, covered } };
+  const state: RunReadingState = { basis: covered === counted ? "readings" : "partial", counted, covered };
   return { ...snapshot, calls: snapshot.calls.map((row) => readCall(row, readings, types)), answerReadings: state };
 }
 
@@ -259,9 +262,23 @@ export function noPickPart(unresolved: number, answered: number): string {
   return `${n} of ${answered.toLocaleString("en-US")} with no clear pick`;
 }
 
-/** The asterisk note for a window where some runs still count the brand named most. */
+/** The asterisk note for a window where some answers are not read yet (left out, not counted by named most). */
 export const MIXED_BASIS_NOTE =
-  "* Some runs in this selection are not fully read yet. Their answers still count the brand named most; every other run counts the brand the answer recommends.";
+  "* Some answers in this selection are not read yet. They are left out until they are read; every other answer counts the brand it recommends.";
+
+/** One unread answer, in the Run Details outcome column and filter. */
+export const UNREAD_LABEL = "Not read yet";
+
+/**
+ * The asterisk tooltip on a win figure with unread answers left out. The title and the sentence are
+ * Head to head's (C-05, Worker 37.9); the "N of M answers read" line leads.
+ */
+export const UNREAD_TIP_TITLE = "Runs not fully read";
+
+export function unreadTip(read: number, unread: number): string {
+  const f = (n: number) => n.toLocaleString("en-US");
+  return `${f(read)} of ${f(read + unread)} answers read. ${f(unread)} answers in this selection are left out: their runs are not fully read yet (runs before 9 Nov, or a run with a reading still missing), so they would count the brand named most instead of the brand the answer recommends.`;
+}
 
 /** Test hook: forget which runs were loaded. */
 export function resetWinBasis(): void {
