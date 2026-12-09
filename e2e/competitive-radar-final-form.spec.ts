@@ -50,7 +50,17 @@ for (const client of CLIENTS) {
       const wins = page.locator('[data-table-id="competitor-wins"] tbody tr');
       await expect(wins.first()).toBeVisible({ timeout: 120_000 });
       const pill = (await page.locator("[data-ai-history-trigger]").textContent())!.replace("▾", "").trim();
-      const shownWins = await wins.count();
+      // Tables show 25 rows with Show more (decision 20.4); the toolbar counts every row and the
+      // download holds every row. Show all puts the full set on screen so they compare one for one.
+      const count = page.locator('[data-table-toolbar="competitor-wins"] [data-table-search-count]');
+      await expect(count).toHaveText(/^[\d,]+ of [\d,]+ rows$/);
+      const totalWins = Number(await count.getAttribute("data-table-search-count"));
+      if (totalWins > 25) {
+        await expect(wins).toHaveCount(25);
+        await page.locator(".ai-competitor-tallies [data-table-show-all]").click();
+      }
+      await expect(wins).toHaveCount(totalWins);
+      const shownWins = totalWins;
       const firstBrand = (await wins.first().getAttribute("data-competitor"))!;
       const lines = await downloadLines(page, "competitor-wins");
       expect(lines[0]).toContain(`Filter,"${pill}. Engines: `);
