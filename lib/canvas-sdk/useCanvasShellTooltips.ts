@@ -5,6 +5,7 @@ import type { CanvasShellState } from "@/lib/canvas-sdk/useCanvasShellState";
 import { parseTooltipRows, TOOLTIP_ROWS_ATTR } from "@/lib/canvas-sdk/tooltip-content";
 import { useDefinitionTooltips } from "@/lib/canvas-sdk/useDefinitionTooltips";
 import { useHoverFraming } from "@/lib/canvas-sdk/useHoverFraming";
+import { bubbleHasSignals } from "@/lib/canvas-sdk/story/slot-bubble";
 import { useCallback, useEffect, type MouseEvent as ReactMouseEvent } from "react";
 import { flushSync } from "react-dom";
 
@@ -88,7 +89,7 @@ export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, p
 
   const inspectBubble = useCallback((nodeId: string) => {
     // Hover updates otherwise wait for the next task, a frame after the pointer arrived.
-    const hasSlots = !spec.hubSlots || Boolean(spec.hubSlots[nodeId]);
+    const hasSlots = bubbleHasSignals(spec, nodeId);
     flushSync(() => {
       setInspectedBubbleId(nodeId);
       setHubSlotsVisible(hasSlots);
@@ -109,7 +110,7 @@ export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, p
       const target = e.target;
       if (!(target instanceof Element)) return;
       if (target.closest(".graph-node")) return;
-      if (target.closest("[data-hub-slots]")) return;
+      if (target.closest("[data-hub-slots], [data-story-column], .estimate-trail")) return;
       setHubSlotsVisible(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
