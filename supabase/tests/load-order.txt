@@ -30,6 +30,9 @@ supabase/tests/fixtures/50_ai_engine_error_marks.sql
 # The 97% rule and the marks grant (prod), for the core_read AI views
 supabase/tests/fixtures/55_ai_engine_error_rule.sql
 supabase/migrations/20261208153351_ai_answer_reader_batches.sql
+# A-14 group decisions (additive, applied in prod 8 Dec) and the outcomes function reading them (DRAFT, not applied in prod)
+supabase/migrations/20261208211332_ai_answer_review_groups.sql
+supabase/migrations/20261208211600_ai_answer_outcomes_settled.sql
 supabase/migrations/20261208160050_core_schema.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql

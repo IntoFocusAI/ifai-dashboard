@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// A-12 expert check: turn the check sheet's pasted results into (1) the SQL that saves them as reviews
-// (public.ai_answer_reviews_import, migration 20261207214400) and (2) gold entries in
-// scripts/fixtures/a12-gold.json, the expert-checked part of the reader's regression set.
+// A-12 / A-14 expert check: turn the check sheet's pasted results into (1) the SQL that saves them: one-by-one
+// reviews (public.ai_answer_reviews_import, migration 20261207214400) and group decisions
+// (public.ai_answer_group_decisions_import, migration 20261208211332), and (2) gold entries in
+// scripts/fixtures/a12-gold.json, the expert-checked part of the reader's regression set. A group decision's
+// representative answer becomes a gold entry too (right when the reader's call stands, wrong when the group
+// is settled as no clear pick); a "needs a new reader rule" decision is not gold.
 //
 //   node scripts/a12-review-gold.mjs <pasted-results.json>           check only; prints the SQL
 //   node scripts/a12-review-gold.mjs <pasted-results.json> --write   also adds the gold entries
@@ -16,6 +19,7 @@ import path from 'node:path';
 export const GOLD_PATH = fileURLToPath(new URL('./fixtures/a12-gold.json', import.meta.url));
 const VERDICTS = new Set(['right', 'wrong', 'unsure']);
 const SOURCES = new Set(['api_run', 'history_run']);
+const DECISIONS = new Set(['reader_stands', 'no_clear_pick', 'reader_rule']);
 
 /** Parse and check a pasted block. Returns { payload, errors }. */
 export function checkPaste(text) {
@@ -33,7 +37,10 @@ export function checkPaste(text) {
   if (!p.sheet_id || String(p.sheet_id).length > 80) errors.push('sheet_id is missing or longer than 80 characters');
   if (!p.reviewer || !String(p.reviewer).trim() || String(p.reviewer).length > 80) errors.push('reviewer is missing or longer than 80 characters');
   if (p.reviewed_at && isNaN(Date.parse(p.reviewed_at))) errors.push('reviewed_at is not a date and time');
-  if (!Array.isArray(p.results) || !p.results.length) return { payload: null, errors: errors.concat('results is missing or empty') };
+  if (p.results === undefined) p.results = [];
+  if (!Array.isArray(p.results)) return { payload: null, errors: errors.concat('results is not a list') };
+  if (p.groups !== undefined && !Array.isArray(p.groups)) return { payload: null, errors: errors.concat('groups is not a list') };
+  if (!p.results.length && !(p.groups || []).length) return { payload: null, errors: errors.concat('results and groups are both empty') };
   if (p.results.length > 200) errors.push(`results has ${p.results.length} entries; at most 200 per import`);
   const seen = new Set();
   p.results.forEach((r, i) => {
@@ -59,6 +66,25 @@ export function checkPaste(text) {
     }
     if (r.note && String(r.note).length > 1000) errors.push(`${n}: note is longer than 1,000 characters`);
   });
+  const seenG = new Set();
+  (p.groups || []).forEach((g, i) => {
+    const n = `group ${i + 1}` + (g && g.group ? ` (${g.group})` : '');
+    if (!g || !g.group || !g.gv) { errors.push(`${n}: group and gv are required`); return; }
+    const k = `${g.gv}/${g.group}`;
+    if (seenG.has(k)) { errors.push(`${n}: appears twice`); return; }
+    seenG.add(k);
+    if (!DECISIONS.has(g.decision)) { errors.push(`${n}: decision must be reader_stands, no_clear_pick or reader_rule`); return; }
+    const rule = String(g.rule || '').trim();
+    if (rule.length < 3 || rule.length > 1000) errors.push(`${n}: needs the rule as a sentence (3 to 1,000 characters)`);
+    if (g.note && String(g.note).length > 1000) errors.push(`${n}: note is longer than 1,000 characters`);
+    const ex = g.example;
+    if (ex !== undefined && ex !== null) {
+      const parts = String(ex.call || '').split('/');
+      const sh = ex.shown;
+      if (parts.length !== 3 || !SOURCES.has(parts[1]) || !sh || !sh.h || !['brand', 'no_clear_pick'].includes(sh.pick)
+          || (sh.pick === 'brand') !== !!(sh.brand && String(sh.brand).trim())) errors.push(`${n}: the example answer is not valid`);
+    }
+  });
   return { payload: p, errors };
 }
 
@@ -70,8 +96,30 @@ export function expectedOf(r) {
   return /^no[\s_]+clear[\s_]+pick$/i.test(c) ? { pick: 'no_clear_pick', brand: null } : { pick: 'brand', brand: c };
 }
 
-/** Gold entries for right and wrong results (unsure ones are not gold). */
+/** The review a group decision implies for its representative answer; null for a reader-rule proposal. */
+export function groupExampleVerdict(g) {
+  if (!g.example || g.decision === 'reader_rule') return null;
+  const sh = g.example.shown;
+  if (g.decision === 'reader_stands' || sh.pick === 'no_clear_pick') {
+    return { verdict: 'right', expected: { pick: sh.pick, brand: sh.pick === 'brand' ? String(sh.brand).trim() : null } };
+  }
+  return { verdict: 'wrong', expected: { pick: 'no_clear_pick', brand: null } };
+}
+
+/** Gold entries for right and wrong results (unsure ones are not gold), then group representatives. */
 export function goldEntries(p) {
+  const fromGroups = (p.groups || []).map(g => {
+    const v = groupExampleVerdict(g);
+    if (!v) return null;
+    const [client_key, call_source, call_id] = g.example.call.split('/');
+    const sh = g.example.shown;
+    return {
+      call_id, client_key, call_source, engine: g.example.engine || null, question_type: g.example.qt || null,
+      expected: v.expected, reader: { pick: sh.pick, brand: sh.pick === 'brand' ? sh.brand : null, rules_version: sh.rv || null },
+      verdict: v.verdict, from: 'group decision', group: `${g.gv}/${g.group}`,
+      source: 'expert', reviewer: String(p.reviewer).trim(), sheet_id: p.sheet_id, reviewed_at: p.reviewed_at || null
+    };
+  }).filter(Boolean);
   return p.results.filter(r => r.verdict !== 'unsure').map(r => {
     const [client_key, call_source, call_id] = r.call.split('/');
     return {
@@ -81,7 +129,7 @@ export function goldEntries(p) {
       verdict: r.verdict, from: r.kind === 'flip' ? 'could change a win' : 'weekly sample',
       source: 'expert', reviewer: String(p.reviewer).trim(), sheet_id: p.sheet_id, reviewed_at: p.reviewed_at || null
     };
-  });
+  }).concat(fromGroups);
 }
 
 /** Add entries to a gold file object; the same sheet and answer is added once. Returns how many were added. */
@@ -96,12 +144,27 @@ export function mergeGold(gold, entries) {
   return added;
 }
 
-/** The SQL statement that saves the results, dollar-quoted with a tag the text does not contain. */
-export function importSql(p) {
+function quoted(fn, p) {
   const json = JSON.stringify(p);
   let tag = 'a12';
   while (json.includes(`$${tag}$`)) tag += 'x';
-  return `select * from public.ai_answer_reviews_import($${tag}$${json}$${tag}$::jsonb);`;
+  return `select * from public.${fn}($${tag}$${json}$${tag}$::jsonb);`;
+}
+
+/** The SQL statement that saves the one-by-one results (null when there are none), dollar-quoted safely. */
+export function importSql(p) {
+  if (!p.results || !p.results.length) return null;
+  const copy = Object.assign({}, p);
+  delete copy.groups;
+  return quoted('ai_answer_reviews_import', copy);
+}
+
+/** The SQL statement that saves the group decisions (null when there are none). */
+export function groupImportSql(p) {
+  if (!p.groups || !p.groups.length) return null;
+  const copy = Object.assign({}, p);
+  delete copy.results;
+  return quoted('ai_answer_group_decisions_import', copy);
 }
 
 export function emptyGold() {
@@ -117,13 +180,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { payload, errors } = checkPaste(readFileSync(file, 'utf8'));
   if (errors.length) { console.error('Not saved. Fix these and paste again:\n- ' + errors.join('\n- ')); process.exit(1); }
   const counts = payload.results.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {});
-  console.error(`OK: ${payload.results.length} results from ${payload.reviewer} (right ${counts.right || 0}, wrong ${counts.wrong || 0}, unsure ${counts.unsure || 0}).`);
+  console.error(`OK: ${payload.results.length} results from ${payload.reviewer} (right ${counts.right || 0}, wrong ${counts.wrong || 0}, unsure ${counts.unsure || 0}), ${(payload.groups || []).length} group decisions.`);
   if (process.argv.includes('--write')) {
     const gold = existsSync(GOLD_PATH) ? JSON.parse(readFileSync(GOLD_PATH, 'utf8')) : emptyGold();
     const added = mergeGold(gold, goldEntries(payload));
     writeFileSync(GOLD_PATH, JSON.stringify(gold, null, 1) + '\n');
     console.error(`Gold set: ${added} added, ${gold.answers.length} in all (${path.relative(process.cwd(), GOLD_PATH)}).`);
   }
-  console.error('Run this SQL on production (Toolbelt execute_sql, Fender workspace) to save the reviews:');
-  console.log(importSql(payload));
+  console.error('Run this SQL on production (Toolbelt execute_sql, Fender workspace) to save them. The group line returns, per group, how many answers the decision settled:');
+  for (const q of [importSql(payload), groupImportSql(payload)]) if (q) console.log(q);
 }
