@@ -1,5 +1,7 @@
 "use client";
 
+import { winVerb } from "@/lib/ai-search/answer-readings";
+
 import { useMemo, useState } from "react";
 import { HeroBand } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
@@ -29,6 +31,7 @@ import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import type { AiSearchSnapshot } from "@/lib/ai-search/types";
 import { isWindowHistoryKind } from "@/lib/ai-search/window-display";
 import { leadBrand } from "@/lib/brand-copy";
+import { sameBrand } from "@/lib/ai-search/brand-fold";
 
 const COLUMNS = [
   clientColumn("competitor", "Competitor", "text", 160, 110),
@@ -77,7 +80,7 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
     () => citationEvidence(snapshot.calls, snapshot.citations, "commercial").rows,
     [snapshot],
   );
-  const shown = brand ? losses.filter((row) => row.primary_brand === brand) : losses;
+  const shown = brand ? losses.filter((row) => sameBrand(row.primary_brand, brand)) : losses;
   const emptyUnit = windowed ? "selection" : "run";
   const competitorWins = summarizeRun(snapshot).competitorWins;
 
@@ -88,7 +91,7 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
       {competitorWins === 0 ? (
         <div className="content-box" style={{ marginTop: 12 }}>
           <EmptyRows>
-            No competitor was named most in a resolved <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>{" "}
+            No competitor was {winVerb()} in a resolved <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>{" "}
             answer in this {emptyUnit}.
           </EmptyRows>
         </div>

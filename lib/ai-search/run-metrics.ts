@@ -1,5 +1,6 @@
 import { API_ENGINE_LABELS } from "@/lib/ai-search/engine-group";
 import type { AiCallRow, AiCurrentRun } from "@/lib/ai-search/types";
+import { winVerb } from "@/lib/ai-search/answer-readings";
 import { leadBrand } from "@/lib/brand-copy";
 
 const ENGINE_LABELS: Record<string, string> = {
@@ -143,17 +144,42 @@ export function callOutcome(row: AiCallRow): CallOutcome {
 
 export const OUTCOME_LABELS: Record<CallOutcome, string> = {
   get fender_win() {
-    return `${leadBrand()} named most`;
+    return `${leadBrand()} ${winVerb()}`;
   },
   get fender_win_disqualified() {
-    return `${leadBrand()} named most, with a confirmed error`;
+    return `${leadBrand()} ${winVerb()}, with a confirmed error`;
   },
-  competitor_win: "Competitor named most",
-  unresolved: "No clear leader",
+  get competitor_win() {
+    return `Competitor ${winVerb()}`;
+  },
+  get unresolved() {
+    return winVerb() === "named most" ? "No clear leader" : "No clear pick";
+  },
   error: "Provider error",
   probe: "Product fact check",
   unsupported: "Not in the contract",
 };
+
+/**
+ * One answer's outcome in words. A row read by A-12 says what the answer recommends; a row on the
+ * fallback says which brand it named most.
+ */
+export function rowOutcomeLabel(row: AiCallRow): string {
+  const outcome = callOutcome(row);
+  if (row.reading) {
+    if (outcome === "fender_win") return `${leadBrand()} recommended`;
+    if (outcome === "fender_win_disqualified") return `${leadBrand()} recommended, with a confirmed error`;
+    if (outcome === "competitor_win") return `${row.primary_brand ?? "A rival"} recommended`;
+    if (outcome === "unresolved") return "No clear pick";
+    if (outcome === "error") return "Not an answer";
+  }
+  if (outcome === "unsupported" && row.question_type) return "Not counted toward wins (question type)";
+  if (outcome === "fender_win") return `${leadBrand()} named most`;
+  if (outcome === "fender_win_disqualified") return `${leadBrand()} named most, with a confirmed error`;
+  if (outcome === "competitor_win") return row.primary_brand ? `${row.primary_brand} named most` : "Competitor named most";
+  if (outcome === "unresolved") return "No clear leader";
+  return OUTCOME_LABELS[outcome];
+}
 
 export type OutcomeTally = {
   calls: number;

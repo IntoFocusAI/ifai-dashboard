@@ -162,7 +162,7 @@ test("Amazon Specs shows Amazon completeness only, with no fender.com page-found
   const definition = amazon.locator("span.ifai-term:not(.partial-figure-mark)");
   await expect(definition).toHaveAttribute(
     "data-ifai-tooltip-desc",
-    /averaged across the Amazon listings of the 4 checked SKUs/i,
+    /across the Amazon listings of the 4 checked SKUs that have a list/i,
   );
   // 48.8% is under 95%: Poor, the Specs Complete bands (X-03).
   await expect(amazon.locator('.data-status[data-status="bad"]')).toContainText("Poor");

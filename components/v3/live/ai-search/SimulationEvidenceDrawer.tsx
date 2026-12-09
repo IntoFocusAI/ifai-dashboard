@@ -1,5 +1,6 @@
 "use client";
 
+import { ReadingRows } from "@/components/v3/live/ai-search/ReadingRows";
 import { ModelName } from "@/components/v3/live/ai-search/ModelName";
 import { useState } from "react";
 import { mutedText } from "@/components/v3/live/ai-search/AiReadGate";
@@ -18,7 +19,7 @@ import {
   cleanPrompt,
   engineLabel,
   formatRunTime,
-  OUTCOME_LABELS,
+  rowOutcomeLabel,
 } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow } from "@/lib/ai-search/types";
 
@@ -65,8 +66,9 @@ function ShoppingEvidence({ row, citations }: { row: AiCallRow; citations: Citat
           <tr><td>Category</td><td>{categoryLabel(row.category)}</td></tr>
           <tr><td>Engine</td><td>{engineLabel(row.engine)}</td></tr>
           <tr><td>Model</td><td><ModelName model={row.model} /></td></tr>
-          <tr><td>Outcome</td><td>{OUTCOME_LABELS[outcome]}</td></tr>
-          {row.primary_brand && outcome !== "error" ? (
+          <tr><td>Outcome</td><td>{rowOutcomeLabel(row)}</td></tr>
+          <ReadingRows row={row} />
+          {!row.reading && row.primary_brand && outcome !== "error" ? (
             <tr><td>Brand named most</td><td>{row.primary_brand}</td></tr>
           ) : null}
           <tr><td>Fact check</td><td>{factCheckColumnLabel(row)}</td></tr>

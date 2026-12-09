@@ -50,7 +50,8 @@ function measureHeroRow(): HeroRow {
     if (el.closest("table, button, select, input, svg, [role=tooltip], .drilldown-tabs")) return false;
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    if (r.height < 48 || r.width < 80) return false;
+    // Round 3b: a closed explainer bubble (.explainer-callout) is a bordered box one line tall.
+    if ((r.height < 48 && !el.matches(".explainer-callout")) || r.width < 80) return false;
     const sides = (["Top", "Right", "Bottom", "Left"] as const).filter(
       (k) => parseFloat(s[`border${k}Width`]) > 0 && painted(s[`border${k}Color`]),
     ).length;
@@ -270,18 +271,213 @@ for (const client of CLIENTS) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1100);
     });
 
-    test("Run Details, Run Summary and Engine Comparison heroes leave no more than a third empty", async ({ page }) => {
+    // Round 3b (Brian Magazu, 8 Dec 2026): Engine Comparison's four hero cards dropped their N of M
+    // lines to save space, so their text no longer covers two thirds of the row; the card-box check
+    // ("no hero row leaves more than a third empty") still covers that tab.
+    test("Run Details and Run Summary heroes leave no more than a third empty", async ({ page }) => {
       test.setTimeout(300_000);
       await page.setViewportSize({ width: 1280, height: 720 });
       for (const [query, row] of [
         ["spoke=aeo&tab=run-details", "[data-hero-band]"],
         ["spoke=aeo&tab=run-summary", "[data-ai-run-summary-lead]"],
-        ["spoke=competitors&tab=engine-comparison", "[data-ai-engine-comparison-lead]"],
       ] as const) {
         await page.goto(url(client, query));
         await expect(page.locator(`${row} [data-ai-win-rate='unbranded_discovery']`)).toContainText(/\d+\.\d%/, { timeout: 120_000 });
         expect(await heroEmptyShare(page, row), query).toBeLessThanOrEqual(33);
       }
+    });
+  });
+}
+
+/* X-36 round 3, for both clients at 1280 by 720: the hero cards on Suppressed Listings, Catalog
+   Governance, Out of Stock, Amazon Specs and Amazon A+ Matrix are one height, and on Run Summary, Run
+   Details and Product Fact Checks the hero card sits beside the Engines switch, not under it. */
+
+const EQUAL_TABS = [
+  ["spoke=ecommerce&tab=suppressed-listings", "[data-suppressed-listings-top]"],
+  ["spoke=ecommerce&tab=catalog-governance", "[data-catalog-governance-lead-row]"],
+  ["spoke=ecommerce&tab=out-of-stock", "[data-stock-loss-lead]"],
+  ["spoke=specs&tab=amazon-specs", "[data-amazon-specs-band]"],
+  ["spoke=specs&tab=amazon-a-matrix", "[data-aplus-matrix-lead]"],
+] as const;
+
+const SWITCH_TABS = ["run-summary", "run-details", "product-fact-checks"] as const;
+
+for (const client of CLIENTS) {
+  test.describe(`X-36 round 3 (${client})`, () => {
+    test.beforeEach(async ({ page }) => guest(page));
+
+    test("hero cards on a row share one height", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const [query, band] of EQUAL_TABS) {
+        await page.goto(url(client, query));
+        const heroes = page.locator(`${band} [data-hero-band-heroes] .findability-lead-card`);
+        await expect(heroes.first()).toBeVisible({ timeout: 120_000 });
+        await settle(page);
+        const boxes = (await heroes.evaluateAll((cards) =>
+          cards.map((card) => {
+            const r = card.getBoundingClientRect();
+            return { top: Math.round(r.top), height: Math.round(r.height) };
+          }),
+        ));
+        const firstRow = boxes.filter((box) => Math.abs(box.top - boxes[0].top) <= 2);
+        const heights = firstRow.map((box) => box.height);
+        expect(Math.max(...heights) - Math.min(...heights), `${query}: ${heights.join(", ")}`).toBeLessThanOrEqual(1);
+      }
+    });
+
+    test("Run Summary, Run Details and Product Fact Checks put the hero beside the Engines switch", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const tab of SWITCH_TABS) {
+        await page.goto(url(client, `spoke=aeo&tab=${tab}`));
+        const band = page.locator("[data-ai-engine-band]");
+        await expect(band.locator("[data-ai-engine-switch='ready']")).toBeVisible({ timeout: 120_000 });
+        await expect(page.locator(".ai-engine-switch")).toHaveCount(1);
+        const switchBox = (await band.locator(".ai-engine-switch").boundingBox())!;
+        const heroBox = (await band.locator(".ai-engine-band-main").boundingBox())!;
+        expect(heroBox.x, `${tab}: the hero starts right of the switch`).toBeGreaterThan(switchBox.x + switchBox.width);
+        expect(heroBox.y, `${tab}: the hero shares the switch's band`).toBeLessThan(switchBox.y + switchBox.height);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+      }
+    });
+
+    test("Engine Comparison: Without API and API only explain live web and model memory (decision 228)", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=competitors&tab=engine-comparison"));
+      const tip = page.locator(".node-tooltip.node-tooltip-definition.visible");
+      for (const [choice, title] of [["search", "Live web"], ["api", "Model memory"]] as const) {
+        const button = page.locator(`.ai-engine-switch [data-ai-engine-choice='${choice}']`);
+        await expect(button).toBeEnabled({ timeout: 120_000 });
+        await expect(button).not.toHaveAttribute("title");
+        await button.locator(".ifai-term").hover();
+        await expect(tip).toContainText(title);
+        await page.mouse.move(0, 0);
+      }
+
+      // Two hero figures in the band, each with a pie; they follow the Engines switch. Round 3b
+      // (Brian Magazu, 8 Dec 2026): on this tab the N of M sits in each percentage's tooltip only.
+      const groups = page.locator("[data-ai-engine-comparison-band] [data-ai-engine-group-hero]");
+      await expect(groups).toHaveCount(2);
+      for (const group of ["search", "api"] as const) {
+        const rate = page.locator(`[data-ai-engine-group-rate='${group}']`);
+        await expect(rate).toContainText(/\d+\.\d%/);
+        await expect(rate.locator(".ifai-term").first()).toHaveAttribute(
+          "data-ifai-tooltip-desc",
+          /\d[\d,]* of \d[\d,]* resolved answers/,
+        );
+        await expect(page.locator(`[data-citation-pie-disc='engine-group-${group}']`)).toBeVisible();
+      }
+      const band = page.locator("[data-ai-engine-comparison-band]");
+      await expect(band.locator("[data-citation-pie-disc]")).toHaveCount(4);
+      await expect(band).not.toContainText(/\d of \d[\d,]* resolved answers/);
+      await page.locator(".ai-engine-switch [data-ai-engine-choice='api']").click();
+      await expect(groups).toHaveCount(1);
+      await expect(groups.first()).toHaveAttribute("data-ai-engine-group-hero", "api");
+      await page.locator(".ai-engine-switch [data-ai-engine-choice='all']").click();
+      await expect(groups).toHaveCount(2);
+
+      // Round 3b: each hero percentage keeps its tooltip and opens its rows on Run Details. A group
+      // figure also sets the Engines switch to its group, so Run Details lists only those engines.
+      for (const role of ["unbranded_discovery", "branded_consideration"]) {
+        await expect(page.locator(`[data-ai-win-rate='${role}'] .ifai-evidence-link [data-ifai-tooltip-desc]`)).toHaveCount(1);
+      }
+      const live = page.locator("[data-ai-engine-group-rate='search'] .ifai-evidence-link");
+      await expect(live.locator("[data-ifai-tooltip-desc]")).toHaveAttribute("data-ifai-tooltip-desc", /resolved answers/);
+      const color = await page.locator("[data-ai-engine-group-rate='search']").evaluate((el) => getComputedStyle(el).color);
+      expect(await live.evaluate((el) => getComputedStyle(el).color)).toBe(color);
+      await live.click();
+      await expect(page.locator(".drilldown-tab-btn.active")).toHaveText("Run Details", { timeout: 60_000 });
+      await expect(page.locator("[data-ai-role-filter='unbranded_discovery']")).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator(".ai-engine-switch [data-ai-engine-choice='search']")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#ai-simulation-list td[data-engine-group='api']")).toHaveCount(0);
+    });
+
+    test("round 3b: Catalog Health explainers start closed, so the notes are no taller than the heroes", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      for (const [query, band] of EQUAL_TABS.slice(0, 3)) {
+        await page.goto(url(client, query));
+        const explainer = page.locator(`${band} .explainer-callout`);
+        await expect(explainer).toBeVisible({ timeout: 120_000 });
+        await settle(page);
+        const toggle = explainer.locator("[data-explainer-toggle]");
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await expect(explainer.locator("[data-explainer-body]")).toBeHidden();
+        const heroes = (await page.locator(`${band} [data-hero-band-heroes]`).boundingBox())!;
+        const notes = (await page.locator(`${band} [data-hero-band-notes]`).boundingBox())!;
+        if (Math.abs(notes.y - heroes.y) <= 2) {
+          expect(notes.height, `${query}: notes beside the heroes`).toBeLessThanOrEqual(heroes.height + 1);
+        }
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        await expect(explainer.locator("[data-explainer-body]")).toBeVisible();
+      }
+    });
+
+    test("round 3b: Amazon Specs puts Top missing fields level with the heroes and the table above the fold", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=specs&tab=amazon-specs"));
+      const band = page.locator("[data-amazon-specs-band]");
+      const box = band.locator("[data-hero-band-notes] [data-spec-missing-fields-box]");
+      await expect(box).toBeVisible({ timeout: 120_000 });
+      await settle(page);
+      const heroes = (await band.locator("[data-hero-band-heroes]").boundingBox())!;
+      expect(Math.abs((await box.boundingBox())!.y - heroes.y)).toBeLessThanOrEqual(2);
+      const toggle = band.locator("[data-amazon-specs-required-toggle]");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(band.locator("[data-amazon-specs-required-detail]")).toBeHidden();
+      const table = page.locator("#spec-readiness-by-asin");
+      const finding = page.locator("[data-amazon-specs-mismatch]");
+      const tableBox = (await table.boundingBox())!;
+      expect(tableBox.y).toBeLessThan(720);
+      if (await finding.count()) expect((await finding.boundingBox())!.y).toBeGreaterThan(tableBox.y);
+      await toggle.click();
+      await expect(band.locator("[data-amazon-specs-required-detail]")).toBeVisible();
+      await expect(band.locator("[data-amazon-specs-required-detail]")).toContainText("Required fields");
+    });
+
+    test("round 3b: the Buy Box explainer reads Draft B and Findability's to-do row starts closed", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=ecommerce&tab=suppressed-listings"));
+      const explainer = page.locator("[data-suppressed-listings-notes]");
+      await expect(explainer).toBeVisible({ timeout: 120_000 });
+      await explainer.locator("[data-explainer-toggle]").click();
+      const body = explainer.locator("[data-explainer-body]");
+      await expect(body).toContainText("Amazon withholds the Buy Box when the offer costs more than the lowest price it found elsewhere.");
+      await expect(body).not.toContainText("recently found outside Amazon");
+      await expect(body.locator(".ifai-term", { hasText: "Buy Box" }).first()).toHaveAttribute(
+        "data-ifai-tooltip-desc",
+        /does not name the store[\s\S]*confirmed only where Amazon published that price\./,
+      );
+
+      await page.goto(url(client, "spoke=specs&tab=findability"));
+      const toggle = page.locator("[data-findability-todos-toggle]");
+      await expect(toggle).toBeVisible({ timeout: 120_000 });
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator("[data-findability-todos-body]")).toBeHidden();
+      await toggle.click();
+      await expect(page.locator("[data-findability-todos-body] [data-findability-todo]").first()).toBeVisible();
+    });
+
+    test("round 3b: the panel starts right under the header, even after the header wrapped", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=aeo&tab=product-fact-checks"));
+      const panel = page.locator(".drilldown-panel.open");
+      await expect(panel).toBeVisible({ timeout: 120_000 });
+      await page.setViewportSize({ width: 600, height: 720 });
+      await page.waitForTimeout(800);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(1200);
+      const header = (await page.locator(".top-header").boundingBox())!;
+      const panelBox = (await panel.boundingBox())!;
+      expect(header.height).toBeLessThanOrEqual(64);
+      expect(Math.abs(panelBox.y - (header.y + header.height))).toBeLessThanOrEqual(1);
     });
   });
 }

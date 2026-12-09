@@ -1,5 +1,7 @@
 "use client";
 
+import { noPickPart } from "@/lib/ai-search/answer-readings";
+
 import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
@@ -12,6 +14,7 @@ import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
 import { RunCompletenessCard } from "@/components/v3/live/ai-search/RunCompletenessCard";
@@ -182,7 +185,7 @@ function SummaryLead({ snapshot, unit, mixed }: { snapshot: AiSearchSnapshot; un
 
 function keptOut(tally: RoleTally): string {
   const parts = [resolvedPhrase(tally)];
-  if (tally.unresolved > 0) parts.push(`${formatInt(tally.unresolved)} with no clear leader`);
+  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered));
   if (tally.errors > 0) parts.push(`${formatInt(tally.errors)} provider errors`);
   return parts.join(", ");
 }
@@ -374,7 +377,7 @@ function SummaryBody({ snapshot }: { snapshot: AiSearchSnapshot }) {
   const trend = useTrendSlot();
   return (
     <>
-      <SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} />
+      <EngineSwitchBand><SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} /></EngineSwitchBand>
       {trend ? <div style={{ marginTop: 12 }}>{trend}</div> : null}
       <WinCard snapshot={snapshot} />
       <EngineTable snapshot={snapshot} showSmallSample={showSmallSample} />
