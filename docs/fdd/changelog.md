@@ -249,3 +249,4 @@
 | 2026-12-09 | X-36 Evidence: rounds 3 and 3b (equal-height heroes, Findability colours, Engine Comparison figures and links, closed explainers, Amazon Specs order, header gap, buy-box Draft B). Still open: MAP Leakage waits on PR 315; the Competitive Radar tab bar wraps at 1280 with Head to head. Status stays TARGET. | Brian Magazu approved round 3b; decision 230. | PR 426 |
 | 2026-12-09 | S-03 Evidence: Progress's Still open figure carries its asterisk. | Brian Magazu, decision 232. | PR 427 |
 | 2026-12-09 | Documentation version set to 37.11. Decisions 230 to 235 added to docs/pm23-decisions.md. | PM37 close-out. | PM37 |
+| 2026-12-09 | D-06 text corrected: it said no A+ dollar figure, but decision 112 approved line 7 (A+ content). Status unchanged. | Text contradicted decision 112. | PR 448, Worker 38.11 |
