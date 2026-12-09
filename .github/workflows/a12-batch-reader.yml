@@ -6,8 +6,10 @@ name: A-12 answer brand reader (Batch API)
 # answers. Batches usually end within an hour, so a reading lands one to a few runs after it is queued.
 # Spec: docs/answer-brand-reader.md. Code: scripts/a12-batch-reader.ts.
 #
-# Every 30 minutes (window: the last 7 days, at most 1,500 new readings a run). "Run workflow" with backfill
-# on widens the window (30 days by default) and raises the cap so the whole window goes in one batch round.
+# Every 30 minutes (window: the last 30 days, the dashboard's default window, at most 1,500 new readings a
+# run), so any answered counted call in the window with no finished reading is picked up, not only new ones:
+# a reading that failed its checks (retried up to 3 attempts), or rows that land late. "Run workflow" with
+# backfill on widens the window (up to 90 days) and raises the cap so the whole window goes in one round.
 # The Toolbelt workflow 55d069b6 stays manual as the fallback.
 
 on:
@@ -76,7 +78,7 @@ jobs:
           if [ "$BACKFILL" = "true" ]; then
             args+=(--days "${BACKFILL_DAYS:-30}" --max-requests "${MAX_REQUESTS:-30000}")
           else
-            args+=(--days 7)
+            args+=(--days 30)
             [ -n "$MAX_REQUESTS" ] && args+=(--max-requests "$MAX_REQUESTS")
           fi
           [ "$RULES_REFRESH" = "true" ] && args+=(--rules-refresh)

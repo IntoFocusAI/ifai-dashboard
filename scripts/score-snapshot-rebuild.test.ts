@@ -178,6 +178,8 @@ test("the workflow signs in as the review-bot, alerts #operations, and keeps the
   assert.match(workflow, /SLACK_OPERATIONS_WEBHOOK_URL: \$\{\{ secrets\.SLACK_OPERATIONS_WEBHOOK_URL \}\}/);
   assert.doesNotMatch(workflow, /secrets\.SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(read(".github/workflows/a12-batch-reader.yml"), /secrets\.SUPABASE_SERVICE_ROLE_KEY/);
+  // The scheduled A-12 run covers the dashboard's 30-day window, so failed or late readings are retried.
+  assert.match(read(".github/workflows/a12-batch-reader.yml"), /args\+=\(--days 30\)/);
   const script = read("scripts/save-score-snapshots.ts");
   assert.match(script, /signInWithPassword/);
   assert.match(script, /missingReads\(reads\)/);

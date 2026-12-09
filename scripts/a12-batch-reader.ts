@@ -14,7 +14,7 @@
  *     --import ./scripts/register-ts-extensions.mjs scripts/a12-batch-reader.ts [options]
  *
  * Options:
- *   --days N            queue window in days (default 7; the workflow's backfill uses 30, at most 90)
+ *   --days N            queue window in days (default 30, the dashboard's default window; at most 90)
  *   --max-requests N    new readings submitted this run (default 1500); follow-ups of earlier batches are
  *                       always submitted
  *   --rules-refresh     also re-read rows read under another rules version
@@ -64,7 +64,7 @@ const num = (v: string | undefined, d: number, lo: number, hi: number) => {
   return Number.isFinite(n) && v !== undefined && v !== "" ? Math.max(lo, Math.min(hi, Math.floor(n))) : d;
 };
 const dryRun = flag("--dry-run");
-const days = num(opt("--days"), 7, 1, 90);
+const days = num(opt("--days"), 30, 1, 90);
 const maxRequests = num(opt("--max-requests"), 1500, 1, 50000);
 const rulesRefresh = flag("--rules-refresh");
 const clientKey = opt("--client") || null;

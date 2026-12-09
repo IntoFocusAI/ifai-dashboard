@@ -299,8 +299,12 @@ over a Supabase Edge Function. Marc Savy owns the spend.
      leaving out calls already in a batch in flight.
   A reading therefore takes one round (sure Haiku reading) to four rounds (two Haiku tries, two Sonnet
   tries). Batches usually end within an hour, at most 24 hours.
-- **Window and cap:** a scheduled run reads the last 7 days and starts at most 1,500 new readings
-  (`--max-requests`); "Run workflow" with **backfill** reads 30 days (input `backfill_days`, up to 90) with
+- **Window and cap:** a scheduled run reads the last 30 days (the dashboard's default window) and starts at
+  most 1,500 new readings (`--max-requests`), so every answered counted call in the window with no finished
+  reading is due on every run, not only new ones: a reading that failed its checks (retried 20 minutes later,
+  up to 3 attempts) and calls that reach the table after a scheduled run has passed (or after a run the
+  GitHub scheduler skipped). Until 9 Dec 2026 the scheduled window was 7 days, so a failed reading on a call older than
+  that was never retried. "Run workflow" with **backfill** reads 30 days (input `backfill_days`, up to 90) with
   a cap of 30,000. While more calls are in flight than the cap, a run starts no new readings, only collects.
   `rules_refresh` re-reads rows read under another rules version.
 - **Same reader as the wrench:** `lib/a12/reader-rules.ts` holds `RULES`, `RULE9`, the text checks and
