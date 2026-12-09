@@ -84,6 +84,7 @@ const OUTCOME_TONE: Record<CallOutcome, string> = {
   unresolved: "tag-neutral",
   error: "tag-warning",
   probe: "tag-neutral",
+  unread: "tag-neutral",
   unsupported: "tag-neutral",
 };
 

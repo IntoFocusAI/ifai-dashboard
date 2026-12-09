@@ -323,7 +323,7 @@ export async function loadHistorySnapshot(
       loadEngineErrorMarks(client, options.limit ?? historyReadLimit),
     ]);
     // FDD A-13: an engine error stored as an answer counts as an error call.
-    // FDD A-12: wins and rivals from what each answer recommends, once the run is fully read.
+    // FDD A-12: wins and rivals from what each read answer recommends; unread answers are left out.
     return { phase: "ready", snapshot: await withAnswerReadings(withoutEngineErrors(snapshot, engineErrors)) };
   } catch (error) {
     return { phase: "error", message: error instanceof Error ? error.message : String(error) };

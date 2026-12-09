@@ -1,6 +1,6 @@
 import { API_ENGINE_LABELS } from "@/lib/ai-search/engine-group";
 import type { AiCallRow, AiCurrentRun } from "@/lib/ai-search/types";
-import { winVerb } from "@/lib/ai-search/answer-readings";
+import { UNREAD_LABEL, winVerb } from "@/lib/ai-search/answer-readings";
 import { leadBrand } from "@/lib/brand-copy";
 
 const ENGINE_LABELS: Record<string, string> = {
@@ -124,6 +124,7 @@ export type CallOutcome =
   | "unresolved"
   | "error"
   | "probe"
+  | "unread"
   | "unsupported";
 
 export function callOutcome(row: AiCallRow): CallOutcome {
@@ -137,6 +138,8 @@ export function callOutcome(row: AiCallRow): CallOutcome {
       return "competitor_win";
     case "unresolved":
       return "unresolved";
+    case "unread":
+      return "unread";
     default:
       return "unsupported";
   }
@@ -157,6 +160,7 @@ export const OUTCOME_LABELS: Record<CallOutcome, string> = {
   },
   error: "Provider error",
   probe: "Product fact check",
+  unread: UNREAD_LABEL,
   unsupported: "Not in the contract",
 };
 
@@ -191,6 +195,11 @@ export type OutcomeTally = {
   unresolved: number;
   errors: number;
   unsupported: number;
+  /**
+   * FDD A-12 (decision 9 Dec 2026): answered counted answers with no reading yet. They are in
+   * `answered` but in no win, loss or no-clear-pick count, so every rate counts read answers only.
+   */
+  unread: number;
   /** Fender wins with no confirmed hallucination, over resolved. Null when nothing resolved. */
   winPct: number | null;
 };
@@ -206,6 +215,7 @@ export function tallyCommercial(rows: AiCallRow[]): OutcomeTally {
     unresolved: 0,
     errors: 0,
     unsupported: 0,
+    unread: 0,
     winPct: null,
   };
   for (const row of rows) {
@@ -219,6 +229,7 @@ export function tallyCommercial(rows: AiCallRow[]): OutcomeTally {
     if (outcome === "unresolved") tally.unresolved += 1;
     if (outcome === "error") tally.errors += 1;
     if (outcome === "unsupported") tally.unsupported += 1;
+    if (outcome === "unread") tally.unread += 1;
   }
   tally.resolved = tally.fenderWins + tally.disqualified + tally.competitorWins;
   tally.winPct = tally.resolved > 0 ? (100 * tally.fenderWins) / tally.resolved : null;

@@ -1,10 +1,46 @@
 # AI demand gap: proposal for Brian
 
-Worker 37.11 (PM37). Revision 2, 9 Dec 2026 (revision 1 and first draft 8 to 9 Dec 2026). Decision 111. **Nothing here is built.** This is a proposed formula for Brian Magazu to approve, change or cut. No code, benchmark register, FDD or UI file changes with it.
+Worker 38.2 (PM38). Revision 3, 9 Dec 2026 (revisions 1 and 2 by Worker 37.11, 8 to 9 Dec 2026). Decision 111. **Nothing here is built.** This is a proposed formula for Brian Magazu to approve, change or cut. No code, benchmark register, FDD or UI file changes with it.
 
-Every dollar is an analyst estimate of **sales of the brand's products at retail prices, in the US**. The AI readings cover 8 Nov to 8 Dec 2026. Search volumes come from DataForSEO (Google, US, English), read 8 and 9 Dec 2026.
+Every dollar is an analyst estimate of **sales of the brand's products at retail prices, in the US**. The AI readings cover 8 Nov to 8 Dec 2026. Search volumes come from DataForSEO (Google, US, English), read 8 and 9 Dec 2026. Amazon sales are SmartScout, last 12 months, snapshot 7 and 8 Dec 2026.
+
+## What changed in revision 3
+
+Worker 38.2 (PM38), 9 Dec 2026. Brian asked three things. Revision 2's figures for today and the 12-month projection are unchanged. Three things are new, and one finding changes how to read all of it.
+
+| Brian's ask | What revision 3 proposes | Result | Section |
+|---|---|---|---|
+| (a) Amazon's own AI shopping assistant (Rufus, renamed Alexa for Shopping in May 2026) | A new line, **Amazon assistant gap**: the brand's Amazon sales on listings with a gap the assistant reads × the share of Amazon sales the assistant adds × the share of those added sales a listing with a gap misses. It is part of the listing-fix dollars. It is shown beside the AI demand gap and never added to it or to Phase 1. | Fender **$9.5K** a month ($3.5K to $21.8K). Ledlenser **$103** ($38 to $236). | 7 |
+| (b) Value at risk where the brand leads | A new figure, **AI lead at risk**: the same formula as the gap, pointed the other way. It prices the runner-up drawing even with the brand (the brand loses half its lead). Shown beside the gap, never added. | Fender **$22.2K** a month ($8.2K to $44.5K), which is 21% of the $107K a month AI recommendations bring in electrics, basses and amps. Ledlenser leads no category: no figure. | 8 |
+| (c) Ledlenser's Google Analytics | A short onboarding section: which GA measures replace which of the two wide inputs, and a minimum-sample rule. Access was granted to data@intofocus.ai; this worker cannot read it, so no GA figure is in this doc. | No dollar change yet | 9 |
+
+**The result, side by side. None of these is added to another.**
+
+| Client | AI demand gap today, mid (range) a month | 12-month projection of the gap | AI lead at risk today | Amazon assistant gap today |
+|---|---|---|---|---|
+| Fender | **$4.9K** ($1.8K to $9.9K) | **$8.4K** ($2.5K to $22.7K) | **$22.2K** ($8.2K to $44.5K) | **$9.5K** ($3.5K to $21.8K) |
+| Ledlenser | **$889** ($323 to $1.8K) | **$1.5K** ($436 to $4.2K) | None: leads no category | **$103** ($38 to $236) |
+
+Every figure is an analyst estimate.
+
+**The finding that matters most: the lead is already gone on the assistants shoppers use.** The readings pool eight engines with equal weight. Split by engine (appendix C), Fender leads electrics on the five API engines and trails PRS on all three consumer apps: ChatGPT 106 against 195 of 507 read answers, Gemini 56 against 126 of 511, Perplexity 123 against 159 of 483. In basses Fender trails Yamaha on four of eight engines, including all three consumer apps. Ledlenser was picked in 15 of 1,183 read answers on the three consumer apps (1.3%), against 485 of 3,727 across all eight engines (13.0%).
+
+**The one decision for Brian: pool the eight engines equally (today), or weight each engine by where shoppers ask.** Weighted by each assistant's share of AI web traffic (Similarweb: ChatGPT 53.7%, Gemini 26.7%, Claude about 8%, Grok about 3%, Perplexity about 2%), Fender no longer leads electrics or basses:
+
+| Fender | Pooled, equal weight (revision 2 and the headline above) | Weighted by where shoppers ask |
+|---|---|---|
+| AI demand gap today, mid (range) a month | $4.9K ($1.8K to $9.9K), acoustics only | **$13.4K** ($4.9K to $26.9K): acoustics $5.5K, electrics $4.5K, basses $3.4K |
+| AI lead at risk today | $22.2K ($8.2K to $44.5K), three categories | **$5.6K** ($2.1K to $11.2K), amps only |
+
+Recommendation: weight by where shoppers ask. It turns electrics and basses from a lead at risk ($15.4K a month) into a gap ($7.9K a month), which is what the consumer apps show. The headline stays pooled until Brian decides, because revision 2's counting rule (decision 4) was approved on the pooled readings. Ledlenser's weighted gap is not computed here: it needs every rival's picks by engine, which is a small follow-up (section 8).
+
+**Does the evidence support adding Amazon's assistant?** Yes as a separate line, weakly as a dollar. Amazon says more than 400 million customers used it in the 12 months to October 2026 and that it added nearly $12 billion in sales in 2025. Those are Amazon's own attributions; no outside study measures the sales it adds, and Amazon has not updated the dollar figure in 2026. Two inputs of the new line are IntoFocus judgments (section 7).
+
+DataForSEO: revision 3 spent **$0.00** (no call needed). Balance $48.68 before and after (read 9 Dec 2026). It was $48.92 at the end of revision 2; the $0.24 difference is not from this work.
 
 ## What changed in revision 2
+
+Kept as written by Worker 37.11.
 
 Brian chose Option 1: rebuild the inputs from the freshest measures, widen the demand base with a cleaned long tail, and add a 12-month projection.
 
@@ -49,6 +85,17 @@ Each category is worked out on its own, and the categories are added together. A
 | Fender | $1.8K to $9.9K | **$4.9K** | **$59K** ($22K to $119K) | **$8.4K** ($2.5K to $22.7K) | Acoustic guitars only: Taylor 842 vs the Fender family 75 of 2,132 read answers. Fender leads electrics, basses and amps. |
 | Ledlenser | $323 to $1.8K | **$889** | **$10.7K** ($3.9K to $22.0K) | **$1.5K** ($436 to $4.2K) | All four categories. Petzl leads headlamps, Olight flashlights, Milwaukee work lights, BioLite lanterns. |
 
+**New in revision 3: two figures shown beside the gap, never added to it or to each other.**
+
+| Client | AI lead at risk today, mid (range) a month | Amazon assistant gap today, mid (range) a month |
+|---|---|---|
+| Fender | **$22.2K** ($8.2K to $44.5K): electrics $9.3K, basses $6.1K, amps $6.9K. 21% of the $107K a month AI recommendations bring in those categories | **$9.5K** ($3.5K to $21.8K): 258 of 409 selling Amazon listings have a gap the assistant reads |
+| Ledlenser | None: leads no category | **$103** ($38 to $236): 24 of 25 selling Amazon listings |
+
+**AI lead at risk per month** = the gap formula with half the brand's lead over the runner-up in place of half the leader's lead over the brand (section 8).
+
+**Amazon assistant gap per month** = the brand's Amazon sales a month on listings with a gap the assistant reads × the share of Amazon sales the assistant adds × the share of those added sales a listing with a gap misses (section 7).
+
 **The 12-month projection** (label on screen: "If AI shopping keeps growing at the measured rate"): today's figure × (1 + growth in AI shopping over the next 12 months), with searches, readings and prices held as they are. Growth: low 35%, if the slowdown continues and the September rate halves; mid 71%, Adobe's latest measured rate (September 2026, year on year); high 130%, Adobe's forecast for the 2026 holidays. The projection is shown beside today's figure and is never added to it or to any total.
 
 **How the range is built.** House style: the low uses every low input and the high every high input. Searches, the AI readings and prices are measured and carry no range.
@@ -68,6 +115,12 @@ Each category is worked out on its own, and the categories are added together. A
 | 9 | Overlap rules 9 to 11 (section 4) | Approve (unchanged) |
 | 10 | Benchmark-register rows and Category demand bases (section 6) | Approve |
 | 11 | On-screen label and tooltip (section 6) | Brian owns the wording |
+| 12 | **Revision 3, the decision that matters most:** pool the eight engines equally, or weight each engine by where shoppers ask (section 8) | Weight by where shoppers ask. Fender's gap becomes $13.4K a month and its lead at risk $5.6K. Until decided, the headline stays pooled |
+| 13 | Revision 3: AI lead at risk, shown beside the gap and never added; exposure is "the runner-up draws even" (section 8) | Approve |
+| 14 | Revision 3: Amazon assistant gap as its own AI Search line, marked "inside listing fixes", never added to the demand gap or to Phase 1 (section 7) | Approve |
+| 15 | Revision 3: the two new Amazon inputs: share of Amazon sales the assistant adds 1.4% / 1.9% / 2.9%; share a listing with a gap misses 25% / 50% / 75% | Approve or change. Both mids are IntoFocus judgments |
+| 16 | Revision 3: Google Analytics measures and the 30-purchase rule (section 9) | Approve (onboarding) |
+| 17 | Revision 3: add Amazon's assistant as a ninth engine in the readings | Approve as a follow-up. It would let the Amazon line use measured recommendation share |
 
 ## 2. Every input
 
@@ -172,7 +225,7 @@ Arithmetic: searches × questions per search × half the lead × purchases per a
 
 **Fender total today:** $1.8K / **$4.9K** / $9.9K a month; $22K / **$59K** / $119K a year. **Projection:** $2.5K / **$8.4K** / $22.7K a month.
 
-**The lead at stake** (context, never added): if the runner-up drew even, Fender would lose about $9.3K a month in electrics, $6.1K in basses and $6.9K in amps at the mid ($22K together). Those categories' prices are rough (section 6).
+**The lead at risk** (shown beside, never added): if the runner-up drew even, Fender would lose about $9.3K a month in electrics, $6.1K in basses and $6.9K in amps at the mid ($22.2K together; range $8.2K to $44.5K). Revision 3 makes this a proposed figure of its own (section 8). Those categories' prices are rough (section 6).
 
 ### Ledlenser
 
@@ -205,6 +258,10 @@ The approved rules 1 to 8 (`docs/dollar-estimates-proposal.md` section 4) stay a
 10. **The demand gap sits beside still open and Phase 1, never in them.** Still open and Phase 1 are listing fixes on Amazon sales; the demand gap is position in AI answers. It is shown beside them, as MAP is, and never added to any listing-fix line (out of stock, Buy Box, splintered listings, specs, A+ content, bullets). If Brian later puts it into the measured total or Enterprise Potential in place of lines 8 and 9, the retailer share of AI sources is taken off first (rule 7), because listing fixes already carry the part of an AI answer that sends a shopper to a retailer page.
 11. **Shares of the AI lines become shares of the demand gap, still never added.** Brand-site pages, Actuation and Roadmap dollars (rule 6) are today shares of lines 8 and 9. If the demand gap becomes the headline, they become the same shares of the demand gap, category by category, and are still never added. A category where the brand leads prices at $0, and its "lead at stake" figure is context only.
 
+12. **AI lead at risk sits beside the gap, never in it (revision 3).** One category has a gap or a lead at risk, never both. The two are different events (gaining on a leader, losing to a runner-up), so they are never added to each other or to any total. The lead at risk is a share of AI-recommended sales today, which is context only.
+13. **The Amazon assistant gap is inside the listing fixes (revision 3).** It is the part of the out of stock, Buy Box, specs, A+ content and bullets dollars that arrives through Amazon's assistant. It is shown as its own line under AI Search, marked "inside listing fixes", and never added to Phase 1, still open, the measured total or Enterprise Potential.
+14. **The Amazon assistant gap and the AI demand gap are never added (revision 3).** They count different assistants (inside Amazon, outside Amazon), with a small overlap: a shopper recommended the brand outside who then visits Amazon. The Amazon assistant gap is never added to lines 8 and 9 either; the AI share behind those lines already uses Amazon's assistant as its floor.
+
 Low and high totals add the lows and the highs (rule 8).
 
 The 12-month projection follows the same rules: it sits beside today's figure and is never added to it, to still open, to Phase 1 or to any total.
@@ -219,6 +276,13 @@ The 12-month projection follows the same rules: it sits beside today's figure an
 6. **Small question sets** (Ledlenser lanterns 2 unbranded questions, work lights 3) and **head-to-heads that do not face the leader** (Fender acoustics vs Yamaha; Ledlenser lanterns vs Black Diamond). **Tighten:** at least 5 unbranded questions and one head-to-head against the leader per category.
 7. **Catalog prices are list (MAP) prices.** At the 25th-percentile price, Fender's mid would be $3.5K and Ledlenser's about $495.
 8. **No ramp.** A straight-line close over 12 months gives half the annual figure (Fender $29.5K, Ledlenser $5.3K at today's mid).
+
+**Added in revision 3**
+
+9. **The pooled readings hide a split by engine.** Fender leads electrics and basses on the API engines and trails on the consumer apps; Ledlenser is nearly absent from the consumer apps (appendix C). Equal weight for eight engines overstates both brands' share where shoppers ask. **Tighten:** decision 12; read Claude and Grok through their apps.
+10. **The Amazon assistant gap has two judgment inputs** (section 7), and the dashboard does not read Amazon's assistant. **Tighten:** a ninth engine; Amazon's own reporting to the brand.
+11. **The lead at risk is a scenario, not a forecast.** No published source gives a yearly rate at which a leader loses AI share (section 8). **Tighten:** six months of the dashboard's own weekly readings would give a measured rate.
+12. **Reviews and Q&A are read by Amazon's assistant and are not a dashboard finding.** Products under 4.0 stars were not recommended at all in two studies.
 
 **Could the range be 3 to 5 times?** Not honestly. Questions per search spreads 1.9 times (ChatGPT alone to every assistant) and purchases per recommendation 2.9 times (own-site and retailer visits only, to including brand searches). Together they make 5.4 to 5.7 times. The client's analytics would replace both.
 
@@ -235,6 +299,16 @@ The 12-month projection follows the same rules: it sits beside today's figure an
 | ai_parity_share | Share of the leader's lead credited: even with the leader | 50% | 50% | 50% | IntoFocus assumption | None | n/a | 9 Dec 2026 |
 | head_to_head_credit | Share of the brand's head-to-head pick share taken off the lead | 100% | 50% | 0% | IntoFocus assumption | None | n/a | 9 Dec 2026 |
 | ai_referral_context | Context: measured AI share of store visits. No value enters the formula | n/a | n/a | n/a | Published sources | [Similarweb](https://www.similarweb.com/corp/reports/state-of-ecommerce-2026/) (0.4%); [Contentsquare](https://contentsquare.com/blog/ai-referred-traffic/) (0.2%) | Verified | 9 Dec 2026 |
+
+**Added in revision 3 (proposed; not in the benchmark register)**
+
+| ID | What it is | Low | Mid | High | Basis | Sources | Verdict | Last checked |
+|---|---|---|---|---|---|---|---|---|
+| amazon_assistant_added_share | Share of Amazon sales that Amazon's shopping assistant adds | 1.4% | 1.9% | 2.9% | Low: published company figure ($12B ÷ $830B, 2025). Mid: low × 400M ÷ 300M customers. High: IntoFocus judgment (twice the low) | [Amazon Q4 2025 results](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm); [Amazon Q3 2026 call](https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/) | Verified (Amazon's own attribution; 2025 dollar figure) | 9 Dec 2026 |
+| amazon_assistant_gap_miss_share | Share of assistant-added sales a listing with a gap misses | 25% | 50% | 75% | IntoFocus assumption | Support only: [Amalytix](https://amalytix.com/en/knowledge/ai/amazon-rufus-pattern-analysis); [Mars United with Profitero](https://www.marsunited.com/what-makes-rufus-tick-insights-into-amazons-agentic-search-results/) | n/a (no source measures it) | 9 Dec 2026 |
+| ai_lead_risk_share | Share of the brand's lead priced as at risk: the runner-up draws even | 50% | 50% | 50% | IntoFocus assumption (mirror of ai_parity_share) | None | n/a | 9 Dec 2026 |
+| ai_engine_usage_weights | Only if decision 12 is approved. Weight of each engine: ChatGPT 53.7, Gemini 26.7, Claude 8, Grok 3, Perplexity 2 | n/a | n/a | n/a | Published source (share of AI web traffic) | [Similarweb via The Decoder, 14 May 2026](https://the-decoder.com/chatgpts-web-traffic-share-dropped-from-78-to-54-in-one-year-as-gemini-quietly-tripled-its-reach/) | Verified (web visits only; Claude, Grok and Perplexity shares are rounded in the source) | 9 Dec 2026 |
+| amazon_assistant_context | Context: use of Amazon's assistant. No value enters the formula | n/a | n/a | n/a | Published sources | Amazon (400M customers, interactions up 570%); [Sensor Tower](https://sensortower.com/blog/scroll-to-sold-what-amazon-rufus-tells-us-about-shopper-intent) (2.74 times more likely to buy); [Remazing](https://remazing.eu/en/resources/the-2026-amazon-shopper-report-is-here) (47% know it) | Verified | 9 Dec 2026 |
 
 Counting rules for the register text: only status read counts; rule-9 picks count as no clear pick; the broadest category keyword is left out; synonyms count once.
 
@@ -253,7 +327,7 @@ Measured values, kept in each client's settings with the full keyword list, refr
 | category_demand:ledlenser:work_lights | 247 | 72,650 | $48 | 9 Dec 2026 |
 | category_demand:ledlenser:lanterns | 5 | 9,610 | $90 | 9 Dec 2026 |
 
-Fender's electrics and basses prices are the Fender 25th percentile, a rough stand-in for the family; they price nothing today and feed only the "lead at stake" context.
+Fender's electrics and basses prices are the Fender 25th percentile, a rough stand-in for the family; they price no gap today and feed only the AI lead at risk (section 8), so they should be set properly before that figure ships.
 
 ### On-screen label and tooltip (DRAFT)
 
@@ -263,7 +337,167 @@ Fender's electrics and basses prices are the Fender 25th percentile, a rough sta
 - **One line under it:** Sales a month the brand would add if AI recommended it as often as the category leader.
 - **Tooltip:** US shopping searches in each category × AI questions per search × half the leader's lead in AI picks × the share of shoppers a recommendation sends to the brand × purchases per visit × your typical price. Counts read answers only. Opens to every input, source and keyword.
 
+**Added in revision 3 (DRAFT)**
+
+- **Title:** AI lead at risk
+- **Figure:** $22.2K a month · range $8.2K to $44.5K · analyst estimate
+- **One line under it:** Sales a month the brand would lose if the next most recommended brand drew even in AI answers.
+- **Tooltip:** The same formula as the AI demand gap, using half your lead over the runner-up in each category you lead. Shown beside the gap and never added to it. Opens to every input, source and the picks by engine.
+
+- **Title:** Amazon assistant gap
+- **Figure:** $9.5K a month · range $3.5K to $21.8K · analyst estimate · inside listing fixes
+- **One line under it:** Sales a month lost through Amazon's shopping assistant on listings with a gap it reads.
+- **Tooltip:** Your Amazon sales on listings that are out of stock, have no Featured Offer, or are missing specs, A+ content or bullets × the share of Amazon sales the assistant adds × the share a listing with a gap misses. Already part of the listing-fix figures, so it is never added to them. Opens to every listing, input and source.
+
 No client fees or IntoFocus pricing appear anywhere.
+
+## 7. Amazon's shopping assistant (Rufus, now Alexa for Shopping)
+
+**The answer.** Add one line, **Amazon assistant gap**, beside the AI demand gap: Fender $9.5K a month ($3.5K to $21.8K), Ledlenser $103 ($38 to $236). It prices the part of the brand's listing gaps that costs sales through Amazon's assistant. It sits inside the listing-fix dollars, so it is never added to Phase 1, to still open or to the AI demand gap.
+
+### 7a. What it is and how much it is used
+
+Rufus was renamed in the US on 13 May 2026. Amazon: "Amazon brings together Rufus and Alexa+ to create 'Alexa for Shopping'". Shoppers ask in the main search bar, see AI overviews above search results and on product pages, and can open a chat. Each figure was read on its source page on 9 Dec 2026.
+
+| Figure | Date | Source | Credibility |
+|---|---|---|---|
+| "Over 400 million customers have used Alexa for Shopping, our agentic shopping assistant, in the last 12 months, with customer interactions up 570% year-over-year." | 29 Oct 2026 | Amazon Q3 2026 earnings call (Andy Jassy), [Motley Fool transcript, 30 Oct 2026](https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/) | High as a company count. Worldwide; "used" is not defined |
+| "U.S. customers using Alexa for Shopping are spending 50% more per order than those who don't." | 29 Oct 2026 | Same call | Medium. A comparison of two groups of shoppers, not a measured effect |
+| "Monthly active users are up over 115% and engagement is up nearly 400% year-over-year." | 29 Apr 2026 | Amazon Q1 2026 earnings call, [Amazon, 29 Apr 2026](https://www.aboutamazon.com/news/company-news/amazon-stores-growth-q1-2026-earnings-call) | High as a company count |
+| "Rufus was used by 300 million+ customers", "helping deliver nearly $12 billion in incremental annualized sales last year." | 5 Feb 2026 (for 2025) | Amazon Q4 2025 results, [SEC filing](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm) | High as a disclosure; Amazon's own attribution, method not published. **The only dollar figure. Not updated in 2026.** |
+| Customers who use it are "60% more likely to complete a purchase" | 30 Oct 2025 | Amazon Q3 2025 call, via [Fortune, 2 Nov 2025](https://fortune.com/2025/11/02/amazon-rufus-ai-shopping-assistant-chatbot-10-billion-sales-monetization/) (already in the benchmark register) | Medium. 2025; two groups compared |
+| Shoppers who used Rufus were "2.74× more likely to buy"; sessions with it convert at about twice the rate of sessions without | April 2026 (Oct 2025 to Mar 2026) | [Sensor Tower](https://sensortower.com/blog/scroll-to-sold-what-amazon-rufus-tells-us-about-shopper-intent), panel of 60,000 US Amazon shoppers | Medium. **Contrary on cause:** Sensor Tower's own reading is "Rufus doesn't create demand; it reveals it." Shoppers who already mean to buy ask more |
+| Over 87 million shopping questions a week to Rufus in the US at the end of Q1 2026, beside about 92 million on ChatGPT | 13 May 2026 | [Stackline](https://www.stackline.com/news/rufus-is-gone-what-it-means-and-what-it-doesnt) | Low-medium. Vendor tracking, method not shown. If right, Amazon's assistant takes about as many US shopping questions as ChatGPT |
+| 47% of Amazon shoppers know Rufus (28% a year earlier). Use: 6% constantly, 18% regularly, 34% occasionally, 23% rarely, 19% never. 51% use it to compare products, 35% to start a search, 31% for a final check | 2026 (page dated 14 Sep 2026) | [Remazing with Appinio](https://remazing.eu/en/resources/the-2026-amazon-shopper-report-is-here), survey of 6,000 Amazon shoppers in the US and five European countries | Medium. Survey; no US-only split; fieldwork dates not given |
+| Share of Amazon searches or sessions that use the assistant | | No verified 2026 figure found. Secondary reports only: 13.7% of Amazon searches (October 2024) and 38% of sessions on Black Friday 2025, both in [PPC Land, 22 Apr 2026](https://ppc.land/rufus-shows-5-products-not-50-what-brands-must-know-about-amazons-ai-filter/), neither traced to a primary page | Low. Not used |
+
+**Plain reading.** Use is large and still growing fast: 300 million customers in 2025, more than 400 million in the 12 months to October 2026, interactions up nearly sevenfold. In a 2026 survey 24% of shoppers said they use it regularly or constantly, mostly to compare products late in the purchase. Evidence on what it does to sales is thin: one company figure ($12 billion, 2025) and comparisons of users with non-users that cannot separate the assistant's effect from the kind of shopper who uses it.
+
+### 7b. What it reads, and which dashboard fix applies
+
+| Listing attribute | Does the assistant read it? | Evidence | Dashboard fix that applies |
+|---|---|---|---|
+| Catalog data: title, bullets, spec fields | **Yes, stated by Amazon** | Trained on "the entire Amazon catalogue"; answers pull from "the product catalogue" ([Amazon Science, 4 Oct 2024](https://www.amazon.science/blog/the-technology-behind-amazons-genai-powered-shopping-assistant-rufus)). Alexa for Shopping will "evaluate features, prices, and reviews to find the best option" ([Amazon, 13 May 2026](https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant)). Recommended products: median 5 bullets, median title 166 characters ([Amalytix](https://amalytix.com/en/knowledge/ai/amazon-rufus-pattern-analysis), 1,300 products recommended for the top 500 US search terms, November 2024) | Missing Amazon specs (line 5); bullets (Phase 1) |
+| Customer reviews and star rating | **Yes, stated by Amazon** | "Rufus pulls information from sources it knows to be reliable, such as customer reviews" (Amazon Science). No recommended product was under 4.0 stars; median 4.5 and 2,991 reviews (Amalytix). "Rufus only recommends products with a rating of 4 stars or higher" ([Mars United with Profitero, 1 Dec 2025](https://www.marsunited.com/what-makes-rufus-tick-insights-into-amazons-agentic-search-results/), about 1,000 products from 300 prompts) | None today. The dashboard has review counts but no review finding or dollar |
+| Community questions and answers | **Yes, stated by Amazon** | "community questions and answers" (Amazon Science) | None today |
+| Price and Featured Offer | **Yes for price, stated by Amazon.** Featured Offer by inference | "evaluate features, prices, and reviews"; it tracks prices and can buy at a set price (Amazon, Q1 2026 call). 98.1% of recommended products had a Featured Offer: Amazon 42.8%, another seller 55.3% (Amalytix) | Buy Box withheld or suppressed (line 2); MAP |
+| Availability | By inference | 98.4% of recommended products were in stock (Amalytix) | Out of stock (line 1) |
+| A+ content | **Not stated by Amazon** | 87.2% of recommended products had A+ or Premium A+ content (Amalytix). That is a pattern among products that already sell well, not proof the assistant reads A+ | Weak or missing A+ content (line 7). Weakest link in this table |
+| Images and video | **Not stated by Amazon** | Median 7 images and 3 videos on recommended products (Amalytix). Agency guides say it reads text in images; no primary source | None today |
+| The wider web | **Yes, stated by Amazon** | "in-depth information from across the web" (Amazon, 13 May 2026); trained with "public information on the web" (Amazon Science) | Brand-site pages (line 10) |
+| The shopper's own history | Yes, stated by Amazon | Uses shopping history and what the shopper tells Alexa (Amazon, 13 May 2026) | None. Not something a listing can change |
+
+Only 22% of products on page 1 of Amazon search also appeared in the assistant's answers for the same question (Mars United with Profitero). So a listing that ranks in search is not, for that reason, one the assistant recommends.
+
+**Where the dashboard's fixes apply.** Four of the dashboard's listing findings match something Amazon says the assistant reads or something recommended products almost always have: specs, bullets, Featured Offer and stock. A+ content matches a pattern only. Reviews and Q&A are read by the assistant and are not a dashboard finding today; that is a gap in the dashboard, not in this formula.
+
+### 7c. The proposed term
+
+**Amazon assistant gap per month = the brand's Amazon sales a month on listings with a gap the assistant reads × the share of Amazon sales the assistant adds × the share of those added sales a listing with a gap misses**
+
+A "gap the assistant reads" is any of: out of stock now, no Featured Offer, at least one expected spec field missing, no A+ content, fewer than 5 bullets. All five are already measured by the dashboard.
+
+| Input | Low | Mid | High | Source | Why it is credible |
+|---|---|---|---|---|---|
+| **Amazon sales on listings with a gap** | Measured, one value | | | `core_read.canvas_listing_sales_loss_v2` (SmartScout, last 12 months, snapshot 7 and 8 Dec 2026) joined to `canvas_listing_content` and `canvas_spec_readiness`. Fender: 258 of 409 selling listings, $12.04M of $20.49M a year. Ledlenser: 24 of 25 selling listings, $130.2K of $140.6K | The dashboard's own findings. A listing not yet checked counts as no gap |
+| **Share of Amazon sales the assistant adds** | 1.4% | 1.9% | 2.9% | Low: Amazon's "nearly $12 billion in incremental annualized sales" in 2025 ÷ about $830 billion sold on Amazon (the benchmark register's figure, Marketplace Pulse) = 1.4%. Mid: × 400 million ÷ 300 million customers (Amazon, October 2026 against 2025) = 1.9%. High: twice the low; an IntoFocus judgment that the 2025 figure is well behind, since interactions are up 570% and users spend 50% more per order | Low is a company disclosure. Mid scales it by a company count. High is a judgment |
+| **Share of added sales a listing with a gap misses** | 25% | 50% | 75% | IntoFocus assumption. Support: products the assistant recommends are almost never out of stock (1.6%), never under 4.0 stars, have 5 bullets, and 87% have A+ content (Amalytix; Mars United with Profitero) | No study measures it. The range says so |
+
+**Fender, mid:** $12,043,681 a year ÷ 12 = $1,003,640 a month on listings with a gap. × 1.9% × 50% = **$9,535 a month**. Low: × 1.4% × 25% = **$3,513**. High: × 2.9% × 75% = **$21,829**.
+
+**Ledlenser, mid:** $130,162 ÷ 12 = $10,847 a month. × 1.9% × 50% = **$103 a month**. Low **$38**, high **$236**.
+
+| Which gap (a listing can have several) | Fender listings, sales a year | Ledlenser listings, sales a year |
+|---|---|---|
+| Out of stock now or no Featured Offer | 108, $2.73M | 7, $22.6K |
+| At least one expected spec field missing | 121, $9.22M | 18, $123.5K |
+| No A+ content | 83, $1.48M | 10, $3.5K |
+| Fewer than 5 bullets | 18, $0.25M | 0 |
+| **Any gap** | **258 of 409, $12.04M of $20.49M (59%)** | **24 of 25, $130.2K of $140.6K (93%)** |
+
+**Context for the trail (not a gap):** the assistant adds about $32K a month to Fender's measured Amazon sales today ($1.71M a month × 1.9%; range $24K to $50K) and about $223 a month to Ledlenser's ($164 to $340).
+
+**No 12-month projection for this line.** Amazon has published no sales growth rate for the assistant. Customers grew about a third in a year and interactions nearly sevenfold; neither is a sales rate.
+
+**How it is kept from double counting**
+
+- **Against the AI demand gap:** different assistants. The demand gap counts questions put to outside assistants: its questions-per-search input is built from ChatGPT's prompts and from shares of AI web traffic, neither of which includes questions asked inside Amazon. The Amazon line starts from the brand's Amazon sales. A small overlap remains: the demand gap counts a shopper who was recommended the brand outside and then visited a retailer page (the study's 1.0 point), and that shopper may use Amazon's assistant there. So the two are **shown beside each other and never added**.
+- **Against the listing fixes (out of stock, Buy Box, specs, A+ content, bullets):** same fixes, same Amazon sales. Those lines already price the whole lift from fixing a listing, whichever way the sale arrives. The Amazon assistant gap is **the part of that lift that arrives through the assistant**. It is shown as its own line under AI Search, marked "inside listing fixes", and never added to Phase 1, still open, the measured total or Enterprise Potential.
+- **Against lines 8 and 9:** the benchmark register's AI share already cites Amazon's assistant as its floor (1.2% of Amazon sales). The Amazon assistant gap is never added to lines 8 and 9.
+
+**Weak points.** (1) The share of Amazon sales the assistant adds rests on one company figure for 2025 with no published method. (2) The share a listing with a gap misses is an assumption. (3) The dashboard does not read Amazon's assistant, so the brand's share of its recommendations is unknown; this line prices listing readiness, not recommendation share. **Tighten:** add Amazon's assistant as a ninth engine in the readings (then this line can use the same half-the-lead formula as the demand gap); ask the client for Amazon Brand Analytics or any assistant reporting Amazon gives brands.
+
+## 8. Value at risk in categories the brand leads
+
+**The answer.** Show one figure, **AI lead at risk**, beside the gap and never added: Fender $22.2K a month ($8.2K to $44.5K). That is 21% of the $107K a month AI recommendations bring Fender in electrics, basses and amps at the mid. Ledlenser leads no category, so it has no figure. The earlier rough $162K could not be reproduced from revision 2's inputs; $107K is the figure these inputs give.
+
+**AI lead at risk per month = monthly US shopping searches in the category × AI shopping questions per Google search × half the brand's lead over the runner-up in AI picks × purchases per added AI recommendation × the brand's typical price in the category**
+
+It is the gap formula pointed the other way: the gap prices the brand drawing even with a leader, and the lead at risk prices the runner-up drawing even with the brand. A category where the brand trails prices at $0 here.
+
+**AI-recommended sales today** (context, the base the lead at risk is a share of) = the same formula with the brand's whole share of AI picks in place of half the lead.
+
+| Fender category | Fender family picks of read answers | Runner-up | Half the lead | AI-recommended sales today, mid (range) a month | **AI lead at risk**, mid (range) a month | Share exposed |
+|---|---|---|---|---|---|---|
+| Electrics | 1,600 of 4,494 (35.6%) | PRS 766 (17.0%) | 9.3 points | $35.6K ($13.1K to $71.2K) | **$9.3K** ($3.4K to $18.6K) | 26% |
+| Basses | 742 of 1,834 (40.5%) | Yamaha 398 (21.7%) | 9.4 points | $26.4K ($9.7K to $52.8K) | **$6.1K** ($2.3K to $12.2K) | 23% |
+| Amps | 645 of 1,826 (35.3%) | Boss 450 (24.6%) | 5.3 points | $45.3K ($16.7K to $90.7K) | **$6.9K** ($2.5K to $13.7K) | 15% |
+| **Fender** | | | | **$107.3K** ($39.6K to $214.7K) | **$22.2K** ($8.2K to $44.5K) | **21%** |
+
+**Electrics, mid:** 161,420 searches × 0.35 × 9.28 points × 0.164% (5.55% visit × 2.95% buy) × $1,080 = **$9,270 a month**. If AI shopping keeps growing at the measured rate, the lead at risk is $38.0K a month in 12 months ($11.1K to $102.4K); shown beside, never added.
+
+Prices for electrics and basses are still the rough stand-ins of section 6. They now price a headline figure and should be set properly first.
+
+### What share is exposed: the rates found
+
+| Rate | Value | Source | What it supports |
+|---|---|---|---|
+| The runner-up draws even | 15% to 26% of the category's AI-recommended sales | The dashboard's readings, 8 Nov to 8 Dec 2026 | The headline. Same parity rule as the gap, so the two figures can be read together |
+| The brand's share on the two most-used consumer apps (ChatGPT and Gemini) against all eight engines | Electrics 15.9% against 35.6%; basses 23.2% against 40.5%; amps 30.8% against 35.3% | Same readings, by engine (appendix C) | The lead comes from the API engines. On the apps shoppers use, it is already much smaller or gone |
+| Week to week, the brand's own share | Electrics 32.5% to 44.0% over five weeks; basses 37.9% to 50.4%; amps 34.3% to 38.9% (the last week has two days) | Same readings, by week | No erosion in the month read. Shares moved up, not down |
+| Which assistants shoppers use is shifting | ChatGPT fell from 77.6% to 53.7% of AI web traffic in 12 months; Gemini rose from 7.3% to 26.7% | [Similarweb via The Decoder, 14 May 2026](https://the-decoder.com/chatgpts-web-traffic-share-dropped-from-78-to-54-in-one-year-as-gemini-quietly-tripled-its-reach/) | Gemini is where Fender is weakest (electrics 11.0%, basses 22.7%). The shift lowers Fender's real share with no change in any answer |
+| The company an assistant names first changes often | The first-named company changed in 56.4% of week-to-week readings; 17.7% of question series kept one leader for about 13 weeks | [BusySeed](https://busyseed.com/research/category-leader-volatility-check), 160 buying questions on ChatGPT, Claude and Gemini, 27 Apr to 3 Aug 2026 | Low-medium. An agency's own study; it says its figures show short-term variance, not long-run share |
+| Repeated runs rarely give the same list | Fewer than 1 in 100 repeated runs returned the same list of brands (2,961 answers, Nov to Dec 2025) | SparkToro, January 2026, via [Search Engine Journal](https://www.searchenginejournal.com/ai-recommendations-change-nearly-every-query-sparktoro/566242) | Medium. Says order is noise and frequency is the signal; our readings count frequency |
+
+**Where the evidence is weak.** No published source gives a yearly rate at which a category leader loses AI recommendation share. I looked and found none. The outside studies show that who is named first is unstable week to week; they do not show how fast a lead decays. So the exposed share is a scenario ("the runner-up draws even"), not a forecast, and the doc does not put a probability on it. The strongest evidence is the dashboard's own: the split by engine.
+
+### The same figures weighted by where shoppers ask
+
+Weights: each assistant's share of AI web traffic (Similarweb, above): ChatGPT 53.7, Gemini 26.7, Claude 8, Grok 3, Perplexity 2. ChatGPT, Gemini and Perplexity use the consumer-app readings; Claude and Grok use the API readings (the only ones collected). The API readings for OpenAI and Gemini and the `crescent_api` engine are left out.
+
+| Fender category | Fender family, weighted | Top rival, weighted | Result | Gap, mid (range) a month | Lead at risk, mid (range) a month |
+|---|---|---|---|---|---|
+| Acoustics | 5.0% | Taylor 45.5% | Trails by 40.5 points | $5.5K ($2.0K to $11.1K) | $0 |
+| Electrics | 22.2% | PRS 31.1% | **Trails by 8.9 points** (pooled: leads by 18.6) | $4.5K ($1.6K to $8.9K) | $0 |
+| Basses | 29.1% | Yamaha 39.6% | **Trails by 10.5 points** (pooled: leads by 18.8) | $3.4K ($1.3K to $6.8K) | $0 |
+| Amps | 35.3% | Boss 26.6% | Leads by 8.7 points | $0 | $5.6K ($2.1K to $11.2K) |
+| **Fender** | | | | **$13.4K** ($4.9K to $26.9K) | **$5.6K** ($2.1K to $11.2K) |
+
+**Ledlenser** was picked in 9 of 450 read answers on the ChatGPT app, 5 of 449 on the Gemini app and 1 of 284 on Perplexity (15 of 1,183, 1.3%), against 485 of 3,727 across all eight engines (13.0%). Nearly all its picks come from the Claude, Grok and OpenAI API engines. Its weighted gap would be larger than $889 a month. It is not computed here because the weighted leader in each category may be a brand outside the handful pulled for this revision.
+
+**Weak points of the weighting.** Similarweb counts website visits, not app use and not shopping questions. Claude and Grok are read through the API, which may answer differently from the app. Revision 2's low for questions per search is ChatGPT alone and its high is every assistant; weighting does not change that input.
+
+## 9. Ledlenser's Google Analytics: which measures replace which inputs
+
+Access to Ledlenser's Google Analytics was granted to data@intofocus.ai. This worker cannot read it, so nothing below is a Ledlenser figure. It is the onboarding recipe.
+
+The two inputs that make the range wide are **AI shopping questions per Google search** (0.24 to 0.45, a 1.9 times spread) and **purchases per added recommendation** (0.088% to 0.25%, 2.9 times), which is two steps: visits per recommendation × purchases per visit.
+
+| GA measure | Where in GA4 | What it replaces | How |
+|---|---|---|---|
+| **Sessions from AI assistants**, by landing page (so by category), last 90 days | Reports > Acquisition > Traffic acquisition, "Session default channel group" = AI Assistant (a default channel since May 2026; [Search Engine Journal](https://www.searchenginejournal.com/google-analytics-adds-ai-assistant-as-default-channel-group/574974/)). Add a filter on "Session source" for perplexity.ai and copilot.microsoft.com, which the default channel may miss | **AI shopping questions per Google search**, together with searches in the category and visits per recommendation | Sessions are what those three inputs multiply out to on the brand's own site: questions × the brand's share of picks × the share who visit. Measured sessions replace all three at once |
+| **Purchase rate of those sessions** (purchases ÷ sessions) | Same report, "Ecommerce purchases" and "Session key event rate" for the purchase event | **Purchases per visit** (2.59% to 3.31%), the second step of purchases per added recommendation | Ledlenser's own rate replaces the Shopify and Adobe benchmarks |
+| **Purchase revenue and average order value of those sessions** | Same report, "Purchase revenue" | **The brand's typical price** (catalog median) | What AI-referred shoppers actually spend |
+| Organic Google search sessions on the same landing pages | Same report, channel = Organic Search | A check on questions per search | AI sessions ÷ organic sessions is Ledlenser's own ratio, to set beside 0.24 to 0.45 |
+| Branded search and direct sessions, trend | Same report; Search Console for brand-name searches | A check on visits per recommendation | The study behind that input finds most of a recommendation's effect arrives as a search for the brand's name, not a click |
+
+**The formula once the figures are in** (unchanged from section 2): AI demand gap a month = the brand's AI-referred sales a month in the category ÷ the brand's share of AI picks × half the leader's lead ÷ the brand site's share of the brand's online sales.
+
+**What GA cannot replace.** (1) The brand site's share of online sales: still a one-line answer from Ledlenser. (2) The effect that arrives without a click; the result stays a floor. (3) Anything on Amazon, including Amazon's assistant.
+
+**Minimum-sample rule (proposed).** Use the GA figure in place of the benchmarks only when a category has at least 30 AI-referred purchases in 90 days. Below that, keep the benchmark figure as the headline and show the GA figure in the trail as a check. Ledlenser is likely to be below it: it was picked in 1.3% of read answers on the three consumer apps, the engines shoppers click from, and its US online store was about $1.0M in 2022 (benchmark register). With few AI-referred sessions, dividing by a small share of picks gives an unstable result.
+
+**First pull, for the account expert:** the report above for 1 Sep to 30 Nov 2026 with sessions, purchases and purchase revenue by landing page; the same for Organic Search; and whether the property covers the US store only.
 
 ## Appendix A. Category searches (DataForSEO, Google, US, English)
 
@@ -292,3 +526,34 @@ Keywords Google treats as synonyms count once, at their shared volume. The head 
 - **Sources** were read on their pages on 8 and 9 Dec 2026, as marked in section 2b.
 - **Prices:** catalog medians from `command.fmic_dealer_catalog` (8 Oct 2026) and `ledlenser.brand_catalog` (4 Nov 2026).
 - Nothing was written to the database.
+- **Revision 3 (Worker 38.2):** readings by engine and by week from the same tables and window, read only. Amazon listing gaps from `core_read.canvas_listing_sales_loss_v2`, `canvas_listing_content` and `canvas_spec_readiness` (read 9 Dec 2026). A gap is: `offline_now`, or `featured_offer_state` of `no_active_offer` or `withheld`; `amazon_completeness_pct` under 100; `aplus_state` of `absent` or `none_reported`; `bullet_count` under 5. New figures use the exact products of the two-step purchase measure (0.088%, 0.164%, 0.255%). DataForSEO: no call; balance $48.68. Nothing was written to the database.
+
+## Appendix C. AI picks by engine (unbranded questions, read answers, 8 Nov to 8 Dec 2026)
+
+Brand picks of read answers, with the most recommended rival on that engine. **Bold** marks an engine where the brand trails. The first three rows are the consumer apps.
+
+| Engine | Fender electrics | Fender basses | Fender amps | Fender acoustics |
+|---|---|---|---|---|
+| ChatGPT app (`chatgpt`) | **106 of 507 (20.9%); PRS 195** | **50 of 212 (23.6%); Yamaha 114** | 81 of 209 (38.8%); Boss 56 | **19 of 246 (7.7%); Taylor 104** |
+| Gemini app (`gemini`) | **56 of 511 (11.0%); PRS 126** | **48 of 211 (22.7%); Yamaha 54** | **48 of 210 (22.9%); Boss 58** | **2 of 242 (0.8%); Taylor 114** |
+| Perplexity (`perplexity`) | **123 of 483 (25.5%); PRS 159** | **52 of 195 (26.7%); Yamaha 104** | 69 of 190 (36.3%); Boss 58 | **33 of 240 (13.8%); Taylor 113** |
+| `claude_api` | 358 of 610 (58.7%); Epiphone 51 | 202 of 250 (80.8%); Ibanez 35 | 129 of 249 (51.8%); Boss 57 | **0 of 286; Taylor 187** |
+| `grok_api` | 275 of 611 (45.0%); PRS 159 | 118 of 247 (47.8%); Sire 40 | 97 of 242 (40.1%); Boss 49 | **0 of 281; Yamaha 123** |
+| `openai_api` | 236 of 553 (42.7%); Yamaha 160 | **85 of 224 (37.9%); Yamaha 107** | 128 of 229 (55.9%); Boss 50 | **7 of 258 (2.7%); Yamaha 182** |
+| `gemini_api` | 91 of 613 (14.8%); Ibanez 34 | 34 of 248 (13.7%); Music Man 7 | **14 of 249 (5.6%); Boss 82** | **1 of 290 (0.3%); Taylor 42** |
+| `crescent_api` | 355 of 606 (58.6%); PRS 70 | 153 of 247 (61.9%); Ibanez 28 | 79 of 248 (31.9%); Boss 40 | **13 of 289 (4.5%); Taylor 144** |
+| **All eight** | 1,600 of 4,494 (35.6%); PRS 766 | 742 of 1,834 (40.5%); Yamaha 398 | 645 of 1,826 (35.3%); Boss 450 | **75 of 2,132 (3.5%); Taylor 842** |
+
+Fender leads electrics on 5 of 8 engines, basses on 4 of 8 and amps on 6 of 8.
+
+| Engine | Ledlenser headlamps | Ledlenser flashlights | Ledlenser work lights | Ledlenser lanterns | All four |
+|---|---|---|---|---|---|
+| ChatGPT app | 4 of 129 | 4 of 159 | 0 of 98 | 1 of 64 | 9 of 450 (2.0%) |
+| Gemini app | 0 of 128 | 5 of 161 | 0 of 97 | 0 of 63 | 5 of 449 (1.1%) |
+| Perplexity | 0 of 81 | 1 of 97 | 0 of 63 | 0 of 43 | 1 of 284 (0.4%) |
+| `claude_api` | 49 of 139 | 34 of 188 | 11 of 114 | 19 of 75 | 113 of 516 (21.9%) |
+| `grok_api` | 63 of 136 | 50 of 188 | 41 of 112 | 31 of 70 | 185 of 506 (36.6%) |
+| `openai_api` | 35 of 130 | 2 of 171 | 13 of 107 | 37 of 71 | 87 of 479 (18.2%) |
+| `gemini_api` | 25 of 145 | 9 of 186 | 20 of 113 | 6 of 76 | 60 of 520 (11.5%) |
+| `crescent_api` | 9 of 144 | 4 of 192 | 11 of 112 | 2 of 75 | 26 of 523 (5.0%) |
+| **All eight** | 184 of 1,032 (revision 2; the engines sum to 185) | 109 of 1,342 | 96 of 816 | 96 of 537 | 485 of 3,727 (13.0%) |
