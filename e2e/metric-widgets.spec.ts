@@ -22,8 +22,9 @@ test.describe("story column", () => {
       await page.setViewportSize(viewport);
       await page.locator("[data-graph-node-id='spoke-retail']").focus();
       await expect(column).toHaveAttribute("data-story-column", "retail");
-      const box = await column.locator("[data-story-figure]").first().boundingBox();
-      expect(box && box.height).toBeGreaterThan(20);
+      // Catalog Health reads as one focal card (Brian Magazu, 9 Dec 2026): its 40px figure shows.
+      const box = await column.locator("[data-story-card-big]").boundingBox();
+      expect(box && box.height).toBeGreaterThan(30);
       // Nothing scrolls: the column fits below the header at 1280x720.
       const fit = await column.evaluate((el) => ({ scroll: el.scrollHeight - el.clientHeight, bottom: el.getBoundingClientRect().bottom }));
       expect(fit.scroll).toBeLessThanOrEqual(0);
