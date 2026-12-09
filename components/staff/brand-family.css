@@ -13,3 +13,4 @@
 .brand-family-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .brand-family-add label { font-size: 13px; font-weight: 600; width: 100%; }
 .brand-family-add input { min-width: 260px; }
+.brand-merge-every { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
