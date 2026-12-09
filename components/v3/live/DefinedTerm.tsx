@@ -5,9 +5,11 @@ import { fenderGlossary } from "@/components/v3/glossary";
 
 const TERMS = Object.keys(fenderGlossary).sort((a, b) => b.length - a.length);
 
-export function DefinedTerm({ term }: { term: string }) {
-  const description = fenderGlossary[term];
-  if (!description) return <span>{term}</span>;
+/** `more` adds a sentence or two to this mark's definition only, for detail moved off the screen. */
+export function DefinedTerm({ term, more }: { term: string; more?: string }) {
+  const base = fenderGlossary[term];
+  if (!base) return <span>{term}</span>;
+  const description = more ? `${base} ${more}` : base;
   return (
     <span
       className="ifai-term"

@@ -23,9 +23,15 @@ import type { EstimateConfidence, EstimateLineId, EstimateListingInput, Estimate
  */
 export const PHASE_1_LINES: EstimateLineId[] = ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"];
 
-function rollup(
-  lineId: "phase_1" | "measured_total",
-  spec: { title: string; means: string; formula: string; confidence: EstimateConfidence; confidenceReason: string; mostImprovedBy: string; notes: string[] },
+/** The rollups: Phase 1, the measured total, and the ST-01 spoke totals (P1). */
+export type RollupLineId = "phase_1" | "measured_total" | "catalog_health_total" | "ai_readiness_total" | "ai_search_total";
+
+/** What a rollup's trail says: its title, meaning, formula, grade and notes. */
+export type RollupSpec = { title: string; means: string; formula: string; confidence: EstimateConfidence; confidenceReason: string; mostImprovedBy: string; notes: string[] };
+
+export function rollup(
+  lineId: RollupLineId,
+  spec: RollupSpec,
   parts: EstimateResult[],
   range: EstimateRange | null,
   catalog: CatalogSalesCoverage,

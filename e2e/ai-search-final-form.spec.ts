@@ -67,8 +67,12 @@ for (const client of CLIENTS) {
       expect(accuracyBox.x).toBeGreaterThanOrEqual(catalogBox.x + catalogBox.width - 1);
       expect(Math.abs(accuracyBox.y - catalogBox.y)).toBeLessThan(40);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      // X-36 round 3: the Engines switch shares the band, so the explainer sits right of Accuracy
+      // when there is room and under the two figures when there is not; it never overlaps them.
       const explainerBox = (await page.locator("[data-ai-accuracy-lead]").boundingBox())!;
-      expect(explainerBox.x).toBeGreaterThanOrEqual(accuracyBox.x + accuracyBox.width - 1);
+      const beside = explainerBox.x >= accuracyBox.x + accuracyBox.width - 1;
+      const below = explainerBox.y >= Math.max(accuracyBox.y + accuracyBox.height, catalogBox.y + catalogBox.height) - 1;
+      expect(beside || below, "the explainer sits beside or under the figures").toBe(true);
       await expect(page.locator("[data-ai-accuracy-figure-col] [data-status]")).toHaveText(/^(Poor|Fair|Good)$/);
       await expect(page.locator("[data-ai-fact-fixed-only]")).toHaveCount(0);
 

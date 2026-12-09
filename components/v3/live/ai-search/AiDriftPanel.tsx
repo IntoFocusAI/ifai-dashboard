@@ -3,6 +3,7 @@
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { AiReadGate, mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { CatalogCoverageTable } from "@/components/v3/live/ai-search/CatalogCoverageTable";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
@@ -40,7 +41,9 @@ function FactChecks({ snapshot }: { snapshot: AiSearchSnapshot }) {
 
   return (
     <>
-      <FactCheckLead snapshot={snapshot} drift={drift} windowed={windowed} />
+      <EngineSwitchBand>
+        <FactCheckLead snapshot={snapshot} drift={drift} windowed={windowed} />
+      </EngineSwitchBand>
 
       {contradictions.length ? (
         <div className="content-box" style={{ marginTop: 12 }}>

@@ -11,7 +11,6 @@ import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import type { AiTermKey } from "@/lib/ai-search/definitions";
 import {
   HEADLINE_ROLES,
-  ROLE_LABELS,
   sumRoleTallies,
   type HeadlineRole,
   type RoleGroupTally,
@@ -25,8 +24,6 @@ import {
 import type { OutcomeTally } from "@/lib/ai-search/run-metrics";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { leadBrand } from "@/lib/brand-copy";
-
-const SIM = AI_TABS.simulations;
 
 const ROLE_TERMS: Record<HeadlineRole, AiTermKey> = {
   unbranded_discovery: "Unbranded Discovery",
@@ -43,7 +40,8 @@ const ROLE_TITLES: Record<HeadlineRole, string> = {
   branded_consideration: "Branded Consideration",
 };
 
-function ratePie(id: string, title: string, tally: Pick<OutcomeTally, "fenderWins" | "resolved">): PieDiscInput {
+/** The hero pie for a rate: brand leads against the rest of the resolved answers. */
+export function ratePie(id: string, title: string, tally: Pick<OutcomeTally, "fenderWins" | "resolved">): PieDiscInput {
   const rest = tally.resolved - tally.fenderWins;
   return {
     id,
@@ -60,7 +58,6 @@ function ratePie(id: string, title: string, tally: Pick<OutcomeTally, "fenderWin
 function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTally; mixed: boolean }) {
   const lead = roleRateLead(tally, ROLE_BANDS[role]);
   const title = ROLE_TITLES[role];
-  const name = ROLE_LABELS[role];
   const term = <AiTerm term={ROLE_TERMS[role]}>{title}</AiTerm>;
   if (lead.rate == null || lead.color == null) {
     return (
@@ -72,7 +69,9 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
       </div>
     );
   }
-  // X-36: the status and the N of M sit beside the figure and pie.
+  // X-36: the status sits beside the figure and pie. Round 3b (Brian Magazu, 8 Dec 2026): on this
+  // tab the N of M lives in the percentage's tooltip only, to save space, and the percentage opens the
+  // role's resolved answers on Run Details (the rows the N of M line used to open).
   return (
     <HeroCompact
       attrs={{ "data-ai-role": role }}
@@ -80,34 +79,27 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
       figure={
         <>
           <span className="ai-lead-figure" style={{ color: lead.color }} data-ai-win-rate={role} data-ai-lead-figure={role}>
-            <MixedScoringTip mixed={mixed} basis={{ label: `${title} rate`, note: leadRateTip(tally) }}>
-              {lead.rate}
-            </MixedScoringTip>
+            <EvidenceLink focus={{ field: "role", value: `${role}/resolved` }} tab={AI_TABS.simulations}>
+              <MixedScoringTip mixed={mixed} basis={{ label: `${title} rate`, note: leadRateTip(tally) }}>
+                {lead.rate}
+              </MixedScoringTip>
+            </EvidenceLink>
           </span>
           <AiStaleMark />
           <CitationPieDisc
             pie={ratePie(`engine-${role}`, title, tally)}
-            tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
+            tip={pieTip(tally)}
           />
         </>
       }
-      details={
-        <>
-          {lead.status ? <StatusMark status={lead.status} /> : null}
-          <p className="ai-role-footnote" data-ai-role-total={role}>
-            <EvidenceLink focus={{ field: "role", value: `${role}/fender_win` }} tab={SIM} label={`${name}: ${leadBrand()} leads`}>
-              {formatInt(tally.fenderWins)}
-            </EvidenceLink>
-            {" of "}
-            <EvidenceLink focus={{ field: "role", value: `${role}/resolved` }} tab={SIM} label={`${name}: resolved answers`}>
-              {formatInt(tally.resolved)}
-            </EvidenceLink>
-            {" resolved answers"}
-          </p>
-        </>
-      }
+      details={lead.status ? <StatusMark status={lead.status} /> : null}
     />
   );
+}
+
+/** The pie's tooltip: the same counts the percentage's tooltip gives, by slice. */
+export function pieTip(tally: Pick<OutcomeTally, "fenderWins" | "resolved">): string {
+  return `${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`;
 }
 
 /** Selection totals for the two rates, same numbers the engine table rows add up to. */

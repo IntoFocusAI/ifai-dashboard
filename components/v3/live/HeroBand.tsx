@@ -8,7 +8,9 @@ type DataAttrs = { [key: `data-${string}`]: string };
  * their own width, and the notes fill the space beside them. When the space left is narrower than
  * the notes' floor (280px), the notes wrap below at full width. A band with no notes lets its hero
  * cards grow to fill the row. The rule lives in `.hero-band` (lib/canvas-sdk/canvas-sdk.css), the
- * same for every client.
+ * same for every client. With `equalHeights` (X-36 round 3), every hero card on a row takes the
+ * row's height, and a card's detail sentence wraps to the card's width instead of widening it
+ * (`.hero-band-equal`).
  */
 export function HeroBand({
   heroes,
@@ -16,15 +18,20 @@ export function HeroBand({
   bandAttrs,
   heroesAttrs,
   notesAttrs,
+  equalHeights = false,
 }: {
   heroes: ReactNode;
   notes?: ReactNode;
   bandAttrs?: DataAttrs;
   heroesAttrs?: DataAttrs;
   notesAttrs?: DataAttrs;
+  equalHeights?: boolean;
 }) {
+  const className = ["hero-band", notes ? null : "hero-band-no-notes", equalHeights ? "hero-band-equal" : null]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <div className={notes ? "hero-band" : "hero-band hero-band-no-notes"} data-hero-band="" {...bandAttrs}>
+    <div className={className} data-hero-band="" {...bandAttrs}>
       <div className="hero-band-heroes" data-hero-band-heroes="" {...heroesAttrs}>
         {heroes}
       </div>

@@ -132,6 +132,6 @@ test.describe("Minimal / Balanced view switch", () => {
     await expect(page.locator("[data-minimal-view]")).toHaveCount(0);
     await expect.poll(async () => heroText(await mapFace.allTextContents())).toBe(mapValue);
     await page.locator("[data-graph-node-id='spoke-retail']").focus();
-    await expect(page.locator("[data-hub-slot]")).toHaveCount(3);
+    await expect(page.locator("[data-story-column='retail']")).toBeVisible();
   });
 });
