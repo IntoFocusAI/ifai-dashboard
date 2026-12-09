@@ -1,8 +1,48 @@
 # AI demand gap: proposal for Brian
 
-Worker 38.2 (PM38). Revision 3, 9 Dec 2026 (revisions 1 and 2 by Worker 37.11, 8 to 9 Dec 2026). Decision 111. **Nothing here is built.** This is a proposed formula for Brian Magazu to approve, change or cut. No code, benchmark register, FDD or UI file changes with it.
+Worker 38.8 (PM38). Revision 4, 9 Dec 2026 (revision 3 by Worker 38.2; revisions 1 and 2 by Worker 37.11, 8 to 9 Dec 2026). Decision 111. **Nothing here is built.** This is a proposed formula for Brian Magazu to approve, change or cut. No code, benchmark register, FDD or UI file changes with it.
 
 Every dollar is an analyst estimate of **sales of the brand's products at retail prices, in the US**. The AI readings cover 8 Nov to 8 Dec 2026. Search volumes come from DataForSEO (Google, US, English), read 8 and 9 Dec 2026. Amazon sales are SmartScout, last 12 months, snapshot 7 and 8 Dec 2026.
+
+## What changed in revision 4
+
+Worker 38.8 (PM38), 9 Dec 2026. Brian approved the direction on 9 Dec 2026: weight the engines by where shoppers ask, and show two figures side by side. Revision 3's text below is kept as written; where it says "pooled headline", read "weighted" (decision 12 is approved).
+
+**Why two figures.** The base figure counts only what can be measured today: a shopper sees a recommendation and visits the brand's pages within 7 days. Most of AI's effect leaves no such trail. In 2026 surveys, 93% to 94% of shoppers who used AI checked somewhere else before buying (Google, reviews, a retailer site), and bought there. The base formula behaves as if AI decides about 3.3% of the purchases that follow a category shopping search (section 10). The benchmark register already says 8% today (decision 112). IntoFocus's view, as Brian Magazu decided on 9 Dec 2026, is 20% within 24 months.
+
+1. **Base.** Measured today. Unchanged from revision 3 except that the engines are weighted by where shoppers ask. Ledlenser's weighted figure is new.
+2. **AI-forward.** IntoFocus's view: AI answers decide 20% of online purchases in the category within 24 months (range 15% to 30%). Every assumption is named in section 10 and is sourced or marked "IntoFocus view". Shown beside the base, never added to it or to any total.
+
+**The result, a month. Every figure is an analyst estimate. No figure is added to another.**
+
+| Client | Figure | Base, mid (range) | Certainty | AI-forward, mid (range) | Certainty |
+|---|---|---|---|---|---|
+| Fender | AI demand gap | **$13.4K** ($4.9K to $26.9K) | Medium | **$81.5K** ($61.1K to $122.3K) | IntoFocus view |
+| Fender | AI lead at risk (scenario; amps only) | **$5.6K** ($2.1K to $11.2K) | Medium | **$34.1K** ($25.6K to $51.2K) | IntoFocus view |
+| Fender | Amazon assistant gap (inside listing fixes) | **$9.5K** ($3.5K to $21.8K) | Low | **$23.8K** ($6.6K to $81.9K): range only on screen | IntoFocus view |
+| Ledlenser | AI demand gap | **$1.9K** ($717 to $3.9K) | Medium | **$11.8K** ($8.9K to $17.7K) | IntoFocus view |
+| Ledlenser | AI lead at risk | None: leads no category | n/a | None | n/a |
+| Ledlenser | Amazon assistant gap (inside listing fixes) | **$103** ($38 to $236) | Low | **$258** ($71 to $885): range only on screen | IntoFocus view |
+
+Certainty grades follow the rule proposed in `docs/certainty-meter-proposal.md`.
+
+**New for Ledlenser.** Weighted by where shoppers ask, its gap is $1.9K a month, 2.2 times the pooled $889. It holds 2.0% to 6.3% of weighted picks in each category against 15.3% to 32.7% for the leader. In flashlights the weighted leader is Fenix, not Olight (section 11).
+
+**The key assumption.** "AI answers decide 20% of online purchases in the category within 24 months." Marked IntoFocus view. Anchors: Bain forecasts that AI agents will account for 15% to 25% of US e-commerce by 2030 ([Bain, 17 Dec 2025](https://www.bain.com/insights/2030-forecast-how-agentic-ai-will-reshape-us-retail-snap-chart/)); 31% of consumers already use AI at some point in a purchase, triple the level 18 months earlier, and in more than half of those purchases AI introduces a brand they would not otherwise have considered ([BCG, 26 Aug 2026](https://www.bcg.com/press/26august2026-consumer-trust-ai-grow-15-points-2030)). Our view puts the middle of Bain's 2030 range two years early.
+
+**Not found.** No survey gives AI use for musical instruments or for outdoor and lighting gear. The one 2026 study with a category split (L.E.K., 13 categories) covers neither. Both clients use the same 20%.
+
+**Brian Magazu's answers, 9 Dec 2026.** All figures above and in section 10 were recomputed with these (Worker 38.17). Recorded as decision 249 in `docs/pm23-decisions.md`.
+
+1. **AI-forward share: 20% within 24 months** as the mid (was 25%). PM38 set the low at 15% and the high at 30%, in proportion to the mid (the low stays at today's survey level; the high is 1.5 times the mid). Those two are PM38's choice, not Brian's. At the old 25% the AI-forward mid was 7.6 times the base; at 20% it is 6.1 times.
+2. **Grading rule approved:** a figure takes the grade of its weakest input that matters (an input matters when its low-to-high swing is more than a quarter of the mid).
+3. **Approved:** the AI-forward figure replaces the 12-month projection on screen. The projection stays in the trail.
+
+What moved: the gap and the lead at risk scale with the share (x 0.8 at the mid, x 0.75 at the high; the low is unchanged at 15%). The Amazon line scales with its growth multiple (share ÷ 8%): 1.9, 2.5 and 3.8 times. No cap or overlap rule changed any figure; the Amazon line is still range-only on screen (12.4 times wide).
+
+**Decisions for Brian** (rows 18 to 24 in section 1).
+
+DataForSEO: revision 4 spent **$0.00** (no call). Cap $1.00.
 
 ## What changed in revision 3
 
@@ -121,6 +161,13 @@ Each category is worked out on its own, and the categories are added together. A
 | 15 | Revision 3: the two new Amazon inputs: share of Amazon sales the assistant adds 1.4% / 1.9% / 2.9%; share a listing with a gap misses 25% / 50% / 75% | Approve or change. Both mids are IntoFocus judgments |
 | 16 | Revision 3: Google Analytics measures and the 30-purchase rule (section 9) | Approve (onboarding) |
 | 17 | Revision 3: add Amazon's assistant as a ninth engine in the readings | Approve as a follow-up. It would let the Amazon line use measured recommendation share |
+| 18 | **Revision 4, the decision that matters most:** the AI-forward share. AI answers decide 20% of online purchases in the category within 24 months (15% low, 30% high). **Decided by Brian Magazu, 9 Dec 2026** (was 25% mid, 40% high) | Decided. It is an IntoFocus view. Each 5 points moves Fender's AI-forward gap by about $20K a month |
+| 19 | Revision 4: the bridge from searches to purchases. One category shopping search stands for one store visit, and 1.74% of visits end in a purchase | Approve. It is the store median already used in the base. A category's own rate would replace it |
+| 20 | Revision 4: the AI-forward figure replaces the 12-month projection on screen (the projection stays in the trail) | **Decided by Brian Magazu, 9 Dec 2026.** Two figures beside each other are enough; three is clutter |
+| 21 | Revision 4: Amazon assistant, AI-forward. Its share of Amazon sales grows by the same multiple as AI shopping generally (8% to 20%, 2.5 times) | Approve or change. The range is 12 times wide, so the screen shows the range only |
+| 22 | Revision 4: head-to-head credit (decision 7) is left off the weighted figures, as revision 3 left it off | Approve leaving it off. With it, Fender's base gap is $12.8K and Ledlenser's $1.9K ($1,870) |
+| 23 | Revision 4: certainty grades and the grading rule (`docs/certainty-meter-proposal.md`) | Approve there |
+| 24 | Revision 4: one AI-forward share for every category until a category survey exists | Approve. No source splits instruments or lighting |
 
 ## 2. Every input
 
@@ -310,6 +357,15 @@ The 12-month projection follows the same rules: it sits beside today's figure an
 | ai_engine_usage_weights | Only if decision 12 is approved. Weight of each engine: ChatGPT 53.7, Gemini 26.7, Claude 8, Grok 3, Perplexity 2 | n/a | n/a | n/a | Published source (share of AI web traffic) | [Similarweb via The Decoder, 14 May 2026](https://the-decoder.com/chatgpts-web-traffic-share-dropped-from-78-to-54-in-one-year-as-gemini-quietly-tripled-its-reach/) | Verified (web visits only; Claude, Grok and Perplexity shares are rounded in the source) | 9 Dec 2026 |
 | amazon_assistant_context | Context: use of Amazon's assistant. No value enters the formula | n/a | n/a | n/a | Published sources | Amazon (400M customers, interactions up 570%); [Sensor Tower](https://sensortower.com/blog/scroll-to-sold-what-amazon-rufus-tells-us-about-shopper-intent) (2.74 times more likely to buy); [Remazing](https://remazing.eu/en/resources/the-2026-amazon-shopper-report-is-here) (47% know it) | Verified | 9 Dec 2026 |
 
+**Added in revision 4 (proposed; not in the benchmark register)**
+
+| ID | What it is | Low | Mid | High | Basis | Sources | Verdict | Last checked |
+|---|---|---|---|---|---|---|---|---|
+| ai_forward_purchase_share | Share of online purchases in the category that AI answers decide, 24 months out (AI-forward figures only) | 15% | 20% | 30% | IntoFocus view, anchored to published forecasts and 2026 surveys (section 10) | [Bain, 17 Dec 2025](https://www.bain.com/insights/2030-forecast-how-agentic-ai-will-reshape-us-retail-snap-chart/); [BCG, 26 Aug 2026](https://www.bcg.com/press/26august2026-consumer-trust-ai-grow-15-points-2030); [L.E.K., 13 Jul 2026](https://www.lek.com/insights/consumer-products/thanks-ai-consumers-are-arriving-brand-and-retailer-sites-ready-buy); [NIQ via The Next Web, 24 Sep 2026](https://thenextweb.com/news/ai-shopping-51-percent-us-consumers-niq) | Verified (anchors read; the value is ours) | 9 Dec 2026 |
+| purchases_per_shopping_search | Purchases that follow one category shopping search (AI-forward figures only) | 1.74% | 1.74% | 1.74% | IntoFocus view (one search stands for one store visit) × published all-store median | [Shogun, 2026 to September](https://getshogun.com/benchmarks/ecommerce-conversion-rate) | Verified (rate); the one-search-one-visit step has no source | 9 Dec 2026 |
+| amazon_assistant_growth_24m | Growth in the share of Amazon sales the assistant adds, 24 months (AI-forward Amazon line only) | 1.9 times | 2.5 times | 3.8 times | IntoFocus view: ai_forward_purchase_share ÷ today's AI-shaped share (8%, decision 112) | [Amazon Q3 2026 call](https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/) (support: customers up a third, interactions up 570% in a year) | n/a (no source sizes it) | 9 Dec 2026 |
+| ai_engine_usage_weights | Now approved (decision 12). Values as in the revision 3 row above | | | | | | | 9 Dec 2026 |
+
 Counting rules for the register text: only status read counts; rule-9 picks count as no clear pick; the broadest category keyword is left out; synonyms count once.
 
 ### Category demand bases (new table, like Brand sales bases)
@@ -348,6 +404,27 @@ Fender's electrics and basses prices are the Fender 25th percentile, a rough sta
 - **Figure:** $9.5K a month · range $3.5K to $21.8K · analyst estimate · inside listing fixes
 - **One line under it:** Sales a month lost through Amazon's shopping assistant on listings with a gap it reads.
 - **Tooltip:** Your Amazon sales on listings that are out of stock, have no Featured Offer, or are missing specs, A+ content or bullets × the share of Amazon sales the assistant adds × the share a listing with a gap misses. Already part of the listing-fix figures, so it is never added to them. Opens to every listing, input and source.
+
+**Revision 4 (DRAFT; replaces the three drafts above where they differ)**
+
+Each figure reads: amount, "analyst estimate", then the certainty word with its small meter. The AI-forward figure sits beside the base and is never added.
+
+- **Title:** AI demand gap
+- **Figure:** $13.4K a month · analyst estimate · Medium
+- **Beside it:** AI-forward: $82K a month · analyst estimate · IntoFocus view
+- **One line under the AI-forward figure:** If AI answers decide 20% of online purchases in this category within 24 months.
+- **Tooltip, base:** Range $4.9K to $26.9K a month. Measured today: shopping searches, AI picks weighted by where shoppers ask, and the visits a recommendation is measured to send. Opens to every input and source.
+- **Tooltip, AI-forward:** Range $61K to $122K a month. IntoFocus's view of where AI shopping is going, not a measurement. Low assumes 15%, high 30%. Shown beside today's figure and never added to it. Opens to every assumption and source.
+
+- **Title:** AI lead at risk
+- **Figure:** $5.6K a month at risk · scenario · analyst estimate · Medium
+- **Beside it:** AI-forward: $34K a month at risk · scenario · analyst estimate · IntoFocus view
+- **One line under it:** Sales a month the brand would lose if the next most recommended brand drew even in AI answers.
+
+- **Title:** Amazon assistant gap
+- **Figure:** $9.5K a month · analyst estimate · Low · inside listing fixes
+- **Beside it:** AI-forward: $6.6K to $82K a month · analyst estimate · IntoFocus view
+- **One line under it:** Sales a month lost through Amazon's shopping assistant on listings with a gap it reads.
 
 No client fees or IntoFocus pricing appear anywhere.
 
@@ -499,6 +576,142 @@ The two inputs that make the range wide are **AI shopping questions per Google s
 
 **First pull, for the account expert:** the report above for 1 Sep to 30 Nov 2026 with sessions, purchases and purchase revenue by landing page; the same for Organic Search; and whether the property covers the US store only.
 
+## 10. The AI-forward figure (revision 4)
+
+**The answer.** Show a second figure beside each base figure. It prices the same gap if AI answers decide 20% of online purchases in the category within 24 months. Fender's gap goes from $13.4K to $81.5K a month; Ledlenser's from $1.9K to $11.8K. It is IntoFocus's view, labeled as such, and never added to anything.
+
+**AI-forward gap per month = monthly US shopping searches in the category × purchases that follow one search × the share of purchases AI answers decide in 24 months × half the leader's lead over the brand in AI picks (weighted by where shoppers ask) × the brand's typical price in the category**
+
+The AI-forward lead at risk uses half the brand's lead over the runner-up, as in section 8. Searches, picks and prices are today's and carry no range. Only the AI share has a range.
+
+### 10a. The named assumptions
+
+| # | Assumption | Low | Mid | High | Basis | Source |
+|---|---|---|---|---|---|---|
+| A1 | AI answers decide this share of online purchases in the category within 24 months. "Decide" means the shopper buys the brand an AI answer recommended, wherever the shopper checks out | 15% | 20% | 30% | **IntoFocus view**, anchored below | 10b, 10c |
+| A2 | One category shopping search stands for one store visit, and 1.74% of store visits end in a purchase | 1.74% | 1.74% | 1.74% | **IntoFocus view** for the one-search-one-visit step; published rate | [Shogun, 2026 to September](https://getshogun.com/benchmarks/ecommerce-conversion-rate) (all-store median, already in section 2) |
+| A3 | Purchases that AI decides split between brands as the AI picks do, so half the lead in picks is half the lead in those purchases | n/a | n/a | n/a | **IntoFocus view** | Support: "70% of these users ultimately buy the products it recommends" ([BCG, 26 Aug 2026](https://www.bcg.com/press/26august2026-consumer-trust-ai-grow-15-points-2030)) |
+| A4 | Where shoppers ask stays as it is today (the engine weights of decision 12) | n/a | n/a | n/a | Published measurement, held fixed | [Similarweb via The Decoder, 14 May 2026](https://the-decoder.com/chatgpts-web-traffic-share-dropped-from-78-to-54-in-one-year-as-gemini-quietly-tripled-its-reach/) |
+| A5 | Amazon's assistant grows in step with AI shopping generally: the share of Amazon sales it adds rises by A1 ÷ 8% (today's AI-shaped share, decision 112) | 1.9 times | 2.5 times | 3.8 times | **IntoFocus view** | Support: more than 400 million customers against 300 million a year earlier; interactions up 570% ([Amazon Q3 2026 call](https://www.fool.com/earnings/call-transcripts/2026/10/30/amazon-amzn-q3-2026-earnings-call-transcript/)) |
+| A6 | Searches, AI picks and prices stay as they are today | n/a | n/a | n/a | Simplification | None |
+
+**How A1's three values are set**
+
+- **Low 15%.** Today's survey level with no growth. About 30% of US consumers have used AI to inform a purchase (L.E.K.) and 31% use it at some point in a purchase (BCG); AI changes the brand considered in about half of those purchases (BCG). 30% × 50% = 15%. It is also Bain's low for 2030.
+- **Mid 20%.** The middle of Bain's 2030 range (15% to 25%), reached two years early. It also follows if use reaches 40% of shoppers, below where two 2026 surveys already put it (NIQ 51% in the past month; PYMNTS 46% in the most recent online purchase), and AI changes the brand in half of those purchases. Brian Magazu chose it on 9 Dec 2026 in place of 25%.
+- **High 30%.** Use reaches about 60% of shoppers and AI changes the brand in half of those purchases; or use reaches 43% and 70% of them buy what AI recommends (BCG's rate for regular users). Brian chose a mid of 20%; PM38 set the low (15%) and high (30%) in proportion to it, keeping the low at today's survey level and the high 1.5 times the mid, as the previous 40% was 1.6 times 25%.
+
+**The path** (gap, mid a month; searches, picks and prices held)
+
+| | Share of purchases AI decides | Basis | Fender | Ledlenser |
+|---|---|---|---|---|
+| Measured today (the base) | About 3.3% (1.2% to 6.6%): what the base formula's inputs work out to | Published measurements | $13.4K | $1.9K |
+| Today, counting influence | 8% (3% to 20%) | Benchmark register, decision 112 | $32.6K | $4.7K |
+| In 12 months | 14% | IntoFocus view (midway between today's 8% and 20%) | $57.0K | $8.3K |
+| **In 24 months (AI-forward)** | **20%** (15% to 30%) | **IntoFocus view** | **$81.5K** | **$11.8K** |
+
+The base's 3.3% is 0.35 AI questions per search × 0.164% purchases per added recommendation ÷ 1.74% purchases per search. So the AI-forward mid is 6.1 times the base (it was 7.6 times at 25%): 2.4 times for influence the measured formula cannot see today (8% ÷ 3.3%), and 2.5 times for growth (20% ÷ 8%).
+
+### 10b. Research: how many shoppers use AI to choose a product (2026)
+
+Each figure was read on its source page on 9 Dec 2026 unless marked. Vendor names are for this internal doc only; none goes on screen.
+
+| Figure | Date | Method | Source | Credibility |
+|---|---|---|---|---|
+| "Approximately 30% of U.S. consumers have used AI tools to inform a purchase decision." Stand-alone assistants account for 83% of AI-assisted shopping; 48% used a retailer's assistant. By age: 42% of millennials, 28% of Generation X, 13% of baby boomers | April 2026, published 13 Jul 2026 | Survey of 2,650 US consumers, set against web traffic of more than 100 brands and retailers | [L.E.K. Consulting](https://www.lek.com/insights/consumer-products/thanks-ai-consumers-are-arriving-brand-and-retailer-sites-ready-buy) (PDF read) | Medium-high. Consultancy; method stated |
+| "Today, 31% of surveyed consumers use AI at some point in their purchase journey", "roughly triple the level that did so just 18 months ago". 19% rely on it regularly | Published 26 Aug 2026 | Survey of more than 13,000 consumers in 12 markets; fieldwork dates not given | [BCG](https://www.bcg.com/press/26august2026-consumer-trust-ai-grow-15-points-2030) | Medium-high. Worldwide, not US only |
+| "51% of US consumers used at least one AI tool to help them shop in the past month", the first time above 50% | Published 24 Sep 2026 | NIQ monthly tracker, about 500 US consumers a month | [The Next Web](https://thenextweb.com/news/ai-shopping-51-percent-us-consumers-niq) (NIQ's own page not opened) | Medium. Small monthly sample; secondary report |
+| 46% of US consumers used AI in their most recent online purchase (47% worldwide) | May 2026 | PYMNTS survey | Cited in [L.E.K., 20 Nov 2026](https://www.lek.com/insights/retail/ai-answer-new-digital-shelf-does-your-brand-appear-when-consumer-asks); PYMNTS page not opened | Medium. Secondary |
+| "Nearly half (48.5%) have used an AI tool to research a retail purchase in the past 12 months"; 21.8% frequently. 74% of ages 18 to 29, 20% of ages 61 and older | 2026, undated | Survey of 1,002 US shoppers | [Alchemer](https://www.alchemer.com/resources/benchmark-report/2026-retail-report-ai/) | Medium-low. Vendor; dates not given |
+| 68% used a general AI chatbot for at least one shopping task in the past three months | August 2026, published 1 Oct 2026 | Survey of 3,054 US adults who had shopped in the past three months | Attentive, via [Agile Brand Guide](https://agilebrandguide.com/ai-is-influencing-what-shoppers-buy-but-brands-still-shape-their-customer-journey-new-attentive-research-finds/) | Medium-low. Vendor; recent shoppers only |
+| 48% of US consumers have used AI for shopping; 53% across 11 markets | June 2026 survey, published October 2026 | McKinsey, about 21,000 consumers | [McKinsey](https://www.mckinsey.com/industries/retail/our-insights/who-wins-when-ai-does-the-shopping-new-evidence-on-agentic-commerce): page refused us; figures from search summaries only | Unverified. Not used to set a value |
+| 23% name AI as their main starting point for retail research | August 2026 | PYMNTS, n = 2,191 | In the benchmark register (verified) | Medium |
+
+**By category.** L.E.K. is the only 2026 source found with a category split. Among people who use AI to shop: travel 71%, consumer electronics 65%, financial products 62%; "No category tracked falls below 47%." Its 13 categories include neither musical instruments nor outdoor and lighting gear. L.E.K. says use is highest "where the research burden is greatest", which fits guitars, amps and premium lights, but that is a reading, not a figure. **No category value is used.**
+
+**Adoption curve.** Use at some point in a purchase tripled in 18 months to 31% (BCG). ChatGPT's retail prompts went from about 0.38 billion a week (July 2025) to more than 1.7 billion (September 2026), under two different definitions (section 2b). Measured AI clicks to US retail sites grew 71% in the year to September 2026, and that growth is slowing (section 2b).
+
+### 10c. Research: influence against click-through, and forecasts
+
+| Figure | Date | Method | Source | Credibility |
+|---|---|---|---|---|
+| "In more than half of AI-assisted purchase journeys, the technology introduces consumers to brands they would not otherwise have considered." "70% of these users ultimately buy the products it recommends" | 26 Aug 2026 | BCG survey, above | [BCG](https://www.bcg.com/press/26august2026-consumer-trust-ai-grow-15-points-2030) | Medium-high. The page does not say whether the 70% is of all AI users or of regular users; this doc reads it as regular users |
+| "62% have purchased a different product or brand instead of their usual choice because of an AI chatbot." 71% say AI meaningfully affected which brands they considered or chose at least half the time. "93% sought information or proof outside of AI". "60% prefer to complete a future purchase on the website or app where the product is sold." | August 2026 | Attentive survey, above; base is shoppers who used a chatbot | Via [Agile Brand Guide](https://agilebrandguide.com/ai-is-influencing-what-shoppers-buy-but-brands-still-shape-their-customer-journey-new-attentive-research-finds/) | Medium-low. Vendor |
+| "94% still validate AI output before completing a purchase", through search (48%), reviews (47%) and retailer websites (41%). "AI referrals still account for less than 0.5% of total inbound traffic" | April 2026 | L.E.K. survey and traffic data, above | [L.E.K.](https://www.lek.com/insights/consumer-products/thanks-ai-consumers-are-arriving-brand-and-retailer-sites-ready-buy) | Medium-high. **The core evidence for influence without a click:** 30% use AI to decide, under 0.5% of visits arrive from it |
+| 54% of US adults acted on AI advice in the past three months, "including 20% who purchased a product it recommended" | Fieldwork to 14 Sep 2026, published 23 Nov 2026 | Reach3 Insights, 2,081 US adults | Release reposted by [Webull](https://www.webull.com/news/15973258444861440) | Medium-low. Vendor |
+| AI and agents influenced "nearly $1 in every $4 spent online during Cyber Week, or $77.5 billion" of $352.4 billion worldwide (22%) | 3 Dec 2026 | Salesforce platform data and "several market assumptions"; counts retailers' own on-site AI; "influenced" is not defined | [Salesforce](https://salesforce.com/news/press-releases/2026/12/03/cyber-week-results-2026) | Medium-low. A ceiling for today, broad definition |
+| "AI agents could be responsible for 15% to 25% of US e-commerce sales" by 2030 ($300 billion to $500 billion). Counts purchases "initiated, influenced, or completed" by agents and leaves out journeys that only use AI-assisted search | 17 Dec 2025 | Bain forecast | [Bain](https://www.bain.com/insights/2030-forecast-how-agentic-ai-will-reshape-us-retail-snap-chart/) | Medium-high as a forecast. Anchor for A1's low and mid (the mid is the middle of the range) |
+| 10% to 20% of US e-commerce by 2030 ($190 billion to $385 billion) | December 2025 | Morgan Stanley forecast and survey | In the benchmark register (verified via Digital Commerce 360) | Medium-high as a forecast |
+| AI-driven sales 3.2% of US retail e-commerce in 2026, 15.8% in 2030; the 2026 dollar forecast was cut in August 2026 | 2026 | eMarketer forecast; counts purchases through general AI platforms only | [eMarketer](https://www.emarketer.com/content/us-ecommerce-2026): page refused us; search summaries only | Unverified. Not used to set a value |
+
+**Contrary evidence**
+
+| Figure | Date | Source | What it means for A1 |
+|---|---|---|---|
+| Only 11% of US consumers are willing to let AI make purchase decisions; 54% of those who used AI while shopping double-checked everything | 27 May 2026 | [Gartner](https://www.gartner.com/en/newsroom/press-releases/2026-05-27-gartner-survey-finds-consumers-want-ai-shopping-help-but-not-ai-purchase-decisions): page refused us; search summaries only; sample reported as 322 or 846 | Shoppers want help choosing, not an agent that buys. A1 counts the choosing, not the checkout |
+| "Only 8% of AI users report having completed a purchase entirely through an AI agent." | April 2026 | L.E.K., above | Same |
+| "Only 35.4% of shoppers trust AI recommendations completely or mostly"; 0.3% plan to do most holiday shopping through AI | 2026 | Alchemer, above | Trust limits how often the AI pick is the brand bought. A reason the high stops at 30% |
+| Growth in measured AI clicks is slowing: 693%, 393%, 269%, 71% | 2025 to Sep 2026 | Adobe (section 2b) | The path to 20% needs influence to keep growing while click growth slows |
+| A recommendation raised brand-page visits by 3.4 points within 7 days; "Direct click-through is negligible" | Aug 2026 | Scrunch AI study (section 2) | The measured effect is small. The base keeps it; the AI-forward figure sets it aside |
+
+**Verdict.** The surveys agree that a third to a half of US shoppers now use AI when choosing a product, that this tripled in about 18 months, and that nearly all of them buy somewhere else after checking. That supports the diagnosis: the base counts a small, measurable part of a larger effect. No source measures what share of purchases AI decides. A1 is therefore IntoFocus's view, with published forecasts and surveys as anchors, and it sits in the upper part of them: the middle of Bain's 2030 range, two years early.
+
+### 10d. Worked examples
+
+**Fender, acoustics, mid:** 136,410 searches × 1.74% = 2,374 purchases a month. × 20% = 475 purchases AI decides. × 20.3 points (half of Taylor's weighted lead) = 96 purchases. × $350 = **$33,670 a month**. Low: × 15% in place of 20% = $25,253. High: × 30% = $50,506.
+
+| Fender category | Fender family, weighted | Top rival, weighted | Half the lead | Base, mid (range) a month | AI-forward, mid (range) a month |
+|---|---|---|---|---|---|
+| Acoustics (gap) | 5.0% | Taylor 45.5% | 20.3 points | $5.5K ($2.0K to $11.1K) | $33.7K ($25.3K to $50.5K) |
+| Electrics (gap) | 22.2% | PRS 31.1% | 4.5 points | $4.5K ($1.6K to $8.9K) | $27.0K ($20.3K to $40.6K) |
+| Basses (gap) | 29.1% | Yamaha 39.6% | 5.2 points | $3.4K ($1.3K to $6.8K) | $20.8K ($15.6K to $31.2K) |
+| **Fender AI demand gap** | | | | **$13.4K** ($4.9K to $26.9K) | **$81.5K** ($61.1K to $122.3K) |
+| Amps (**lead at risk**, scenario) | 35.3% | Boss 26.6% | 4.4 points | **$5.6K** ($2.1K to $11.2K) | **$34.1K** ($25.6K to $51.2K) |
+
+Ledlenser's table is in section 11.
+
+**Amazon assistant gap, AI-forward** = the brand's Amazon sales a month on listings with a gap the assistant reads × the share of Amazon sales the assistant adds × growth over 24 months (A5) × the share of those added sales a listing with a gap misses.
+
+| | Low | Mid | High |
+|---|---|---|---|
+| Share the assistant adds today (section 7) | 1.4% | 1.9% | 2.9% |
+| × growth over 24 months (A5) | 1.9 times | 2.5 times | 3.8 times |
+| × share a listing with a gap misses (section 7) | 25% | 50% | 75% |
+| **Fender** ($1,003,640 a month on listings with a gap) | $6.6K | **$23.8K** | $81.9K |
+| **Ledlenser** ($10,847 a month) | $71 | **$258** | $885 |
+
+The high is 12.4 times the low (16.6 at 25% and 40%). Under the display rule proposed in `docs/dollar-framework-proposal.md` (more than 10 times: range only, off hero cards), the screen shows the range, not the mid. The line stays inside the listing fixes and is never added to them. At build, it is capped at the listing-fix dollars on the same listings.
+
+### 10e. Rules and weak points
+
+- **Beside, never added.** The AI-forward figure is the base figure under a different assumption, not more money on top. It enters no total, no rollup and no "still open" or "won back" figure. Overlap rules 9 to 14 apply to it as they do to the base.
+- **Kind.** AI demand gap and Amazon assistant gap: "to win". AI lead at risk: "at risk", shown as a scenario with no probability.
+- **Weak point 1.** A1 decides the figure and is our view. A change of 5 points moves Fender's gap by about $20K a month.
+- **Weak point 2.** A2 turns searches into purchases with a store-wide median. A guitar and a keychain light do not convert alike. **Tighten:** the client's own conversion rate by category (section 9).
+- **Weak point 3.** The searches count unbranded Google shopping searches only. A shopper who asks an assistant and never searches Google is not in the base. That pushes the figure down.
+- **Weak point 4.** A6 holds picks still for 24 months. The leader two years out may be a different brand.
+- **Weak point 5.** The surveys ask about use, not about purchases decided. Sellers of AI tools ran three of them.
+
+## 11. Ledlenser, weighted by where shoppers ask (revision 4)
+
+**The answer.** $1.9K a month ($717 to $3.9K), 2.2 times the pooled $889. Ledlenser trails in all four categories on every weighting, so it has no lead at risk.
+
+Weights and engines are those of decision 12 (section 8): ChatGPT app 53.7, Gemini app 26.7, Claude 8, Grok 3, Perplexity 2. Every rival's picks were pulled by engine (appendix D), so the leader is the weighted leader.
+
+| Category | Ledlenser, weighted | Weighted leader | Half the lead | Base, mid (range) a month | AI-forward, mid (range) a month |
+|---|---|---|---|---|---|
+| Headlamps | 6.3% | Petzl 24.9% | 9.3 points | $659 ($243 to $1.3K) | $4.0K ($3.0K to $6.0K) |
+| Flashlights | 4.8% | **Fenix 19.5%** (pooled leader: Olight) | 7.4 points | $1.1K ($398 to $2.2K) | $6.6K ($4.9K to $9.8K) |
+| Work lights | 2.0% | Milwaukee 15.3% | 6.7 points | $133 ($49 to $267) | $0.8K ($607 to $1.2K) |
+| Lanterns | 3.6% | BioLite 32.7% | 14.5 points | $72 ($27 to $144) | $438 ($328 to $656) |
+| **Ledlenser AI demand gap** | | | | **$1.9K** ($717 to $3.9K) | **$11.8K** ($8.9K to $17.7K) |
+
+**Flashlights, base mid:** 283,590 searches × 0.35 × 7.4 points × 0.164% × $90 = **$1,079 a month**. **AI-forward mid:** 283,590 × 1.74% × 20% × 7.4 points × $90 = **$6,550**.
+
+**Head-to-head credit (decision 22).** Left off, as revision 3 left it off Fender's weighted figure. Weighted, Ledlenser won 0.1% of read head-to-head answers in headlamps, 6.7% in flashlights, 20.2% in work lights and 65.4% in lanterns (the ChatGPT app picked the Ledlenser ML6 over the Black Diamond Apollo in 33 of 33 read answers). With the credit at half, the base mid is $1,870 and the AI-forward mid $11.4K. For Fender (electrics 25.3% on two head-to-head questions, basses 1.8%) the base mid would be $12.8K and the AI-forward mid $77.8K.
+
+**Weak points.** Ledlenser has no picks at all on the Gemini app in three categories and none on Perplexity in three. Its weighted share rests on 4 ChatGPT picks in headlamps and 4 in flashlights, plus the Claude and Grok API readings. Lanterns rest on 2 questions and 5 keywords.
+
 ## Appendix A. Category searches (DataForSEO, Google, US, English)
 
 **Method.** For each category, DataForSEO Labs keyword suggestions returned the 1,000 highest-volume keywords containing the category word (9 Dec 2026, $1.06 for eight requests). Removed, in order:
@@ -527,6 +740,7 @@ Keywords Google treats as synonyms count once, at their shared volume. The head 
 - **Prices:** catalog medians from `command.fmic_dealer_catalog` (8 Oct 2026) and `ledlenser.brand_catalog` (4 Nov 2026).
 - Nothing was written to the database.
 - **Revision 3 (Worker 38.2):** readings by engine and by week from the same tables and window, read only. Amazon listing gaps from `core_read.canvas_listing_sales_loss_v2`, `canvas_listing_content` and `canvas_spec_readiness` (read 9 Dec 2026). A gap is: `offline_now`, or `featured_offer_state` of `no_active_offer` or `withheld`; `amazon_completeness_pct` under 100; `aplus_state` of `absent` or `none_reported`; `bullet_count` under 5. New figures use the exact products of the two-step purchase measure (0.088%, 0.164%, 0.255%). DataForSEO: no call; balance $48.68. Nothing was written to the database.
+- **Revision 4 (Worker 38.8):** Ledlenser's picks by engine for every brand, and head-to-head picks by engine for both clients, from `command.ai_answer_readings` (same window, status read, rule-9 picks as no clear pick, brand names matched without regard to case), read only on 9 Dec 2026. Fender's weighted shares are revision 3's. The AI-forward figures use the exact weighted shares (for example 20.265 points for acoustics). Sources in section 10 were read on 9 Dec 2026; four pages refused automated readers and are marked. DataForSEO: no call. Nothing was written to the database.
 
 ## Appendix C. AI picks by engine (unbranded questions, read answers, 8 Nov to 8 Dec 2026)
 
@@ -557,3 +771,31 @@ Fender leads electrics on 5 of 8 engines, basses on 4 of 8 and amps on 6 of 8.
 | `gemini_api` | 25 of 145 | 9 of 186 | 20 of 113 | 6 of 76 | 60 of 520 (11.5%) |
 | `crescent_api` | 9 of 144 | 4 of 192 | 11 of 112 | 2 of 75 | 26 of 523 (5.0%) |
 | **All eight** | 184 of 1,032 (revision 2; the engines sum to 185) | 109 of 1,342 | 96 of 816 | 96 of 537 | 485 of 3,727 (13.0%) |
+
+## Appendix D. Ledlenser: weighted picks by engine (revision 4)
+
+Unbranded questions, read answers, 8 Nov to 8 Dec 2026. Picks of read answers on the five weighted engines, in the order ChatGPT app, Gemini app, Claude API, Grok API, Perplexity. Weighted share = the engine shares weighted 53.7, 26.7, 8, 3 and 2.
+
+| Category | Brand | ChatGPT app | Gemini app | Claude API | Grok API | Perplexity | Weighted share |
+|---|---|---|---|---|---|---|---|
+| Headlamps | Petzl | 39 of 129 | 16 of 128 | 37 of 139 | 42 of 136 | 27 of 81 | 24.9% |
+| Headlamps | Black Diamond | 28 of 129 | 30 of 128 | 0 of 139 | 2 of 136 | 27 of 81 | 19.9% |
+| Headlamps | Fenix | 15 of 129 | 10 of 128 | 0 of 139 | 1 of 136 | 2 of 81 | 9.0% |
+| Headlamps | **Ledlenser** | 4 of 129 | 0 of 128 | 49 of 139 | 63 of 136 | 0 of 81 | **6.3%** |
+| Flashlights | Fenix | 43 of 159 | 17 of 161 | 7 of 188 | 21 of 188 | 12 of 97 | 19.5% |
+| Flashlights | Streamlight | 24 of 159 | 10 of 161 | 23 of 188 | 40 of 188 | 22 of 97 | 12.7% |
+| Flashlights | Olight | 6 of 159 | 31 of 161 | 41 of 188 | 22 of 188 | 13 of 97 | 10.2% |
+| Flashlights | Nitecore | 15 of 159 | 10 of 161 | 22 of 188 | 15 of 188 | 6 of 97 | 8.6% |
+| Flashlights | **Ledlenser** | 4 of 159 | 5 of 161 | 34 of 188 | 50 of 188 | 1 of 97 | **4.8%** |
+| Work lights | Milwaukee | 9 of 98 | 21 of 97 | 25 of 114 | 34 of 112 | 30 of 63 | 15.3% |
+| Work lights | Streamlight | 2 of 98 | 23 of 97 | 9 of 114 | 25 of 112 | 11 of 63 | 9.7% |
+| Work lights | NEBO | 11 of 98 | 0 of 97 | 0 of 114 | 1 of 112 | 4 of 63 | 6.6% |
+| Work lights | Coast | 10 of 98 | 1 of 97 | 0 of 114 | 0 of 112 | 7 of 63 | 6.4% |
+| Work lights | **Ledlenser** | 0 of 98 | 0 of 97 | 11 of 114 | 41 of 112 | 0 of 63 | **2.0%** |
+| Lanterns | BioLite | 14 of 64 | 37 of 63 | 6 of 75 | 36 of 70 | 19 of 43 | 32.7% |
+| Lanterns | Black Diamond | 9 of 64 | 5 of 63 | 0 of 75 | 0 of 70 | 5 of 43 | 10.6% |
+| Lanterns | Dometic | 11 of 64 | 0 of 63 | 0 of 75 | 0 of 70 | 3 of 43 | 10.0% |
+| Lanterns | Sofirn | 1 of 64 | 12 of 63 | 0 of 75 | 3 of 70 | 0 of 43 | 6.5% |
+| Lanterns | **Ledlenser** | 0 of 64 | 0 of 63 | 19 of 75 | 31 of 70 | 0 of 43 | **3.6%** |
+
+The four most recommended brands in each category are shown, plus Ledlenser.

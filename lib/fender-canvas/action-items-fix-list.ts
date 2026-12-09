@@ -38,7 +38,7 @@ export const FIX_ESTIMATE_LABEL = "analyst estimate";
  * The estimate line behind each fix-list row (E4, decision 112). One line per row, so no dollar is
  * counted twice: missing specs sit on the spec row, and A+ content sits on its own row (Brian,
  * 18 Nov 2026), never on the own-pages row, which keeps its other factors. MAP leakage sits beside Phase 1, never in it. The
- * AI rows wait for the AI lines (chunk E5); line 6 waits for D-12.
+ * AI rows wait for the AI lines (chunk E5); line 6 sits on the miscategorized row (Likely listings only).
  */
 export const FIX_ROW_LINES: Readonly<Record<string, EstimateLineId>> = {
   "finding:buy_box": "buy_box",
@@ -46,6 +46,8 @@ export const FIX_ROW_LINES: Readonly<Record<string, EstimateLineId>> = {
   "finding:splintered_bundles": "splintered",
   "signal:out_of_stock": "out_of_stock",
   "signal:missing_specs": "missing_specs",
+  // The Likely miscategorized listings (action-items-mismatch-row.ts MISMATCH_ROW_ID), released 9 Dec 2026.
+  "signal:category_mismatch": "miscategorized",
   [APLUS_ROW_ID]: "aplus",
   // The Amazon bullets item (action-items-bullets-row.ts BULLETS_ROW_ID), approved 30 Nov 2026.
   "signal:amazon_bullets": "amazon_bullets",

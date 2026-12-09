@@ -1,0 +1,61 @@
+client	asin	decision	verdict	correct_listing_found	note
+Fender	B07T91SK12	auto	right	yes	Classic Vibe 60s Stratocaster
+Fender	B0D4B2FPYK	auto	right (kit)	yes	Player II Telecaster Transparent Cherry, other accessory kit
+Fender	B0GY5483VC	auto	right (kit)	yes	Sonic Stratocaster; candidate is the Sonic Strat Pack, ours is a retailer bundle
+Fender	B0DJWHPJ9Q	auto	right (kit)	yes	Jimmy Page Telecaster Natural, other accessory kit
+Fender	B0H8B6LL3R	auto	right	yes	Limited Jim Root Telecaster
+Fender	B0DQ1W9HJW	auto	right	yes	Player II Modified Telecaster
+Fender	B0DQ1LRD7J	auto	wrong	no	Ours is Player II Modified Telecaster SH; accepted a Player II Modified Stratocaster. No Telecaster SH in any search.
+Fender	B0C59XZ5QT	none	no match	no	Amazon title has no model name ("Fender Electric Guitar, Right, Black"); nothing identifiable
+Fender	B0DQ214QSN	auto	wrong	no	Amazon title says 1969 Jaguar, part number says American Vintage II 1965 Stratocaster; accepted a vintage 1969 Jaguar at about $10,199. Title-only match on a mis-titled listing.
+Fender	B0H246K75F	auto	right (kit)	yes	American Vintage II 1977 Telecaster Custom
+Fender	B0H1SV3L4M	auto	right	yes	Sonic Mustang SS Daphne Blue, same bundle
+Fender	B07HCSYQV1	review	right model sent to expert	yes	Special Edition Custom Telecaster FMT HH
+Fender	B0GNNTC8YS	auto	right	yes	Player II Jaguar
+Fender	B07N283FZR	auto	right	yes	Classic Vibe 60s Jazzmaster
+Fender	B0D87PR597	auto	right	yes	American Ultra II Meteora
+Fender	B0D8G5N85J	auto	right	yes	Affinity Jazz Bass V
+Fender	B0DWYX66NH	auto	right (kit)	yes	Player II Stratocaster
+Fender	B0D8G589HK	auto	wrong	yes	Ours is Affinity Stratocaster Junior HSS (short scale); accepted full-size Affinity Stratocaster HSS. Junior listings were in the results.
+Fender	B0D7G4LMH7	auto	right	yes	Affinity Stratocaster Mustang Micro Pack
+Fender	B07T6GHGJR	none	missed	yes	Classic Vibe 50s Telecaster Left-handed Butterscotch Blonde bundle was in the results, scored 0.18
+Fender	B07T7H78BL	auto	right	yes	Classic Vibe Starcaster
+Fender	B0D2LQB9X2	none	no match	no	Player II Stratocaster Left-Hand: no Fender guitar returned
+Fender	B0F6NTWD6Z	auto	right	yes	Classic Vibe 60s Jazzmaster
+Fender	B0BVGQG7F5	auto	right	yes	Sonic Stratocaster
+Fender	B0FZWTHTNW	auto	right (kit)	yes	Sonic Stratocaster Pack (Frontman 10G)
+Fender	B0H2468NQN	auto	right (kit)	yes	American Vintage II 1973 Stratocaster Olympic White
+Fender	B0D2LQ6NTT	auto	right	yes	Player II Stratocaster HSS
+Fender	B0HH9YPXXR	auto	right	yes	Squier Paranormal Electric VI
+Fender	B0D821T9G7	auto	right	yes	American Ultra II Stratocaster
+Fender	B0D2LPP26W	none	no match	no	Player II Stratocaster HSS Aged Cherry Burst: no Player II in results
+Ledlenser	B08VHQKCWV	none	missed	yes	Kidled2 Green (same part number as Kidled2); "LEDLENSER KIDLED GREEN" and "Headlamp Ledlenser Kidled2" in results
+Ledlenser	B0H6BZW6TJ	auto	right	yes	HF4
+Ledlenser	B0HMJC8T3Z	auto	right	yes	H7R Signature
+Ledlenser	B09T3RY85Y	auto	right (colour)	yes	Kidbeam4
+Ledlenser	B0C2FTKJ1K	auto	right	yes	W1R Work
+Ledlenser	B09T3SDBKQ	none	missed	yes	"Kidbeam 4" written with a space, so the model-code check saw a conflict with "Kidbeam4"
+Ledlenser	B0CF9T15JY	review	missed	yes	HF6R Core; "Headlamp Ledlenser HF6R Core" in results at $91.76, just over 1.3 x MAP ($90.94), so the price check cut it; expert got the generic HF6R page
+Ledlenser	B0HMJNY6S4	auto	wrong	yes	Ours is HF4R Pro; accepted plain HF4R. "Ledlenser HF4R Pro headlamp" was in the results.
+Ledlenser	B0CF9TQC7M	review	right model sent to expert	yes	HF8R Core
+Ledlenser	B0H6BVCK6N	auto	right	yes	HF4
+Ledlenser	B0HMJGWSTQ	auto	right	yes	HF4R
+Ledlenser	B0HK1FZ3DS	auto	right	yes	H5R Pro
+Ledlenser	B0F63KK6QK	auto	right	yes	P3
+Ledlenser	B0HMJ771GN	auto	wrong	yes	Ours is HF7R RGB; accepted plain HF7R. "Ledlenser HF7R RGB Headlamp" was in the results.
+Ledlenser	B0CWGYXD54	auto	right	yes	AF2R Work
+Ledlenser	B09LX1DCRH	auto	right	yes	Kidled4R
+Ledlenser	B0DF6VVJ7V	none	no match	no	HF8R Core RGB: no Ledlenser result
+Ledlenser	B0F63LHZBY	review	missed (uncertain)	yes	P7 (650 lm, AAA); "Ledlenser P7 Flashlight" in results; expert got P7 Core
+Ledlenser	B09LNJ1WNY	auto	right	yes	Kidled2
+Ledlenser	B0CYVZDVZL	none	missed	yes	AF2R Work; "German Ledlenser AF2R Work" in results, but best score went to an AF4R
+Ledlenser	B0HMJKFS6V	none	no match	no	HF6R Signature: no Ledlenser result
+Ledlenser	B0H6BR83WP	auto	right	yes	HF4R
+Ledlenser	B0FN6VNMN8	auto	right	yes	P4R Work (our title: pen light, work light)
+Ledlenser	B08H5XGWW4	auto	right	yes	H15R Core
+Ledlenser	B0HMGSZZ8J	auto	wrong	yes	Ours is H9R Pro; accepted plain H9R. "Ledlenser H9R Pro headlamp 2026" was in the results.
+Ledlenser	B0FN6VNTSR	review	right model sent to expert (probable)	yes	P6R
+Ledlenser	B0HMJHTX83	auto	right	yes	HF4
+Ledlenser	B0HMJ787FQ	none	no match	no	HF7R Pro: no Ledlenser result
+Ledlenser	B0BGMZ7R6D	auto	right	yes	Kidbeam4
+Ledlenser	B0H6BN5CMT	auto	right	yes	HF4R
