@@ -1,4 +1,4 @@
--- NOT YET APPLIED. Record here when and by whom it is applied.
+-- Applied to production 9 Dec 2026 about 22:14 UTC by Brian Watson (SQL editor; PR 472).
 --
 -- #status-alerts bot: add the Pipedream status page (https://status.pipedream.com).
 --
