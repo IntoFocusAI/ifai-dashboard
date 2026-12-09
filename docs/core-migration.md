@@ -154,6 +154,6 @@ From 18 Nov 2026:
 
 ## Can be done now, separate from the migration
 
-- Index the 52 foreign keys that have no index (additive).
+- ~~Index the 52 foreign keys that have no index (additive).~~ Done 9 Dec 2026: 66 found by then, all indexed (migration 20261209151336_fk_indexes.sql).
 - Fix the RLS initplan warnings from the Supabase advisor.
 - Delete `fender-brand-canvas-v3.html` (1.7 MB) from the repo root.
