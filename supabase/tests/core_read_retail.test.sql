@@ -112,12 +112,62 @@ begin
   end if;
 end $$;
 
+-- 20261209155410: catalog fields, Buy Box seller and its name, withheld-offer sellers and check fields come from core.
+insert into core.seller (marketplace, seller_key, name) values ('amazon', 'ATESTCATSELL1', 'Cat Seller'),
+  ('amazon', 'ATESTWHSELL1', 'Withheld Seller') on conflict do nothing;
+insert into core.listing_catalog_state (listing_id, tenant_id, current_price_cents, buybox_seller_key, buybox_is_fba,
+  offer_count_new, sales_rank, monthly_sold, extracted_at, withheld_offer_seller_ids, withheld_offer_landed_cents,
+  withheld_offer_checked_at)
+select id, tenant_id, 9500, 'ATESTCATSELL1', true, 3, 1234, 50, '2026-12-08 10:00+00',
+       array['ATESTWHSELL1', 'AUNKNOWN1'], 9900, '2026-12-08 11:00+00'
+from core.listing where external_id like 'BTRL_00001';
+insert into core.listing_offer_check (listing_id, tenant_id, model_name, channels, competitive_price_threshold_cents,
+  featured_offer_source, featured_offer_checked_at, featured_offer_attempted_at, row_updated_at)
+select id, tenant_id, 'Map model', 'AMZ', 9400, 'keepa', '2026-12-09 10:00+00', '2026-12-09 10:05+00',
+       '2026-12-09 10:06+00'
+from core.listing where external_id = 'BTRLL00001';
+do $$
+declare r record;
+begin
+  select * into r from core_read.canvas_retail_listings where asin = 'BTRLL00001';
+  if (r.buybox_seller_id, r.buybox_seller_name, r.buybox_is_fba, r.offer_count_new, r.sales_rank, r.monthly_sold,
+      r.catalog_checked_at, r.featured_offer_attempted_at, r.featured_offer_checked_at, r.channels,
+      r.competitive_price_threshold_cents, r.model_name, r.updated_at, r.buybox_winner)
+     is distinct from ('ATESTCATSELL1'::varchar, 'Cat Seller', true, 3, 1234, 50, timestamptz '2026-12-08 10:00+00',
+                       timestamptz '2026-12-09 10:05+00', timestamptz '2026-12-09 10:00+00', 'AMZ'::varchar, 9400,
+                       'Map model'::varchar, timestamptz '2026-12-09 10:06+00', 'ATESTSELLER01'::varchar) then
+    raise exception 'canvas_retail_listings core catalog/check fields wrong: %', r;
+  end if;
+  -- Without a check row the offer reading's own fields are used.
+  select * into r from core_read.canvas_retail_listings where asin = 'BTRLF00001';
+  if (r.channels, r.competitive_price_threshold_cents, r.featured_offer_attempted_at)
+     is distinct from ('AMZ,WMT'::varchar, 9500, null::timestamptz) then
+    raise exception 'fallback to the offer reading wrong: %', r;
+  end if;
+  select * into r from core_read.canvas_withheld_offer_sellers where asin = 'BTRLL00001';
+  if (r.client_key, r.seller_ids, r.seller_names, r.landed_cents, r.checked_at, r.featured_offer_state)
+     is distinct from ('ledlenser', array['ATESTWHSELL1', 'AUNKNOWN1'], array['Withheld Seller', null],
+                       9900, timestamptz '2026-12-08 11:00+00', 'present') then
+    raise exception 'canvas_withheld_offer_sellers wrong: %', r;
+  end if;
+  -- No core_read view reads the legacy catalog or seller tables.
+  if exists (select 1 from pg_depend d join pg_rewrite rw on rw.oid = d.objid join pg_class v on v.oid = rw.ev_class
+             join pg_namespace vn on vn.oid = v.relnamespace join pg_class t on t.oid = d.refobjid
+             join pg_namespace tn on tn.oid = t.relnamespace
+             where vn.nspname = 'core_read'
+               and (tn.nspname, t.relname) in (('command', 'fmic_electric_catalog'), ('ledlenser', 'catalog'),
+                                                ('command', 'fmic_sellers'), ('ledlenser', 'sellers'))) then
+    raise exception 'a core_read view still reads a legacy catalog or seller table';
+  end if;
+end $$;
+
 -- Isolation: each member sees only their tenant; staff both; no org nothing; anon refused.
 do $$
 declare v text;
   q text := $q$select coalesce(string_agg(distinct client_key, ',' order by client_key), '') from core_read.%s
                where %s$q$;
-  views text[] := array['canvas_retail_listings', 'canvas_retail_prices', 'canvas_retail_price_history'];
+  views text[] := array['canvas_retail_listings', 'canvas_retail_prices', 'canvas_retail_price_history',
+                        'canvas_withheld_offer_sellers'];
   w text;
 begin
   foreach w in array views loop
@@ -154,7 +204,7 @@ begin
   where n.nspname = 'core_read' and c.relkind = 'v'
     and (c.relname like 'canvas_retail%' or c.relname like 'canvas_price_match%' or c.relname in
          ('canvas_retailers', 'canvas_withheld_offer_sellers', '_retail_check', '_listing_map', '_latest_offer',
-          '_legacy_catalog', '_legacy_seller'))
+          '_legacy_catalog', '_legacy_seller', '_listing_catalog'))
     and not coalesce('security_invoker=true' = any(c.reloptions), false);
   if bad is not null then raise exception 'not security_invoker: %', bad; end if;
   select string_agg(table_name || ':' || grantee, ', ') into bad

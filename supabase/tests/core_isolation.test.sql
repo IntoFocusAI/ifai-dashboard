@@ -112,12 +112,19 @@ begin
     if got is distinct from r.prices then raise exception '% price rows: expected %, got %', r.who, r.prices, got; end if;
   end loop;
   -- Backend-only tables are refused to signed-in users, staff included.
-  foreach got in array array['core.seller', 'core.member_scope', 'migration.crosswalk', 'migration.backfill_check',
+  foreach got in array array['core.member_scope', 'migration.crosswalk', 'migration.backfill_check',
                              'core.price_observation_' || to_char(now(), 'YYYYMM')] loop
     if pg_temp.query_as('staff', format('select count(*)::text from %s', got)) is not null then
       raise exception 'staff can read backend-only %', got;
     end if;
   end loop;
+  -- core.seller is shared marketplace data (20261209155410): every signed-in user reads it, anon does not.
+  if pg_temp.query_as('no_account', 'select count(*)::text from core.seller') is null then
+    raise exception 'signed-in user cannot read core.seller';
+  end if;
+  if pg_temp.query_as('anon', 'select count(*)::text from core.seller') is not null then
+    raise exception 'anon can read core.seller';
+  end if;
   -- Signed-in users cannot write.
   if pg_temp.query_as('staff', format('insert into core.listing (tenant_id, retailer, external_id) values (%L, ''amazon'', ''X'') returning 1', fender)) is not null then
     raise exception 'staff could insert into core.listing';
