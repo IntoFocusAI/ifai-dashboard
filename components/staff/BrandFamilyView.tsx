@@ -9,9 +9,11 @@ import { useState, useTransition } from "react";
 import { ArrowLeft, X } from "lucide-react";
 import { ThemedMain } from "@/components/theme/ThemedMain";
 import { changeBrandFamily } from "@/components/staff/brand-family-actions";
+import { BrandMergesSection } from "@/components/staff/BrandMergesSection";
 import { DASHBOARD_PATH } from "@/lib/auth/dashboard-path";
 import { BRAND_FAMILY_PATH, cleanBrand } from "@/lib/client/brand-family-path";
 import type { BrandFamilyRead } from "@/lib/client/brand-family-read";
+import type { BrandMergesRead } from "@/lib/client/brand-merges-read";
 import { clientHref, clientProfile, listClientKeys, type ClientKey } from "@/lib/client/active-client";
 
 /** Every client the viewer may open, as full page loads so the list is read again for the brand picked. */
@@ -103,7 +105,7 @@ function FamilyEditor({ client, rows }: { client: ClientKey; rows: Extract<Brand
   );
 }
 
-export function BrandFamilyView({ client, read }: { client: ClientKey; read: BrandFamilyRead }) {
+export function BrandFamilyView({ client, read, merges }: { client: ClientKey; read: BrandFamilyRead; merges: BrandMergesRead }) {
   const brand = clientProfile(client).brandName;
   return (
     <ThemedMain className="ifai-canvas sites-review-page" data-brand-family={client}>
@@ -132,6 +134,9 @@ export function BrandFamilyView({ client, read }: { client: ClientKey; read: Bra
             {read.message}
           </p>
         )}
+      </div>
+      <div className="sites-review-card">
+        <BrandMergesSection key={client} client={client} brand={brand} read={merges} />
       </div>
     </ThemedMain>
   );

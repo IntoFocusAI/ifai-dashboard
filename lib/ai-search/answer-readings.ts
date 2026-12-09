@@ -1,3 +1,5 @@
+import { aliasName, brandAliasBook, type AliasBook, type AliasRule } from "@/lib/ai-search/brand-aliases";
+import { brandFoldKey } from "@/lib/ai-search/brand-fold";
 import { activeClientKey } from "@/lib/client/active-client";
 import { getPublicCanvasSupabase } from "@/lib/supabase/canvas-client";
 import type { AiCallRow, AiSearchSnapshot, CallReading, RunReadingState } from "@/lib/ai-search/types";
@@ -25,6 +27,11 @@ import type { AiCallRow, AiSearchSnapshot, CallReading, RunReadingState } from "
  * Coverage (public.ai_answer_reading_coverage_counted's rule, applied to the run's own calls) still
  * says whether the run is fully read. A failed read never throws: the run keeps the stored figure
  * (basis named_most), as before.
+ *
+ * A loss's rival is counted under the brand it is an alias, typo or sub-brand of ("Paul Reed Smith" as PRS,
+ * "ESP LTD" as ESP; lib/ai-search/brand-aliases.ts, from public.ai_answer_brand_names and
+ * public.brand_alias_rules_list). Only the rival's name changes: a win stays a win and a loss a loss. The
+ * reading keeps the name the answer used.
  */
 
 export const COUNTED_TYPES: ReadonlySet<string> = new Set([
@@ -72,7 +79,12 @@ export function runCoverage(
   return { counted, covered };
 }
 
-function readCall(row: AiCallRow, readings: ReadonlyMap<string, OutcomeRow>, types: ReadonlyMap<string, string>): AiCallRow {
+function readCall(
+  row: AiCallRow,
+  readings: ReadonlyMap<string, OutcomeRow>,
+  types: ReadonlyMap<string, string>,
+  rivals?: AliasBook | null,
+): AiCallRow {
   if (row.prompt_kind !== "commercial") return row;
   const type = counts(row, types);
   const typed: AiCallRow = { ...row, question_type: type };
@@ -90,7 +102,12 @@ function readCall(row: AiCallRow, readings: ReadonlyMap<string, OutcomeRow>, typ
     case "win":
       return { ...typed, outcome: "fender_win", primary_brand: reading.recommended_brand, reading: base };
     case "loss":
-      return { ...typed, outcome: "competitor_win", primary_brand: reading.recommended_brand, reading: base };
+      return {
+        ...typed,
+        outcome: "competitor_win",
+        primary_brand: (rivals && aliasName(rivals, reading.recommended_brand)) ?? reading.recommended_brand,
+        reading: base,
+      };
     case "no_clear_pick":
       return { ...typed, outcome: "unresolved", primary_brand: null, reading: base };
     case "not_an_answer":
@@ -107,11 +124,12 @@ export function applyAnswerReadings(
   snapshot: AiSearchSnapshot,
   readings: ReadonlyMap<string, OutcomeRow>,
   types: ReadonlyMap<string, string>,
+  rivals?: AliasBook | null,
 ): AiSearchSnapshot {
   const { counted, covered } = runCoverage(snapshot.calls, readings, types);
   if (types.size === 0) return { ...snapshot, answerReadings: { basis: "named_most", counted, covered } };
   const state: RunReadingState = { basis: covered === counted ? "readings" : "partial", counted, covered };
-  return { ...snapshot, calls: snapshot.calls.map((row) => readCall(row, readings, types)), answerReadings: state };
+  return { ...snapshot, calls: snapshot.calls.map((row) => readCall(row, readings, types, rivals)), answerReadings: state };
 }
 
 // Reads ---------------------------------------------------------------------------------------------
@@ -164,6 +182,40 @@ function questionTypes(client: ReadingsClient, clientKey: string): Promise<Map<s
   return read;
 }
 
+const aliasReads = new Map<string, Promise<AliasBook | null>>();
+
+/** The rivals' alias book: the client's brand counts and staff rules, ESP LTD under ESP. Null when unread. */
+async function readRivalAliases(client: ReadingsClient, clientKey: string): Promise<AliasBook | null> {
+  const [names, rules] = await Promise.all([
+    client.rpc("ai_answer_brand_names", { p_client_key: clientKey }),
+    client.rpc("brand_alias_rules_list", { p_client_key: clientKey }),
+  ]);
+  if (names.error || !Array.isArray(names.data)) return null;
+  const rows = names.data as Array<{ spelling?: unknown; n?: unknown; in_family?: unknown }>;
+  const family = new Set<string>();
+  const counted: Array<[string, number]> = [];
+  for (const r of rows) {
+    if (typeof r?.spelling !== "string") continue;
+    if (r.in_family) family.add(brandFoldKey(r.spelling));
+    else counted.push([r.spelling, Number(r.n) || 0]);
+  }
+  const staff = !rules.error && Array.isArray(rules.data) ? (rules.data as AliasRule[]) : [];
+  return brandAliasBook(counted, staff, { families: true, keepOut: family });
+}
+
+function rivalAliases(client: ReadingsClient, clientKey: string): Promise<AliasBook | null> {
+  const known = aliasReads.get(clientKey);
+  if (known) return known;
+  const read = readRivalAliases(client, clientKey)
+    .catch(() => null)
+    .then((book) => {
+      if (!book) aliasReads.delete(clientKey);
+      return book;
+    });
+  aliasReads.set(clientKey, read);
+  return read;
+}
+
 /** The first and last call time of a run, as [from, to) for the outcomes function. */
 export function callSpan(calls: readonly AiCallRow[]): { from: string; to: string } | null {
   let min = Infinity;
@@ -196,11 +248,12 @@ export async function withAnswerReadings(snapshot: AiSearchSnapshot, deps: Answe
     const client = deps.client === undefined ? defaultClient() : deps.client;
     const span = callSpan(snapshot.calls);
     if (!client || !span) return note(clientKey, snapshot.run.audit_run_id, fallback);
-    const [types, readings] = await Promise.all([
+    const [types, readings, rivals] = await Promise.all([
       questionTypes(client, clientKey),
       readOutcomes(client, clientKey, span.from, span.to),
+      rivalAliases(client, clientKey),
     ]);
-    return note(clientKey, snapshot.run.audit_run_id, applyAnswerReadings(snapshot, readings, types));
+    return note(clientKey, snapshot.run.audit_run_id, applyAnswerReadings(snapshot, readings, types, rivals));
   } catch {
     return fallback;
   }

@@ -153,7 +153,7 @@ async function callsByKey(keys: string[]): Promise<Map<string, CallRow>> {
 
 /**
  * Each client's brand spellings and how often the readings use them (command.ai_answer_brand_spellings), so a
- * reading saves "Boss" rather than "BOSS". Read once per run; if the read fails, readings save as written.
+ * reading saves "Boss" rather than "BOSS" (and "PRS" rather than "Paul Reed Smith"). Read once per run; if the read fails, readings save as written.
  */
 let spellings: SpellingBook | null = null;
 async function loadSpellings(): Promise<SpellingBook> {
@@ -163,7 +163,10 @@ async function loadSpellings(): Promise<SpellingBook> {
     console.log("::warning::brand spellings read failed, readings save as written: " + error.message);
     spellings = new Map();
   } else {
-    spellings = spellingBook(data || []);
+    // Staff brand merge rules (command.brand_alias_rules); without them the automatic merges still apply.
+    const rules = await command.from("brand_alias_rules").select("client_key,rule,brand,alias");
+    if (rules.error) console.log("::warning::brand merge rules read failed: " + rules.error.message);
+    spellings = spellingBook(data || [], rules.data || []);
   }
   return spellings;
 }

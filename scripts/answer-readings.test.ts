@@ -15,6 +15,7 @@ import {
   type OutcomeRow,
   type ReadingsClient,
 } from "../lib/ai-search/answer-readings.ts";
+import { brandAliasBook } from "../lib/ai-search/brand-aliases.ts";
 import { competitorTallies } from "../lib/ai-search/competitors.ts";
 import { questionRole, roleTally } from "../lib/ai-search/question-role.ts";
 import { rowOutcomeLabel, tallyCommercial } from "../lib/ai-search/run-metrics.ts";
@@ -225,4 +226,24 @@ test("a window with read and unread runs is mixed, and is marked with an asteris
   assert.equal(windowBasis([failed]), "named_most");
   assert.equal(windowBasis([unread]), "mixed", "an unread run is left out, not counted by named most");
   assert.equal(windowBasis([read, unread]), "mixed");
+});
+
+test("a loss counts under the rival it is an alias or sub-brand of; wins and outcomes never change", () => {
+  const rivals = brandAliasBook(
+    [["PRS", 4311], ["Paul Reed Smith", 7], ["ESP", 723], ["ESP LTD", 231], ["Yamaha", 8499]],
+    [{ client_key: null, rule: "family", brand: "ESP", alias: "ESP LTD" }],
+    { families: true, keepOut: new Set(["fender", "squier"]) },
+  );
+  const calls = [call("c1"), call("c2"), call("c3"), call("c4")];
+  const readings = new Map<string, OutcomeRow>([
+    ["c1", reading("c1", "win", "Squier")],
+    ["c2", reading("c2", "loss", "Paul Reed Smith")],
+    ["c3", reading("c3", "loss", "ESP LTD")],
+    ["c4", reading("c4", "loss", "Yamaha")],
+  ]);
+  const plain = applyAnswerReadings(snapshot(calls), readings, TYPES);
+  const merged = applyAnswerReadings(snapshot(calls), readings, TYPES, rivals);
+  assert.deepEqual(merged.calls.map((c) => c.outcome), plain.calls.map((c) => c.outcome), "no outcome changes");
+  assert.deepEqual(merged.calls.map((c) => c.primary_brand), ["Squier", "PRS", "ESP", "Yamaha"]);
+  assert.equal(merged.calls[1].reading?.recommended_brand, "Paul Reed Smith", "the reading keeps the answer's name");
 });
