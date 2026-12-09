@@ -185,6 +185,10 @@ export type CanvasStory = {
   liveFigure?: (live: "price-match") => ReactNode;
   /** Summary's ledger (won back to date, still open), drawn from the Done and set-aside records. */
   ledger?: (onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
+  /** Summary and Catalog Health: the focal card with its live trend (Brian Magazu, 9 Dec 2026). */
+  card?: (story: import("@/lib/story/types").Story, onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
+  /** Catalog Health's slim dollar strip: the P1 total, with won back once a fix is measured. */
+  strip?: (story: import("@/lib/story/types").Story, onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
   /** The slim expert row; the action is the story's top action. */
   expert?: (action: import("@/lib/story/types").StoryAction | null) => ReactNode;
 };

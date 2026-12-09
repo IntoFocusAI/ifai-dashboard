@@ -1,0 +1,376 @@
+/* ST-01 focal-card layout for Summary and Catalog Health (Brian Magazu, 9 Dec 2026; Worker 38.6's
+   mockup, second row): a 17px headline and the card's 40px figure are the only large type; the
+   rest is 10 to 13px and muted. Dark and light themes read the shared tokens. */
+
+.story-column.is-card {
+  gap: 5px;
+}
+
+.story-column.is-card .story-headline {
+  margin-top: 1px;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.story-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.story-line {
+  display: block;
+  width: 100%;
+  /* A little room on the right, so a figure that ends a line never meets the column's edge. */
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.32;
+  text-align: left;
+  cursor: pointer;
+}
+
+.story-line b {
+  white-space: nowrap;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.story-column .ifai-term.story-has-tip.story-line {
+  border-bottom: 0;
+}
+
+.story-line:focus-visible,
+.story-card .story-why:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.story-card-host {
+  display: contents;
+}
+
+.story-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 2px;
+  padding: 9px 12px 8px;
+  border: 1px solid var(--border-dark);
+  border-top: 2px solid var(--story-card-tone);
+  border-radius: 10px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent-cyan) 8%, transparent), transparent 46%),
+    var(--bg-glass);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  color: var(--text-main);
+}
+
+.story-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-card-title {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-card-sub {
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.story-card-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.story-card-big {
+  color: var(--text-main);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.story-card-trend {
+  flex: none;
+}
+
+.story-card-spark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  color: var(--story-card-tone);
+}
+
+.story-card[data-story-status="none"] .story-card-spark {
+  color: var(--chart-measured);
+}
+
+.story-card-spark svg {
+  display: block;
+}
+
+.story-card-spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.story-card-spark-fill {
+  fill: currentColor;
+  opacity: 0.1;
+}
+
+.story-card-spark-dot {
+  fill: currentColor;
+}
+
+.story-card-spark-label {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.story-card-caption {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.story-card-caption b {
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.story-card-delta {
+  white-space: nowrap;
+}
+
+.story-card-divider {
+  height: 1px;
+  margin: 7px 0 5px;
+  background: var(--border-dark);
+}
+
+.story-card-rank-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.story-card .story-why {
+  height: auto;
+  padding: 0;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.story-card-ranks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-card-ranks li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 30% minmax(36px, auto);
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.story-card-ranks li.is-own {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.story-card-rank-n {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.story-card-rank-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-card-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+}
+
+.story-card-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+
+.story-card-ranks li.is-own .story-card-bar i {
+  background: var(--chart-measured);
+}
+
+.story-card-rank-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* The slim dollar strip and action row in the card layout. */
+.story-column.is-card .story-dollar,
+.story-column.is-card .story-ledger {
+  gap: 0;
+  padding: 5px 12px;
+  border-radius: 10px;
+}
+
+.story-column.is-card .story-dollar-role {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.story-column.is-card .story-dollar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: baseline;
+}
+
+.story-column.is-card .story-dollar .story-dollar-role {
+  grid-column: 1 / -1;
+}
+
+.story-column.is-card .story-dollar-figure,
+.story-column.is-card .story-ledger-figure {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.story-column.is-card .story-dollar-label {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.story-column.is-card .story-ledger-pair {
+  margin-top: 1px;
+}
+
+.story-column.is-card .story-ledger-cell {
+  gap: 0;
+}
+
+.story-action.is-slim {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.story-action.is-slim .story-action-rank {
+  padding-top: 1px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.story-action.is-slim .story-action-title {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.story-action.is-slim .story-mark {
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* The slim expert row: no box, initials, name and role on one line, "Ask {name}" as a link. */
+.story-column.is-card .story-expert {
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.story-column.is-card .story-expert-initials {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
+.story-column.is-card .story-expert-who {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.story-column.is-card .story-expert-name {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.story-column.is-card .story-expert-role {
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+}
+
+.story-column.is-card .story-expert-ask {
+  padding: 0;
+  border: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

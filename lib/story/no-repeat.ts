@@ -14,6 +14,8 @@ export const FIGURE_OWNER: Record<StoryFigureKey, keyof Stories> = {
   "summary-still-open": "summary",
   "summary-won-back": "summary",
   "retail-out-of-stock": "retail",
+  "retail-out-of-stock-now": "retail",
+  "retail-won-back": "retail",
   "retail-price-match": "retail",
   "retail-total": "retail",
   "specs-required-fields": "specs",

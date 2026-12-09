@@ -32,6 +32,8 @@ export type StoryFigureKey =
   | "summary-still-open"
   | "summary-won-back"
   | "retail-out-of-stock"
+  | "retail-out-of-stock-now"
+  | "retail-won-back"
   | "retail-price-match"
   | "retail-total"
   | "specs-required-fields"
@@ -77,6 +79,60 @@ export type StoryDollar = {
   fallback: boolean;
 };
 
+/** One row of a card's ranked list of three: a slim bar sized to the leader. */
+export type StoryRank = {
+  rank: number;
+  label: string;
+  /** The bar's value; the leader's bar is full. */
+  value: number;
+  /** The value as printed ("46%", "21 days"). */
+  text: string;
+  /** The client's own row (ice blue), else a rival or a listing (gray). */
+  own: boolean;
+  tip?: string | null;
+};
+
+/**
+ * Summary and Catalog Health: the story's one focal card (Brian Magazu, 9 Dec 2026; Worker 38.6's
+ * mockup). A title and status word, a subtitle, one big figure with its N of M caption, a trend
+ * whose end dot is the big figure, and a ranked list of three. Figures still read are pending.
+ */
+export type StoryCard = {
+  key: StoryFigureKey;
+  /** Which live read draws the trend: the category's AI answers, or Amazon stock by day. */
+  kind: "ai-category" | "out-of-stock";
+  title: string;
+  subtitle: string;
+  /** The status word in its status color (StatusMark rules); null until it is known. */
+  status: { tone: NodeStatus; word: string } | null;
+  /** "4.3%", the pending word, or "Not available*". */
+  big: string;
+  /** The big figure as a share, 0 to 100: the trend's last point. Null until read. */
+  share: number | null;
+  /** The caption: the words before the N of M, "78 of 1,815" (bold on screen), the words after. */
+  countLead: string;
+  count: string;
+  countUnit: string;
+  tip: string | null;
+  rankTitle: string;
+  ranks: StoryRank[];
+  /** The stored category the AI card reads (ai-category only). */
+  category?: string;
+  open: StoryOpen;
+};
+
+/** A card's trend: points oldest first, each a share 0 to 100; the last is the big figure. */
+export type StoryTrend = {
+  points: number[];
+  /** "Weekly, 9 Nov to 7 Dec". */
+  label: string;
+  /** Change from the earlier window, in points; null with no earlier window. */
+  delta: number | null;
+  /** "since 9 Nov"; null when the delta reads against the window before. */
+  since: string | null;
+  tip: string | null;
+};
+
 /** One action in the central order. */
 export type StoryAction = {
   id: string;
@@ -99,6 +155,8 @@ export type Story = {
   headline: string;
   headlineTip: string | null;
   evidence: StoryEvidence[];
+  /** Summary and Catalog Health: the focal card; the evidence row it shows is not repeated as a line. */
+  card?: StoryCard | null;
   dollar: StoryDollar | null;
   /** Summary only: won back to date sits beside the still-open figure. */
   ledger: boolean;

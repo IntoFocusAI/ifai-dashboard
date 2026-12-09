@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from "react";
 import { hoverSlide, type Box } from "@/lib/canvas-sdk/hover-frame";
 import { fittedSatelliteClusters, groupBounds } from "@/lib/canvas-sdk/satellite-fit";
+import { STORY_COLUMN_RIGHT } from "@/lib/canvas-sdk/story/useStoryRest";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 
-/** The story column (ST-01) sits 18px in and is 268px wide; keep 16px clear of it. */
-const SLOT_COLUMN_RIGHT = 302;
+/** The story column (ST-01): its right edge plus 16px clear, one constant with the rest pan. */
+const SLOT_COLUMN_RIGHT = STORY_COLUMN_RIGHT;
 /** Pointer travel that counts as the reader moving on, not the map sliding under a still cursor. */
 const POINTER_TRAVEL = 6;
 /** A hover must rest this long before the map slides, so a quick click lands where it was aimed. */

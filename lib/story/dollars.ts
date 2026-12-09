@@ -12,7 +12,7 @@ import type { EstimateResult } from "@/lib/estimates/types";
 import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import type { StoryInput } from "@/lib/story/build-stories";
 import { NOT_AVAILABLE } from "@/lib/story/evidence";
-import { aiSearchTotal, listingSpokeTotal, monthlyOf, type SpokeTotal, type SpokeTotalId } from "@/lib/story/spoke-totals";
+import { aiSearchTotal, listingSpokeTotal, monthlyOf, SPOKE_TOTAL_LINES, type SpokeTotal, type SpokeTotalId } from "@/lib/story/spoke-totals";
 import { stillOpen } from "@/lib/roadmap/progress";
 import { monthFigure, stillOpenFigureTip } from "@/components/v3/live/progress/progress-copy";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
@@ -55,8 +55,12 @@ function largestPart(total: SpokeTotal | null): string | null {
   return best && (best.range?.mid ?? 0) > 0 ? best.lineId : null;
 }
 
-/** A spoke's dollar card (P1), and its largest line for the headline. */
-export function spokeDollar(input: StoryInput, id: SpokeTotalId): { dollar: StoryDollar | null; largestLine: string | null } {
+/**
+ * A spoke's dollar card (P1), and its largest line for the headline. `totalOnly` keeps the P1
+ * total even with a line missing (Catalog Health, Brian Magazu, 9 Dec 2026): the missing line is
+ * left out, the figure carries the asterisk, and the tooltip names the line.
+ */
+export function spokeDollar(input: StoryInput, id: SpokeTotalId, totalOnly = false): { dollar: StoryDollar | null; largestLine: string | null } {
   const { spokeId, key } = SPOKE_OF[id];
   const est = input.estimates;
   if (input.estimatesLoading || input.planPending) return { dollar: pending(key, ""), largestLine: null };
@@ -65,6 +69,14 @@ export function spokeDollar(input: StoryInput, id: SpokeTotalId): { dollar: Stor
   if (!total) return { dollar: pending(key, ""), largestLine: null };
   const largestLine = largestPart(total);
   if (total.complete) return { dollar: card(key, total.result.trail.title, monthlyOf(total), input), largestLine };
+  if (totalOnly) {
+    const priced = new Set(total.result.parts?.map((p) => p.lineId) ?? []);
+    const lines = id === "ai_search_total" ? [] : SPOKE_TOTAL_LINES[id];
+    const missing = lines.filter((lineId) => !priced.has(lineId)).map((lineId) => est.lines.find((line) => line.lineId === lineId)?.trail.title ?? lineId);
+    const monthly = { ...monthlyOf(total), asterisk: true };
+    const note = missing.length ? `Not available* and left out: ${missing.join(", ")}.` : "A line this total adds is not available yet and is left out.";
+    return { dollar: card(key, total.result.trail.title, monthly, input, note), largestLine };
+  }
   // P1 needs every line: with one missing, the spoke's largest single line stands in (X-22 pick).
   // MAP leakage sits beside the totals, never in them (overlap rule 2), so it never stands in for one.
   const beside = new Set(est.lines.filter((line) => !line.countsInTotal).map((line) => line.trail.title));

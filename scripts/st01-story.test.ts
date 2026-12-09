@@ -19,6 +19,8 @@ import { FIGURE_OWNER, noRepeatProblems, storyFigures } from "../lib/story/no-re
 import { aiSearchTotal, listingSpokeTotal } from "../lib/story/spoke-totals.ts";
 import { storyForBubble, type Stories } from "../lib/story/types.ts";
 import { stillOpenDollar } from "../lib/story/dollars.ts";
+import { categoryTrend, stockCard, stockDay, stockTrend, trendStatus } from "../lib/story/cards.ts";
+import { PENDING_FIGURE_WORD } from "../lib/pending-figure.ts";
 import { closedLines, stillOpen } from "../lib/roadmap/progress.ts";
 import { monthFigure, monthText, stillOpenFigureTip } from "../components/v3/live/progress/progress-copy.ts";
 import { FIX_ROW_LINES } from "../lib/fender-canvas/action-items-fix-list.ts";
@@ -244,11 +246,77 @@ test("an action's context line never repeats an evidence figure (the same N of M
 
 test("a spoke's fallback dollar is never MAP leakage, which sits beside the totals", () => {
   const map = { ...line("map_leakage", 99_000), countsInTotal: false };
+  const est = estimates([line("missing_specs", 12_000), line("aplus", null), line("amazon_bullets", 1_200), map]);
+  const dollar = buildStories(input({ estimates: est, plan: [] })).specs.dollar;
+  assert.equal(dollar?.fallback, true);
+  assert.equal(dollar?.label, "missing_specs");
+  assert.equal(dollar?.figure, "$1.00K");
+});
+
+test("Catalog Health keeps its P1 total with a line missing: the asterisk, the missing line in the tooltip, never MAP (9 Dec 2026)", () => {
+  const map = { ...line("map_leakage", 99_000), countsInTotal: false };
   const est = estimates([line("out_of_stock", 12_000), line("buy_box", null), line("splintered", 1_200), map]);
   const dollar = buildStories(input({ estimates: est, plan: [] })).retail.dollar;
-  assert.equal(dollar?.fallback, true);
-  assert.equal(dollar?.label, "out_of_stock");
-  assert.equal(dollar?.figure, "$1.00K");
+  assert.equal(dollar?.fallback, false);
+  assert.equal(dollar?.label, "Catalog Health total");
+  assert.equal(dollar?.figure, "$1.10K*");
+  assert.match(dollar?.tip ?? "", /left out: buy_box/);
+});
+
+test("Summary's card is the headline's category: the evidence row's N of M, its status word, rivals and the brand ranked", () => {
+  const stories = buildStories(input());
+  const card = stories.summary.card;
+  assert.equal(card?.key, "summary-lost-named-first");
+  assert.equal(card?.count, stories.summary.evidence.find((e) => e.key === card?.key)?.figure, "one source: the card shows the row's own figure");
+  assert.equal(card?.big, "22%");
+  assert.deepEqual(card?.status, { tone: "danger", word: "Behind" });
+  assert.deepEqual(card?.ranks.map((r) => [r.rank, r.label, r.text, r.own]), [[1, "Taylor", "78%", false], [2, "Fender", "22%", true]]);
+  assert.equal(buildStories(input({ ai: { phase: "loading" } as AiSearchRead })).summary.card?.big, PENDING_FIGURE_WORD);
+});
+
+test("the AI trend's last point is the card's figure; no earlier window means no change, and the reason sits in the tooltip", () => {
+  const at = (c: AiCallRow, day: string) => ({ ...c, created_at: `${day}T12:00:00Z` });
+  const old = [...many(2, () => at(call("acoustics", "fender_win", "Fender"), "2026-10-05")), ...many(8, () => at(call("acoustics", "competitor_win", "Taylor"), "2026-10-05"))];
+  const now = [...many(4, () => at(call("acoustics", "fender_win", "Fender"), "2026-11-20")), ...many(6, () => at(call("acoustics", "competitor_win", "Taylor"), "2026-11-20"))];
+  const trend = categoryTrend({ category: "acoustics", latest: 40, end: "2026-12-01", current: now, previous: old });
+  assert.equal(trend.points.at(-1), 40);
+  assert.equal(trend.delta, 20);
+  const fresh = categoryTrend({ category: "acoustics", latest: 40, end: "2026-12-01", current: now, previous: [] });
+  assert.equal(fresh.delta, null);
+  assert.deepEqual(fresh.points, [40]);
+  assert.match(fresh.tip ?? "", /no earlier 30-day window/);
+});
+
+test("the stock card counts the Out of Stock rows out of stock today; its trend ends on that count", () => {
+  const rows = [
+    { asin: "A1", title: "Fender Squier Debut Strat", offline_now: true, current_oos_days: 40, history_through: "2026-12-05" },
+    { asin: "A2", title: "Fender Squier Debut Tele", offline_now: true, current_oos_days: 10, history_through: "2026-12-01" },
+    { asin: "A3", title: "Fender Squier Bass", offline_now: false, current_oos_days: 0, history_through: "2026-12-05" },
+  ];
+  const card = stockCard({ rows, population: 20 });
+  assert.equal(card.big, "10%");
+  assert.equal(card.count, "2 of 20");
+  assert.equal(card.countUnit, " listings on 5 Dec");
+  assert.deepEqual(card.ranks.map((r) => [r.label, r.text]), [["31 to 90 days", "1"], ["30 days or less", "1"]]);
+  const stretches = [
+    { asin: "A1", start_day: "2026-10-27", end_day: "2026-12-05", ongoing: true },
+    // Keepa last read A2 on 1 Dec: it keeps its last state, as offline_now does.
+    { asin: "A2", start_day: "2026-11-22", end_day: "2026-12-01", ongoing: true },
+    { asin: "A3", start_day: "2026-11-01", end_day: "2026-11-03", ongoing: false },
+  ];
+  const trend = stockTrend(stretches, 20, stockDay(rows)!, 90);
+  assert.equal(trend.counts.at(-1), 2);
+  assert.equal(trend.points.at(-1), card.share);
+  assert.equal(trend.since, "since 5 Nov");
+  assert.deepEqual(trendStatus(trend.delta, true), { tone: "danger", word: "Rising" });
+  assert.deepEqual(trendStatus(-3, true), { tone: "success", word: "Improving" });
+  assert.deepEqual(trendStatus(0.4, true), { tone: "neutral", word: "Steady" });
+});
+
+test("Catalog Health's eyebrow names Amazon and Keepa, with no AI engines tooltip", () => {
+  const stories = buildStories(input());
+  assert.equal(stories.retail.eyebrow, "Fender and Squier · Amazon · Keepa daily");
+  assert.equal(stories.retail.eyebrowTip ?? null, null);
 });
 
 test("headline patterns and their fallbacks", () => {

@@ -6,6 +6,7 @@
  */
 
 import { periodCategoryLeads } from "@/lib/ai-search/category-standing";
+import { RADAR_TABS } from "@/lib/ai-search/canvas-surfaces";
 import { radarBubbleLead } from "@/lib/ai-search/radar-bubble";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { summarizeRun } from "@/lib/ai-search/summary";
@@ -21,6 +22,7 @@ import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import { storyActionSets } from "@/lib/story/actions";
 import { spokeDollar, summaryDollar } from "@/lib/story/dollars";
 import { aeoRows, aiState, categoryRow, NOT_AVAILABLE, nOfM, radarRows, row } from "@/lib/story/evidence";
+import { aiCategoryCard, stockCard } from "@/lib/story/cards";
 import { catalogHeadline, radarHeadline, readinessHeadline, searchHeadline, summaryHeadline, summaryPick } from "@/lib/story/headline";
 import { repeatsHero } from "@/lib/story/no-repeat";
 import { STORY_BUBBLE, type Stories, type Story, type StoryAction, type StoryEvidence, type StoryId } from "@/lib/story/types";
@@ -82,14 +84,16 @@ function summary(input: StoryInput, eyebrow: string): Story {
     headline: state === PENDING_FIGURE_WORD ? state : summaryHeadline(pick, brand, ai.phase === "ready" && leads.some((lead) => lead.resolved > 0)),
     headlineTip: HEADLINE_TIP,
     evidence,
+    card: aiCategoryCard(pick.lost ? "summary-lost-named-first" : "summary-won-named-first", pick.lost ?? pick.won, ai.phase === "ready" ? ai.snapshot.calls : [], brand, state),
     dollar: summaryDollar(input),
     ledger: true,
     actions: storyActionSets(input.commandItems, null),
-    why: { label: "Why: Briefing", open: { spokeId: "hub", subTab: "Briefing" } },
+    // The card reads rival-led answers, so its Why opens Competitor Wins (Worker 38.6 mockup, approved 9 Dec 2026).
+    why: { label: "Why: Competitor Wins", open: { spokeId: "competitors", subTab: RADAR_TABS.wins } },
   };
 }
 
-function retail(input: StoryInput, eyebrow: string): Story {
+function retail(input: StoryInput): Story {
   const open = { spokeId: "ecommerce", subTab: RETAIL_OVERVIEW_TAB };
   const item = input.plan?.find((p) => p.id === "signal:out_of_stock") ?? null;
   const count = item?.count;
@@ -98,15 +102,17 @@ function retail(input: StoryInput, eyebrow: string): Story {
     : count && count.common
       ? `${nOfM(count.affected, count.common, count.partial)} monitored listings`
       : NOT_AVAILABLE;
-  const { dollar, largestLine } = spokeDollar(input, "catalog_health_total");
+  // Catalog Health shows its P1 total for every client, a missing line left out (Brian Magazu, 9 Dec 2026).
+  const { dollar, largestLine } = spokeDollar(input, "catalog_health_total", true);
   return {
     id: "retail",
     name: "Catalog Health",
-    eyebrow,
+    // Its figures read Amazon and Keepa daily, not the AI engines (Worker 38.6 mockup, approved 9 Dec 2026).
+    eyebrow: `${input.brandFamily} · Amazon · Keepa daily`,
     headline: dollar?.figure === PENDING_FIGURE_WORD ? PENDING_FIGURE_WORD : catalogHeadline(largestLine, input.brand),
     headlineTip: "The largest of Catalog Health's monthly analyst-estimate lines: out-of-stock days, a held-back Buy Box, or splintered listings.",
     evidence: [
-      row("retail-out-of-stock", "Listings out of stock", oos, { spokeId: "ecommerce", subTab: item?.open.tab ?? "Out of Stock" }, {
+      row("retail-out-of-stock", "Out of stock at least once in 12 months", oos, { spokeId: "ecommerce", subTab: item?.open.tab ?? "Out of Stock" }, {
         tone: item?.tone ?? "neutral",
         statusWord: item?.tone ? item.statusLabel : null,
       }),
@@ -115,6 +121,8 @@ function retail(input: StoryInput, eyebrow: string): Story {
         tip: "A store outside Amazon selling the same product at Amazon's reference price, the likely reason Amazon held back the Buy Box.",
       }),
     ],
+    // The figures read on the page (the Out of Stock tab's rows and Keepa's daily stretches).
+    card: stockCard("loading"),
     dollar,
     ledger: false,
     actions: storyActionSets(input.commandItems, "ecommerce"),
@@ -236,7 +244,7 @@ export function buildStories(input: StoryInput): Stories {
   const eyebrow = storyEyebrow(input);
   const stories: Stories = {
     summary: summary(input, eyebrow),
-    retail: retail(input, eyebrow),
+    retail: retail(input),
     specs: specs(input, eyebrow),
     aeo: aeo(input, eyebrow),
     competitors: competitors(input, eyebrow),
@@ -244,6 +252,6 @@ export function buildStories(input: StoryInput): Stories {
   const engines = storyEngines(input.ai);
   const eyebrowTip = engines.length > 1 ? `AI engines that answered in the date pill's window: ${engines.join(", ")}.` : null;
   const allEvidence = Object.values(stories).flatMap((story) => story.evidence.map((e) => e.figure));
-  for (const id of Object.keys(stories) as StoryId[]) stories[id] = { ...withoutRepeats(stories[id], visibleHeroes(input, id), allEvidence), eyebrowTip, actionsPending: input.planPending };
+  for (const id of Object.keys(stories) as StoryId[]) stories[id] = { ...withoutRepeats(stories[id], visibleHeroes(input, id), allEvidence), eyebrowTip: id === "retail" ? null : eyebrowTip, actionsPending: input.planPending };
   return stories;
 }
