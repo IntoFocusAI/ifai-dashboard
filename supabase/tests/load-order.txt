@@ -27,6 +27,8 @@ supabase/migrations/20261207214400_ai_answer_reviews.sql
 supabase/migrations/20261208153309_client_brand_family_edit.sql
 # command.ai_engine_error_marks (A-13), not in the snapshot
 supabase/tests/fixtures/50_ai_engine_error_marks.sql
+# The 97% rule and the marks grant (prod), for the core_read AI views
+supabase/tests/fixtures/55_ai_engine_error_rule.sql
 supabase/migrations/20261208153351_ai_answer_reader_batches.sql
 supabase/migrations/20261208160050_core_schema.sql
 # Rows (as owner, after the migrations)
@@ -47,3 +49,24 @@ supabase/migrations/20261208194718_core_record_catalog_content.sql
 supabase/migrations/20261208195145_core_record_offers.sql
 supabase/migrations/20261208195946_core_record_ai_runs.sql
 supabase/migrations/20261208211300_core_market_estimate.sql
+supabase/migrations/20261209152017_core_read_schema.sql
+supabase/migrations/20261209153236_core_read_sales.sql
+supabase/migrations/20261209153339_core_read_spec.sql
+supabase/migrations/20261209153510_core_phase4_gap_fill.sql
+supabase/migrations/20261209153645_core_read_retail.sql
+# Core Phase 5, AI answer read views (20261209153805, canvas_ai_error_calls, needs the prod-only
+# command.ai_engine_error_patterns and is not loaded)
+supabase/migrations/20261209153801_core_read_ai.sql
+# Core Phase 5, rollup views (canvas_metrics, canvas_freshness, canvas_divisions, set-asides, site types)
+supabase/migrations/20261209155018_core_read_rollup.sql
+# Core data fixes: retailer lists, item condition, R-15 price matches
+supabase/migrations/20261209155021_core_price_match_retailers.sql
+# Core data fixes 9 Dec 2026: brand page not found, findability skips, probe facts, run-1 archive
+supabase/migrations/20261209155329_core_spec_gaps.sql
+supabase/migrations/20261209155410_core_offer_catalog_state.sql
+# Keepa stats in core, Keepa price-stop fix, hourly sales and stock materialized views
+supabase/migrations/20261209155444_core_keepa_stats.sql
+supabase/migrations/20261209155730_core_read_sales_mv.sql
+supabase/migrations/20261209155828_core_ai_gaps.sql
+supabase/migrations/20261209160223_core_read_sales_mv_catalog.sql
+supabase/migrations/20261209160325_core_read_sales_offer_check.sql

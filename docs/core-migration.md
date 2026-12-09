@@ -135,6 +135,39 @@ First checks (9 Dec, manual runs): Walmart v20 on 2 listings, 2 legacy observati
 
 Next: check each Fender collector's first scheduled run (output key `core`), then re-run the catch-up before Phase 5.
 
+## Phase 5: read views (started 9 Dec 2026)
+
+Schema `core_read` (migration 20261209152017, applied 9 Dec 2026) holds one view per canvas view the app reads (41 names; 15 unread snapshot views are skipped). Rules for every view:
+
+- `security_invoker = true`; SELECT for authenticated and service_role only. Core RLS decides which tenants' rows a user sees.
+- First column `client_key`, then the current view's columns, in order, under the brand-neutral (Ledlenser) names; outcome values neutral too (`brand_win`). The app already reads neutral names through `lib/client/column-aliases.ts`.
+- Parity: for each client, the core_read rows equal the current view's rows (Fender compared after renaming to neutral names). Differences are listed per view, not hidden.
+- AI wins keep per-client rules (Brian Watson, 9 Dec 2026): Fender counts answers whose winner names a brand in the client's brand family, including the run-1 archive; Ledlenser counts by recorded outcome. The rule is a tenant setting, not view code.
+- Build order: retail prices, MAP and Buy Box; catalog, spec and findability; sales and stock; AI answers; mixed rollups (canvas_metrics, canvas_freshness, divisions, set-asides, site types).
+- The app does not switch to core_read in this phase.
+
+### Progress (9 Dec 2026)
+
+Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retail `20261209153645`, AI `20261209153801` and `20261209153805`. Rollup `20261209155018` (canvas_metrics, canvas_freshness, canvas_divisions, canvas_issue_set_asides, canvas_site_types). 40 of the 41 views; canvas_set_aside_reasons stays in public (a global lookup with no client data). Before parity, migration `20261209153510` filled the gap between the 8 Dec catch-up and the Phase 4 switch (Fender: 758 spec, 120 findability, 796 retailer checks, 12 Keepa days). After it, Fender retail prices and price history equal the legacy views row for row; AI views match except probe facts (no core table) and a run still in progress.
+
+**Applied 9 Dec 15:41 UTC after Brian Watson approved (data change to core.tenant.client_config):** `20261209154150_core_tenant_ai_win_rule.sql` (ai_win_rule, ai_history_extra_runs, ai_probe_models_in_scope) and the spec settings (Ledlenser `listing_scope = 'client_brand'`; Fender `catalog_category_attribute = 'product_subtype'`, `catalog_group_source = 'division'`).
+
+**Gaps found and closed 9 Dec 2026 (data core fixes, all additive, approved by Brian Watson):**
+- Item `condition`, retailer lists (`core.retailer`), price-match searches and results (`core.price_match_check`, `core.price_match_result`, `core.record_price_matches`); R-15 wrenches write core (Fender 558a63f3 v11, Ledlenser 1a08597d v4). Migration 20261209155021. A migration that edits a legacy retailer list must end with `select core.record_retailers('<client>');`.
+- MAP: `record_offers` opens and closes `product_price_rule` rows from the hourly omnichannel sync. Featured Offer check fields and `attempted_at` (`core.listing_offer_check`), catalog-harvest fields and current price (`core.listing_catalog_state`), seller names readable by signed-in users (public seller data, no client column). Seller harvesters Fender 892063d0 v9, Ledlenser cd9cb626 v4. Migration 20261209155410.
+- Keepa stats (`core.listing_stat_observation`, `core.record_keepa_stats`); Keepa price that stops reporting now ends the price. Catalog harvesters Fender c4174648 v20, Ledlenser c9086050 v5. Migration 20261209155444.
+- Speed: sales and offer-state views read materialized views refreshed hourly at :52 (pg_cron `core_refresh_stock_loss_v2`) through tenant-checking reader functions; 32 ms. Migrations 20261209155730, 20261209160223, 20261209160325.
+- Brand page not found now writes a brand-site row (11,765 backfilled; run `migration.bf_spec_brand_site_gap` after any `bf_cu_spec` catch-up). Findability skips (`core.findability_skip`, no collector writes skips yet). Migration 20261209155329.
+- AI probe facts (`core.ai_probe_fact`, synced hourly at :05 by pg_cron `core_ai_probe_facts_sync`). Fender run-1 archive (1,967 answers) under reading_run source `ai_audit_archive`, read by `core_read._ai_archive_call`; `canvas_metrics` adds it only when `ai_win_rule.include_archive` is true. Migration 20261209155828.
+- Review counts come from Keepa (Brian Watson, 9 Dec); the old Buy Box review count was always 0.
+
+**Still open:**
+- KPI summary, division metrics and job state read legacy tables (no core home yet).
+- `wmt_checked_at` / `mf_checked_at`: legacy stamps every attempt, core the latest priced or no-match check (Fender 94 / 110, Ledlenser 45 listings differ).
+- 7 Fender ASINs differ in spec population; `canvas_spec_missing_fields` Fender Amazon counts are off by 1–4 on 12 fields.
+- `core_read._amazon_stock_day` is still slow (the app doesn't read it); `canvas_ai_history_probes` for Fender needs a better plan (jsonb misestimate).
+- Unused objects for Brian Watson to drop: `core.mv_amazon_stock_day`, `core.mv_listing_sales_loss_v2`, `core.mv_listing_offer_state_v2`, `core.read_listing_sales_loss_v2()`, `core.read_listing_offer_state_v2()` (SQL in the 20261209160223 header).
+
 ## What the snapshot shows (things the core read layer must settle)
 
 Added 8 Dec 2026 from the 33 new or changed views:

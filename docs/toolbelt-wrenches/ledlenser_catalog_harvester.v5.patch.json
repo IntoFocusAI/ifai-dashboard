@@ -1,0 +1,24 @@
+{
+  "wrench": "ledlenser_catalog_harvester",
+  "workspace": "Ledlenser",
+  "id": "c9086050-bf94-4a31-92c9-1f03775b1c82",
+  "base_version": 4,
+  "new_version": 5,
+  "applied": "2026-12-09 ~15:59 UTC by Claude for Brian Watson via zz_tool_wrench_patcher e5712d93",
+  "rollback": "set v4 active",
+  "changeLog": "v5 (9 Dec 2026, core migration Phase 4b): after each page's legacy write and record_catalog_content call, the page's ledlenser.keepa_stats rows go to core with core.record_keepa_stats('ledlenser', run key, asins) (migration 20261209155444). Output core.stats_written / stats_unchanged / stats_error; a core error never fails the run. Legacy write unchanged.",
+  "edits": [
+    {
+      "old": "const core = { called: false, error: null, new_listings: 0, refreshed_listings: 0, snapshots: 0, unchanged: 0, unlisted: 0 };",
+      "new": "const core = { called: false, error: null, new_listings: 0, refreshed_listings: 0, snapshots: 0, unchanged: 0, unlisted: 0, stats_written: 0, stats_unchanged: 0, stats_error: null };"
+    },
+    {
+      "old": "      } catch (e) { core.error = String(e.message || e).slice(0, 300); }\n    }",
+      "new": "      } catch (e) { core.error = String(e.message || e).slice(0, 300); }\n    }\n    // v5 (core Phase 4b): this page's Keepa stats rows (ledlenser.keepa_stats) go to core. Never fails the run.\n    if (pageAsins.length && !core.stats_error) {\n      try {\n        const ks = (await sql(`SELECT * FROM core.record_keepa_stats('ledlenser', ${q(coreRunKey)}, ARRAY[${pageAsins.join(',')}]::text[]);`))[0] || {};\n        core.stats_written += Number(ks.written || 0); core.stats_unchanged += Number(ks.unchanged || 0);\n      } catch (e) { core.stats_error = String(e.message || e).slice(0, 300); }\n    }"
+    },
+    {
+      "old": "// ---- v4 (8 Dec 2026, core migration Phase 4) ----",
+      "new": "// ---- v5 (9 Dec 2026, core migration Phase 4b; Claude for Brian Watson) ----\n// Each page's ledlenser.keepa_stats rows also go to core.record_keepa_stats (migration 20261209155444). Output\n// core.stats_*; a core error never fails the run. Rollback: re-activate v4.\n// ---- v4 (8 Dec 2026, core migration Phase 4) ----"
+    }
+  ]
+}
