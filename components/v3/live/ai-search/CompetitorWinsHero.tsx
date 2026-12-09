@@ -45,7 +45,7 @@ function HeroFigure({ snapshot, mixed }: { snapshot: AiSearchSnapshot; mixed: bo
           >
             <MixedScoringTip mixed={mixed}>{pct(competitorWins, resolved)}</MixedScoringTip>
           </span>
-          <AiStaleMark />
+          <AiStaleMark unread={summary.roles.unbranded} />
         </span>
         <span className="ai-competitor-hero-detail">
           <span className="retail-overview-hero-ratio" data-ai-competitor-ratio="">

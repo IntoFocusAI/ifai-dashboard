@@ -112,7 +112,7 @@ export async function loadAiSearchRead(client: AiReadClient): Promise<AiSearchRe
     const inRun = <T extends { audit_run_id: string }>(rows: T[]) =>
       rows.filter((row) => row.audit_run_id === run.audit_run_id);
     // FDD A-13: an engine error stored as an answer counts as an error call.
-    // FDD A-12: wins and rivals from what each answer recommends, once the run is fully read.
+    // FDD A-12: wins and rivals from what each read answer recommends; unread answers are left out.
     const snapshot: AiSearchSnapshot = await withAnswerReadings(
       withoutEngineErrors({ run, calls: inRun(calls), probes: inRun(probes), citations: inRun(citations) }, engineErrors),
     );
