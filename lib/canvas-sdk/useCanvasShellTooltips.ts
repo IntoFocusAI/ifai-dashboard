@@ -23,12 +23,12 @@ type Args = {
 };
 
 /**
- * Node and definition tooltips, and the hovered main bubble that holds the signal slots.
+ * Node and definition tooltips, and the hovered data spoke whose story the column shows.
  * Split from CanvasShell without behavior change.
  */
 export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, panBy, frameOverview, settleMs }: Args) {
   const { tourActiveRef, tourSuspendedRef, activeSpokeRef, canvasBodyRef, columnLayoutRef, tooltipRef, viewportRef } = s;
-  const { activeSpoke, panelView, panelLayout, tourActive, hubSlotsVisible, setHubSlotsVisible, setInspectedBubbleId } = s;
+  const { activeSpoke, panelView, panelLayout, tourActive, spokeStoryShown, setSpokeStoryShown, setInspectedBubbleId } = s;
 
   const showTooltip = useCallback(
     (evt: ReactMouseEvent, title: string, desc: string, hasMoreInfo = true) => {
@@ -79,7 +79,7 @@ export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, p
   const frameHoveredBubble = useHoverFraming({
     spec,
     enabled: iom && !activeSpoke && panelView !== "command" && panelLayout === "hidden" && !tourActive && !graphColumnLayout,
-    slotsVisible: hubSlotsVisible,
+    slotsVisible: spokeStoryShown,
     viewportRef,
     pan,
     panBy,
@@ -92,30 +92,30 @@ export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, p
     const hasSlots = bubbleHasSignals(spec, nodeId);
     flushSync(() => {
       setInspectedBubbleId(nodeId);
-      setHubSlotsVisible(hasSlots);
+      setSpokeStoryShown(hasSlots);
     });
     if (hasSlots) frameHoveredBubble(nodeId);
-  }, [frameHoveredBubble, setHubSlotsVisible, setInspectedBubbleId, spec]);
+  }, [frameHoveredBubble, setSpokeStoryShown, setInspectedBubbleId, spec]);
 
   // Opening a spoke panel, or returning from one, leaves no bubble hovered or focused.
   useEffect(() => {
-    setHubSlotsVisible(false);
-  }, [activeSpoke, setHubSlotsVisible]);
+    setSpokeStoryShown(false);
+  }, [activeSpoke, setSpokeStoryShown]);
 
-  // A click outside every bubble and the slots themselves closes the slots,
+  // A click outside every bubble and the story column returns the column to Summary,
   // the same way a click outside a menu closes the menu.
   useEffect(() => {
-    if (!hubSlotsVisible) return;
+    if (!spokeStoryShown) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target;
       if (!(target instanceof Element)) return;
       if (target.closest(".graph-node")) return;
-      if (target.closest("[data-hub-slots], [data-story-column], .estimate-trail")) return;
-      setHubSlotsVisible(false);
+      if (target.closest("[data-story-column], .estimate-trail")) return;
+      setSpokeStoryShown(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [hubSlotsVisible, setHubSlotsVisible]);
+  }, [spokeStoryShown, setSpokeStoryShown]);
 
   const showDefinitionTooltip = useCallback((target: Element) => {
     if (tourActiveRef.current && !tourSuspendedRef.current) return;
