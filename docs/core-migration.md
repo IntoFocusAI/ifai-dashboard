@@ -166,7 +166,7 @@ Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retai
 - `wmt_checked_at` / `mf_checked_at`: legacy stamps every attempt, core the latest priced or no-match check (Fender 94 / 110, Ledlenser 45 listings differ).
 - 7 Fender ASINs differ in spec population; `canvas_spec_missing_fields` Fender Amazon counts are off by 1–4 on 12 fields.
 - `core_read._amazon_stock_day` is still slow (the app doesn't read it); `canvas_ai_history_probes` for Fender needs a better plan (jsonb misestimate).
-- Unused objects for Brian Watson to drop: `core.mv_amazon_stock_day`, `core.mv_listing_sales_loss_v2`, `core.mv_listing_offer_state_v2`, `core.read_listing_sales_loss_v2()`, `core.read_listing_offer_state_v2()` (SQL in the 20261209160223 header).
+- ~~Unused first sales materialized views~~ dropped 9 Dec 2026 (20261209162252, Brian Watson approved).
 
 ## What the snapshot shows (things the core read layer must settle)
 

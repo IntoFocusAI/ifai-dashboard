@@ -208,7 +208,7 @@ end $$;
 do $$
 declare o text; mv text;
 begin
-  foreach mv in array array['mv_listing_stock_day', 'mv_listing_sales_loss', 'mv_listing_offer_state', 'mv_amazon_stock_day', 'mv_listing_sales_loss_v2', 'mv_listing_offer_state_v2'] loop
+  foreach mv in array array['mv_listing_stock_day', 'mv_listing_sales_loss', 'mv_listing_offer_state'] loop
     o := pg_temp.query_as('staff', format('select count(*)::text from core.%I', mv));
     if o is distinct from 'refused' then raise exception 'staff read core.% directly: %', mv, o; end if;
   end loop;
@@ -216,8 +216,10 @@ begin
   if o is distinct from 'refused' then raise exception 'a member could refresh: %', o; end if;
   o := pg_temp.query_as('anon', 'select count(*)::text from core.read_listing_sales_loss()');
   if o is distinct from 'refused' then raise exception 'anon called the reader: %', o; end if;
-  o := pg_temp.query_as('staff', 'select count(*)::text from core.read_listing_sales_loss_v2()');
-  if o is distinct from 'refused' then raise exception 'the retired reader is still callable: %', o; end if;
+  -- The first materialized views and readers were dropped (20261209162252).
+  if to_regclass('core.mv_amazon_stock_day') is not null or to_regprocedure('core.read_listing_sales_loss_v2()') is not null then
+    raise exception 'the retired sales views or readers still exist';
+  end if;
   -- A member calling the reader directly gets only its tenant.
   o := pg_temp.query_as('a_admin', 'select string_agg(distinct client_key, '','') from core.read_listing_sales_loss() where asin like ''BTESTSL%''');
   if o is distinct from 'fender' then raise exception 'reader gave a fender member %', o; end if;
