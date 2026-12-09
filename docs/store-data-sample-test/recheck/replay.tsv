@@ -1,0 +1,14 @@
+set	client	asin	before_rule	after_rule	verdict_before	verdict_after	note
+tuning	Fender	B09BK95NMN	auto: Affinity Stratocaster FMT HSS bundle	auto: Affinity Stratocaster HSS, Metallic Black, bundle	wrong	right (kit)	Ours is the plain HSS; FMT (flame maple top) is a different model. The 9 Dec judge had counted FMT as a variant (right).
+tuning	Ledlenser	B0CG7W5T64	auto: Headlamp Ledlenser HF6R	auto: Headlamp Ledlenser HF6R Core	wrong	right	Ours is HF6R Core. The 9 Dec judge had counted plain HF6R as exact.
+tuning	Ledlenser	B0HMH87TGK	auto: Ledlenser H9R headlamp	none	wrong	no match	Ours is H9R Signature; no Signature listing in the stored results. The 9 Dec judge had counted plain H9R as exact.
+tuning	Ledlenser	B0HMGSM5GS	review: Ledlenser H7R Pro headlamp	none	not accepted	not accepted	Ours is plain H7R; the Pro page is now rejected instead of going to an expert.
+tuning	Fender	B097FGRWK1	none (0.2)	none (0.2)	not accepted	not accepted	Pick changed below the review bar only.
+unseen	Fender	B0DQ1LRD7J	auto: Player II Modified Stratocaster	none	wrong	no match	Ours is Telecaster SH; SH missing from the candidate. No Telecaster SH in any result.
+unseen	Fender	B0D8G589HK	auto: Affinity Series Stratocaster HSS	none (Junior HSS page scores 0.3)	wrong	missed	Junior page now wins but scores below the review bar (2 extra words).
+unseen	Fender	B07T6GHGJR	none (0.18)	none (0.07)	missed	missed	Pick changed below the review bar only.
+unseen	Ledlenser	B0CF9T15JY	review: Headlamp Ledlenser HF6R	none (HF6R Core page, price band)	not accepted	missed	Right page now wins but is cut by the price band, as before.
+unseen	Ledlenser	B0HMJNY6S4	auto: Headlamp Ledlenser HF4R	auto: Ledlenser HF4R Pro headlamp	wrong	right
+unseen	Ledlenser	B0HMJ771GN	auto: headlamp Ledlenser HF7R	auto: Ledlenser HF7R RGB Headlamp Colour Camo	wrong	right (colour)
+unseen	Ledlenser	B0F63LHZBY	review: Ledlenser P7 Core LED Torch	review: Ledlenser P7 Flashlight	not accepted	not accepted	Expert now sees the right model.
+unseen	Ledlenser	B0HMGSZZ8J	auto: Ledlenser H9R headlamp	none	wrong	missed	The H9R Pro page title ends in "2026", which the existing model-code rule reads as a conflicting year.

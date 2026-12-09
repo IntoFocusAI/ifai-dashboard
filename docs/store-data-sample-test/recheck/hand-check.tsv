@@ -1,0 +1,41 @@
+client	asin	decision	verdict	correct_listing_found	note
+Fender	B07T7XK746	auto	right	yes	Classic Vibe 50s Telecaster
+Fender	B07N2939RC	auto	right	yes	Classic Vibe 60s Mustang
+Fender	B091BKCTK6	auto	right	yes	Affinity Series Stratocaster
+Fender	B00EOQ96ZG	auto	right	yes	American Professional Classic Hotshot Telecaster
+Fender	B0D8G61D4B	none	no match	no	Affinity Jaguar: no Squier Jaguar in any result (car fenders, other Fender models)
+Fender	B0H2YQF33B	auto	right	yes	John Osborne Telecaster
+Fender	B07T7H7ZD6	auto	right	yes	Classic Vibe 50s Stratocaster
+Fender	B0HH9RVM8W	auto	right	yes	Paranormal Stratocaster Deluxe
+Fender	B0C24BGCNT	auto	wrong	yes	Ours is Sonic Stratocaster HT H (one humbucker); accepted Sonic Stratocaster HT (three single coils). HT H listings were in the results. "H" is a one-letter word, which the matcher ignores, so the variant rule cannot see it.
+Fender	B09R715B4P	review	right model sent to expert	yes	Affinity Series Telecaster
+Fender	B0DB67Y19P	auto	right (kit)	yes	Susan Tedeschi Telecaster; ours is a case bundle
+Fender	B0HH9RT4QV	none	no match	no	Paranormal Troublemaker Telecaster: no Squier result
+Fender	B09BTPLLLX	auto	right (kit)	yes	Affinity Series Telecaster; ours is an amp bundle
+Fender	B0DQ22143J	auto	wrong	yes	Ours is Standard Stratocaster ($679.99 MAP); accepted an unnamed Reverb "Fender Stratocaster ... Olympic White" at $4,199.99. The right Standard Stratocaster listing ($679.99) was in the results. The price check cut 0.3 but the score stayed at 0.7, as with the 1969 Jaguar on the unseen 60.
+Fender	B0F6NWMT2V	auto	right	yes	Tom Morello "Arm The Homeless"
+Fender	B0D2LPGRMC	auto	right	yes	Player II Stratocaster
+Fender	B001AZMT62	auto	right	yes	Stevie Ray Vaughan Stratocaster. Its Google product group mixes new and used Reverb listings (median $5,500 against $2,299.99 MAP).
+Fender	B0C8BJSD9L	none	missed	yes	"Fender Limited Edition Tom DeLonge Stratocaster" in results, scored 0.3 (extra words)
+Fender	B0GY3NDXSB	none	no match	no	Sonic Stratocaster HSS bundle: no Squier Sonic result
+Fender	B0F6VD4T6Z	auto	right	yes	American Professional Classic Stratocaster HSS
+Ledlenser	B0C2FHVZ8R	none	missed	yes	"Ledlenser W5R Work Rechargeable Worklight" in results, scored 0.2 (extra words)
+Ledlenser	B0CWH1QHM5	none	missed	yes	AF12R Work; our Amazon title is in German. "Ledlenser AF12R Work Area Light" in results, scored 0.2
+Ledlenser	B0HMGVN8ZT	none	missed	yes	Plain H5R; "Ledlenser H5R headlamp 2026" in results, but the existing code rule reads "2026" as a conflicting year
+Ledlenser	B0HQQ9VBG5	none	missed (rule)	yes	TAC7R; our title says "RGB Light" as a feature, so the variant rule rejected "Ledlenser TAC7R Flashlight" (same price as MAP). Without the rule it went to an expert.
+Ledlenser	B0CWH1V17K	none	missed	yes	AF8R Work; "Ledlenser AF8R Work Area Light" in results, scored 0.2
+Ledlenser	B0FN7379KD	review	right model sent to expert	yes	P7R Signature. Without the rule the plain P7R was auto-accepted (wrong).
+Ledlenser	B08VHPXZPJ	none	missed (probable)	yes	Amazon title has no model name ("Kids LED Headlight", part 502538); "Headlamp Ledlenser Kidled2" in results
+Ledlenser	B0HQQLS5J5	review	right model (kit) sent to expert	yes	TAC7R Outdoor Set; expert got the TAC7R flashlight
+Ledlenser	B0FN6VNQP9	auto	right	yes	P3R
+Ledlenser	B0HMJLB1N1	none	no match	no	HF4R RGB Camo: no HF4R RGB listing. Without the rule the plain HF4R was auto-accepted (wrong).
+Ledlenser	B0F63LPJSZ	auto	right	yes	P6R
+Ledlenser	B0CF9VWMK5	review	right model sent to expert	yes	HF4R Core
+Ledlenser	B0CG7NZTX5	auto	right	yes	HF4R Core
+Ledlenser	B0HMJF5XP4	none	no match	no	Plain H19R (2026): results have only H19R Core, Pro, Signature and an "IG" listing
+Ledlenser	B0FN6FVL2F	review	right model sent to expert	yes	P4
+Ledlenser	B0F63LHXBJ	review	right model sent to expert	yes	P18R
+Ledlenser	B0C2FVH6HT	auto	right	yes	W6R (no sellers returned)
+Ledlenser	B0CG7VFWVN	auto	right	yes	HF8R Core; our title says "Core Work Headlamp" but MAP $119.95 is the HF8R Core price (HF8R Work is $139.95). Without the rule it accepted HF8R Work (wrong).
+Ledlenser	B0FN6R8CR5	review	right model sent to expert	yes	P5R Pro. Without the rule the plain P5R was auto-accepted (wrong).
+Ledlenser	B0F63PYBYY	auto	wrong	yes	Ours is the current P5 (200 lm); accepted the older P5.2. The matcher splits "P5.2" into "P5" and a dropped "2", so it cannot tell generations apart. "Ledlenser P5 LED Torch" (Ledlenser USA, $49.95) was in the results.

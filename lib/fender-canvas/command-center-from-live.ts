@@ -9,7 +9,7 @@ import { formatInt } from "@/lib/fender-canvas/format";
 import { AI_SLICE_PLACEHOLDER_TIP } from "@/lib/estimates/ai-slices";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import { priorityTrail } from "@/lib/fender-canvas/priority-trail";
-import { countFigure, DOLLAR_LIFT_SENTENCE, monthlyFigure, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
+import { countFigure, DOLLAR_LIFT_SENTENCE, MAP_SEVERITY_SENTENCE, monthlyFigure, severityOf, SEVERITY_FLOOR_SENTENCE, type Severity } from "@/lib/fender-canvas/priority-rank";
 import { emptyPlanLine, firstMove, inPriorities, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import { bulletCounts } from "@/lib/fender-canvas/listing-content";
 import { specPageCounts } from "@/lib/fender-canvas/machine-readability";
@@ -117,7 +117,7 @@ export function priorityFromPlan(item: PlanItem, est: ClientEstimates | null = n
   };
 }
 
-export const PRIORITIES_DESC = `Every fix in one order: Critical items first, then At risk, then the rest. ${SEVERITY_FLOOR_SENTENCE} Within each, the share of all resolved AI answers or all monitored listings each gap touches, then the monthly analyst estimate, then the smaller effort. ${DOLLAR_LIFT_SENTENCE} Action Items, the Roadmap, the deck, and the map read the same order.`;
+export const PRIORITIES_DESC = `Every fix in one order: Critical items first, then At risk, then the rest. ${MAP_SEVERITY_SENTENCE} ${SEVERITY_FLOOR_SENTENCE} Within each, the share of all resolved AI answers or all monitored listings each gap touches, then the monthly analyst estimate, then the smaller effort. ${DOLLAR_LIFT_SENTENCE} Action Items, the Roadmap, the deck, and the map read the same order.`;
 
 /** Priorities lists the first 10 items of the central order (Brian Magazu, 23 Nov 2026 fix round). */
 export const PRIORITIES_CAP = 10;

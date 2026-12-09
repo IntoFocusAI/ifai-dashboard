@@ -9,6 +9,8 @@
  *      is the one order; severityOf maps every severity word the dashboard uses onto it. A
  *      Critical or At risk item leads only when its count is at least SEVERITY_FLOOR of its common
  *      base (fix round 3); under it, the item ranks with the ungraded items and keeps its tag.
+ *      MAP exception (9 Dec 2026, option A): for a partner-led brand a Critical MAP item is At risk
+ *      (sellerModelSeverity), in its rank and its tag.
  *   1. Reach in AI answers: the share of a common base the gap touches. An item that counts
  *      answers is measured against all resolved AI answers; an item that counts listings against
  *      all monitored listings (Brian Magazu, 23 Nov 2026 fix round: never its own base, so a
@@ -60,6 +62,23 @@ export const SEVERITY_FLOOR_LABEL = `${Math.round(100 * SEVERITY_FLOOR)}%`;
 
 /** The floor in one plain sentence, for the Priorities description and the Action Items rule tooltip. */
 export const SEVERITY_FLOOR_SENTENCE = `A Critical or At risk item that touches under ${SEVERITY_FLOOR_LABEL} of all monitored listings, or of all resolved AI answers, ranks with the rest and keeps its tag.`;
+
+/**
+ * The MAP exception (Brian Magazu, 9 Dec 2026, option A). For a brand that sells mainly through
+ * partners (client settings seller_type partner_led), an offer below MAP is a channel pricing
+ * problem, not lost brand sales, so a Critical MAP item ranks and shows as At risk, and out-of-stock
+ * and suppressed listings outrank it. For a brand that sells direct it stays Critical. Keyed on the
+ * gap kind (priority-list gapKindOf), never on a client name.
+ */
+export const PARTNER_LED_AT_RISK_GAPS: ReadonlySet<string> = new Set(["map_leakage"]);
+
+/** An item's severity under the client's seller model: Critical becomes At risk for a partner-led gap above. */
+export function sellerModelSeverity(gap: string, severity: Severity, partnerLed: boolean): Severity {
+  return partnerLed && severity === "critical" && PARTNER_LED_AT_RISK_GAPS.has(gap) ? "at_risk" : severity;
+}
+
+/** The MAP exception in one plain sentence, for the Priorities description and the Action Items rule tooltip. */
+export const MAP_SEVERITY_SENTENCE = "Prices below MAP rank as At risk, not Critical, for a brand that sells mainly through partners.";
 
 /**
  * action = needs action now (or has no stored reading yet), ranked by rules 1 to 3.
