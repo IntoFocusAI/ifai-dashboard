@@ -14,6 +14,14 @@ export const BUILT_SELLER_TYPES: readonly SellerType[] = ["partner_led", "brand_
 export const COLUMN_NAMINGS = ["fender", "neutral"] as const;
 export type ColumnNaming = (typeof COLUMN_NAMINGS)[number];
 
+/**
+ * Where the dashboard reads this client's canvas views (core migration Phase 6). "legacy": the
+ * client's own schema (data_schema). "core": the shared core_read schema, filtered to this client.
+ * Not to be confused with data_sources, which lists the collectors a client has.
+ */
+export const DATA_SOURCES = ["legacy", "core"] as const;
+export type DataSource = (typeof DATA_SOURCES)[number];
+
 /** Data sources a client can have, keyed as the data-source freshness list keys them. */
 export const DATA_SOURCE_KEYS = [
   "ai_search",
@@ -74,6 +82,8 @@ export type ClientSettings = {
   /** Database schema that holds this client's canvas_* views. */
   data_schema: string;
   column_naming: ColumnNaming;
+  /** Where the canvas views are read from. Left out means "legacy". Flip a client by PR (docs/core-migration.md, Phase 6). */
+  data_source?: DataSource;
   /** White logo for the dark Summary bubble, under public/. Null shows the brand name. */
   logo_src: string | null;
   /** The brand the AI lead rates count: "Fender/Squier". */
@@ -177,6 +187,7 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "legal_name",
   "data_schema",
   "column_naming",
+  "data_source",
   "logo_src",
   "lead_brand_label",
   "lead_brand_phrase",
@@ -205,7 +216,7 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "amazon_rank_category",
   "prompt_battery",
 ];
-const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "amazon_rank_category", "prompt_battery"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["data_source", "briefing_note", "expert_name", "amazon_rank_category", "prompt_battery"]);
 
 type Problems = string[];
 type Obj = Record<string, unknown>;
@@ -347,6 +358,7 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   for (const f of ["portfolio_brands", "amazon_brand_names"]) texts(raw, f, out, { nonEmpty: true });
   for (const f of ["brand_seller_ids", "default_authorized_partners", "product_types"]) texts(raw, f, out);
   oneOf(raw, "column_naming", COLUMN_NAMINGS, out);
+  if ("data_source" in raw && raw.data_source !== undefined) oneOf(raw, "data_source", DATA_SOURCES, out);
   oneOf(raw, "seller_type", SELLER_TYPES, out);
   if ((SELLER_TYPES as readonly string[]).includes(raw.seller_type as string) && !BUILT_SELLER_TYPES.includes(raw.seller_type as SellerType)) {
     out.push(`seller_type ${raw.seller_type as string} is not built yet; the dashboard draws ${BUILT_SELLER_TYPES.join(" and ")}`);

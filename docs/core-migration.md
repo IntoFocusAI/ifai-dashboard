@@ -168,6 +168,19 @@ Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retai
 - `core_read._amazon_stock_day` is still slow (the app doesn't read it); `canvas_ai_history_probes` for Fender needs a better plan (jsonb misestimate).
 - ~~Unused first sales materialized views~~ dropped 9 Dec 2026 (20261209162252, Brian Watson approved).
 
+## Phase 6: app reads core_read (switch built 9 Dec 2026, off)
+
+The app can read its canvas views from `core_read` instead of each client's own schema. Nothing changes on the live site until a client is flipped.
+
+- **Setting.** `data_source` in `data/clients/<key>.json`: `"legacy"` (the client's `data_schema`, the default when left out) or `"core"`. Both clients ship on `"legacy"`.
+- **What moves.** Only reads (GET, HEAD) of the 40 core_read views (`CORE_READ_RELATIONS` in `lib/client/core-read.ts`) go to `core_read`, with the neutral column names renamed back to the dashboard's for every client (Fender too). Functions (`rpc/...`), other tables (`ai_prompts`, `command.*`), writes, and `canvas_set_aside_reasons` stay where they were. The shared public reads of `canvas_issue_set_asides` and `canvas_site_types` (keyed by set-aside key) also stay on `public` in this phase.
+- **Brand isolation.** Staff see every client's rows in core_read, so every rerouted read gets `client_key=eq.<client_key>`, replacing any `client_key` filter the caller sent. A unit test (`scripts/core-read.test.ts`) checks it.
+- **Server reads.** CSV exports, the category-mismatch counts route, and the staff Sites to review and Actuation records pages follow the same rule (`runWithDataSource` in `lib/client/server-client.ts`).
+- **Staff compare.** Add `?data=core` to any dashboard URL (for example `/dashboard?client=ledlenser&data=core`); `?data=legacy` goes back. The choice is kept in a cookie (`ifai_data_source`, 30 days) and works only for IntoFocus staff; everyone else always reads the client's setting. Staff see "Data: current" or "Data: core (preview)" next to the client switcher, with a link to the other.
+- **Flip a client.** Change `data_source` to `"core"` in `data/clients/<key>.json` in a pull request; it takes effect when it deploys. Undo with the same one-line change.
+- **Needed first.** PostgREST must expose `core_read` (Supabase API settings, exposed schemas; on 9 Dec 2026 they were public, graphql_public, command, ledlenser). Until then every core read fails with "Invalid schema: core_read".
+- **Known differences on core.** Review counts come from Keepa (the old Buy Box count was always 0). Ledlenser AI totals are lower while its AI run is in progress.
+
 ## What the snapshot shows (things the core read layer must settle)
 
 Added 8 Dec 2026 from the 33 new or changed views:

@@ -1,6 +1,7 @@
 import { chooseClient } from "@/lib/auth/client-access";
 import { defaultClientKey } from "@/lib/client/active-client";
-import { runWithClient } from "@/lib/client/server-client";
+import { requestDataSourceOverride } from "@/lib/client/data-source-server";
+import { runWithClient, runWithDataSource } from "@/lib/client/server-client";
 import { loadClientAccess } from "@/lib/command/my-clients";
 import { getCommandSession } from "@/lib/command/session";
 import { csvResponse, textFailure } from "@/lib/export/http";
@@ -40,12 +41,15 @@ export async function POST(request: Request, context: { params: Promise<{ table:
   const token = data.session?.access_token ?? null;
 
   const shown = parseShownRequest(await request.json().catch(() => null));
+  const dataOverride = await requestDataSourceOverride(session.isIntoFocusAdmin);
   return runWithViewerToken(token, () =>
-    runWithClient(choice.clientKey, async () => {
-      const read = await loadTableSource(table, shown.scope);
-      if (!read.ok) return textFailure(read.message);
-      const status = read.source.setAsideCheck ? await loadSetAsideStatus(read.source.setAsideCheck) : null;
-      return csvResponse(shownCsv(read.source, shown, status), exportFileName(table));
-    }),
+    runWithDataSource(dataOverride, () =>
+      runWithClient(choice.clientKey, async () => {
+        const read = await loadTableSource(table, shown.scope);
+        if (!read.ok) return textFailure(read.message);
+        const status = read.source.setAsideCheck ? await loadSetAsideStatus(read.source.setAsideCheck) : null;
+        return csvResponse(shownCsv(read.source, shown, status), exportFileName(table));
+      }),
+    ),
   );
 }

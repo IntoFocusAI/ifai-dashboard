@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { ActuationRecordsView } from "@/components/staff/ActuationRecordsView";
 import { StaffOnlyNotice } from "@/components/staff/StaffOnlyNotice";
 import { CLIENT_PARAM, defaultClientKey, isClientKey } from "@/lib/client/active-client";
+import { requestDataSourceOverride } from "@/lib/client/data-source-server";
+import { runWithDataSource } from "@/lib/client/server-client";
 import { getCommandSession } from "@/lib/command/session";
 import { loadActuationRecords } from "@/lib/fender-canvas/actuation-read";
 import { loadActuationTargets } from "@/lib/fender-canvas/actuation-targets-read";
@@ -44,6 +46,10 @@ export default async function ActuationRecordsPage({ searchParams }: { searchPar
     return <StaffOnlyNotice client={client} title="Actuation records" />;
   }
 
-  const [read, targets] = await Promise.all([loadActuationRecords(client), loadActuationTargets(client)]);
+  const dataOverride = await requestDataSourceOverride(Boolean(session?.isIntoFocusAdmin));
+  const [read, targets] = await Promise.all([
+    loadActuationRecords(client),
+    runWithDataSource(dataOverride, () => loadActuationTargets(client)),
+  ]);
   return <ActuationRecordsView client={client} read={read} targets={targets} today={isoDay(new Date())} />;
 }

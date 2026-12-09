@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { seedBrowserReferences, type ReferenceFile } from "@/lib/ai-search/reference-sites";
+import { seedBrowserDataSource, type DataSource } from "@/lib/client/data-source";
 import { seedBrowserClients } from "@/lib/client/registry";
 import type { ProductKindRules } from "@/lib/findability/category-mismatch";
 import { seedBrowserKindRules } from "@/lib/findability/category-mismatch-rules";
@@ -16,14 +17,18 @@ export function ClientSettingsSeed({
   clients,
   references,
   kindRules,
+  dataSource,
   children,
 }: {
   clients: ClientSettings[];
   references: Record<string, ReferenceFile>;
   kindRules: ProductKindRules[];
+  /** The staff ?data= comparison choice (core migration Phase 6); null override for everyone else. */
+  dataSource: { override: DataSource | null; staff: boolean };
   children: ReactNode;
 }) {
   seedBrowserClients(clients);
+  seedBrowserDataSource(dataSource);
   seedBrowserReferences(references);
   seedBrowserKindRules(kindRules);
   return <>{children}</>;

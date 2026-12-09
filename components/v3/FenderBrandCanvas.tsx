@@ -7,6 +7,7 @@ import { useMapAiSearch } from "@/components/v3/live/ai-search/useApiEngineLoad"
 import { FindabilityProvider, useFindabilityRead } from "@/components/v3/live/findability/FindabilityContext";
 import { CanvasLoadingShell } from "@/components/v3/live/CanvasLoadingShell";
 import { ClientSwitcher } from "@/components/v3/live/ClientSwitcher";
+import { DataSourceBadge } from "@/components/v3/live/DataSourceBadge";
 import { DataFreshnessBar } from "@/components/v3/live/DataFreshnessBar";
 import { useAmazonFieldTotals, useStockLossRead } from "@/components/v3/live/useMinimalMetricReads";
 import { usePortfolioRetailSnapshot } from "@/components/v3/live/usePortfolioRetailSnapshot";
@@ -116,6 +117,7 @@ function FenderBrandCanvasBody({
       headerSlot: (
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <ClientSwitcher clients={switcherClients ?? []} />
+          <DataSourceBadge />
           <DataFreshnessBar fresh={bundle.fresh} stale={stale} />
         </div>
       ),

@@ -234,6 +234,7 @@ dashboard file can be the same shape.
 | `display_name`, `legal_name` | Fender, Fender Musical Instruments Corporation | profile, P-01 |
 | `data_schema` | `public` | profile `schema` |
 | `column_naming` | `fender` or `neutral` | aliasing switch (P-42) |
+| `data_source` | `legacy` (default) or `core` | where canvas views are read (core migration Phase 6) |
 | `logo_src` | `/image.png` | profile |
 | `lead_brand_label`, `lead_brand_phrase` | Fender/Squier, Fender or Squier | `leadBrand`, `leadBrandOr` (P-18) |
 | `brand_name_terms` | fender, squier | answer matching (P-18), question roles (P-23) |

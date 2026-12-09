@@ -1,5 +1,6 @@
 import { chooseClient } from "@/lib/auth/client-access";
 import { defaultClientKey } from "@/lib/client/active-client";
+import { requestDataSourceOverride } from "@/lib/client/data-source-server";
 import { loadClientAccess } from "@/lib/command/my-clients";
 import { getCommandSession } from "@/lib/command/session";
 import { cachedMismatchCounts } from "@/lib/findability/mismatch-counts-server";
@@ -30,8 +31,9 @@ export async function GET(request: Request) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token ?? null;
+  const dataOverride = await requestDataSourceOverride(session.isIntoFocusAdmin);
   try {
-    const counts = await cachedMismatchCounts(choice.clientKey, session.userId, token);
+    const counts = await cachedMismatchCounts(choice.clientKey, session.userId, token, dataOverride);
     return counts ? answer({ counts }) : answer({ error: "The counts could not be read." }, 503);
   } catch {
     return answer({ error: "The counts could not be read." }, 503);

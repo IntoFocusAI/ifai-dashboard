@@ -6,6 +6,7 @@
   "legal_name": "Fender Musical Instruments Corporation",
   "data_schema": "public",
   "column_naming": "fender",
+  "data_source": "legacy",
   "logo_src": "/image.png",
   "lead_brand_label": "Fender/Squier",
   "expert_name": "Brian Magazu",

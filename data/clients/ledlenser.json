@@ -6,6 +6,7 @@
   "legal_name": "Ledlenser GmbH & Co. KG",
   "data_schema": "ledlenser",
   "column_naming": "neutral",
+  "data_source": "legacy",
   "logo_src": "/ledlenser-logo-white.png",
   "lead_brand_label": "Ledlenser",
   "expert_name": "Brian Magazu",
