@@ -34,8 +34,8 @@ export type StoryInput = {
   brandFamily: string;
   /** brandSite(): "fender.com". */
   site: string;
-  /** brandSellerLed(): the brand's own store is meant to hold the Buy Box (seller_type setting). */
-  sellerLed: boolean;
+  /** seller_type is exactly "brand_led": the Summary shows the Buy Box line only then. */
+  buyBoxLine: boolean;
   ai: AiSearchRead;
   /** activeOfferSplit(bundle.m); "loading" before the bundle; null when not stored. */
   offers: ActiveOfferSplit | null | "loading";
@@ -66,13 +66,13 @@ function summary(input: StoryInput, eyebrow: string): Story {
   const evidence: StoryEvidence[] = [];
   if (pick.lost) evidence.push(categoryRow("summary-lost-named-first", pick.lost, brand));
   if (pick.won) evidence.push(categoryRow("summary-won-named-first", pick.won, brand));
-  const holder = input.sellerLed ? `${brand}'s own store holds the Buy Box` : "Amazon holds the Buy Box";
   const offers = input.offers;
-  const held = offers && offers !== "loading" ? (input.sellerLed ? offers.brand : offers.oneP) : null;
-  evidence.push(
+  const held = offers && offers !== "loading" ? offers.brand : null;
+  // Brian Magazu, 9 Dec 2026: only a brand-led brand watches its own store's Buy Box.
+  if (input.buyBoxLine) evidence.push(
     row(
       "summary-buy-box-holder",
-      holder,
+      `${brand}'s own store holds the Buy Box`,
       offers === "loading" ? PENDING_FIGURE_WORD : offers && offers.active > 0 ? `${nOfM(held ?? 0, offers.active)} listings with an active offer` : NOT_AVAILABLE,
       { spokeId: "hub", subTab: "Briefing" },
     ),
@@ -206,14 +206,20 @@ function competitors(input: StoryInput, eyebrow: string): Story {
 /** The engines that answered in the window, A to Z. */
 export function storyEngines(ai: AiSearchRead): string[] {
   const tallies = ai.phase === "ready" ? summarizeRun(ai.snapshot).engines : [];
-  return [...new Set(tallies.filter((t) => t.resolved > 0).map((t) => engineLabel(t.key)))].sort();
+  return [...new Set(tallies.filter((t) => t.answered > 0).map((t) => engineLabel(t.key)))].sort();
+}
+
+/** The eyebrow's noun: "AI engines", or the group the Engines switch narrowed the story to (draft wording, Brian Magazu to approve). */
+export function engineGroupWords(ai: AiSearchRead): string {
+  const choice = ai.phase === "ready" ? ai.snapshot.engineScope?.choice : undefined;
+  return choice === "search" ? "search engines" : choice === "api" ? "API engines" : "AI engines";
 }
 
 /** The eyebrow: the brand word and how many AI engines answered (named in its tooltip). The date pill is the only period label. */
 export function storyEyebrow(input: Pick<StoryInput, "brandFamily" | "ai">): string {
   const engines = storyEngines(input.ai);
   if (!engines.length) return input.brandFamily;
-  return `${input.brandFamily} · ${engines.length === 1 ? engines[0] : `${engines.length} AI engines`}`;
+  return `${input.brandFamily} · ${engines.length === 1 ? engines[0] : `${engines.length} ${engineGroupWords(input.ai)}`}`;
 }
 
 /** The heroes a story sits beside: the main bubbles, plus the hovered spoke's satellites. */
