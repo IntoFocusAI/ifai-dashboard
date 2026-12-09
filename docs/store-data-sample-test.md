@@ -18,6 +18,8 @@ Part of the miss rate probably comes from our sample. Many Fender picks are disc
 
 **Update, 9 Dec (Worker 38.4): on 60 products it had not seen, the matcher is 87% right, not 93%.** It accepted 45 of 60 and 39 of those were the right model: Fender 22 of 25 (88%), Ledlenser 17 of 20 (85%). It found 39 of the 52 products where a right listing exists (75%): Fender 22 of 25, Ledlenser 17 of 27. Five of the six wrong accepts are one pattern that can be fixed. Below MAP, new-condition US sellers only: 15 of 22 Fender and 12 of 17 Ledlenser right matches. But for 13 of the 15 Fender products, fender.com sells at the same price. See "Unseen-products test" below.
 
+**Update, 9 Dec (Worker 38.13): with a narrow variant rule, the matcher was right on 18 of 21 accepts on 40 fresh products (86%).** Without the rule it would have been 17 of 24 (71%). Fender 13 of 15, Ledlenser 5 of 6. Recall was 13 of 17 for Fender and 5 of 18 for Ledlenser. Below MAP, new-condition US sellers, with MAP treated as current: Fender 32 of 47 and Ledlenser 27 of 38 right matches across all samples. See "Variant rule and recheck" below.
+
 Cost: **$0.24** for the 8 Dec run (budget cap was $5) and **$0.08** for the 9 Dec retest. Run time: **about 42 minutes**, because the standard queue returns results in minutes, not seconds.
 
 ## Results per client and store
@@ -200,7 +202,87 @@ Accept rate rose from 54% (27 of 50) to 75% (45 of 60). This sample has more cur
 
 Cost: **$0.236** (searches $0.191, sellers $0.045). DataForSEO balance $48.839 before, $48.603 after; the cap was $3.00. Run time: about 42 minutes for searches; one task took about 25 minutes in the standard queue. Raw files: [unseen/searches.json](store-data-sample-test/unseen/searches.json), [unseen/matcher-output.json](store-data-sample-test/unseen/matcher-output.json), [unseen/sellers.json](store-data-sample-test/unseen/sellers.json), [unseen/below-map-unseen.json](store-data-sample-test/unseen/below-map-unseen.json), [unseen/below-map-earlier-recomputed.json](store-data-sample-test/unseen/below-map-earlier-recomputed.json).
 
+## Variant rule and recheck (9 Dec, Worker 38.13)
+
+### Short answer
+
+**The variant rule works: on 40 fresh products the matcher was right on 18 of 21 accepts (86%), against 17 of 24 (71%) without the rule.** Per client: Fender 13 of 15 (87%), Ledlenser 5 of 6 (83%). On the fresh sample the rule removed 5 wrong Ledlenser accepts, cost no right accept, and changed nothing for Fender. The 3 wrong accepts left have other causes:
+
+- a one-letter variant ("Sonic Stratocaster HT H"), which the matcher ignores;
+- a price check too weak to stop a $4,199.99 listing against a $679.99 MAP;
+- an older generation ("P5.2" read as "P5").
+
+**Recall is the weak side, mainly for Ledlenser.** The matcher found and accepted the right listing for 13 of 17 Fender products and 5 of 18 Ledlenser products where one existed. Most Ledlenser misses were sent to an expert (6) or scored low on extra words such as "Work Area Light" (4).
+
+**Below MAP, new-condition US sellers, MAP treated as current:** Fender 11 of 13 right matches, Ledlenser 4 of 5. Across all three samples, Fender is 32 of 47 and Ledlenser 27 of 38.
+
+Spend **$0.135**: DataForSEO balance $48.603 before, $48.468 after; the cap was $0.50.
+
+### The rule
+
+If our title and a candidate's title do not carry the same variant words, the candidate scores 0, as with a conflicting model code. A candidate with the right variant then wins. Weights and thresholds are unchanged.
+
+| Client | Variant words |
+| --- | --- |
+| Fender | HSS, HH, FMT, SH, Jr (Junior), Classic, Modified |
+| Ledlenser | Pro, Core, Signature, RGB |
+
+The words come from the 739 catalog titles with a MAP price (632 Fender, 107 Ledlenser), not from the test samples ([scripts/x38-variant-words.py](../scripts/x38-variant-words.py), [recheck/catalog-titles.tsv](store-data-sample-test/recheck/catalog-titles.tsv)). A word qualifies when it meets all of these:
+
+- **Minimal pair.** Two catalog model names differ only by that word, for example "H7R" and "H7R Pro".
+- **Different prices.** The two models have no MAP price in common.
+- **More than one model.** It appears in at least 2 model names.
+- **Not a product type or body name.** Product-type words (headlamp, torch, bass) and body names (Stratocaster, Telecaster) are excluded, because retailers add, drop or shorten them.
+
+**One change after seeing results.** The first derivation had no price condition. It gave 19 words. In the replay, descriptive words such as "Mini", "Pocket" and "Warm" rejected right listings. Requiring different MAP prices removed those words and left the 11 above. So the replay figures below were seen while the rule was set. Only the fresh 40 is a clean measurement.
+
+### Replay and fresh sample
+
+Same standard for every set: "right" means the same model, including another colour or accessory kit. The plain model's page for a named variant is wrong, as on the unseen 60. Under that standard, 3 tuning accepts that the 9 Dec judge counted as right are wrong: FMT HSS for HSS, plain HF6R for HF6R Core, and plain H9R for H9R Signature. Recall counts products whose right listing was accepted, out of those where a right listing appears in the results.
+
+| Set | Fender precision, before → after | Ledlenser precision, before → after | Recall after (Fender, Ledlenser) |
+| --- | --- | --- | --- |
+| Tuning 50 (rebuilt matcher) | 11 of 12 → 12 of 12 | 12 of 14 → 13 of 13 | right accepts 23 → 25 |
+| Unseen 60 | 22 of 25 → 22 of 23 | 17 of 20 → 19 of 19 | 22 of 25, 19 of 27 (was 22 of 25, 17 of 27) |
+| **Fresh 40** | 13 of 15 → 13 of 15 | 4 of 9 → **5 of 6** | 13 of 17, 5 of 18 |
+
+**Unseen 60 after the rule: 41 of 42 right (98%), recall 41 of 52 (79%).**
+
+- **Fixed (4).** HF4R Pro and HF7R RGB are now matched to their own pages. Affinity Stratocaster Jr. and Telecaster SH are no longer accepted.
+- **Still wrong (1).** The mis-titled 1969 Jaguar.
+- **Lost (1).** H9R Pro is no longer accepted, because its right page ends in "2026" and the existing code rule reads that as a conflicting year. It had been a wrong accept, so recall does not drop.
+
+**No new wrong accept on any set.** The full list of changed decisions, with verdicts, is in [recheck/replay.tsv](store-data-sample-test/recheck/replay.tsv).
+
+**Fresh sample.** 20 Fender and 20 Ledlenser Amazon products, drawn with the same query as the unseen test, excluding the 110 products already used. Seed `x38-recheck-2026-12-09`, ordered by `md5(seed || asin)` ([recheck/sample.tsv](store-data-sample-test/recheck/sample.tsv)). The searches were the same: 112 searches, then sellers for the 21 accepts. Each match was checked by hand, one judge ([recheck/hand-check.tsv](store-data-sample-test/recheck/hand-check.tsv)). The rule's only cost on the fresh sample was a TAC7R flashlight: our title lists "RGB Light" as a feature, so the right listing was rejected instead of going to an expert.
+
+### Below MAP, new-condition US sellers, MAP treated as current
+
+The 9 Dec decision applies here. There is no exclusion when the brand's own site has the same price. The brand-store count is shown for information only.
+
+| Set | Fender | Ledlenser | Brand's own store also below MAP |
+| --- | --- | --- | --- |
+| Tuning 50 (8 Dec rows, right model) | 6 of 12 | 9 of 14 | fender.com 3, Ledlenser USA 4 |
+| Unseen 60, after the rule | 15 of 22 | 14 of 19 | fender.com 13, Ledlenser USA 2 |
+| Fresh 40 | 11 of 13 | 4 of 5 (1 has no sellers) | fender.com 9, Ledlenser USA 0 |
+| **All** | **32 of 47** | **27 of 38** | |
+
+- **Fender.** The same dealers set the price on every sample: Guitar Center, Musician's Friend, Sweetwater, Reverb, Music & Arts and fender.com, usually at about 10% under MAP. On the fresh 40 that is $449.99 against $499.99 on Classic Vibe models, and $1,394.99 against $1,549.99 on American Professional Classic.
+- **Ledlenser.** The rows are mostly small sellers: InWild US, DK Hardware, House of 1000 Kolors, BrightGuy and eBay sellers.
+- **Non-US filter.** One Spanish shop (pescaencastellon.com) was added to the non-US list. It did not change any count.
+
+Raw files: [recheck/](store-data-sample-test/recheck/) holds `searches.json`, `matcher-output.json`, `sellers.json` and the `below-map-*.json` files. The unseen 60 rerun with the rule is in `unseen-replay/`, with sellers for the two new picks.
+
+### Next fixes (not made; each is a retune that needs its own recheck)
+
+1. **Price band.** Treat a candidate priced at more than about 3× MAP as no match. Two wrong accepts so far are listings at about 4× and 6× MAP.
+2. **Model-code parsing.** Keep generation suffixes ("P5.2", "H7R.2") as part of the code. Do not read a trailing "2026" in a candidate title as a conflicting year.
+3. **Ledlenser recall.** Score extra words that are generic ("Work Area Light", "Worklight", "Rechargeable", part numbers) more lightly.
+
 ## Decisions recorded (9 Dec, from Brian Magazu)
+
+- **Ship the matcher as N of M, accepted matches only**, after one narrow variant rule and a recheck on a fresh seeded sample (done above).
+- **Fender below-MAP is shown.** The MAP list is assumed current. A client can ignore a sale, and a mismatch prompts them to update the list with us. Below-MAP findings are not held back because the brand's own site has the same price. This replaces recommendation 4 of the unseen test.
 
 - **Below MAP counts only new-condition US sellers.** The 8 Dec "below MAP" figures count any listing, including used and overseas ones, so they overstate; they have not been recomputed.
 - **Fender's MAP list is treated as current.** There is no newer official list, per Fender colleagues, so the 5 Oct prices stand.
@@ -230,7 +312,7 @@ Not run: the SerpApi comparison (that account is out of searches), TikTok Shop, 
 
 ## Open questions
 
-1. Is a matcher that auto-accepts at about 93% right, and sends the rest to an expert, accurate enough for X-38? Tested 9 Dec on 60 unseen products: 87% right (39 of 45), 75% recall; see "Unseen-products test". Brian Magazu to decide the bar.
+1. Is a matcher that auto-accepts at about 93% right, and sends the rest to an expert, accurate enough for X-38? Tested 9 Dec on 60 unseen products: 87% right (39 of 45), 75% recall; see "Unseen-products test". Decided 9 Dec: ship accepted matches as N of M after the variant rule. With the rule, 86% right on 40 fresh products (18 of 21); see "Variant rule and recheck".
 2. Ledlenser's Merchant Center access is pending; it would give exact matches for its own products. Fender is assumed to grant none.
 3. "Below MAP" counts only new-condition US sellers (decided). Condition and country need to be read from the seller rows; the 8 Dec figures were not filtered that way and should be recomputed.
 4. Can the 21 unmatched products be reached with other searches (the brand's own site, retailer pages)? Many look discontinued or absent from Google Shopping.

@@ -1,0 +1,127 @@
+{
+ "spent_usd": 0.002,
+ "seconds": 42,
+ "sellers": {
+  "B0HMJNY6S4": [
+   {
+    "seller_name": "InWild US",
+    "domain": "www.inwild.com",
+    "url": "https://www.inwild.com/ledlenser-hf4r-pro-headlamp-1?option=253264&destination=USA&currency=USD&srsltid=AY6E963NR7p3ZKcbm1E_VnDjDwVhaxzNbEljGlviicKzM7N2lMNZPCOy8ZA",
+    "details": "Ledlenser HF4R Pro headlamp",
+    "base_price": 45.07,
+    "shipping_price": 18.49,
+    "total_price": 63.56,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   }
+  ],
+  "B0HMJ771GN": [
+   {
+    "seller_name": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "url": "https://www.ledlenserusa.com/products/hf7r-rgb-camo-headlamp?variant=44295826669646&country=US&currency=USD&utm_medium=product_sync&utm_source=google&utm_content=sag_organic&utm_campaign=sag_organic&srsltid=AY6E960Avgarh-fOUaCeog_wp7xWqZcvsGDFehwZVj_R1oLJrxk10QQPh9k",
+    "details": "HF7R RGB Camo Headlamp 2026 Edition",
+    "base_price": 139.95,
+    "shipping_price": null,
+    "total_price": 139.95,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   },
+   {
+    "seller_name": "InWild US",
+    "domain": "www.inwild.com",
+    "url": "https://www.inwild.com/ledlenser-hf7r-rgb-headlamp-1?option=253282&destination=USA&currency=USD&srsltid=AY6E960P-ghQ-2gp7onahUXkXWz_OdQOmZb-4fg_U8YI7vAjuwlIsHvDvZ0",
+    "details": "Ledlenser HF7R RGB headlamp Colour Camo",
+    "base_price": 97.47,
+    "shipping_price": 18.49,
+    "total_price": 115.96,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": "9% off $107"
+   },
+   {
+    "seller_name": "Sneakin US",
+    "domain": "sneakin.shop",
+    "url": "https://sneakin.shop/503313-headlamp-ledlenser-hf7r-rgb-camo-camouflage-one-size?variant=16484136&srsltid=AY6E9639sSv5enM7rMDgC_uq13vrQjX2MVgp_gf0jPqbzr2NPw5xzOQ2IFQ",
+    "details": "Headlamp Ledlenser HF7R RGB - camo (camouflage) - One size",
+    "base_price": 188.64,
+    "shipping_price": 22.99,
+    "total_price": 211.63,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   },
+   {
+    "seller_name": "Direct-Running US",
+    "domain": "direct-running.com",
+    "url": "https://direct-running.com/503313-headlamp-ledlenser-hf7r-rgb-camo-camouflage-one-size?variant=16484136",
+    "details": "Headlamp Ledlenser HF7R RGB - camo (camouflage) - One size",
+    "base_price": 198.77,
+    "shipping_price": 22.99,
+    "total_price": 221.76,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   },
+   {
+    "seller_name": "Sports District",
+    "domain": "sports-district.com",
+    "url": "https://sports-district.com/503313-headlamp-ledlenser-hf7r-rgb-camo-camouflage-one-size?variant=16484136",
+    "details": "Headlamp Ledlenser HF7R RGB - camo (camouflage) - One size",
+    "base_price": 119,
+    "shipping_price": 16.99,
+    "total_price": 135.99,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   },
+   {
+    "seller_name": "P\u00eacheur-Store US",
+    "domain": "pecheur-store.com",
+    "url": "https://pecheur-store.com/503313-headlamp-ledlenser-hf7r-rgb-camo-camouflage-one-size?variant=16484136",
+    "details": "Headlamp Ledlenser HF7R RGB - camo (camouflage) - One size",
+    "base_price": 143.67,
+    "shipping_price": 22.99,
+    "total_price": 166.66,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   },
+   {
+    "seller_name": "Endurance Store US",
+    "domain": "endurance-store.com",
+    "url": "https://endurance-store.com/503313-headlamp-ledlenser-hf7r-rgb-camo-camouflage-one-size?variant=16484136",
+    "details": "Headlamp Ledlenser HF7R RGB - camo (camouflage) - One size",
+    "base_price": 208.09,
+    "shipping_price": 22.99,
+    "total_price": 231.08,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   },
+   {
+    "seller_name": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "url": "https://www.ledlenserusa.com/products/hf7r-rgb-camo-headlamp?variant=44295826669646&srsltid=AY6E962VkojD2TDr_GyTrHKqX44o_MIiHhBPV6wzGsLTutXKXQheSvETKmY",
+    "details": "Rechargeable Headlamp with Self-Adjusting Beam, Red, Green and Blue Light, 1,200 Lumens, Camo Band - Ledlenser HF7R RGB",
+    "base_price": 139.95,
+    "shipping_price": null,
+    "total_price": 139.95,
+    "currency": "USD",
+    "product_condition": null,
+    "product_availability": "in_stock",
+    "product_annotation": null
+   }
+  ]
+ }
+}

@@ -15,10 +15,16 @@ Rules:
    A model code in the candidate that our title lacks ("conflict"): score 0.
 4. Candidate's median listed price outside 0.45..1.3 x MAP: -0.3.
 5. >= 0.6 auto-accept; 0.35..0.6 expert review; below, no match.
+6. Variant rule (Worker 38.13, 9 Dec 2026): if our title and the candidate's title do not
+   carry the same variant words (VARIANTS: Pro, Core, RGB, HSS, Jr and so on), score 0, as
+   for a conflicting model code, so a candidate with the right variant wins instead. The
+   words are derived from the catalog titles by scripts/x38-variant-words.py, not picked by
+   hand. Weights and thresholds are unchanged.
 
 Usage:
   python3 scripts/x38-matcher.py validate
   python3 scripts/x38-matcher.py run <candidates.json> <out.json>
+  python3 scripts/x38-matcher.py replay   # tuning 50, unseen 60, recheck 40: variant rule off vs on
 """
 import json
 import re
@@ -45,6 +51,21 @@ CODE = re.compile(r"^[a-z]+\d+[a-z]*$")  # h7r, af12r, mh10, kidbeam4, 10g is ca
 CODE2 = re.compile(r"^\d+[a-z]$")  # 10g style amp codes
 NOT_CODE = re.compile(r"^(ip\d+|\d+(lm|m|g|ft|mm|h|mah|w))$")
 YEAR = re.compile(r"^(19[4-9]\d|20[0-3]\d)$")
+# Variant words per client, derived from the catalog titles (scripts/x38-variant-words.py
+# re-derives them and fails if this list differs).
+VARIANTS = {
+    "Fender": {"hss", "hh", "fmt", "sh", "jr", "classic", "modified"},
+    "Ledlenser": {"pro", "core", "signature", "rgb"},
+}
+VARIANT_RULE = True
+
+
+def norm_variant(w):
+    return "jr" if w == "junior" else w
+
+
+def variants(client, ws):
+    return {norm_variant(w) for w in ws} & VARIANTS[client]
 
 
 def words(s):
@@ -81,8 +102,13 @@ def score(client, our_title, map_usd, cand):
     conf = cov - EXTRA_PEN * extra - MISSING_PEN * missing - (0 if price_ok else PRICE_PEN)
     if conflict:
         conf = 0.0
+    vdiff = (variants(client, ours) ^ variants(client, tset)) if VARIANT_RULE else set()
+    if vdiff:
+        conf = 0.0
     conf = max(0.0, min(1.0, round(conf, 2)))
     why = f"cov={cov:.2f} conflict={conflict} extra={extra} missing={missing} price_ok={price_ok}"
+    if vdiff:
+        why += " variant=" + "/".join(sorted(vdiff))
     return conf, why
 
 
@@ -114,13 +140,12 @@ def pool(items_by_source):
     return list(groups.values())
 
 
-def validate():
+def tuning_inputs():
+    """The 50 tuning products with their stored searches: [(asin, product, sources)]."""
     base = "docs/store-data-sample-test/dataforseo/"
     res = json.load(open(base + "results.json"))["products"]
     bar = json.load(open(base + "barcode-retest.json"))["jobs"]
-    rec = {r["asin"]: r for r in json.load(open(base + "matcher-output.json"))}
-    same = 0
-    rows = []
+    out = []
     for p in res:
         srcs = [
             ("gtin", p.get("gtin_search_first_titles")),
@@ -128,7 +153,44 @@ def validate():
             ("short_title", p.get("short_title_search_first_titles")),
         ]
         srcs += [(j["kind"], j["items"]) for j in bar if j["asin"] == p["asin"]]
-        prod = {"client": p["client"], "title": p["csv_title"], "map_usd": p["map_usd"]}
+        out.append((p["asin"], {"client": p["client"], "title": p["csv_title"], "map_usd": p["map_usd"]}, srcs))
+    return out
+
+
+def searched_inputs(d):
+    """A sample run by x38-unseen-fetch.py: d holds sample.tsv and searches.json."""
+    import csv
+    rows = list(csv.DictReader(open(d + "sample.tsv"), delimiter="\t"))
+    jobs = json.load(open(d + "searches.json"))["jobs"]
+    return [(r["asin"], {"client": r["client"], "title": r["title"], "map_usd": float(r["map_usd"])},
+             [(j["kind"], j["items"]) for j in jobs if j["asin"] == r["asin"]]) for r in rows]
+
+
+def replay():
+    """Decisions with the variant rule off and on; prints every product whose decision or pick changes."""
+    global VARIANT_RULE
+    sets = [("tuning 50", tuning_inputs()), ("unseen 60", searched_inputs("docs/store-data-sample-test/unseen/")),
+            ("recheck 40", searched_inputs("docs/store-data-sample-test/recheck/"))]
+    for name, inputs in sets:
+        print(f"== {name}")
+        for asin, prod, srcs in inputs:
+            VARIANT_RULE = False
+            off = match(prod, pool(srcs))
+            VARIANT_RULE = True
+            on = match(prod, pool(srcs))
+            if (off["dec"], off["cand"]) != (on["dec"], on["cand"]):
+                print(f"{prod['client']}\t{asin}\t{prod['title'][:70]}\n   off: {off['dec']} {off['conf']} {off['cand']}\n   on:  {on['dec']} {on['conf']} {on['cand']} [{on['why']}]")
+
+
+def validate():
+    global VARIANT_RULE
+    VARIANT_RULE = False  # validates the rebuild of the original matcher
+    base = "docs/store-data-sample-test/dataforseo/"
+    rec = {r["asin"]: r for r in json.load(open(base + "matcher-output.json"))}
+    same = 0
+    rows = []
+    for asin, prod, srcs in tuning_inputs():
+        p = {"asin": asin}
         m = match(prod, pool(srcs))
         r = rec[p["asin"]]
         ok = m["dec"] == r["dec"]
@@ -137,12 +199,14 @@ def validate():
     for row in rows:
         if not row[0]:
             print("DIFF", row[1:])
-    print(f"decisions reproduced: {same} of {len(res)}")
+    print(f"decisions reproduced: {same} of {len(rows)}")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "validate":
         validate()
+    elif sys.argv[1] == "replay":
+        replay()
     elif sys.argv[1] == "run":
         data = json.load(open(sys.argv[2]))
         out = []
