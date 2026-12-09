@@ -143,6 +143,11 @@ reading (status `read`, `error_text` or `empty`). Until then it keeps today's fi
 returns covered and total for the window; the switch is per window, not per view, so all views move
 together.
 
+**Superseded 9 Dec 2026 (Brian Magazu, recorded by PM38; Worker 38.5):** there is no coverage gate
+and no named-most fallback for unread answers. Every figure counts read answers only, in every run;
+an unread counted answer is left out, and the figure carries the asterisk with "N of M answers read"
+in its tooltip, as Head to head does. When the reader fills a missing reading, the figure fills in.
+
 **Files a build would touch** (current read paths):
 
 - Types and reads: `lib/ai-search/types.ts`, `queries.ts`, `history-queries.ts`, `api-runs.ts`,

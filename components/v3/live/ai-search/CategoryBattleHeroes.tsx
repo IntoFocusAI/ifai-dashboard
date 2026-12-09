@@ -5,6 +5,7 @@ import { CitationPieDisc } from "@/components/v3/live/ai-search/CitationPieDisc"
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { EngineMark, Term } from "@/components/v3/live/ai-search/CategoryLeadPies";
 import { RunDetailsLead } from "@/components/v3/live/ai-search/RunDetailsLead";
+import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import {
   HERO_RATES_NOTE,
@@ -33,7 +34,7 @@ const ROLE_NAMES = {
 
 type EngineView = { engineScope?: EvidenceScope; engineName: string | null };
 
-function OnTrackHero({ summary, engineName }: { summary: CategoryLeadSummary; engineName: string | null }) {
+function OnTrackHero({ summary, engineName, unbranded }: { summary: CategoryLeadSummary; engineName: string | null; unbranded: RoleTally }) {
   const pie = onTrackPie(summary);
   return (
     <HeroCompact
@@ -48,6 +49,7 @@ function OnTrackHero({ summary, engineName }: { summary: CategoryLeadSummary; en
           <>
             <span className="ai-lead-figure" data-ai-ontrack-figure="">
               {formatInt(summary.onTrack)} of {formatInt(summary.measured)}
+              <UnreadMark tally={unbranded} />
               <EngineMark engineName={engineName} />
             </span>
             <CitationPieDisc
@@ -141,7 +143,7 @@ export function CategoryBattleHeroes({
   const roles = summarizeRun(snapshot).roles;
   return (
     <div className="ai-battle-heroes" data-ai-battle-heroes="">
-      <OnTrackHero summary={summary} engineName={engineName} />
+      <OnTrackHero summary={summary} engineName={engineName} unbranded={roles.unbranded} />
       <RunDetailsLead
         snapshot={snapshot}
         details={{

@@ -7,6 +7,7 @@ import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
+import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import type { AiTermKey } from "@/lib/ai-search/definitions";
 import {
   BRANDED_RATE_BANDS,
@@ -76,7 +77,7 @@ function RateSide({
           {lead.rate}
         </MixedScoringTip>
       </span>
-      <AiStaleMark />
+      <AiStaleMark unread={tally} />
       <CitationPieDisc
         pie={ratePie(pieId, label, tally)}
         tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
@@ -85,6 +86,7 @@ function RateSide({
   ) : (
     <span className="ai-lead-figure" data-ai-lead-figure={role}>
       No resolved answers
+      <UnreadMark tally={tally} />
     </span>
   );
   const status = measured && lead.status ? <StatusMark status={lead.status} /> : null;

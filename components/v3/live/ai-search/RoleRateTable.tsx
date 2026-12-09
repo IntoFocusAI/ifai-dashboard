@@ -174,7 +174,7 @@ export function RoleSumLine({
 
 function keptOut(tally: OutcomeTally): string {
   const parts = [resolvedPhrase(tally)];
-  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered));
+  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered - tally.unread));
   if (tally.errors > 0) parts.push(`${formatInt(tally.errors)} provider errors`);
   return parts.join(", ");
 }

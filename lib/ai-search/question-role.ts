@@ -196,6 +196,7 @@ export function sumRoleTallies(groups: readonly RoleGroupTally[], role: Question
     unresolved: 0,
     errors: 0,
     unsupported: 0,
+    unread: 0,
     winPct: null,
   };
   for (const group of groups) {
@@ -209,6 +210,7 @@ export function sumRoleTallies(groups: readonly RoleGroupTally[], role: Question
     tally.unresolved += part.unresolved;
     tally.errors += part.errors;
     tally.unsupported += part.unsupported;
+    tally.unread += part.unread;
   }
   tally.winPct = tally.resolved > 0 ? (100 * tally.fenderWins) / tally.resolved : null;
   return tally;

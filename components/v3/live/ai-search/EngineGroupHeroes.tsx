@@ -8,6 +8,7 @@ import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { setEngineGroupChoice } from "@/components/v3/live/ai-search/engine-group-store";
 import { pieTip, ratePie } from "@/components/v3/live/ai-search/EngineComparisonLead";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
+import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import { ENGINE_GROUP_TIPS, type EngineGroup } from "@/lib/ai-search/engine-group";
 import { engineGroupUnbranded } from "@/lib/ai-search/engine-group-tally";
@@ -60,6 +61,7 @@ export function EngineGroupHeroes({ engines, mixed }: { engines: readonly RoleGr
                       {lead.rate}
                     </MixedScoringTip>
                   </EvidenceLink>
+                  <UnreadMark tally={tally} />
                 </span>
                 <CitationPieDisc pie={ratePie(`engine-group-${group}`, tip.title, tally)} tip={pieTip(tally)} />
               </>

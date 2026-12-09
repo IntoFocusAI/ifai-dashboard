@@ -7,6 +7,7 @@ import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
+import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import type { AiTermKey } from "@/lib/ai-search/definitions";
 import {
@@ -65,6 +66,7 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
         <div>{term}</div>
         <span className="ai-lead-figure" data-ai-lead-figure={role}>
           No resolved answers
+          <UnreadMark tally={tally} />
         </span>
       </div>
     );
@@ -85,7 +87,7 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
               </MixedScoringTip>
             </EvidenceLink>
           </span>
-          <AiStaleMark />
+          <AiStaleMark unread={tally} />
           <CitationPieDisc
             pie={ratePie(`engine-${role}`, title, tally)}
             tip={pieTip(tally)}

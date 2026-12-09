@@ -5,6 +5,8 @@ import {
   applyAnswerReadings,
   noPickPart,
   resetWinBasis,
+  UNREAD_LABEL,
+  unreadTip,
   runCoverage,
   windowBasis,
   winBasis,
@@ -129,13 +131,35 @@ test("a fully read run switches: wins, losses and rivals come from what the answ
   assert.equal(rowOutcomeLabel(c3), "No clear pick");
 });
 
-test("a run with a counted answer still unread keeps the stored figure (plan section 5)", () => {
+test("a run with a counted answer still unread counts its read answers and leaves the unread one out (9 Dec 2026)", () => {
   const partial = new Map(READINGS);
-  partial.delete("c3");
+  partial.delete("c2");
   const out = applyAnswerReadings(snapshot(CALLS), partial, TYPES);
-  assert.deepEqual(out.answerReadings, { basis: "named_most", counted: 4, covered: 3 });
-  assert.deepEqual(out.calls, CALLS, "rows unchanged: today's named-most outcome");
-  assert.equal(rowOutcomeLabel(out.calls[1]), `${leadBrand()} named most`);
+  assert.deepEqual(out.answerReadings, { basis: "partial", counted: 4, covered: 3 });
+  const [c1, c2] = out.calls;
+  assert.equal(c1.outcome, "fender_win", "a read answer counts what it recommends");
+  assert.equal(c2.outcome, "unread", "never the stored brand named most");
+  assert.equal(c2.primary_brand, null);
+  assert.equal(rowOutcomeLabel(c2), UNREAD_LABEL);
+  const unbranded = roleTally(out.calls, "unbranded_discovery");
+  assert.equal(unbranded.fenderWins, 1);
+  assert.equal(unbranded.competitorWins, 0, "the stored named-most loss is not counted");
+  assert.equal(unbranded.unresolved, 1);
+  assert.equal(unbranded.resolved, 1);
+  assert.equal(unbranded.unread, 1);
+  assert.equal(unbranded.answered, 3, "the unread answer is still an answered call");
+  assert.deepEqual(competitorTallies(out.calls), [], "no rival from an unread answer");
+  assert.match(unreadTip(unbranded.answered - unbranded.unread, unbranded.unread), /^2 of 3 answers read\. 1 answers/);
+});
+
+test("a run with no readings at all (before 9 Nov) counts no win, loss or no clear pick", () => {
+  const out = applyAnswerReadings(snapshot(CALLS), new Map(), TYPES);
+  assert.equal(out.answerReadings?.basis, "partial");
+  const tally = tallyCommercial(out.calls);
+  assert.equal(tally.resolved, 0);
+  assert.equal(tally.unresolved, 0);
+  assert.equal(tally.unread, 4);
+  assert.equal(out.calls[4].outcome, "not_scored", "shopping guidance is still never a win");
 });
 
 test("a failed reading does not cover its call; error text and empty answers do", () => {
@@ -196,7 +220,9 @@ test("a failed read keeps the stored figure and never throws", async () => {
 test("a window with read and unread runs is mixed, and is marked with an asterisk", () => {
   const read = applyAnswerReadings(snapshot(CALLS), READINGS, TYPES);
   const unread = applyAnswerReadings(snapshot(CALLS), new Map(), TYPES);
+  const failed = applyAnswerReadings(snapshot(CALLS), READINGS, new Map());
   assert.equal(windowBasis([read, read]), "readings");
-  assert.equal(windowBasis([unread]), "named_most");
+  assert.equal(windowBasis([failed]), "named_most");
+  assert.equal(windowBasis([unread]), "mixed", "an unread run is left out, not counted by named most");
   assert.equal(windowBasis([read, unread]), "mixed");
 });
