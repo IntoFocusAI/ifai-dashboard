@@ -57,6 +57,7 @@ supabase/migrations/20261209153645_core_read_retail.sql
 # Core Phase 5, AI answer read views (20261209153805, canvas_ai_error_calls, needs the prod-only
 # command.ai_engine_error_patterns and is not loaded)
 supabase/migrations/20261209153801_core_read_ai.sql
+supabase/migrations/20261209155410_core_offer_catalog_state.sql
 # Keepa stats in core, Keepa price-stop fix, hourly sales and stock materialized views
 supabase/migrations/20261209155444_core_keepa_stats.sql
 supabase/migrations/20261209155730_core_read_sales_mv.sql
