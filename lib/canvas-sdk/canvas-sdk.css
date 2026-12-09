@@ -1241,21 +1241,28 @@
       pointer-events: auto;
     }
 
-    .tour-launcher {
-      position: absolute;
-      bottom: 24px;
-      left: 24px;
-      /* Above drilldown (45) so slide-off stays visible; below header chrome (55). */
-      z-index: 52;
-      padding: 8px 14px;
-      min-height: 36px;
-      font-size: 12px;
-      box-shadow: var(--shadow-soft);
+    /*
+     * The zoom group's outer height (32px buttons, 3px padding, 1px border) and the gap above it.
+     * The guided-tour pill sits directly above the zoom group at the bottom right, the same height,
+     * its right edge on the group's right edge (Brian Magazu, 9 Dec 2026).
+     */
+    .ifai-canvas {
+      --hud-group-height: 40px;
+      --hud-stack-gap: 8px;
     }
 
-    .ifai-canvas:has(.tour-launcher.map-chrome-onscreen) .canvas-hud-legend {
-      bottom: calc(24px + 36px + 10px);
-      transition: bottom calc(0.42s * var(--iom-motion-scale, 1)) cubic-bezier(0.22, 0.9, 0.24, 1);
+    .tour-launcher {
+      position: absolute;
+      right: 24px;
+      bottom: calc(24px + var(--hud-group-height) + var(--hud-stack-gap));
+      /* Above drilldown (45) so slide-off stays visible; below header chrome (55). */
+      z-index: 52;
+      box-sizing: border-box;
+      height: var(--hud-group-height);
+      min-height: var(--hud-group-height);
+      padding: 0 14px;
+      font-size: 12px;
+      box-shadow: var(--shadow-soft);
     }
 
     /* Canvas HUD Legend (Bottom Left) */
