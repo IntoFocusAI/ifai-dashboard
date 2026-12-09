@@ -76,6 +76,29 @@ function check(expectSpoke) {
     const oy = Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
     if (ox > 0 && oy > 0) out.problems.push(`${el.className} overlaps the column`);
   }
+  // The guided-tour pill sits directly above the zoom group: right edges within 1px, equal heights,
+  // a small even gap, and neither covers the legend or a visible bubble (Brian Magazu, 9 Dec 2026).
+  const pill = document.querySelector(".tour-launcher.map-chrome-onscreen");
+  const zoom = document.querySelector(".canvas-hud-controls.map-chrome-onscreen .hud-btn-group");
+  if (pill && zoom) {
+    const p = pill.getBoundingClientRect();
+    const z = zoom.getBoundingClientRect();
+    out.hud = { pillRight: p.right, zoomRight: z.right, pillH: p.height, zoomH: z.height, gap: z.top - p.bottom };
+    if (Math.abs(p.right - z.right) > 1) out.problems.push(`tour pill right ${p.right} vs zoom right ${z.right}`);
+    if (Math.abs(p.height - z.height) > 1) out.problems.push(`tour pill height ${p.height} vs zoom height ${z.height}`);
+    if (z.top - p.bottom < 4 || z.top - p.bottom > 12) out.problems.push(`tour pill to zoom gap ${z.top - p.bottom}`);
+    const hits = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
+    const legend = document.querySelector(".canvas-hud-legend");
+    for (const [name, r] of [["tour pill", p], ["zoom", z]]) {
+      if (legend && legend.getBoundingClientRect().width > 0 && hits(r, legend.getBoundingClientRect())) out.problems.push(`${name} overlaps the legend`);
+      for (const n of nodes) {
+        const c = (n.querySelector(".node-circle") ?? n).getBoundingClientRect();
+        if (c.width > 0 && hits(r, c)) out.problems.push(`${name} overlaps bubble ${n.getAttribute("data-graph-node-id")}`);
+      }
+    }
+  } else {
+    out.problems.push(`tour pill ${pill ? "on" : "off"} screen, zoom ${zoom ? "on" : "off"} screen`);
+  }
   for (const el of col.querySelectorAll("[data-story-figure-text]")) {
     if (el.getBoundingClientRect().right > box.right - 2) out.problems.push(`figure ${el.textContent} runs past the column`);
   }
