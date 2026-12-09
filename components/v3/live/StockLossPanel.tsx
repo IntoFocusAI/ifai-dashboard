@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import { ExplainerCallout } from "@/components/v3/live/ExplainerCallout";
 import { DefinedTerm } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { ResizableTable, type RetailColumn } from "@/components/v3/live/ResizableTable";
@@ -112,26 +113,20 @@ function sortValue(row: StockLossRow, columnId: string): SortInput {
 
 function Explanation() {
   return (
-    <div
-      className="ceo-callout"
-      data-stock-loss-cost-callout=""
-      style={{ margin: 0 }}
+    <ExplainerCallout
+      question="What does an out-of-stock day cost?"
+      attrs={{ "data-stock-loss-cost-callout": "" }}
     >
-      <div className="ceo-callout-header">
-        <span>What does an out-of-stock day cost?</span>
-      </div>
-      <div className="ceo-callout-body">
-        A listing is out of stock on a day when no seller has a new one for sale on Amazon, so
-        shoppers cannot buy it there. The estimate takes the listing&apos;s sales per in-stock day,
-        from <DefinedTerm term="SmartScout" /> and the days in stock according to{" "}
-        <DefinedTerm term="Keepa" />, or from the same estimate the yearly line uses where SmartScout
-        has no figure. The 12-month figure multiplies it by the days the listing was out of stock.
-        The next 30 and 90 days price a listing out of stock today for the whole period, and a
-        listing in stock today at its share of out-of-stock days over the last 12 months. It is an{" "}
-        <span {...figureTipAttrs("analyst estimate", stockOutSellerTip(), "stock-loss-seller")}>analyst estimate</span>. A
-        listing with no sales figure is awaiting inputs.
-      </div>
-    </div>
+      A listing is out of stock on a day when no seller has a new one for sale on Amazon, so
+      shoppers cannot buy it there. The estimate takes the listing&apos;s sales per in-stock day,
+      from <DefinedTerm term="SmartScout" /> and the days in stock according to{" "}
+      <DefinedTerm term="Keepa" />, or from the same estimate the yearly line uses where SmartScout
+      has no figure. The 12-month figure multiplies it by the days the listing was out of stock.
+      The next 30 and 90 days price a listing out of stock today for the whole period, and a
+      listing in stock today at its share of out-of-stock days over the last 12 months. It is an{" "}
+      <span {...figureTipAttrs("analyst estimate", stockOutSellerTip(), "stock-loss-seller")}>analyst estimate</span>. A
+      listing with no sales figure is awaiting inputs.
+    </ExplainerCallout>
   );
 }
 
@@ -179,6 +174,7 @@ export function StockLossPanel() {
       ) : null}
       {rows && typeof state === "object" ? (
         <HeroBand
+          equalHeights
           bandAttrs={{ "data-stock-loss-lead": "" }}
           heroes={<EstimateLineCard lineId={STOCK_LOSS_ESTIMATE_LINE} />}
           notes={<Explanation />}

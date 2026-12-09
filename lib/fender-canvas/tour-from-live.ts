@@ -1,3 +1,4 @@
+import { winVerb } from "@/lib/ai-search/answer-readings";
 import type { TourStep } from "@/lib/canvas-sdk/types";
 import { aiTourLines } from "@/lib/ai-search/canvas-surfaces";
 import { joinBrands } from "@/lib/ai-search/competitors";
@@ -61,7 +62,7 @@ export function specTourLine(retail: RetailCanvasRead): string {
 
 function rateLine(label: string, tally: OutcomeTally): string {
   if (tally.resolved <= 0) return `${label}: no resolved answers`;
-  return `${label}: ${leadBrand()} named most in ${formatInt(tally.fenderWins)} of ${formatInt(tally.resolved)} (${pct(tally.fenderWins, tally.resolved)})`;
+  return `${label}: ${leadBrand()} ${winVerb()} in ${formatInt(tally.fenderWins)} of ${formatInt(tally.resolved)} (${pct(tally.fenderWins, tally.resolved)})`;
 }
 
 type AiTourBullets = { rates: string[]; aeo: string[]; competitors: string[] };
@@ -88,8 +89,8 @@ export function aiTourBullets(ai: AiSearchRead): AiTourBullets {
     ],
     competitors: [
       s.topCompetitor
-        ? `${s.topCompetitor.brand} named most in ${formatInt(s.topCompetitor.wins)} of ${formatInt(s.topCompetitor.resolved)} unbranded answers`
-        : "No competitor named most in an unbranded answer",
+        ? `${s.topCompetitor.brand} ${winVerb()} in ${formatInt(s.topCompetitor.wins)} of ${formatInt(s.topCompetitor.resolved)} unbranded answers`
+        : `No competitor ${winVerb()} in an unbranded answer`,
       ...(gap
         ? [
             `${category}: rivals out-mention ${leadBrand()} in ${formatInt(gap.competitorWins)} of ${formatInt(gap.resolved)}`,

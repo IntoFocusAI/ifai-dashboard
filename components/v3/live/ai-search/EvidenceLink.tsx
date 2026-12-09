@@ -13,12 +13,15 @@ export function EvidenceLink({
   tab,
   children,
   label,
+  onOpen,
 }: {
   focus: EvidenceFocus | null;
   spokeId?: string;
   tab?: string;
   children: ReactNode;
   label?: string;
+  /** Runs with the click, before the tab opens (for example, to set the Engines switch). */
+  onOpen?: () => void;
 }) {
   return (
     <button
@@ -28,7 +31,10 @@ export function EvidenceLink({
       data-ifai-tab={tab}
       data-ifai-evidence={focus ? formatEvidence(focus) : "all"}
       aria-label={label}
-      onClickCapture={() => setEvidenceFocus(focus)}
+      onClickCapture={() => {
+        setEvidenceFocus(focus);
+        onOpen?.();
+      }}
       style={{
         background: "none",
         border: 0,

@@ -15,6 +15,7 @@ import {
   API_ENGINES,
   choiceLabel,
   ENGINE_GROUP_CHOICES,
+  ENGINE_GROUP_TIPS,
   engineGroup,
   filterSnapshotByEngineGroup,
   isApiEngine,
@@ -158,6 +159,37 @@ test("the switch reads All, Without API, API only, with All first", () => {
   assert.deepEqual(ENGINE_GROUP_CHOICES.map(([, label]) => label), ["All", "Without API", "API only"]);
   assert.equal(ENGINE_GROUP_CHOICES[0][0], "all");
   assert.equal(choiceLabel("search"), "Without API");
+});
+
+test("decision 228: live web and model memory add up their own engines' Unbranded Discovery rows", async () => {
+  const { engineGroupUnbranded } = await import("../lib/ai-search/engine-group-tally.ts");
+  const tally = (fenderWins: number, resolved: number) => ({
+    calls: resolved, answered: resolved, resolved, fenderWins, disqualified: 0,
+    competitorWins: resolved - fenderWins, unresolved: 0, errors: 0, unsupported: 0, winPct: null,
+  });
+  const row = (key: string, wins: number, resolved: number) =>
+    ({ key, models: [], roles: { unbranded_discovery: tally(wins, resolved) } }) as unknown as Parameters<typeof engineGroupUnbranded>[0][number];
+  const engines = [row("chatgpt", 5, 10), row("perplexity", 3, 10), row("openai_api", 7, 10), row("claude_api", 1, 5)];
+  const web = engineGroupUnbranded(engines, "search");
+  const memory = engineGroupUnbranded(engines, "api");
+  assert.deepEqual([web.fenderWins, web.resolved], [8, 20]);
+  assert.deepEqual([memory.fenderWins, memory.resolved], [8, 15]);
+  // The switch leaves a group out: its figure has nothing to add up.
+  assert.equal(engineGroupUnbranded(engines.filter((e) => e.key.endsWith("_api")), "search").resolved, 0);
+  const heroes = readFileSync(new URL("../components/v3/live/ai-search/EngineGroupHeroes.tsx", import.meta.url), "utf8");
+  assert.match(heroes, /filter\(\s*\(\{ tally \}\) => tally\.resolved > 0/);
+  assert.match(heroes, /ENGINE_GROUP_TIPS\[group\]/);
+});
+
+test("decision 228: Without API and API only explain live web and model memory in a custom tooltip", () => {
+  assert.equal(ENGINE_GROUP_TIPS.all, undefined);
+  assert.equal(ENGINE_GROUP_TIPS.search?.title, "Live web");
+  assert.match(ENGINE_GROUP_TIPS.search?.desc ?? "", /search the web/);
+  assert.equal(ENGINE_GROUP_TIPS.api?.title, "Model memory");
+  assert.match(ENGINE_GROUP_TIPS.api?.desc ?? "", /training data, with web search off/);
+  const source = readFileSync(new URL("../components/v3/live/ai-search/EngineGroupSwitch.tsx", import.meta.url), "utf8");
+  assert.match(source, /className="ifai-term"\s+data-ifai-tooltip-title=\{ENGINE_GROUP_TIPS\[value\]\.title\}\s+data-ifai-tooltip-desc=\{ENGINE_GROUP_TIPS\[value\]\.desc\}/);
+  assert.doesNotMatch(source, /(?<![-\w])title=/);
 });
 
 test("Without API keeps the search engines and every fact check, rotating ones included", () => {

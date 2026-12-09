@@ -150,18 +150,18 @@ function specsSlots(rows: FindabilityRow[]) {
   return feeds["spoke-specs"].slots;
 }
 
-test("findability cards follow the exact-page share bands", () => {
+test("findability cards follow the exact-page share bands (decision 223: red below 85%, green from 95%)", () => {
   const rows = (exact: number, total: number) =>
     Array.from({ length: total }, (_, i) => ({
       latest_state: i < exact ? "exact_official_product" : "completed_not_found",
     })) as FindabilityRow[];
-  const [lowGap, lowExact] = specsSlots(rows(1, 12));
+  const [lowGap, lowExact] = specsSlots(rows(16, 20));
   assert.equal(lowGap.tone, "danger");
   assert.equal(lowExact.tone, "danger");
-  const [midGap, midExact] = specsSlots(rows(4, 12));
+  const [midGap, midExact] = specsSlots(rows(18, 20));
   assert.equal(midGap.tone, "warning");
   assert.equal(midExact.tone, "warning");
-  const [highGap, highExact] = specsSlots(rows(10, 12));
+  const [highGap, highExact] = specsSlots(rows(20, 20));
   assert.equal(highGap.tone, "success");
   assert.equal(highExact.tone, "success");
   assert.equal(lowGap.label, "Listings not matched to an exact official page");

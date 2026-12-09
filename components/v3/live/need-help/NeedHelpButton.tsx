@@ -14,6 +14,8 @@ type Props = {
   /** The dashboard path that opens this action (no origin; the server adds it). */
   actionPath: string;
   className?: string;
+  /** The button's words; "Need help?" by default (the story column's expert row: "Ask {name}"). */
+  label?: string;
 };
 
 type Phase = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; text: string } | { kind: "failed"; text: string };
@@ -22,7 +24,7 @@ type Phase = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; text: stri
  * N-07: "Need help?" on one action. Opens a small form with an optional note and sends the
  * request to the brand's IntoFocus expert through the server. No owner or tier toggles.
  */
-export function NeedHelpButton({ actionId, actionTitle, actionPath, className = "cc-undo-btn" }: Props) {
+export function NeedHelpButton({ actionId, actionTitle, actionPath, className = "cc-undo-btn", label }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [note, setNote] = useState("");
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -47,8 +49,8 @@ export function NeedHelpButton({ actionId, actionTitle, actionPath, className = 
   return (
     <>
       <button type="button" className={className} onClick={open} data-need-help={actionId} aria-haspopup="dialog">
-        <LifeBuoy size={11} aria-hidden="true" />
-        Need help?
+        {label ? null : <LifeBuoy size={11} aria-hidden="true" />}
+        {label ?? "Need help?"}
       </button>
       <dialog ref={dialog} className="need-help-dialog" aria-labelledby={`${id}-head`} data-need-help-dialog={actionId}>
         <form className="set-aside-form" onSubmit={submit} noValidate>
