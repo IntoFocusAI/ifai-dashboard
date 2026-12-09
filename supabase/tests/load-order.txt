@@ -67,3 +67,6 @@ supabase/migrations/20261209155444_core_keepa_stats.sql
 supabase/migrations/20261209155730_core_read_sales_mv.sql
 supabase/migrations/20261209160223_core_read_sales_mv_catalog.sql
 supabase/migrations/20261209160325_core_read_sales_offer_check.sql
+# Core data fixes 9 Dec 2026: brand page not found, findability skips, probe facts, run-1 archive
+supabase/migrations/20261209155329_core_spec_gaps.sql
+supabase/migrations/20261209155828_core_ai_gaps.sql
