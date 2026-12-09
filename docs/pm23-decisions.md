@@ -714,3 +714,4 @@ closeout of each view. Open items are marked OPEN and are not built.
 246. 9 Dec 2026: Brian Magazu, line 6: miscategorized listings sit under AI Readiness (the flag lives on Amazon Specs); the Priorities text names the Likely listings the dollar covers.
 247. 9 Dec 2026: Brian Magazu, map: far satellite bubbles brought in to parity on AI Search Visibility and AI Readiness (PR 452), approved on the preview.
 248. 9 Dec 2026: Brian Magazu, Competitor Wins: fix the CSV and table row mismatch (Worker 38.16).
+249. 9 Dec 2026: Brian Magazu, AI-forward: AI answers decide 20% of category online purchases within 24 months (15% low, 30% high), labeled IntoFocus view, beside the base and never added; it replaces the 12-month projection on screen; certainty grade is the weakest input that moves the figure by more than a quarter of its mid.
