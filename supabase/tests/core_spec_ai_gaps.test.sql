@@ -24,6 +24,9 @@ from core.listing l where l.external_id like 'BGAPNF%';
 insert into core.seller (marketplace, seller_key) values ('amazon', 'GAPSELLER') on conflict do nothing;
 update core.offer_observation set seller_id = (select id from core.seller where seller_key = 'GAPSELLER')
 where listing_id in (select id from core.listing where external_id like 'BGAPNF%');
+-- Since core_offer_catalog_state the spec listing flags read the catalog state (Buy Box seller, current price).
+insert into core.listing_catalog_state (listing_id, tenant_id, current_price_cents, buybox_seller_key)
+select l.id, l.tenant_id, 9999, 'GAPSELLER' from core.listing l where l.external_id like 'BGAPNF%';
 
 insert into command.fmic_spec_readiness (id, asin, amazon_completeness_pct, amazon_checked, fender_found,
   fender_fields_found, fender_fields_expected, fender_missing_fields, checked_at, created_at, batch_run_id, collector_version)
