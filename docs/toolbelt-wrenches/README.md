@@ -310,3 +310,6 @@ wrench id, `servers` = its requiredMcpServers, `stepMs` = the calling step's tim
 - `fender_buybox_seller_harvester.v6.js`, `ledlenser_buybox_seller_harvester.v1.js`: the versions before, kept
   for rollback (re-save with `wrench_update`). Delete them once v7 / v2 have run cleanly for a week.
 - `r15_price_match_search.v8.js`: R-15 search before the marketplace condition check (Fender workspace 558a63f3 v8 = Ledlenser 1a08597d v2). Active now: Fender v10, Ledlenser v3. To roll back, re-save this file (without its 3-line header) as a new version in each workspace.
+
+Rollback copies: `a12_review_sheet.v3.js` is the check sheet's v3 (sample and flipCap default 20), kept when v5
+raised both to 30 on 9 Dec 2026. `a12_review_sheet.v1.js` is the live source.
