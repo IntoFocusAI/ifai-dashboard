@@ -42,8 +42,7 @@ export type StoryFigureKey =
   | "aeo-top-site"
   | "aeo-total"
   | "competitors-top-rival"
-  | "competitors-top-guide"
-  | "competitors-outreach";
+  | "competitors-top-guide";
 
 export type StoryOpen = { spokeId: string; subTab?: string };
 
@@ -76,8 +75,6 @@ export type StoryDollar = {
   trail: EstimateResult | null;
   /** True when a line was missing and the spoke's largest line stands in for P1. */
   fallback: boolean;
-  /** A range-only figure ("$4.4K–$13.2K"): the approved AI slices. */
-  range?: boolean;
 };
 
 /** One action in the central order. */

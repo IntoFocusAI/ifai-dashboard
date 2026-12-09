@@ -8,8 +8,6 @@
 import { formatLastCheckDay } from "@/lib/fender-canvas/canvas-reads";
 import { formatMoneyShort, formatMoneySpan } from "@/lib/fender-canvas/format";
 import { opportunityCandidates, pickOpportunity } from "@/lib/fender-canvas/hub-slot-picks";
-import { AI_SLICE_PLACEHOLDER_TIP, sliceMonthly } from "@/lib/estimates/ai-slices";
-import { perMonth } from "@/lib/estimates/monthly";
 import type { EstimateResult } from "@/lib/estimates/types";
 import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import type { StoryInput } from "@/lib/story/build-stories";
@@ -110,26 +108,3 @@ export function summaryDollar(input: StoryInput): StoryDollar | null {
   return input.estimates ? stillOpenDollar(input.estimates) : null;
 }
 
-/** Competitive Radar: the outreach slice (approved 30 Nov 2026), a month. */
-export function radarDollar(input: StoryInput): StoryDollar | null {
-  const key: StoryFigureKey = "competitors-outreach";
-  if (input.estimatesLoading || input.ai.phase === "loading") return pending(key, "");
-  const slice = input.estimates?.slices?.outreach ?? null;
-  if (!slice || sliceMonthly(slice) == null) return null;
-  const monthly = perMonth(slice);
-  const range = monthly.range;
-  if (!range) return card(key, slice.trail.title, monthly, input, RADAR_NOTE);
-  // The slice is approved as a range only (30 Nov 2026): a compact range on the figure's line, never one middle figure.
-  return {
-    key,
-    figure: `${formatMoneyShort(range.low)}–${formatMoneyShort(range.high)}${monthly.asterisk ? "*" : ""}`,
-    monthly: range.mid,
-    label: slice.trail.title,
-    tip: joinTip(RADAR_NOTE, freshness(input), monthly.asterisk ? (monthly.trail.coverage.tooltip ?? AI_SLICE_PLACEHOLDER_TIP) : null),
-    trail: monthly,
-    fallback: false,
-    range: true,
-  };
-}
-
-const RADAR_NOTE = "Part of the AI Search Visibility figure, never added.";

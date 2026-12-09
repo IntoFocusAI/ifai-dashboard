@@ -468,6 +468,7 @@ test.describe("Competitive Radar", () => {
       "Category Battlecards",
       "Competitor Wins",
       "Engine Comparison",
+      "Head to head",
     ]);
     const body = page.locator(".drilldown-body");
     for (const tab of ["Category Battlecards", "Competitor Wins", "Engine Comparison"]) {

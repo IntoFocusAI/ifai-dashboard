@@ -19,7 +19,7 @@ import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import type { RequiredFieldSummary } from "@/lib/findability/required-field-coverage";
 import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import { storyActionSets } from "@/lib/story/actions";
-import { radarDollar, spokeDollar, summaryDollar } from "@/lib/story/dollars";
+import { spokeDollar, summaryDollar } from "@/lib/story/dollars";
 import { aeoRows, aiState, categoryRow, NOT_AVAILABLE, nOfM, radarRows, row } from "@/lib/story/evidence";
 import { catalogHeadline, radarHeadline, readinessHeadline, searchHeadline, summaryHeadline, summaryPick } from "@/lib/story/headline";
 import { repeatsHero } from "@/lib/story/no-repeat";
@@ -186,7 +186,9 @@ function competitors(input: StoryInput, eyebrow: string): Story {
     headline: state === PENDING_FIGURE_WORD ? state : radarHeadline(rival, input.brand, guides),
     headlineTip: "The rival AI recommends most often in answers to shopping questions that name no brand, in the date pill's window.",
     evidence: rows,
-    dollar: radarDollar(input),
+    // Brian Magazu, 8 Dec 2026: no dollar card on the Radar story for now; the outreach slice's range is
+    // too wide to show. Its trail and range stay on Roadmap and the AI Search tabs.
+    dollar: null,
     ledger: false,
     actions: storyActionSets(input.commandItems, "competitors"),
     why: { label: "Why: Competitor Wins", open: { spokeId: "competitors", subTab: "Competitor Wins" } },

@@ -376,8 +376,3 @@
 .ifai-canvas:has(.story-column) .tour-launcher {
   left: calc(18px + 268px + 16px);
 }
-
-/* A range-only figure ("$4.41K–$13.2K") keeps to one line. */
-.story-dollar.is-range .story-dollar-figure {
-  white-space: nowrap;
-}

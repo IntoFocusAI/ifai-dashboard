@@ -82,7 +82,7 @@ export function DollarCard({ dollar, onOpen, compact = false }: { dollar: StoryD
       <button
         ref={trailRef}
         type="button"
-        {...tip(dollar.label || "Analyst estimate", dollar.tip, `story-dollar${compact ? " is-compact" : ""}${dollar.range ? " is-range" : ""}`)}
+        {...tip(dollar.label || "Analyst estimate", dollar.tip, `story-dollar${compact ? " is-compact" : ""}`)}
         data-story-figure={dollar.key}
         data-story-trail={dollar.trail?.lineId ?? undefined}
         aria-haspopup={dollar.trail ? "dialog" : undefined}

@@ -25,7 +25,6 @@ export const FIGURE_OWNER: Record<StoryFigureKey, keyof Stories> = {
   "aeo-total": "aeo",
   "competitors-top-rival": "competitors",
   "competitors-top-guide": "competitors",
-  "competitors-outreach": "competitors",
 };
 
 /** The figure texts one story prints: evidence, dollar and action ranks are not figures (ranks repeat by design in Action Items). */

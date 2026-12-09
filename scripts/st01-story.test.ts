@@ -307,13 +307,13 @@ test("an action's context line that is a visible hero's share keeps the title on
   assert.match(noRepeatProblems(stories, ["22.2%"]).join("\n"), /summary-lost-named-first repeats a map hero \(4 of 18\)/, "4 of 18 is the 22.2% a hero prints");
 });
 
-test("Radar's outreach slice shows as a compact range, never one middle figure (range-only, 30 Nov 2026)", () => {
-  const slice = { ...line("ai_unbranded", 120_000), rangeOnly: true, trail: { ...line("ai_unbranded", 1).trail, title: "Outreach to buying-guide sites" } };
-  const est = { ...estimates([]), slices: { outreach: slice, exactPages: slice, byPublication: new Map() } } as unknown as ClientEstimates;
-  const dollar = buildStories(input({ estimates: est })).competitors.dollar;
-  assert.equal(dollar?.figure, "$5.00K–$20.0K");
-  assert.equal(dollar?.range, true);
-  assert.ok(!(dollar?.tip ?? "").includes("$10.0K"), "the middle stays off screen");
+test("the Competitive Radar story shows no dollar card (Brian Magazu, 8 Dec 2026); the other stories keep theirs", () => {
+  const slice = { ...line("ai_unbranded", 120_000), rangeOnly: true };
+  const est = { ...estimates([line("out_of_stock", 12_000), line("buy_box", 2_400), line("splintered", 1_200)]), slices: { outreach: slice, exactPages: slice, byPublication: new Map() } } as unknown as ClientEstimates;
+  const stories = buildStories(input({ estimates: est }));
+  assert.equal(stories.competitors.dollar, null);
+  assert.ok(stories.retail.dollar?.figure.startsWith("$"));
+  assert.deepEqual(noRepeatProblems(stories, []), []);
 });
 
 test("while Action Items' order is read, every story's action slot is pending (never an empty gap)", () => {
