@@ -5,6 +5,7 @@
    questions, so the tab reads a few thousand rows, not the whole window. Wins themselves come from
    the call rows (lib/ai-search/answer-readings.ts), so this read failing never changes a figure. */
 
+import { brandTermPattern } from "@/lib/ai-search/brand-words";
 import { brandKey, BrandNames } from "@/lib/head-to-head/matchups";
 
 export type MatchupReading = {
@@ -17,7 +18,7 @@ export type MatchupReading = {
   recommended_brand: string | null;
   pick_rule?: number | null;
   pick_quote: string | null;
-  brands_named: Array<{ brand?: unknown }> | null;
+  brands_named: Array<{ brand?: unknown; words?: unknown }> | null;
 };
 
 const FIELDS = "call_id,prompt_key,engine,called_at,status,pick,recommended_brand,pick_rule,pick_quote,brands_named";
@@ -77,7 +78,33 @@ export function namedBrands(readings: readonly MatchupReading[], into: BrandName
  */
 export const COUNT_RULE = 9;
 
-type Side = { family: ReadonlySet<string> } | { rivalKey: string };
+/**
+ * One side of a matchup: the client's brand family or one rival. `terms` are the side's own words
+ * (the client's brand_name_terms and product_line_terms, or the rival's name); each answer adds the
+ * words its reading tied to that brand (brands_named[].words, for example "FG800" for Yamaha).
+ */
+type Side = ({ family: ReadonlySet<string> } | { rivalKey: string }) & { terms?: readonly string[] };
+
+function onSide(side: Side, brand: string | null | undefined): boolean {
+  const key = brandKey(brand);
+  return "family" in side ? side.family.has(key) : key === side.rivalKey;
+}
+
+/**
+ * The sentence supports its side only when it names that side: its brand or one of its product lines,
+ * by the same fold (PM37, 8 Dec). "Choose Yamaha if: ..." under the client, or "Neither brand is
+ * automatically better.", names no word of the side and is never shown under it.
+ */
+export function quoteNamesSide(quote: string, reading: MatchupReading, side: Side): boolean {
+  const words = [...(side.terms ?? [])];
+  for (const named of reading.brands_named ?? []) {
+    if (typeof named?.brand !== "string" || !onSide(side, named.brand)) continue;
+    words.push(named.brand);
+    if (Array.isArray(named.words)) for (const w of named.words) if (typeof w === "string") words.push(w);
+  }
+  if (reading.recommended_brand && onSide(side, reading.recommended_brand)) words.push(reading.recommended_brand);
+  return brandTermPattern(words)?.test(quote) ?? false;
+}
 
 /** Read answers to this question, in this selection, that recommend this side. */
 function sidePicks(
@@ -88,8 +115,7 @@ function sidePicks(
 ): MatchupReading[] {
   return readings.filter((r) => {
     if (r.prompt_key !== questionKey || r.status !== "read" || r.pick !== "brand" || !shown.has(r.call_id)) return false;
-    const key = brandKey(r.recommended_brand);
-    return "family" in side ? side.family.has(key) : key === side.rivalKey;
+    return onSide(side, r.recommended_brand);
   });
 }
 
@@ -135,7 +161,7 @@ export function reasons(
   const picked = sidePicks(readings, questionKey, side, shown).filter((r) => {
     if (r.pick_rule === COUNT_RULE) return false;
     const quote = r.pick_quote?.trim();
-    return Boolean(quote) && !PRICE.test(quote!);
+    return Boolean(quote) && !PRICE.test(quote!) && quoteNamesSide(plainQuote(quote!), r, side);
   });
   const seen = new Set<string>();
   const out: Reason[] = [];

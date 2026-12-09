@@ -34,6 +34,7 @@ import {
 import {
   countRulePicks,
   namedBrands,
+  quoteNamesSide,
   plainQuote,
   readMatchupReadings,
   reasons,
@@ -437,4 +438,28 @@ test("evidence return: set by the link, used once by the bar, restored once on t
   assert.equal(takeEvidenceRestore("competitors", "Head to head"), null);
   assert.equal(heard, 2);
   resetEvidenceReturn();
+});
+
+test("a deciding sentence shows under a side only when it names that side (brand, product line or the answer's own words for it)", () => {
+  const fender = { family: new Set(["fender", "squier"]), terms: ["Fender", "Squier", "fender", "squier", "stratocaster", "telecaster"] };
+  const yamaha = { rivalKey: "yamaha", terms: ["Yamaha"] };
+  const named = [{ brand: "Yamaha", words: ["Yamaha", "FG800", "Pacifica"] }, { brand: "Fender", words: ["Fender", "CD-60S"] }];
+  const rows = [
+    reading({ call_id: "f1", prompt_key: "p22", called_at: "2026-12-06T00:00:00Z", recommended_brand: "Fender", pick_rule: 2, pick_quote: "Choose Yamaha if: You want to learn on an acoustic guitar", brands_named: named }),
+    reading({ call_id: "f2", prompt_key: "p22", called_at: "2026-12-05T00:00:00Z", recommended_brand: "Fender", pick_rule: 2, pick_quote: "Neither brand is automatically better.", brands_named: named }),
+    reading({ call_id: "f3", prompt_key: "p22", called_at: "2026-12-04T00:00:00Z", recommended_brand: "Fender", pick_rule: 2, pick_quote: "The CD-60S is the better buy for small hands.", brands_named: named }),
+    reading({ call_id: "f4", prompt_key: "p22", called_at: "2026-12-03T00:00:00Z", recommended_brand: "Squier", pick_rule: 1, pick_quote: "Pick the Squier Classic Vibe Telecaster over the Yamaha.", brands_named: named }),
+    reading({ call_id: "y1", prompt_key: "p22", called_at: "2026-12-06T00:00:00Z", recommended_brand: "Yamaha", pick_rule: 1, pick_quote: "Choose the Fender only if you love the logo.", brands_named: named }),
+    reading({ call_id: "y2", prompt_key: "p22", called_at: "2026-12-05T00:00:00Z", recommended_brand: "YAMAHA", pick_rule: 1, pick_quote: "My recommendation: the FG800.", brands_named: named }),
+  ];
+  const shown = shownCalls(rows.map((r) => ({ id: r.call_id })));
+  // The two newest Fender picks name only Yamaha or no brand: skipped for the next newest that name Fender.
+  assert.deepEqual(reasons(rows, "p22", fender, shown).map((r) => r.callId), ["f3", "f4"]);
+  // A Yamaha pick quoting only Fender is skipped; the FG800 line (a Yamaha word from the reading) stays.
+  assert.deepEqual(reasons(rows, "p22", yamaha, shown).map((r) => r.callId), ["y2"]);
+  // None qualify: the side shows "No deciding sentence in this selection." but every answer still counts.
+  const none = rows.slice(0, 2);
+  assert.deepEqual(reasons(none, "p22", fender, shownCalls(none.map((r) => ({ id: r.call_id })))), []);
+  assert.deepEqual(tallyCalls([win("Fender"), win("Fender")], "yamaha").brand, 2);
+  assert.equal(quoteNamesSide("Neither brand is automatically better.", rows[1]!, yamaha), false);
 });

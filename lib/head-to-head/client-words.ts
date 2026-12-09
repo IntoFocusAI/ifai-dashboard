@@ -19,6 +19,12 @@ import {
 } from "@/lib/head-to-head/matchups";
 import { namedBrands, type MatchupReading } from "@/lib/head-to-head/readings";
 
+/** The client's own words: lead brands, brand_name_terms and product_line_terms. */
+export function ownSideTerms(): string[] {
+  const settings = activeClientSettings();
+  return [...leadBrandNames(), ...settings.brand_name_terms, ...settings.product_line_terms];
+}
+
 /** True when a side names the client brand or one of its product lines. */
 export function ownSideTest(): (side: string) => boolean {
   const brand = brandMention();

@@ -10,6 +10,7 @@ import { setEvidenceReturn } from "@/lib/canvas-sdk/evidence-return";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import type { MatchupQuestion } from "@/lib/head-to-head/matchups";
 import { countRulePicks, reasons, type Reason } from "@/lib/head-to-head/readings";
+import { ownSideTerms } from "@/lib/head-to-head/client-words";
 
 function day(iso: string | null): string {
   if (!iso) return "";
@@ -85,6 +86,7 @@ export function MatchupReasons({
     );
   }
   const own = questions.filter((q) => q.rivals.some((r) => r.key === rivalKey));
+  const ownTerms = ownSideTerms();
   // "Open the answer" leaves a way back to this rival and question (C-05 return path).
   const remember = (questionKey: string) =>
     setEvidenceReturn({
@@ -103,13 +105,13 @@ export function MatchupReasons({
           <div className="h2h-reason-sides">
             <Quotes
               heading={COPY.forRival(rival)}
-              items={reasons(load.readings, q.key, { rivalKey }, shown)}
+              items={reasons(load.readings, q.key, { rivalKey, terms: [rival] }, shown)}
               byCount={countRulePicks(load.readings, q.key, { rivalKey }, shown)}
               onOpen={() => remember(q.key)}
             />
             <Quotes
               heading={COPY.forBrand(brand)}
-              items={reasons(load.readings, q.key, { family }, shown)}
+              items={reasons(load.readings, q.key, { family, terms: ownTerms }, shown)}
               byCount={countRulePicks(load.readings, q.key, { family }, shown)}
               onOpen={() => remember(q.key)}
             />
