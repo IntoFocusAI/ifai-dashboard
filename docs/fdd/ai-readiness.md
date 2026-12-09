@@ -81,12 +81,12 @@
 
 **Status source:** Explicit
 
-- **Current:** Amazon A+ Matrix opens on the content shares. The sales effect of missing A+ content is not estimated.
-- **Desired:** Measure A+ as content shares. No dollar figure for now; the lift assumptions are worked out later with the parked dollar formulas.
+- **Current:** Amazon A+ Matrix opens on the content shares. The sales effect of missing A+ content is an analyst estimate (line 7 of the dollar estimates, approved in decision 112).
+- **Desired:** Measure A+ as content shares. The A+ dollar figure (line 7 of the dollar estimates) was approved in decision 112; its lift assumptions follow the benchmark register.
 - **User value:** Content gap the brand controls becomes visible.
 - **Acceptance:** A+ leaves “Not measured yet” only until measured.
 - **Evidence:** Figure-first layout approved by Brian Magazu on 29 Oct 2026. Pull request 90, commits 7eecc0c and 295bcc0. Published on main at 86a5d91. Closed on the content shares by Brian Magazu on 10 Nov 2026 (decisions 35 and 45).
-- **Open decision:** None. Decided by Brian Magazu on 9 and 10 Nov 2026: no A+ dollar figure for now. The lift assumptions (how much more a listing sells with A+) must be defensible and are tracked with the parked dollar formulas.
+- **Open decision:** None. Decided by Brian Magazu on 9 and 10 Nov 2026: measure A+ as content shares. Decision 112 (17 Nov 2026) then approved line 7 (A+ content) of the dollar estimates; its lift assumptions (how much more a listing sells with A+) must be defensible and are tracked in the benchmark register.
 
 **D-09 CURRENT** · Launch
 

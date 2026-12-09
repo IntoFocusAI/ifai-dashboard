@@ -202,3 +202,12 @@ Reading stages follow ST-10: fix check at 0 to 2 weeks; recommended rate at 2 to
 | 10 | Pool results across clients for benchmarks | Pool for the register, unnamed (each client's own results show only on its own dashboard) | Per client only; slower, but no cross-client inference |
 | 11 | No dollar by design: scores, evidence rows, data health, fact checks until research exists | Approve | Commission research on a fact-check cost (wrong specs, returns) |
 | 12 | Rollout order (section 1, line 4) | Approve | Put the AI demand gap first if Brian approves it as a formula sooner |
+
+### Brian Magazu's answers, 9 Dec 2026
+
+- **Display pattern and "to win" vs "at risk" split (rows 1 and 2):** approved. He wants to see it in action.
+- **Line 6 (miscategorized, Likely listings only) (row 4):** released. The hold was "until D-12 exists"; D-12 is CURRENT.
+- **ST-10 approvals (rows 8 and 9):** when a benchmark reaches 20 measured fixes, a worker opens a PR changing the benchmark register, showing the old and new mid and the 20 results. The PM sends Brian a Slack DM with the link, and Brian approves in the PR. Nothing changes without that. Approved.
+- **Pooling across clients (row 10):** approved, internal only, aggregated by industry (for example Musical Instruments) and overall, never in any client's view. If IntoFocus ever shares an aggregate, a floor applies first: at least 5 clients per group, and no figure traceable to one client.
+- **Bold estimates:** approved to try a base figure (measured) plus an "AI-forward" figure (IntoFocus's stated assumptions, shown beside the base and never added to it) and an on-screen certainty meter (High = client data, Medium = published measurement, Low = industry benchmark, IntoFocus view = our assumption). Lead at risk shows as a scenario; the Amazon assistant line shows with a Low grade. Engine weighting is approved for the base. Worker 38.8 is drafting these.
+- **Other questions in the table remain open.**
