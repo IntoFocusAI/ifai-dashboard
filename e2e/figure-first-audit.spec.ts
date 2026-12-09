@@ -23,7 +23,7 @@ const TABS: Tab[] = [
     ["Run Summary", "Run Details", "Product Fact Checks", "Citation Ecosystem"],
   ],
   ["specs", "AI Readiness", ["Findability", "Amazon Specs", "Brand-Site Specs", "Amazon A+ Matrix"]],
-  ["competitors", "Competitive Radar", ["Category Battlecards", "Competitor Wins", "Engine Comparison"]],
+  ["competitors", "Competitive Radar", ["Category Battlecards", "Competitor Wins", "Engine Comparison", "Head to head"]],
   ["suggestions", "Action Items", ["Urgent Interventions", "Revenue Estimates"]],
   ["roadmap", "Roadmap", ["30-60-90 Days"]],
 ].flatMap(([spoke, area, tabs]) =>
