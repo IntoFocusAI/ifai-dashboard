@@ -8,6 +8,9 @@ export type SatelliteGroup = { parent: CanvasNode; nodes: CanvasNode[]; edges: C
 const CIRCLE_GAP = 16;
 const PUSH_STEP = 6;
 const MAX_PUSH = 240;
+/** How far a satellite may turn around its parent to find a clear spot (radians). */
+const MAX_TURN = (40 * Math.PI) / 180;
+const TURN_STEP = (2 * Math.PI) / 180;
 
 type Circle = { x: number; y: number; r: number };
 
@@ -20,9 +23,40 @@ function angleSpan(a: number, b: number): number {
 }
 
 /**
+ * The clear spot closest to where a satellite wants to sit. It may turn up to MAX_TURN
+ * either way, move out up to MAX_PUSH, or move in as far as its parent allows. Pushing
+ * a satellite only outward along its own line sent it far past its siblings whenever a
+ * neighbouring cluster sat on that line.
+ */
+function nearestClearSpot(parent: Circle, angle: number, distance: number, r: number, others: Circle[]): Circle {
+  const at = (d: number, a: number): Circle => ({ x: parent.x + d * Math.cos(a), y: parent.y + d * Math.sin(a), r });
+  const ideal = at(distance, angle);
+  const nearest = Math.min(distance, parent.r + CIRCLE_GAP + r);
+  let best: Circle | null = null;
+  let bestShift = Infinity;
+  const steps = Math.floor((distance - nearest) / PUSH_STEP);
+  for (let d = distance - steps * PUSH_STEP; d <= distance + MAX_PUSH; d += PUSH_STEP) {
+    // Moving out counts twice: distance from the parent is what reads as a stray bubble.
+    const outward = Math.max(0, d - distance);
+    if (2 * outward >= bestShift) break;
+    for (let turn = 0; turn <= MAX_TURN; turn += TURN_STEP) {
+      for (const sign of turn === 0 ? [1] : [1, -1]) {
+        const circle = at(d, angle + sign * turn);
+        const shift = Math.hypot(circle.x - ideal.x, circle.y - ideal.y) + outward;
+        if (shift >= bestShift || others.some((other) => overlaps(circle, other))) continue;
+        best = circle;
+        bestShift = shift;
+      }
+    }
+  }
+  return best ?? at(distance + MAX_PUSH, angle);
+}
+
+/**
  * Grow each satellite to fit its hero text, then place the group around its parent:
- * same directions as stored, pushed out so no circle touches the parent, a sibling, or
- * any other bubble on the map. A group whose satellites keep their stored size is unchanged.
+ * same directions and distances as stored, each moved to the nearest spot where no circle
+ * touches the parent, a sibling, or any other bubble on the map. A group whose satellites
+ * keep their stored size is unchanged.
  */
 export function fitSatelliteGroup(group: SatelliteGroup, obstacles: Circle[]): SatelliteGroup {
   const radii = group.nodes.map((node) => satelliteFitRadius(node));
@@ -61,15 +95,9 @@ export function fitSatelliteGroup(group: SatelliteGroup, obstacles: Circle[]): S
   const placed: Circle[] = [];
   const nodes = [...group.nodes];
   for (const item of order) {
-    const r = radii[item.index];
-    let circle: Circle = { x: 0, y: 0, r };
-    for (let push = 0; push <= MAX_PUSH; push += PUSH_STEP) {
-      const d = item.distance + push;
-      circle = { x: parent.x + d * Math.cos(item.angle), y: parent.y + d * Math.sin(item.angle), r };
-      if (![...obstacles, ...placed].some((other) => overlaps(circle, other))) break;
-    }
+    const circle = nearestClearSpot(parent, item.angle, item.distance, radii[item.index], [...obstacles, ...placed]);
     placed.push(circle);
-    nodes[item.index] = { ...group.nodes[item.index], x: Math.round(circle.x), y: Math.round(circle.y), r };
+    nodes[item.index] = { ...group.nodes[item.index], x: Math.round(circle.x), y: Math.round(circle.y), r: circle.r };
   }
 
   const edges = nodes.map((node, index) => {
@@ -84,9 +112,13 @@ export function fitSatelliteGroup(group: SatelliteGroup, obstacles: Circle[]): S
 export function fitSatelliteGroups(groups: SatelliteGroup[], mainNodes: CanvasNode[]): SatelliteGroup[] {
   const fitted: SatelliteGroup[] = [];
   groups.forEach((group, index) => {
-    const pending = groups.slice(index + 1).flatMap((other) => other.nodes);
-    const done = fitted.flatMap((other) => other.nodes);
-    const obstacles = [...mainNodes, ...pending, ...done].map(({ x, y, r }) => ({ x, y, r }));
+    // Satellites still to be placed count at their grown size, so this group leaves them room.
+    const pending = groups
+      .slice(index + 1)
+      .flatMap((other) => other.nodes)
+      .map((node) => ({ x: node.x, y: node.y, r: satelliteFitRadius(node) }));
+    const done = fitted.flatMap((other) => other.nodes).map(({ x, y, r }) => ({ x, y, r }));
+    const obstacles = [...mainNodes.map(({ x, y, r }) => ({ x, y, r })), ...pending, ...done];
     fitted.push(fitSatelliteGroup(group, obstacles));
   });
   return fitted;

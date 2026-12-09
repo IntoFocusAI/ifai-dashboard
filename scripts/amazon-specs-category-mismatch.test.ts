@@ -402,7 +402,7 @@ test("the plan item counts Likely plus Possible, ungraded, small effort, no doll
   assert.equal(item.partial, null);
   assert.deepEqual(item.open, { spokeId: "specs", tab: "Amazon Specs" });
   assert.deepEqual(item.inputs, { affected: 31, base: 1098, unit: "listings", monthly: null, effort: "S", dependsOn: [], tier: "action" });
-  assert.match(item.fact, /^31 of 1,098 Amazon listings are potentially miscategorized \(13 likely, 18 possible\)\./);
+  assert.match(item.fact, /^13 of 1,098 Amazon listings are likely miscategorized, and the dollar estimate covers these 13 \(18 more are possible\)\./);
   assert.doesNotMatch(`${item.fact} ${item.action}`, /\$|'|—/);
   // Nothing flagged, no rule file, or a failed read: no item.
   assert.equal(mismatchPlanItem({ ...COUNTS, likely: 0, possible: 0 }), null);

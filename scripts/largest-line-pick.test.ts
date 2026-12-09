@@ -95,7 +95,7 @@ const estimates = {
     line("map_leakage", 203907, "MAP leakage (retail value below MAP)"),
     line("splintered", 61177, "Splintered listings"),
     line("missing_specs", 1674165, "Missing Amazon specs"),
-    line("miscategorized", 9_999_999, "Miscategorized listings"),
+    line("miscategorized", 120_000, "Miscategorized listings"),
     line("aplus", 27236, "Weak or missing A+ content"),
   ],
   ai: {
@@ -124,7 +124,7 @@ test("the largest monthly analyst-estimate dollar of each spoke, with its covera
   assert.equal(pick("aeo")!.label, "AI Search: Unbranded Discovery gap");
 });
 
-test("ties keep input order; the held line and lines a plan item carries are never counted twice", () => {
+test("ties keep input order; line 6 sits on the specs bubble and lines a plan item carries are never counted twice", () => {
   const best = pickOpportunity([
     { monthly: 10, label: "a", asterisk: false, asteriskTip: null, coverage: null, rangeTip: null },
     { monthly: 12, label: "b", asterisk: false, asteriskTip: null, coverage: null, rangeTip: null },
@@ -133,7 +133,7 @@ test("ties keep input order; the held line and lines a plan item carries are nev
   assert.equal(best?.label, "b");
   for (const spokeId of ["ecommerce", "specs", "aeo", "competitors"]) {
     const labels = opportunityCandidates(plan, estimates, spokeId).map((c) => c.label);
-    assert.ok(!labels.includes("Miscategorized listings"), spokeId);
+    assert.equal(labels.includes("Miscategorized listings"), spokeId === "specs", spokeId);
     assert.equal(new Set(labels).size, labels.length, `${spokeId}: no line twice`);
   }
 });

@@ -131,10 +131,27 @@ test("line 5, missing Amazon specs, reproduces the proposal", () => {
   near(l["85_to_99"], 100140, 1, "Ledlenser 85 to 99%");
 });
 
-test("line 6, miscategorized, is held until D-12 exists", () => {
+test("line 6, miscategorized, counts in the total and prices only the listings flagged Likely", () => {
+  // The fixture holds no D-12 flag, so the line has no listing: Not available*, never $0.
   assert.equal(fender.miscategorized.status, "not_available");
-  assert.equal(fender.miscategorized.countsInTotal, false);
-  assert.ok(!fender.phase1.parts?.some((p) => p.lineId === "miscategorized"));
+  assert.equal(fender.miscategorized.countsInTotal, true);
+  assert.ok(fender.phase1.parts?.some((p) => p.lineId === "miscategorized"));
+});
+
+test("line 6 counts only the listings D-12 flags Likely, at 5% / 15% / 25% of their sales", () => {
+  // The loader sets miscategorized true for a Likely flag only; a Possible flag leaves it false.
+  const likely: EstimateListingInput = { asin: "LIKELY", smartscoutTtmRevenue: 100_000, miscategorized: true };
+  const possible: EstimateListingInput = { asin: "POSSIBLE", smartscoutTtmRevenue: 400_000, miscategorized: false };
+  const flagged = estimateContent([likely, possible], MEASURED);
+  assert.equal(flagged.miscategorized.trail.coverage.total, 1);
+  rangeIs(flagged.miscategorized, [5_000, 15_000, 25_000]);
+  const none = estimateContent([{ ...likely, miscategorized: false }, { ...possible, miscategorized: null }], MEASURED);
+  assert.equal(none.miscategorized.status, "not_available");
+  // It joins Phase 1 inside the content cap (overlap rule 3): with A+ missing too, the two lifts combine under 30%.
+  const both = estimateListingLines([{ ...likely, aplusState: "absent" }, possible], MEASURED);
+  assert.equal(both.miscategorized.countsInTotal, true);
+  assert.ok(both.phase1.parts?.some((p) => p.lineId === "miscategorized" && p.range));
+  near(both.phase1.range!.mid, both.miscategorized.range!.mid + both.aplus.range!.mid, 1, "Phase 1 adds line 6");
 });
 
 test("line 7, A+ content, reproduces the proposal", () => {
@@ -153,7 +170,7 @@ test("A, near-term upside (Phase 1), reproduces the proposal less its retired Bu
   // R-06 replaced on 23 Nov 2026 and which the 17 Nov read cannot price (no Buy Box state stored).
   rangeIs(fender.phase1, [551015, 939822, 1401051], 2);
   rangeIs(ledlenser.phase1, [10554, 16157, 21888], 2);
-  assert.deepEqual(fender.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "aplus", "amazon_bullets"]);
+  assert.deepEqual(fender.phase1.parts?.map((p) => p.lineId), ["out_of_stock", "buy_box", "splintered", "missing_specs", "miscategorized", "aplus", "amazon_bullets"]);
   // Share of measured Amazon sales (mid): 4.5% and 13.2%.
   near(fender.catalog.measuredAnnualSales, 20695240, 1, "Fender measured sales");
   near(ledlenser.catalog.measuredAnnualSales, 122373, 1, "Ledlenser measured sales");

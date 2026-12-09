@@ -16,7 +16,7 @@ export type EstimateLineId =
   | "map_leakage" // 3, beside the total, never in it
   | "splintered" // 4
   | "missing_specs" // 5
-  | "miscategorized" // 6, held until D-12 exists
+  | "miscategorized" // 6, Likely D-12 flags only (released 9 Dec 2026)
   | "aplus" // 7
   | "amazon_bullets" // Phase 1 content line: fill all five Amazon bullets (Brian, 30 Nov 2026, from PR 285)
   | "ai_unbranded" // 8 (chunk E5)
@@ -192,7 +192,7 @@ export type EstimateResult = {
   label: "analyst estimate";
   /** True when the figure carries the asterisk (coverage is partial). */
   asterisk: boolean;
-  /** False for lines shown beside the total (MAP) or held (miscategorized). */
+  /** False for lines shown beside the total (MAP). */
   countsInTotal: boolean;
   trail: EstimateTrail;
   /** Rollups only: the lines added together. */
@@ -261,6 +261,6 @@ export type EstimateListingInput = {
   aplusState?: string | null;
   /** Amazon bullets filled on the listing (canvas_listing_content.bullet_count), 0 to 5. Null when not read. */
   bulletCount?: number | null;
-  /** True when the D-12 check flags the listing. Not collected yet. */
+  /** True when the D-12 check flags the listing Likely miscategorized (Possible flags are not set). Read by loadClientEstimates. */
   miscategorized?: boolean | null;
 };

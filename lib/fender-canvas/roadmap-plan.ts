@@ -211,7 +211,8 @@ function findingItem(row: FixListRow): UnrankedPlanItem {
     label: finding.label,
     percent: finding.percent,
     ratio: finding.ratio,
-    tone: row.status === "no_reading" ? null : finding.tone,
+    // The tone follows the row's status, so a Critical finding the seller model ranks At risk shows At risk.
+    tone: row.status === "no_reading" ? null : row.status === "at_risk" && finding.tone === "danger" ? "warning" : finding.tone,
     statusLabel: row.statusLabel,
     fact: finding.explainer,
     action: finding.loading ? "Loading the reading." : row.action,

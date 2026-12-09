@@ -11,9 +11,12 @@ import { PHASE_1_LINES } from "@/lib/estimates/rollup";
 import type { EstimateLineId, EstimateRange, EstimateResult } from "@/lib/estimates/types";
 import type { BriefingFinding, BriefingFindingId } from "@/lib/fender-canvas/briefing-retail-lead";
 import { brandName } from "@/lib/brand-copy";
+import { activeClient } from "@/lib/client/active-client";
 import {
   DOLLAR_LIFT_SENTENCE,
+  MAP_SEVERITY_SENTENCE,
   rankPriorities,
+  sellerModelSeverity,
   severityOf,
   SEVERITY_FLOOR_SENTENCE,
   type Effort,
@@ -24,7 +27,7 @@ import { MONTHS_PER_YEAR } from "@/lib/estimates/monthly";
 
 export const FIX_LIST_TITLE = "Fixes in priority order";
 
-export const FIX_LIST_PRIORITY_RULE = `One ranking for every list: Priorities, this table, the Roadmap, the deck, and the map. Critical items come first, then At risk, then the rest. ${SEVERITY_FLOOR_SENTENCE} Within each, first by reach: the share of all resolved AI answers, or of all monitored listings, each gap touches, compared in whole percentage points. Ties go to the larger monthly analyst estimate, then to the smaller effort (small: a listing or offer fix; medium: catalog and site content; large: an outreach program). Items with no answer or listing count, such as verified links, follow the counted ones. ${DOLLAR_LIFT_SENTENCE} Watch lines and findings on track follow the items that need action. Unbranded Discovery is the result every fix moves, so it is tracked last rather than ranked.`;
+export const FIX_LIST_PRIORITY_RULE = `One ranking for every list: Priorities, this table, the Roadmap, the deck, and the map. Critical items come first, then At risk, then the rest. ${MAP_SEVERITY_SENTENCE} ${SEVERITY_FLOOR_SENTENCE} Within each, first by reach: the share of all resolved AI answers, or of all monitored listings, each gap touches, compared in whole percentage points. Ties go to the larger monthly analyst estimate, then to the smaller effort (small: a listing or offer fix; medium: catalog and site content; large: an outreach program). Items with no answer or listing count, such as verified links, follow the counted ones. ${DOLLAR_LIFT_SENTENCE} Watch lines and findings on track follow the items that need action. Unbranded Discovery is the result every fix moves, so it is tracked last rather than ranked.`;
 
 /** The A+ content row id (action-items-aplus-row.ts builds the row). */
 export const APLUS_ROW_ID = "estimate:aplus";
@@ -35,7 +38,7 @@ export const FIX_ESTIMATE_LABEL = "analyst estimate";
  * The estimate line behind each fix-list row (E4, decision 112). One line per row, so no dollar is
  * counted twice: missing specs sit on the spec row, and A+ content sits on its own row (Brian,
  * 18 Nov 2026), never on the own-pages row, which keeps its other factors. MAP leakage sits beside Phase 1, never in it. The
- * AI rows wait for the AI lines (chunk E5); line 6 waits for D-12.
+ * AI rows wait for the AI lines (chunk E5); line 6 sits on the miscategorized row (Likely listings only).
  */
 export const FIX_ROW_LINES: Readonly<Record<string, EstimateLineId>> = {
   "finding:buy_box": "buy_box",
@@ -43,6 +46,8 @@ export const FIX_ROW_LINES: Readonly<Record<string, EstimateLineId>> = {
   "finding:splintered_bundles": "splintered",
   "signal:out_of_stock": "out_of_stock",
   "signal:missing_specs": "missing_specs",
+  // The Likely miscategorized listings (action-items-mismatch-row.ts MISMATCH_ROW_ID), released 9 Dec 2026.
+  "signal:category_mismatch": "miscategorized",
   [APLUS_ROW_ID]: "aplus",
   // The Amazon bullets item (action-items-bullets-row.ts BULLETS_ROW_ID), approved 30 Nov 2026.
   "signal:amazon_bullets": "amazon_bullets",
@@ -163,9 +168,15 @@ export type FixListRow = FixListInput & {
   count: ItemCount | null;
 };
 
-function statusOf(input: FixListInput): FixStatus {
+/** True when the brand on screen sells mainly through partners (client settings seller_type partner_led). */
+export function partnerLedClient(): boolean {
+  return activeClient().sellerModel === "Partner-led";
+}
+
+function statusOf(input: FixListInput, partnerLed: boolean): FixStatus {
   if (!input.stored) return "no_reading";
-  if (input.finding.tone === "danger") return "critical";
+  // The MAP exception (priority-rank.ts PARTNER_LED_AT_RISK_GAPS): its tag reads the severity it ranks at.
+  if (input.finding.tone === "danger") return sellerModelSeverity(input.finding.id, "critical", partnerLed) === "at_risk" ? "at_risk" : "critical";
   if (input.finding.tone === "warning") return "at_risk";
   return "on_track";
 }
@@ -211,9 +222,10 @@ export function rankFixList(
   inputs: readonly FixListInput[],
   est: ClientEstimates | null = null,
   estimates: Partial<Record<BriefingFindingId, string>> = {},
+  partnerLed: boolean = partnerLedClient(),
 ): FixListRow[] {
   const rows = inputs.map((input) => {
-    const status = statusOf(input);
+    const status = statusOf(input, partnerLed);
     return {
       ...input,
       rank: 0,
