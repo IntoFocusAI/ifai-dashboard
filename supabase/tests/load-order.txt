@@ -62,3 +62,8 @@ supabase/migrations/20261209155018_core_read_rollup.sql
 # Core data fixes: retailer lists, item condition, R-15 price matches
 supabase/migrations/20261209155021_core_price_match_retailers.sql
 supabase/migrations/20261209155410_core_offer_catalog_state.sql
+# Keepa stats in core, Keepa price-stop fix, hourly sales and stock materialized views
+supabase/migrations/20261209155444_core_keepa_stats.sql
+supabase/migrations/20261209155730_core_read_sales_mv.sql
+supabase/migrations/20261209160223_core_read_sales_mv_catalog.sql
+supabase/migrations/20261209160325_core_read_sales_offer_check.sql
