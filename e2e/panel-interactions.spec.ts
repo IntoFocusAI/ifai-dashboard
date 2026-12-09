@@ -45,24 +45,25 @@ test.describe("simulation filters", () => {
 });
 
 test.describe("collapsible explanations", () => {
-  test("an explanation can be hidden and stays hidden", async ({ canvas, page }) => {
+  // X-36 round 3b (Brian Magazu, 8 Dec 2026): Catalog Health explainers start closed, so they never
+  // make the hero row taller; the question stays as a one-line reminder and opens the explanation.
+  test("an explanation starts closed and opens from its question", async ({ canvas, page }) => {
     await canvas.openPriority("Buy Box Withheld");
 
-    const toggle = page.locator(".ceo-callout-toggle").first();
-    const body = page.locator(".ceo-callout-body").first();
-    await expect(body).toBeVisible();
+    const explainer = page.locator("[data-suppressed-listings-notes]");
+    const toggle = explainer.locator("[data-explainer-toggle]");
+    const body = explainer.locator("[data-explainer-body]");
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(body).toBeHidden();
+    // The panel's generic Show/Hide control is not added inside the question.
+    await expect(explainer.locator(".ceo-callout-toggle")).toHaveCount(0);
 
     await toggle.click();
+    await expect(body).toBeVisible();
+    await expect(body).toContainText("Buy Box");
+    await toggle.click();
     await expect(body).toBeHidden();
-    // The header survives as a one-line reminder of what was hidden.
-    await expect(page.locator(".ceo-callout-header").first()).toBeVisible();
-
-    await canvas.reload();
-    await canvas.openPriority("Buy Box Withheld");
-    await expect(page.locator(".ceo-callout-body").first()).toBeHidden();
-
-    await page.locator(".ceo-callout-toggle").first().click();
-    await expect(page.locator(".ceo-callout-body").first()).toBeVisible();
   });
 });
 

@@ -20,7 +20,7 @@ the `RULES` text word for word against `docs/data-foundations-audit.md`; rule 9 
 reading goes to Sonnet 5.5, whose reading is final. Readings that are still unsure go to the expert review
 list (A-14, built later).
 
-No dashboard figure reads the table yet. Figures switch in a later, approved change.
+Dashboard figures read the readings since 8 Dec 2026 (Brian Magazu approved; `lib/ai-search/answer-readings.ts`, details in `docs/a12-before-after.md`, "The switch").
 
 ## Where it runs
 
@@ -299,8 +299,12 @@ over a Supabase Edge Function. Marc Savy owns the spend.
      leaving out calls already in a batch in flight.
   A reading therefore takes one round (sure Haiku reading) to four rounds (two Haiku tries, two Sonnet
   tries). Batches usually end within an hour, at most 24 hours.
-- **Window and cap:** a scheduled run reads the last 7 days and starts at most 1,500 new readings
-  (`--max-requests`); "Run workflow" with **backfill** reads 30 days (input `backfill_days`, up to 90) with
+- **Window and cap:** a scheduled run reads the last 30 days (the dashboard's default window) and starts at
+  most 1,500 new readings (`--max-requests`), so every answered counted call in the window with no finished
+  reading is due on every run, not only new ones: a reading that failed its checks (retried 20 minutes later,
+  up to 3 attempts) and calls that reach the table after a scheduled run has passed (or after a run the
+  GitHub scheduler skipped). Until 9 Dec 2026 the scheduled window was 7 days, so a failed reading on a call older than
+  that was never retried. "Run workflow" with **backfill** reads 30 days (input `backfill_days`, up to 90) with
   a cap of 30,000. While more calls are in flight than the cap, a run starts no new readings, only collects.
   `rules_refresh` re-reads rows read under another rules version.
 - **Same reader as the wrench:** `lib/a12/reader-rules.ts` holds `RULES`, `RULE9`, the text checks and
@@ -315,6 +319,16 @@ over a Supabase Edge Function. Marc Savy owns the spend.
   counts Toolbelt credits; a reused row is 0 as before) and the cost is logged per batch in
   `command.ai_answer_reader_batches.cost_usd`; a failed try is retried in the next round, not the same pass.
   Effort is set to each model's default (Haiku medium, Sonnet high), written out.
+- **One spelling per brand (8 Dec 2026, Brian Magazu):** before it upserts, the job writes
+  `recommended_brand` and each `brands_named[].brand` in the spelling the client's readings use most for that
+  brand ("BOSS" is saved as "Boss"). Spellings are the same brand when they match after dropping case,
+  accents, punctuation, spaces and the word "and" (`brandFoldKey` in `lib/ai-search/brand-fold.ts`); ties go
+  to the spelling not in capitals, then code-point order. Counts come from
+  `command.ai_answer_brand_spellings` (migration `20261208210000_ai_answer_brand_spellings.sql`). A spelling
+  never moves into or out of the client's brand family, so a fold cannot change a win or a loss. A spelling
+  not seen yet is saved as written; if the counts cannot be read, every reading is saved as written. The
+  rules text is unchanged and `first_reading` keeps the first model's spelling. The wrench does not fold.
+  Stored rows are not rewritten: the dashboard folds spellings when it counts (`foldPrimaryBrands`).
 - **Answers that change while in flight:** the reading is dropped and the call goes back to the queue (its
   stored hash no longer matches).
 - **Failures:** a run exits non-zero (GitHub flags it) on a database or API error, or when every request in

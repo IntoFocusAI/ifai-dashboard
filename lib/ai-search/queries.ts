@@ -1,3 +1,4 @@
+import { withAnswerReadings } from "@/lib/ai-search/answer-readings";
 import { loadEngineErrorMarks, withoutEngineErrors } from "@/lib/ai-search/engine-errors";
 import {
   isCatalogProbe,
@@ -111,9 +112,9 @@ export async function loadAiSearchRead(client: AiReadClient): Promise<AiSearchRe
     const inRun = <T extends { audit_run_id: string }>(rows: T[]) =>
       rows.filter((row) => row.audit_run_id === run.audit_run_id);
     // FDD A-13: an engine error stored as an answer counts as an error call.
-    const snapshot: AiSearchSnapshot = withoutEngineErrors(
-      { run, calls: inRun(calls), probes: inRun(probes), citations: inRun(citations) },
-      engineErrors,
+    // FDD A-12: wins and rivals from what each read answer recommends; unread answers are left out.
+    const snapshot: AiSearchSnapshot = await withAnswerReadings(
+      withoutEngineErrors({ run, calls: inRun(calls), probes: inRun(probes), citations: inRun(citations) }, engineErrors),
     );
     if (snapshot.probes.some(isCatalogProbe)) {
       // A failed coverage read is null, never an empty catalog. The run itself still loads.

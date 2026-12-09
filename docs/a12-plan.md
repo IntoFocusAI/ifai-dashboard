@@ -143,6 +143,11 @@ reading (status `read`, `error_text` or `empty`). Until then it keeps today's fi
 returns covered and total for the window; the switch is per window, not per view, so all views move
 together.
 
+**Superseded 9 Dec 2026 (Brian Magazu, recorded by PM38; Worker 38.5):** there is no coverage gate
+and no named-most fallback for unread answers. Every figure counts read answers only, in every run;
+an unread counted answer is left out, and the figure carries the asterisk with "N of M answers read"
+in its tooltip, as Head to head does. When the reader fills a missing reading, the figure fills in.
+
 **Files a build would touch** (current read paths):
 
 - Types and reads: `lib/ai-search/types.ts`, `queries.ts`, `history-queries.ts`, `api-runs.ts`,
@@ -242,7 +247,9 @@ helper first.
   switch, including dollar estimates that use win gaps.
 - **Misreads.** Mitigated by the regression set, the stored pick quote, and the live spot check.
 - **Brand spelling splits** (one maker under two names) understate a rival until staff merge them.
-  Show unmerged near-duplicates on the staff screen.
+  Show unmerged near-duplicates on the staff screen. Since 8 Dec 2026 spellings of one name ("Boss" and
+  "BOSS", "Mesa/Boogie" and "Mesa Boogie") fold automatically, when figures are counted and when the batch
+  reader saves (`lib/ai-search/brand-fold.ts`); aliases ("PRS" and "Paul Reed Smith") still wait for staff.
 - **Rule 9 depends on counting.** Product-line words must map to the right maker; the reader lists
   them, code counts them.
 - **Coverage gaps** if the wrench fails: the window keeps today's figure, which differs. The daily

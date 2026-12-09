@@ -7,7 +7,7 @@
 //
 //   Phase 1      lines 1, 2, 4, 5, 7 and Amazon bullets added (rollupPhase1)
 //   MAP          line 3, shown beside Phase 1, never added (overlap rule 2)
-//   Held         line 6, miscategorized listings, until the D-12 check exists
+//   Line 6       miscategorized listings the D-12 check flags Likely, inside the content cap
 //
 // A listing SmartScout tracks with no reported sales is measured, no sales: covered at $0 (decision
 // 113). Only a listing with no sales record at all and nothing to estimate from (no Keepa
@@ -17,6 +17,7 @@
 // view for a listing the sales view does not hold is left out, so no N of M counts it.
 
 import type { AiEstimatesRead } from "./ai-gap";
+import { loadMismatchRead } from "@/lib/findability/listing-catalog-category";
 import { RANK_CURVES } from "./benchmarks";
 import { estimateEnterprise, type BrandRevenueInput } from "./enterprise";
 import { calibrateRankCurve, type RankCurve } from "./rank-curve";
@@ -306,8 +307,33 @@ export async function loadClientEstimates(
   dataAsOf: string = todayIso(),
 ): Promise<ClientEstimates> {
   const rankCategory = settings.amazon_rank_category ?? null;
-  const rows = await loadEstimateViewRows(client);
-  return buildClientEstimates(joinEstimateListings(rows, rankCategory), { rankCategory, dataAsOf, revenue: settings.revenue_inputs ?? null });
+  const [rows, likely] = await Promise.all([loadEstimateViewRows(client), loadLikelyMiscategorized(client)]);
+  const listings = joinEstimateListings(rows, rankCategory);
+  for (const l of listings) l.miscategorized = likely.has(l.asin);
+  return buildClientEstimates(listings, { rankCategory, dataAsOf, revenue: settings.revenue_inputs ?? null });
+}
+
+/**
+ * The ASINs the D-12 check flags Likely miscategorized (the Amazon Specs finding's own read and
+ * classification; Possible flags are left out). Empty when the client has no rules or the read
+ * fails, so line 6 then reads Not available* rather than pricing a guess.
+ */
+export async function loadLikelyMiscategorized(client: EstimateReadClient): Promise<Set<string>> {
+  try {
+    const read = await loadMismatchRead(
+      (page, size) =>
+        client
+          .from("canvas_spec_readiness")
+          .select("*", { count: "exact" })
+          .order("amazon_completeness_pct", { ascending: true })
+          .range(page * size, page * size + size - 1) as never,
+      client,
+    );
+    if (!read || read === "error") return new Set();
+    return new Set(read.flags.filter((flag) => flag.level === "likely").map((flag) => flag.asin));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Today's date as the trail's as-of date: "2026-11-18". */

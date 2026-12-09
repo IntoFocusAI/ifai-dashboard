@@ -28,6 +28,15 @@ export const ENGINE_GROUP_CHOICES: ReadonlyArray<readonly [EngineGroupChoice, st
   ["api", "API only"],
 ];
 
+/**
+ * Decision 228: the switch's group labels explain live web against model memory in a custom tooltip.
+ * DRAFT wording for Brian Magazu (X-36 round 3 pull request); the visible labels are unchanged.
+ */
+export const ENGINE_GROUP_TIPS: Partial<Record<EngineGroupChoice, { title: string; desc: string }>> = {
+  search: { title: "Live web", desc: "These assistants search the web before they answer." },
+  api: { title: "Model memory", desc: "These engines answer from their training data, with web search off." },
+};
+
 export function choiceLabel(choice: EngineGroupChoice): string {
   return ENGINE_GROUP_CHOICES.find(([value]) => value === choice)?.[1] ?? "All";
 }

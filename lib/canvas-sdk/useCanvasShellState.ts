@@ -37,7 +37,7 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
   const [activeTab, setActiveTab] = useState(0);
   const [inspectedBubbleId, setInspectedBubbleId] = useState("hub");
   /** The signal slots show only while a main bubble is hovered or focused. */
-  const [hubSlotsVisible, setHubSlotsVisible] = useState(false);
+  const [spokeStoryShown, setSpokeStoryShown] = useState(false);
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   /** Set when the tour is parked behind an open drilldown rather than ended. */
@@ -92,8 +92,8 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
     setActiveTab,
     inspectedBubbleId,
     setInspectedBubbleId,
-    hubSlotsVisible,
-    setHubSlotsVisible,
+    spokeStoryShown,
+    setSpokeStoryShown,
     tourActive,
     setTourActive,
     tourStep,

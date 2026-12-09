@@ -1,5 +1,6 @@
 "use client";
 
+import { noPickPart } from "@/lib/ai-search/answer-readings";
 import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
@@ -12,10 +13,12 @@ import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
 import { RunCompletenessCard } from "@/components/v3/live/ai-search/RunCompletenessCard";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
+import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { KeptOutNote, RoleCount, RoleSumLine, largestResolved, roleColumn, roleRateSort } from "@/components/v3/live/ai-search/RoleRateTable";
 import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import { categoryRoleTallies, engineResultRoleTallies, headlineAside, type RoleGroupTally, type RoleTally } from "@/lib/ai-search/question-role";
@@ -110,7 +113,7 @@ function RoleRate({
       <div data-ai-role={tally.role}>
         <div>{heading}</div>
         <span className="ai-lead-figure" data-ai-lead-figure={tally.role}>
-          {`No resolved answers in this ${unit}`}
+          {`No resolved answers in this ${unit}`}<UnreadMark tally={tally} />
         </span>
       </div>
     );
@@ -127,7 +130,7 @@ function RoleRate({
               {lead.rate}
             </MixedScoringTip>
           </span>
-          <AiStaleMark />
+          <AiStaleMark unread={tally} />
           <CitationPieDisc
             pie={ratePie(`summary-${tally.role}`, label, tally)}
             tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
@@ -182,7 +185,7 @@ function SummaryLead({ snapshot, unit, mixed }: { snapshot: AiSearchSnapshot; un
 
 function keptOut(tally: RoleTally): string {
   const parts = [resolvedPhrase(tally)];
-  if (tally.unresolved > 0) parts.push(`${formatInt(tally.unresolved)} with no clear leader`);
+  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered - tally.unread));
   if (tally.errors > 0) parts.push(`${formatInt(tally.errors)} provider errors`);
   return parts.join(", ");
 }
@@ -374,7 +377,7 @@ function SummaryBody({ snapshot }: { snapshot: AiSearchSnapshot }) {
   const trend = useTrendSlot();
   return (
     <>
-      <SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} />
+      <EngineSwitchBand><SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} /></EngineSwitchBand>
       {trend ? <div style={{ marginTop: 12 }}>{trend}</div> : null}
       <WinCard snapshot={snapshot} />
       <EngineTable snapshot={snapshot} showSmallSample={showSmallSample} />

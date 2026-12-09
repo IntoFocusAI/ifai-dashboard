@@ -1,0 +1,886 @@
+[
+ {
+  "client": "Fender",
+  "asin": "B0C8BNCWFS",
+  "title": "Fender Tom DeLonge Stratocaster Electric Guitar - Daphne Blue",
+  "map_usd": 1359.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 999.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 1223.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "zZounds",
+    "domain": "www.zzounds.com",
+    "price": 899.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B07N17HFH7",
+  "title": "Fender Jimmy Page Mirror Telecaster Electric Guitar, White Blonde, Rosewood Fingerboard",
+  "map_usd": 2999.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 2249.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 2249.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 2249.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 2249.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 2249.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Tone Shop Guitars",
+    "domain": "www.toneshopguitars.com",
+    "price": 2499.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ProAudioStar",
+    "domain": "www.proaudiostar.com",
+    "price": 2249.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0HH9MDT64",
+  "title": "Fender Squier Paranormal Stratocaster Deluxe Electric Guitar- Vintage White",
+  "map_usd": 479.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 431.9,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 431.9,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ProAudioStar",
+    "domain": "www.proaudiostar.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0DQ22DH8Y",
+  "title": "Fender American Vintage II 1966 Jazzmaster Electric Guitar - Sherwood Green Metallic",
+  "map_usd": 2799.99,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 2599.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - austin_bazaar",
+    "domain": "www.ebay.com",
+    "price": 2729.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B07N28P3W9",
+  "title": "Squier Classic Vibe 6-String Bass VI, Black, Laurel Fingerboard",
+  "map_usd": 569.99,
+  "sellers": 1,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "eBay - twangulator",
+    "domain": "www.ebay.com",
+    "price": 399.99,
+    "class": "used",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B00I2IR604",
+  "title": "Fender Kurt Cobain Jaguar Electric Guitar, 3-Color Sunburst, Rosewood",
+  "map_usd": 1999.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 1776.16,
+    "class": "used",
+    "below": true
+   },
+   {
+    "seller": "Chicago Music Exchange",
+    "domain": "www.chicagomusicexchange.com",
+    "price": 1218,
+    "class": "used",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0BVGS4KG1",
+  "title": "Squier Sonic Mustang Electric Guitar, 2-Color Sunburst, Maple Fingerboard",
+  "map_usd": 249.99,
+  "sellers": 4,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0C2496NZ4",
+  "title": "Fender Squier Sonic Telecaster - Black Bundle with Amp, Tuner, Strap, Cable, Picks",
+  "map_usd": 249.99,
+  "sellers": 3,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B097FGRWK1",
+  "title": "Squier Affinity Stratocaster Electric Guitar Pack, Charcoal Frost Metallic",
+  "map_usd": 399.99,
+  "sellers": 2,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B09BK95NMN",
+  "title": "Fender Squier Affinity Stratocaster HSS - Metallic Black Bundle with Frontman 10G Amplifier",
+  "map_usd": 319.99,
+  "sellers": 2,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0BVGSWXDY",
+  "title": "Squier Sonic Stratocaster Electric Guitar, Black, Maple Fingerboard, Black Pickguard",
+  "map_usd": 249.99,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Kellards",
+    "domain": "kellards.com",
+    "price": 241.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Kellards",
+    "domain": "kellards.com",
+    "price": 239.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV66",
+  "title": "Fender Eric Clapton Stratocaster Electric Guitar, Maple Fingerboard - Olympic White",
+  "map_usd": 2299.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1799,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1799,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - altomusic",
+    "domain": "www.ebay.com",
+    "price": 2069.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Tone Shop Guitars",
+    "domain": "www.toneshopguitars.com",
+    "price": 1999.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Chicago Music Exchange",
+    "domain": "www.chicagomusicexchange.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CYVTDQJT",
+  "title": "Ledlenser AF12R Work, Rechargeable and AC Powered Area Light, 8000 Lumens",
+  "map_usd": 379.95,
+  "sellers": 8,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "eBay - xxclown",
+    "domain": "www.ebay.com",
+    "price": 349.97,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ToolSource",
+    "domain": "www.toolsource.com",
+    "price": 226.53,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Auto Color",
+    "domain": "autocoloronline.com",
+    "price": 291.1909,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "bhphotovideo.com",
+    "domain": "www.bhphotovideo.com",
+    "price": 239.97,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "eibabo.com",
+    "domain": "www.eibabo.com",
+    "price": 253.67,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CYW3TYRW",
+  "title": "Ledlenser AF4R LED Work Light, Magnetic Flashlight, Inspection Light",
+  "map_usd": 199.95,
+  "sellers": 9,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "price": 149.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Walmart - River City Tools",
+    "domain": "www.walmart.com",
+    "price": 119.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ToolSource",
+    "domain": "www.toolsource.com",
+    "price": 177.98,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "bhphotovideo.com",
+    "domain": "www.bhphotovideo.com",
+    "price": 139.96,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "eibmarkt.com",
+    "domain": "www.eibmarkt.com",
+    "price": 154.92,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibabo.us",
+    "domain": "www.eibabo.us",
+    "price": 166.98,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CG7W5T64",
+  "title": "Ledlenser HF6R Core Headlamp, Running Headlamp, 800 lumens, 160m Beam, IP68",
+  "map_usd": 69.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "price": 49.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "BrightGuy",
+    "domain": "brightguy.com",
+    "price": 52.46,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Hardhatgear",
+    "domain": "hardhatgear.com",
+    "price": 49.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Foggy Forest Outdoors",
+    "domain": "foggyforestoutdoors.myshopify.com",
+    "price": 49.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 42.61,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Italiano Fishing Shop",
+    "domain": "www.italianofishingshop.com",
+    "price": 59.47,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0F63KJFPG",
+  "title": "Ledlenser P7R Pro Rechargeable Torch, 2000lm, 320m Beam, Worksite Light",
+  "map_usd": 159.95,
+  "sellers": 3,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0FN6HB4Y3",
+  "title": "Ledlenser P2R Pen Flashlight, Aluminum Flashlight, 200 Lumens, 98 mm, 36g",
+  "map_usd": 39.95,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMGWJDS7",
+  "title": "Ledlenser H7R Pro Headlamp, 350m Spot Beam, IP67, Helmet Attachments",
+  "map_usd": 149.95,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 116.53,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMH87TGK",
+  "title": "Ledlenser H9R Signature Headlamp, IP67, Auto Focus, 2400 lm, Camping Light",
+  "map_usd": 199.95,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "price": 174.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 112.92,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMGSM5GS",
+  "title": "Ledlenser H7R LED Headlamp, Stepless Dimming & Focusing, 350 m Range, IP67",
+  "map_usd": 129.95,
+  "sellers": 7,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B073LFZDSS",
+  "title": "Ledlenser MH10 LED Headlamp, Work Light, Running Headlamp, Rear Safety Lamp",
+  "map_usd": 99.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "price": 89.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Walmart - River City Tools",
+    "domain": "www.walmart.com",
+    "price": 79.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Hardhatgear",
+    "domain": "hardhatgear.com",
+    "price": 89.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Central Florida Archery & Hunting Club",
+    "domain": "centralfloridaarchery.net",
+    "price": 89.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Foggy Forest Outdoors",
+    "domain": "foggyforestoutdoors.myshopify.com",
+    "price": 79.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Shop",
+    "domain": "shop.com",
+    "price": 89.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "MitigateNow Shop",
+    "domain": "shop.mitigatenow.com",
+    "price": 89.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sagamore Trading Company",
+    "domain": "sagamoretrading.com",
+    "price": 89.95,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "eibabo.com",
+    "domain": "www.eibabo.com",
+    "price": 64.74,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08C95F3QC",
+  "title": "Ledlenser H8R Headlamp, Hard Hat Light, 600 Lumens, 150m Beam, IP54",
+  "map_usd": 109.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "eBay - wanderlandway",
+    "domain": "www.ebay.com",
+    "price": 92,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Walmart - River City Tools",
+    "domain": "www.walmart.com",
+    "price": 105.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "bhphotovideo.com",
+    "domain": "www.bhphotovideo.com",
+    "price": 59.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "TestEquity",
+    "domain": "www.testequity.com",
+    "price": 58.63,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Foggy Forest Outdoors",
+    "domain": "foggyforestoutdoors.myshopify.com",
+    "price": 105.95,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "eibabo.com",
+    "domain": "www.eibabo.com",
+    "price": 76.35,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "Italiano Fishing Shop",
+    "domain": "www.italianofishingshop.com",
+    "price": 81.38,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "ZenPlus",
+    "domain": "zenplus.jp",
+    "price": 92.72,
+    "class": "used",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0BGMXJHND",
+  "title": "Ledlenser Kidbeam4 Mini Flashlight for Kids, Power Outage Essentials",
+  "map_usd": 29.95,
+  "sellers": 7,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "BatteryJunction",
+    "domain": "www.batteryjunction.com",
+    "price": 19.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "BatteryJunction",
+    "domain": "www.batteryjunction.com",
+    "price": 21.95,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "eibabo.us",
+    "domain": "www.eibabo.us",
+    "price": 17.73,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B07FD2VPJ3",
+  "title": "Ledlenser ML6 White Light Rechargeable LED Lantern, up to 200h Run Time",
+  "map_usd": 89.95,
+  "sellers": 2,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B07Y3XG9LM",
+  "title": "Ledlenser ML6 Warm Light Lantern, 750 lm (Amazon title in French)",
+  "map_usd": 89.95,
+  "sellers": 2,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08FBFPVRT",
+  "title": "Ledlenser ML4 Warm Light Lantern, 300 lm (Amazon title in German)",
+  "map_usd": 49.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "eBay",
+    "domain": "www.ebay.com",
+    "price": 39.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ToolSource",
+    "domain": "www.toolsource.com",
+    "price": 47.24,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 26.17,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "PADI-Dja",
+    "domain": "www.padidja.cm",
+    "price": 36.01,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ }
+]

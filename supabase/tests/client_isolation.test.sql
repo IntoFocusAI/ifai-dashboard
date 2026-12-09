@@ -101,7 +101,8 @@ select oid::regclass as rel from dep;
 create function pg_temp.rows_of(p_org text, p_key_col text) returns text language sql as $$
   select case p_key_col
     when 'client_id' then format('client_id = %L', case p_org when 'A' then 'cl_fender' else 'cl_ledlenser' end)
-    when 'client_key' then format('client_key = %L', case p_org when 'A' then 'fmic' else 'ledlenser' end)
+    -- Set-aside tables key Fender as 'fmic'; core_read views key it by the tenant's client_key 'fender'.
+    when 'client_key' then case p_org when 'A' then $f$client_key in ('fmic', 'fender')$f$ else $f$client_key = 'ledlenser'$f$ end
     when 'organization_id' then format('organization_id = %L',
       case p_org when 'A' then '00000000-0000-0000-0000-00000000c0f1' else '00000000-0000-0000-0000-00000000c0b1' end)
   end

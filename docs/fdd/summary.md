@@ -98,7 +98,7 @@ Former name: Brand Portfolio. Approved rename: Summary.
 - **Desired:** Keep, shortened to short bullets.
 - **User value:** Sales can explain why each bubble matters.
 - **Acceptance:** Boxes remain and stay brief.
-- **Evidence:** Verified Oct 20 pattern. Worker 21.1, pull request 127 (main d6f502f), approved by Brian Magazu on 4 Nov 2026: the card never covers its lit area at 1280x720, 1440x900, or 1920x1080, and no card scrolls.
+- **Evidence:** Verified Oct 20 pattern. Worker 21.1, pull request 127 (main d6f502f), approved by Brian Magazu on 4 Nov 2026: the card never covers its lit area at 1280x720, 1440x900, or 1920x1080, and no card scrolls. Worker 37.6, pull request 440 (main 4c43a0e), 9 Dec 2026: the Guided tour button sits above the map zoom buttons, right edges aligned, same height; verified on the preview for both clients.
 - **Open decision:** None.
 
 # 7. Score model (approved design; TARGET until live)

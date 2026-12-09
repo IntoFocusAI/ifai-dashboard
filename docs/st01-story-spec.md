@@ -43,7 +43,8 @@ The cross-dashboard story: where AI sends shoppers and whether Amazon can sell t
 - **Evidence:**
   1. Headline's lost category: "{brand} named first in {N} of {M} {category} answers"
   2. Headline's won category: same form
-  3. "Amazon holds the Buy Box: {N} of {M} listings with an active offer". A brand-led store reads "{brand}'s own store holds the Buy Box"; this is the `seller_type` setting (`brandSellerLed()`), not client-name code
+  3. "{brand}'s own store holds the Buy Box: {N} of {M} listings with an active offer", shown only when the `seller_type` setting is exactly `brand_led` (not `brandSellerLed()`, which is true for every type except partner_led; not client-name code). Any other seller type shows no third row and no replacement (Brian Magazu, 9 Dec 2026: a partner-led brand does not care)
+- **Eyebrow engines:** the count is engines that answered in the window (not engines with a resolved brand). It follows the Engines switch: "8 AI engines" on All, "{N} search engines" on Without API, "{N} API engines" on API only (draft wording; Brian Magazu, 9 Dec 2026). The tooltip lists the engine names.
 - **Dollar:** Measured total, a month (see section 4)
 - **Top action:** Action Items #1 in the central order
 - **Why:** ST-05's Why page for the headline's lost category. Until ST-05 exists: Summary > Briefing
@@ -54,7 +55,7 @@ The cross-dashboard story: where AI sends shoppers and whether Amazon can sell t
 | Headline (draft) | "AI sends {category shoppers} to {rival}. {Category2 shoppers} still get Fender." | "AI sends {category shoppers} to {rival}. {Category2 shoppers} still get Ledlenser." |
 | Evidence 1 | Fender named first in {N} of {M} {category} answers | Ledlenser named first in {N} of {M} {category} answers |
 | Evidence 2 | Same, won category | Same, won category |
-| Evidence 3 | Amazon holds the Buy Box: {N} of {M} listings with an active offer | Ledlenser's own store holds the Buy Box: {N} of {M} listings with an active offer |
+| Evidence 3 | None (not brand_led) | Ledlenser's own store holds the Buy Box: {N} of {M} listings with an active offer |
 | Dollar | {Measured total ÷ 12}, analyst estimate | {Measured total ÷ 12}, analyst estimate |
 | Action | #1 {Action Items first item} | #1 {Action Items first item} |
 

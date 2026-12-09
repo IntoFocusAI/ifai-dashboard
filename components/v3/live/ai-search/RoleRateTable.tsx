@@ -1,5 +1,7 @@
 "use client";
 
+import { noPickPart, noPickWords } from "@/lib/ai-search/answer-readings";
+
 import type { ReactNode } from "react";
 import { clientColumn, type RetailColumn } from "@/components/v3/live/ResizableTable";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
@@ -172,7 +174,7 @@ export function RoleSumLine({
 
 function keptOut(tally: OutcomeTally): string {
   const parts = [resolvedPhrase(tally)];
-  if (tally.unresolved > 0) parts.push(`${formatInt(tally.unresolved)} with no clear leader`);
+  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered - tally.unread));
   if (tally.errors > 0) parts.push(`${formatInt(tally.errors)} provider errors`);
   return parts.join(", ");
 }
@@ -222,7 +224,7 @@ export function KeptOutNote({
       </li>
       {inlineCaveats ? (
         <li>
-          Answers with <AiTerm term="no clear leader">no clear leader</AiTerm> and{" "}
+          Answers with <AiTerm term="no clear leader">{noPickWords()}</AiTerm> and{" "}
           <AiTerm term="provider error">provider errors</AiTerm> stay out of both denominators.
         </li>
       ) : null}

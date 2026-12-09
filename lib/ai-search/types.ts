@@ -22,7 +22,8 @@ export type AiCurrentRun = {
   run_kind?: string | null;
 };
 
-export type AiOutcome = "fender_win" | "competitor_win" | "unresolved" | "error" | "not_scored";
+/** `unread`: FDD A-12, an answered counted answer with no reading yet, left out of every win figure. */
+export type AiOutcome = "fender_win" | "competitor_win" | "unresolved" | "error" | "not_scored" | "unread";
 
 export type AiMaterialHallucination =
   | "none"
@@ -56,7 +57,27 @@ export type AiCallRow = {
   created_at: string | null;
   /** Set when a history read already returned the stored answer. */
   answer_text?: string | null;
+  /** FDD A-12: the question type from the A-08 question store, set when the run's readings are switched on. */
+  question_type?: string | null;
+  /** FDD A-12: what the answer recommends, set when the run's readings are switched on (answer-readings.ts). */
+  reading?: CallReading | null;
 };
+
+/** FDD A-12: one answer's reading, as public.ai_answer_reading_outcomes returns it. */
+export type CallReading = {
+  outcome: "win" | "loss" | "no_clear_pick" | "not_an_answer";
+  recommended_brand: string | null;
+  pick_rule: number | null;
+  certainty: string | null;
+};
+
+/**
+ * FDD A-12: how a run's wins and rivals are counted. "readings": every counted answer is read.
+ * "partial": read answers count and unread ones are left out (Brian Magazu, 9 Dec 2026: no
+ * named-most fallback for unread answers). "named_most": the readings or the question store could
+ * not be read, so the run keeps the stored brand named most.
+ */
+export type RunReadingState = { basis: "readings" | "partial" | "named_most"; counted: number; covered: number };
 
 export type AiProbeRow = {
   audit_run_id: string;
@@ -135,6 +156,8 @@ export type AiSearchSnapshot = {
   probeCoverage?: AiProbeCoverageRow[] | null;
   /** Set once the All · Without API · API only switch has narrowed the selection. */
   engineScope?: EngineScope;
+  /** FDD A-12: where this run's wins and rivals come from. Absent on fixtures and pooled snapshots. */
+  answerReadings?: RunReadingState;
 };
 
 /** Every surface renders one of these. A failed or missing read is never shown as zero. */

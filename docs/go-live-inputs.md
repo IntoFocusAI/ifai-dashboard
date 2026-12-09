@@ -273,11 +273,22 @@ What the account expert requests from a new client. Added by PM37, 8 Dec 2026, a
 
 | Request | Feeds | How the client grants it | Status |
 |---|---|---|---|
-| Annual US sales, and the share sold on Amazon | Row 37; every dollar estimate (H-09) | Tells the account expert | Fender and Ledlenser on public stand-ins |
+| Annual sales by channel: Amazon, own store, dealers and retailers, other marketplaces (US first; global if they sell abroad), ideally split by product category | Row 37; every dollar estimate (H-09), including the AI demand gap estimate (proposal, Worker 37.11), which then uses the whole business instead of the Amazon slice | Tells the account expert | Fender and Ledlenser on public stand-ins. Widened from "US sales and Amazon share" by Brian Magazu, 8 Dec 2026 |
 | MAP price list | Row 14 | Sends a price file | Loaded by script today (open question 3) |
 | Amazon seller account access (brand-led) | Specs Complete, seller data | Marc Savy owns the application | Durvet waits on it |
 | Shopify store, read-only (X-37) | Brand-store checks; Shopify sales | Installs IntoFocus's private app from a link | Not built; owner not decided |
-| Google Merchant Center access (X-38) | Google price benchmark, best-seller rank, clicks and impressions, item issues | A Merchant Center admin adds an IntoFocus Google account under Settings, People and access, at the lowest level that shows reports | Brian Magazu is asking Ledlenser (8 Dec 2026). Open: which IntoFocus account receives it; an automated read may need Admin (survey open question) |
+| Google Merchant Center access (X-38) | Google price benchmark, best-seller rank, clicks and impressions, item issues | A Merchant Center admin adds an IntoFocus Google account under Settings, People and access, at the lowest level that shows reports | Ledlenser has an account (8 Dec 2026). IntoFocus account: data@intofocus.ai (mail goes to Slack #data); the first add, to info@, was refused because info@ is not a Google account. Brian Magazu sent Ledlenser the new address, 8 Dec 2026. Ledlenser granted access to data@, 9 Dec 2026; automated reads need a service account added as a user (next step). An automated read may need Admin (survey open question) |
+
+### Google access: one request, the same for every client
+
+Added by PM38, 9 Dec 2026, at Brian Magazu's request. The account expert sends this once. Nothing else is needed from the client for Google data.
+
+> Hi {name}, could you add these two in Google Merchant Center, Standard access: data@intofocus.ai and dashboard-reader@fleet-gift-517216-g2.iam.gserviceaccount.com. Please also add dashboard-reader@fleet-gift-517216-g2.iam.gserviceaccount.com to your Google Analytics property ({store domain}) as a Viewer. Thank you!
+
+- **data@intofocus.ai** lets an IntoFocus person look. Someone opens data@'s Gmail and accepts the Merchant Center invite (forwarding to Slack #data is broken as of 9 Dec 2026).
+- **dashboard-reader@...** is the automatic login (a Google "service account") that lets the dashboard read Merchant Center and Google Analytics every day. It needs no accepting. Marc Savy created it in the IntoFocus Data Google Cloud project; Brian Watson and Marc are owners. Its key is never shared over Slack.
+- **After the client confirms:** the PM asks Watson to connect the client's account to the data collector. The client and Brian Magazu do nothing further.
+- Ledlenser: requested from Lara, 9 Dec 2026. Durvet: send at onboarding.
 
 ## Open questions
 

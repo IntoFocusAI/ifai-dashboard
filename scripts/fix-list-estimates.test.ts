@@ -2,7 +2,7 @@
 //
 // E4: the dollar on each Action Items fix-list row and each tab's yearly line, added from the
 // shared per-listing estimates (lib/estimates/live-inputs byListing). For the fixture catalogs,
-// the rows for the Phase 1 lines add up to Phase 1, MAP sits beside it, and line 6 has no row.
+// the rows for the Phase 1 lines add up to Phase 1, MAP sits beside it, and line 6 sits on the miscategorized row.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -71,7 +71,7 @@ for (const client of CLIENTS) {
       else assert.equal(row.range, null);
     }
     assert.equal(fixRowEstimate("finding:map_leakage", est)!.inPhase1, false);
-    assert.ok(!Object.values(FIX_ROW_LINES).includes("miscategorized"));
+    assert.equal(FIX_ROW_LINES["signal:category_mismatch"], "miscategorized");
     assert.equal(fixRowEstimate("finding:exact_official_product", est), null);
     assert.equal(fixRowEstimate("finding:unbranded_discovery", est), null);
   });

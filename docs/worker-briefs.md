@@ -34,6 +34,18 @@ propose status changes in the pull request body.
   nothing links to (a server route for CSV is fine).
 - A feature whose data does not exist is BLOCKED, not built. Never deliver
   a screen or column that reads Not available* on every row.
+- One source of truth (Brian Magazu, 9 Dec 2026, decision 242): every
+  figure you show, mock up or report comes from the app's own reads, the
+  same functions the dashboard already uses. Never write new SQL that
+  recomputes a figure the app already shows. Hand back a check that each
+  figure equals the same figure elsewhere on the dashboard.
+- Shared counts (PM38, 9 Dec 2026): a change to a count other screens read
+  (AI wins, listing bases, engine counts, the central ranking) names every
+  screen that reads it, and the hand-back shows each one before and after,
+  the This Week story column included.
+- Production reads (decision 251): use the Supabase connector
+  (mcp__Supabase__execute_sql, project_id qftczrlksczfimnzfiov), SELECT
+  only. Toolbelt (FenderTest MCP) is the backup.
 - Never invent rules, figures, or causes. If the FDD and the decisions do
   not say, ask the PM in your report.
 - Standing rules: every AI figure, the map included, follows the date-pill

@@ -102,12 +102,71 @@ Each collector keeps writing its legacy table and also sends the same rows to a 
 | Source | Function | Collectors writing to core | Since |
 |---|---|---|---|
 | Keepa daily history | `core.record_keepa_days(client, run key, rows)` (migration 20261208190250) | Ledlenser `ledlenser_keepa_history_harvester` v3 (1ce2e69b); Fender `fender_keepa_history_harvester` v4 (3eb4e871, prod only, not the three copies) | 8 Dec 2026 |
+| Retailer price checks | `core.record_retail_checks(client, run key, rows)` (migration 20261208193408) | Ledlenser `ledlenser_walmart_price_audit` v12 (c9e882ff); Fender `fender_retail_buybox_map_audit` v20 (1ecc6b76, Walmart), `fender_map_checker_musiciansfriend` v25 (a4c64ed0, Musician's Friend) | 8 Dec 2026 (Fender 9 Dec) |
+| Spec readiness and findability | `core.record_spec_checks(client, run key, readiness rows, attempt rows)` (migration 20261208194003) | Ledlenser `ledlenser_spec_readiness_audit` v13 (74cb4763); Fender `fender_spec_readiness_audit` v18 (db3c834c, readiness), `fender_findability_recheck` v9 (ac814a8b, attempts) | 8 Dec 2026 (Fender 9 Dec) |
+| Catalog listings and listing content | `core.record_catalog_content(client, run key, catalog rows, content rows)` (migration 20261208194718) | Ledlenser `ledlenser_catalog_harvester` v4 (c9086050), `ledlenser_keepa_content_enrich` v3 (e95ed157); Fender `fender_catalog_harvester` v19 (c4174648, per page), `fender_keepa_content_enrich` v4 (5310a0c4) | 8 Dec 2026 (Fender 9 Dec) |
+| Featured Offer state and sellers | `core.record_offers(client, run key, map rows, seller rows)` (migration 20261208195145) | Ledlenser `ledlenser_omnichannel_audit_sync` v4 (0b870a0d, map rows), `ledlenser_buybox_seller_harvester` v3 (cd9cb626, sellers); Fender `fender_omnichannel_audit_sync` v17 (5be13583, map rows), `fender_buybox_seller_harvester` v8 (892063d0, sellers; same code body as the Ledlenser save) | 8 Dec 2026 (Fender 9 Dec) |
+| AI answers (battery and sub-chat) | `core.record_ai_runs(client, audit run ids)` (migration 20261208195946) | Ledlenser `ledlenser_ai_search_battery` v8 (4858570e: finalize, publish, stale-run close), `ledlenser_ai_subchat_collector` v6 (d6c36609: finalize); Fender `fender_ai_simulation_battery_v11` v24 (34d68651: finalize, stale-run close in pick), `fender_ai_subchat_collector` v16 (63f7c160: finalize) | 8 Dec 2026 (Fender 9 Dec) |
+| SmartScout product estimates | new table `core.market_estimate` and `core.record_smartscout(client, snapshot date)` (migration 20261208211300) | Ledlenser `ledlenser_smartscout_snapshot` v3 (cf36be66: after the legacy upsert); Fender `fender_smartscout_snapshot` v5 (46730735) | 8 Dec 2026 (Fender 9 Dec) |
 
 First checks (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price). Fender, same check on 2 listings: 6 days re-read, 4 unchanged, 2 written, 16 of 16 December days equal `command.fmic_keepa_daily`; the sandbox, mirror and claude copies still written.
 
+Walmart, first check (8 Dec, manual run for 3 listings): 3 legacy observations, 3 core rows, all fields equal, one reading_run. `record_retail_checks` takes the same rows as the legacy `retail_price_observations` insert, keeps priced, no_match and check_failed rows, uses the Phase 3 channel mapping, and skips a row already in core (same listing, channel and time), so a retry or the catch-up copy adds nothing. Its reading_run key is the one the Phase 3 copy used (`<legacy table>:<run id>`).
+
+Spec, first check (8 Dec, manual run for 2 listings): 2 Amazon, 1 brand-site and 2 web_page observations; Amazon and brand-site completeness, page URL and Amazon field values equal the legacy rows. The collector passes the rows it just wrote, read back from `spec_readiness` (its batch) and `spec_findability_attempt` (its attempt keys), so core gets exactly what the legacy tables hold; mapping is the Phase 3 one.
+
+Catalog and content, first checks (8 Dec): catalog harvester on one 10-listing page and content enricher on 2 listings; no new or changed listings, all 12 content rows unchanged in core. The legacy history logged 2 rows in that time, both changing only volatile Keepa fields (last price change, rating update, out-of-stock share), which the snapshot hash leaves out. The content hash is the one the history trigger and the Phase 3 copy use (941 of 946 current Ledlenser rows matched their latest core snapshot before the first call; the other 5 had changed since the catch-up). `keepa_stats` has no core table yet and is not sent.
+
+Buy Box, first checks (8 Dec): before the first call, all 214 Ledlenser map rows equalled their latest core offer. The omnichannel sync (Keepa pass on 3 listings) wrote 3 offer changes and left 211 unchanged; afterwards the latest core offer again equals the map on all 214. The seller harvester (2 listings) found its one seller already current in core. A change counts only when one of the Phase 3 fingerprint fields changes (status, winner, offer price, withheld, Featured Offer state, observed price and seller), so Walmart or MAP columns on the same row do not add offer rows.
+
+AI answers: a run is copied when it closes, not cell by cell, because a running run's error cells are retried and its answers re-scored in place. `record_ai_runs` copies only named runs that have closed, with the Phase 3 mapping (`migration.bf_ai`), skipping rows already in the crosswalk, and refreshes the status and published flag of every copied run of the client (so the run a publish replaced is refreshed too). Before it went live every closed Ledlenser AI run (12,365 answers) was already in core and none differed from the legacy rows. Its first real calls come with the next battery and sub-chat slots (Mon/Wed/Fri 08:00 UTC). Battery v8 checked with `close_stale` (nothing to close); sub-chat v6 checked with `status`.
+
+The battery and sub-chat edits were saved with `zz_tool_wrench_patcher` (e5712d93, Ledlenser workspace): it applies exact-text edits to a wrench's active code and saves a new version, so a 50 KB script is not pasted by hand.
+
 `record_keepa_days` keeps one reading_run per collector run. Collectors re-read the last two days on every run, so a day that has not changed since the latest core reading is skipped; a changed day gets a new reading. Readers take the latest reading of each listing and day.
 
-Next: the other Ledlenser workflows (all wrench-only), then the Fender prompt tasks after each becomes a workflow wrench step.
+SmartScout had no core table, so `core.market_estimate` is new (additive). It keeps every ASIN SmartScout returns, with `listing_id` null when the ASIN is not a core listing (decision: Brian Watson, 8 Dec 2026; most Fender SmartScout ASINs are not core listings). Money is in cents; one row per ASIN per snapshot, and a same-day re-run that changed values adds a newer row. The function reads the snapshot from the client's legacy table, so the collector change is one call and the catch-up copy uses the same code: all 38,884 legacy rows (13 snapshots, both clients) were copied on 8 Dec 2026.
+
+Fender collectors (9 Dec 2026): all 11 Fender collector wrenches now call the same functions with client `fender`, after their legacy write (and after the sandbox, mirror and claude copies, which are unchanged). The core functions already handled both clients, so no migration was needed. Where a wrench builds its rows in SQL, the call reads the rows it just wrote back from the legacy table (by batch id, run id, attempt key or ASIN), so core gets exactly what the legacy table holds. Edits were saved with a copy of the patcher wrench in the Fender workspace (`zz_tool_wrench_patcher`, dd7be95c); every wrench's previous version is its rollback.
+
+Fender scheduling still mixes workflows and prompt tasks (an LLM agent that runs the wrench). The core call is inside the wrench, so it runs however the wrench is started. Two things stay with prompt tasks until they become workflow steps: the AI battery's publish (the worker task publishes; each core copy refreshes the published flag of every copied run, so core catches up at the next close) and whether the task runs the wrench at all on a given day.
+
+First checks (9 Dec, manual runs): Walmart v20 on 2 listings, 2 legacy observations and 2 core rows with equal price, status, time, URL and seller; spec v18 on 1 listing, 1 Amazon observation. The other Fender wrenches were checked only for matching edit points; their first scheduled runs show the result in output key `core`.
+
+Next: check each Fender collector's first scheduled run (output key `core`), then re-run the catch-up before Phase 5.
+
+## Phase 5: read views (started 9 Dec 2026)
+
+Schema `core_read` (migration 20261209152017, applied 9 Dec 2026) holds one view per canvas view the app reads (41 names; 15 unread snapshot views are skipped). Rules for every view:
+
+- `security_invoker = true`; SELECT for authenticated and service_role only. Core RLS decides which tenants' rows a user sees.
+- First column `client_key`, then the current view's columns, in order, under the brand-neutral (Ledlenser) names; outcome values neutral too (`brand_win`). The app already reads neutral names through `lib/client/column-aliases.ts`.
+- Parity: for each client, the core_read rows equal the current view's rows (Fender compared after renaming to neutral names). Differences are listed per view, not hidden.
+- AI wins keep per-client rules (Brian Watson, 9 Dec 2026): Fender counts answers whose winner names a brand in the client's brand family, including the run-1 archive; Ledlenser counts by recorded outcome. The rule is a tenant setting, not view code.
+- Build order: retail prices, MAP and Buy Box; catalog, spec and findability; sales and stock; AI answers; mixed rollups (canvas_metrics, canvas_freshness, divisions, set-asides, site types).
+- The app does not switch to core_read in this phase.
+
+### Progress (9 Dec 2026)
+
+Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retail `20261209153645`, AI `20261209153801` and `20261209153805`. Rollup `20261209155018` (canvas_metrics, canvas_freshness, canvas_divisions, canvas_issue_set_asides, canvas_site_types). 40 of the 41 views; canvas_set_aside_reasons stays in public (a global lookup with no client data). Before parity, migration `20261209153510` filled the gap between the 8 Dec catch-up and the Phase 4 switch (Fender: 758 spec, 120 findability, 796 retailer checks, 12 Keepa days). After it, Fender retail prices and price history equal the legacy views row for row; AI views match except probe facts (no core table) and a run still in progress.
+
+**Applied 9 Dec 15:41 UTC after Brian Watson approved (data change to core.tenant.client_config):** `20261209154150_core_tenant_ai_win_rule.sql` (ai_win_rule, ai_history_extra_runs, ai_probe_models_in_scope) and the spec settings (Ledlenser `listing_scope = 'client_brand'`; Fender `catalog_category_attribute = 'product_subtype'`, `catalog_group_source = 'division'`).
+
+**Gaps found and closed 9 Dec 2026 (data core fixes, all additive, approved by Brian Watson):**
+- Item `condition`, retailer lists (`core.retailer`), price-match searches and results (`core.price_match_check`, `core.price_match_result`, `core.record_price_matches`); R-15 wrenches write core (Fender 558a63f3 v11, Ledlenser 1a08597d v4). Migration 20261209155021. A migration that edits a legacy retailer list must end with `select core.record_retailers('<client>');`.
+- MAP: `record_offers` opens and closes `product_price_rule` rows from the hourly omnichannel sync. Featured Offer check fields and `attempted_at` (`core.listing_offer_check`), catalog-harvest fields and current price (`core.listing_catalog_state`), seller names readable by signed-in users (public seller data, no client column). Seller harvesters Fender 892063d0 v9, Ledlenser cd9cb626 v4. Migration 20261209155410.
+- Keepa stats (`core.listing_stat_observation`, `core.record_keepa_stats`); Keepa price that stops reporting now ends the price. Catalog harvesters Fender c4174648 v20, Ledlenser c9086050 v5. Migration 20261209155444.
+- Speed: sales and offer-state views read materialized views refreshed hourly at :52 (pg_cron `core_refresh_stock_loss_v2`) through tenant-checking reader functions; 32 ms. Migrations 20261209155730, 20261209160223, 20261209160325.
+- Brand page not found now writes a brand-site row (11,765 backfilled; run `migration.bf_spec_brand_site_gap` after any `bf_cu_spec` catch-up). Findability skips (`core.findability_skip`, no collector writes skips yet). Migration 20261209155329.
+- AI probe facts (`core.ai_probe_fact`, synced hourly at :05 by pg_cron `core_ai_probe_facts_sync`). Fender run-1 archive (1,967 answers) under reading_run source `ai_audit_archive`, read by `core_read._ai_archive_call`; `canvas_metrics` adds it only when `ai_win_rule.include_archive` is true. Migration 20261209155828.
+- Review counts come from Keepa (Brian Watson, 9 Dec); the old Buy Box review count was always 0.
+
+**Still open:**
+- KPI summary, division metrics and job state read legacy tables (no core home yet).
+- `wmt_checked_at` / `mf_checked_at`: legacy stamps every attempt, core the latest priced or no-match check (Fender 94 / 110, Ledlenser 45 listings differ).
+- 7 Fender ASINs differ in spec population; `canvas_spec_missing_fields` Fender Amazon counts are off by 1–4 on 12 fields.
+- `core_read._amazon_stock_day` is still slow (the app doesn't read it); `canvas_ai_history_probes` for Fender needs a better plan (jsonb misestimate).
+- ~~Unused first sales materialized views~~ dropped 9 Dec 2026 (20261209162252, Brian Watson approved).
 
 ## What the snapshot shows (things the core read layer must settle)
 
@@ -128,6 +187,6 @@ From 18 Nov 2026:
 
 ## Can be done now, separate from the migration
 
-- Index the 52 foreign keys that have no index (additive).
+- ~~Index the 52 foreign keys that have no index (additive).~~ Done 9 Dec 2026: 66 found by then, all indexed (migration 20261209151336_fk_indexes.sql).
 - Fix the RLS initplan warnings from the Supabase advisor.
 - Delete `fender-brand-canvas-v3.html` (1.7 MB) from the repo root.
