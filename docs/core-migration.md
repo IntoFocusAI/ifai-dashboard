@@ -102,12 +102,32 @@ Each collector keeps writing its legacy table and also sends the same rows to a 
 | Source | Function | Collectors writing to core | Since |
 |---|---|---|---|
 | Keepa daily history | `core.record_keepa_days(client, run key, rows)` (migration 20261208190250) | Ledlenser `ledlenser_keepa_history_harvester` v3 (1ce2e69b); Fender `fender_keepa_history_harvester` v4 (3eb4e871, prod only, not the three copies) | 8 Dec 2026 |
+| Retailer price checks | `core.record_retail_checks(client, run key, rows)` (migration 20261208193408) | Ledlenser `ledlenser_walmart_price_audit` v12 (c9e882ff) | 8 Dec 2026 |
+| Spec readiness and findability | `core.record_spec_checks(client, run key, readiness rows, attempt rows)` (migration 20261208194003) | Ledlenser `ledlenser_spec_readiness_audit` v13 (74cb4763) | 8 Dec 2026 |
+| Catalog listings and listing content | `core.record_catalog_content(client, run key, catalog rows, content rows)` (migration 20261208194718) | Ledlenser `ledlenser_catalog_harvester` v4 (c9086050), `ledlenser_keepa_content_enrich` v3 (e95ed157) | 8 Dec 2026 |
+| Featured Offer state and sellers | `core.record_offers(client, run key, map rows, seller rows)` (migration 20261208195145) | Ledlenser `ledlenser_omnichannel_audit_sync` v4 (0b870a0d, map rows), `ledlenser_buybox_seller_harvester` v3 (cd9cb626, sellers) | 8 Dec 2026 |
+| AI answers (battery and sub-chat) | `core.record_ai_runs(client, audit run ids)` (migration 20261208195946) | Ledlenser `ledlenser_ai_search_battery` v8 (4858570e: finalize, publish, stale-run close), `ledlenser_ai_subchat_collector` v6 (d6c36609: finalize) | 8 Dec 2026 |
+| SmartScout product estimates | new table `core.market_estimate` and `core.record_smartscout(client, snapshot date)` (migration 20261208211300) | Ledlenser `ledlenser_smartscout_snapshot` v3 (cf36be66: after the legacy upsert) | 8 Dec 2026 |
 
 First checks (8 Dec, manual run for 2 listings): 7 days re-read, 4 skipped as unchanged, 3 written; the latest core reading equals `ledlenser.keepa_daily` on all 16 December days (rank, reviews, Buy Box price). Fender, same check on 2 listings: 6 days re-read, 4 unchanged, 2 written, 16 of 16 December days equal `command.fmic_keepa_daily`; the sandbox, mirror and claude copies still written.
 
+Walmart, first check (8 Dec, manual run for 3 listings): 3 legacy observations, 3 core rows, all fields equal, one reading_run. `record_retail_checks` takes the same rows as the legacy `retail_price_observations` insert, keeps priced, no_match and check_failed rows, uses the Phase 3 channel mapping, and skips a row already in core (same listing, channel and time), so a retry or the catch-up copy adds nothing. Its reading_run key is the one the Phase 3 copy used (`<legacy table>:<run id>`).
+
+Spec, first check (8 Dec, manual run for 2 listings): 2 Amazon, 1 brand-site and 2 web_page observations; Amazon and brand-site completeness, page URL and Amazon field values equal the legacy rows. The collector passes the rows it just wrote, read back from `spec_readiness` (its batch) and `spec_findability_attempt` (its attempt keys), so core gets exactly what the legacy tables hold; mapping is the Phase 3 one.
+
+Catalog and content, first checks (8 Dec): catalog harvester on one 10-listing page and content enricher on 2 listings; no new or changed listings, all 12 content rows unchanged in core. The legacy history logged 2 rows in that time, both changing only volatile Keepa fields (last price change, rating update, out-of-stock share), which the snapshot hash leaves out. The content hash is the one the history trigger and the Phase 3 copy use (941 of 946 current Ledlenser rows matched their latest core snapshot before the first call; the other 5 had changed since the catch-up). `keepa_stats` has no core table yet and is not sent.
+
+Buy Box, first checks (8 Dec): before the first call, all 214 Ledlenser map rows equalled their latest core offer. The omnichannel sync (Keepa pass on 3 listings) wrote 3 offer changes and left 211 unchanged; afterwards the latest core offer again equals the map on all 214. The seller harvester (2 listings) found its one seller already current in core. A change counts only when one of the Phase 3 fingerprint fields changes (status, winner, offer price, withheld, Featured Offer state, observed price and seller), so Walmart or MAP columns on the same row do not add offer rows.
+
+AI answers: a run is copied when it closes, not cell by cell, because a running run's error cells are retried and its answers re-scored in place. `record_ai_runs` copies only named runs that have closed, with the Phase 3 mapping (`migration.bf_ai`), skipping rows already in the crosswalk, and refreshes the status and published flag of every copied run of the client (so the run a publish replaced is refreshed too). Before it went live every closed Ledlenser AI run (12,365 answers) was already in core and none differed from the legacy rows. Its first real calls come with the next battery and sub-chat slots (Mon/Wed/Fri 08:00 UTC). Battery v8 checked with `close_stale` (nothing to close); sub-chat v6 checked with `status`.
+
+The battery and sub-chat edits were saved with `zz_tool_wrench_patcher` (e5712d93, Ledlenser workspace): it applies exact-text edits to a wrench's active code and saves a new version, so a 50 KB script is not pasted by hand.
+
 `record_keepa_days` keeps one reading_run per collector run. Collectors re-read the last two days on every run, so a day that has not changed since the latest core reading is skipped; a changed day gets a new reading. Readers take the latest reading of each listing and day.
 
-Next: the other Ledlenser workflows (all wrench-only), then the Fender prompt tasks after each becomes a workflow wrench step.
+SmartScout had no core table, so `core.market_estimate` is new (additive). It keeps every ASIN SmartScout returns, with `listing_id` null when the ASIN is not a core listing (decision: Brian Watson, 8 Dec 2026; most Fender SmartScout ASINs are not core listings). Money is in cents; one row per ASIN per snapshot, and a same-day re-run that changed values adds a newer row. The function reads the snapshot from the client's legacy table, so the collector change is one call and the catch-up copy uses the same code: all 38,884 legacy rows (13 snapshots, both clients) were copied on 8 Dec 2026.
+
+Next: the Fender collectors (including `fender_smartscout_snapshot`, whose history is already in core), the Fender prompt tasks after each becomes a workflow wrench step.
 
 ## What the snapshot shows (things the core read layer must settle)
 
