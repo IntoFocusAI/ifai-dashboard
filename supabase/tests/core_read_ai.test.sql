@@ -1,4 +1,4 @@
--- Core migration Phase 5, AI answer read views (20261209153801): with made-up core rows for both tenants, the
+-- Core migration Phase 5, AI answer read views (20261209153801; 23 views since 20261209155828 added _ai_archive_call): with made-up core rows for both tenants, the
 -- core_read AI views show the legacy ids and brand-neutral values (client_win as brand_win, Fender's
 -- probe_fender_sku as probe_brand_sku), pick each client's current run by the 97% rule, take brand-specific
 -- values from core.tenant.client_config (lead_brand_label, collector_version_pin, ai_history_extra_runs,
@@ -244,8 +244,8 @@ begin
   if bad is not null then raise exception 'views not invoker, open to anon or closed to authenticated: %', bad; end if;
   if (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'core_read' and c.relkind = 'v' and (c.relname like '\_ai\_%' or c.relname like 'canvas\_ai\_%'
-            or c.relname = 'canvas_competitor_sov')) <> 22 then
-    raise exception 'expected 22 AI views in core_read (17 + 5 helpers)';
+            or c.relname = 'canvas_competitor_sov')) <> 23 then
+    raise exception 'expected 23 AI views in core_read (17 + 6 helpers, _ai_archive_call from the 9 Dec fixes)';
   end if;
 end $$;
 
