@@ -178,36 +178,6 @@ export type CanvasMetricWidgets = {
   storageKey: string;
 };
 
-export type HubSlotRole = "gap" | "opportunity" | "action";
-
-/** A compact share whose two parts add up to `total`. */
-export type HubSlotChart = {
-  part: number;
-  total: number;
-  partLabel: string;
-  restLabel: string;
-  /** Plural noun for the total, shown as "of {total} {unit}". Defaults to "listings". */
-  unit?: string;
-};
-
-export type HubSlot = {
-  role: HubSlotRole;
-  figure: string;
-  label: string;
-  detail: string;
-  note: string;
-  tone: NodeStatus;
-  /** Text status so a red figure is never the only signal. */
-  statusWord: string;
-  chart: HubSlotChart | null;
-  spokeId: string;
-  subTab?: string;
-  /** An upside dollar figure: the status green, figure only, no status mark (decision 127). */
-  upside?: boolean;
-  /** An opportunity that is a plan item: the card opens the same per-month trail as its Priorities card (X-11). */
-  trail?: EstimateResult | null;
-};
-
 /** ST-01: the five stories, and the parts the page draws from reads the map does not load. */
 export type CanvasStory = {
   stories: import("@/lib/story/types").Stories;
@@ -217,14 +187,6 @@ export type CanvasStory = {
   ledger?: (onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
   /** The slim expert row; the action is the story's top action. */
   expert?: (action: import("@/lib/story/types").StoryAction | null) => ReactNode;
-};
-
-export type HubSlotFeed = {
-  bubbleId: string;
-  title: string;
-  slots: [HubSlot, HubSlot, HubSlot];
-  /** The panel tooltip on the title: each card's freshness and any asterisk's reason (decision 109). */
-  tip?: string;
 };
 
 export type CanvasUserMenuOrganization = {
@@ -293,9 +255,7 @@ export type CanvasSpec = {
   tickers?: CanvasTicker[];
   /** Configurable top-left decision signals. Category names resolve from `spokes`. */
   metricWidgets?: CanvasMetricWidgets;
-  /** Three slots filled by hovering or focusing a main bubble. Keyed by node id. */
-  hubSlots?: Record<string, HubSlotFeed>;
-  /** ST-01: the story column on Balanced. Replaces `hubSlots` when set. */
+  /** ST-01: the story column on Balanced; hovering or focusing a data spoke swaps its story. */
   story?: CanvasStory;
   search?: {
     placeholder?: string;
