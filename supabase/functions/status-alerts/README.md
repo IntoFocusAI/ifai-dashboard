@@ -8,7 +8,7 @@ Posts vendor status incidents to Slack #status-alerts as one bot ("Status Bot"):
   `✅ RESOLVED · *GitHub* · title · lasted 1h 12m`
 - if the provider reopens it, a reply says so and the top message goes back to 🔴
 
-Not dashboard code. Feeds: Cloudflare, Claude, GitHub, Cursor, Supabase, Netlify, OpenAI (Statuspage-style
+Not dashboard code. Feeds: Cloudflare, Claude, GitHub, Cursor, Supabase, Netlify, OpenAI, Pipedream (Statuspage-style
 `/api/v2/incidents.json`) and xAI (`status.x.ai/feed.xml`). The list lives in `ops.status_feeds`;
 set `enabled = false` to mute one, or insert a row to add a Statuspage-style page.
 
@@ -19,7 +19,7 @@ pg_cron calls the function every minute (job `status_alerts_poll`). State is in 
 
 Each feed's `icon_url` (migration `20261124130000_ops_status_alerts_logos.sql`) points at
 `status-logos/<key>.png` in a public Storage bucket. Posts then show as "<Provider> Status" with that
-logo. This needs the Slack scope `chat:write.customize` (add it under OAuth & Permissions, then
+logo (Pipedream added in `20261209120000_ops_status_alerts_pipedream.sql`). This needs the Slack scope `chat:write.customize` (add it under OAuth & Permissions, then
 reinstall the app). To change a logo, upload a new file with the same name.
 
 ## How it avoids double posts and missed updates
