@@ -1,4 +1,4 @@
--- Core migration Phase 5, group "retail" (20261209170100): the core_read retail views map core rows to the
+-- Core migration Phase 5, group "retail" (20261209153645): the core_read retail views map core rows to the
 -- canvas view columns (retailer checks, MAP leakage, the two-miss drop-off rule for retailer prices, the latest
 -- Featured Offer reading); a member of one client sees only that tenant's rows, staff see both, anon is refused;
 -- every view runs as the caller. Accounts from fixtures/40_command_accounts.sql and 90_test_accounts.sql:

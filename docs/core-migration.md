@@ -146,6 +146,24 @@ Schema `core_read` (migration 20261209152017, applied 9 Dec 2026) holds one view
 - Build order: retail prices, MAP and Buy Box; catalog, spec and findability; sales and stock; AI answers; mixed rollups (canvas_metrics, canvas_freshness, divisions, set-asides, site types).
 - The app does not switch to core_read in this phase.
 
+### Progress (9 Dec 2026)
+
+Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retail `20261209153645`, AI `20261209153801` and `20261209153805`. 36 of the 41 views; group 5 (canvas_metrics, canvas_freshness, canvas_divisions, set-asides, site types) next. Before parity, migration `20261209153510` filled the gap between the 8 Dec catch-up and the Phase 4 switch (Fender: 758 spec, 120 findability, 796 retailer checks, 12 Keepa days). After it, Fender retail prices and price history equal the legacy views row for row; AI views match except probe facts (no core table) and a run still in progress.
+
+**Waiting on Brian Watson (data change to core.tenant.client_config):** `20261209170420_core_tenant_ai_win_rule.sql` (ai_win_rule, ai_history_extra_runs, ai_probe_models_in_scope) and the spec settings (Ledlenser `listing_scope = 'client_brand'`; Fender `catalog_category_attribute = 'product_subtype'`, `catalog_group_source = 'division'`).
+
+**Gaps found (core lacks the data; views read legacy or return null):**
+- Retailer lists, price-match searches/results, catalog-harvest offer fields (sales rank, offer count, FBA, withheld-offer sellers) and seller names: read from legacy tables. `core.seller` has no grant for signed-in users.
+- Catalog current price and Buy Box seller: not stored by `record_catalog_content`.
+- Keepa stats (current rank, 30/90-day rank drops): no core table.
+- Brand page not found: `record_spec_checks` writes no brand-site row, so its fields are lost.
+- Findability skips, AI probe facts, item `condition`: no core home.
+- Featured Offer fields refresh only when the offer changes; `attempted_at` not stored.
+- MAP: the MAP editor writes only the legacy table, so core MAP is as of 8 Dec. R-15 price search does not call `record_retail_checks`.
+- Keepa writer keeps a price Keepa stopped reporting (1 Dec out-of-stock day).
+- Fender run-1 AI archive (1,967 rows) not in core.
+- Speed: the sales views take ~4.5 s on Fender; they need a materialized view before the app reads them.
+
 ## What the snapshot shows (things the core read layer must settle)
 
 Added 8 Dec 2026 from the 33 new or changed views:

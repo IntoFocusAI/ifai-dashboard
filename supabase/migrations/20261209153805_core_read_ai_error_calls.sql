@@ -1,7 +1,7 @@
 -- Core migration Phase 5, group "ai" (part 2 of 2): core_read.canvas_ai_error_calls, the calls A-13 marked as
--- engine errors (docs/core-migration.md, Phase 5). Apply after 20261209170400.
+-- engine errors (docs/core-migration.md, Phase 5). Apply after 20261209153801.
 --
--- ADDITIVE ONLY. Creates one view in core_read. No existing object or row changes. Not yet applied.
+-- ADDITIVE ONLY. Creates one view in core_read. No existing object or row changes. Applied to prod 9 Dec 2026 15:38 UTC by Claude for Brian Watson (version 20261209153805).
 --
 -- GAP: engine error marks have no core table, so the view reads command.ai_engine_error_marks and
 -- command.ai_engine_error_patterns (multi-client tables keyed by client_key) and joins core.tenant by client key,

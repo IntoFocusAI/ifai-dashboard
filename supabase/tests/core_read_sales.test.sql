@@ -1,4 +1,4 @@
--- Core migration Phase 5 (20261209170300): core_read.canvas_listing_sales_loss_v2 and
+-- Core migration Phase 5 (20261209153236): core_read.canvas_listing_sales_loss_v2 and
 -- core_read.canvas_listing_offer_state_v2 (and their helper core_read._amazon_stock_day) rebuild the stock-loss
 -- figures from core Keepa readings and SmartScout estimates: the latest reading of a day wins, in stock = a
 -- new-offer price in that reading, no Buy Box = in stock without a Buy Box price, SmartScout takes the latest

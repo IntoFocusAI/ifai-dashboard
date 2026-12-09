@@ -27,7 +27,7 @@
 --   withheld-offer seller read (command.fmic_electric_catalog, ledlenser.catalog); seller names
 --   (command.fmic_sellers, ledlenser.sellers; core.seller is backend only).
 --
--- Not yet applied.
+-- Applied to prod 9 Dec 2026 15:36 UTC by Claude for Brian Watson (version 20261209153645).
 --
 -- Undo:
 --   drop view core_read.canvas_withheld_offer_sellers, core_read.canvas_retail_listings, core_read.canvas_price_matches,

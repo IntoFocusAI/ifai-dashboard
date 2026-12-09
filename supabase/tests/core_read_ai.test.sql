@@ -1,4 +1,4 @@
--- Core migration Phase 5, AI answer read views (20261209170400): with made-up core rows for both tenants, the
+-- Core migration Phase 5, AI answer read views (20261209153801): with made-up core rows for both tenants, the
 -- core_read AI views show the legacy ids and brand-neutral values (client_win as brand_win, Fender's
 -- probe_fender_sku as probe_brand_sku), pick each client's current run by the 97% rule, take brand-specific
 -- values from core.tenant.client_config (lead_brand_label, collector_version_pin, ai_history_extra_runs,

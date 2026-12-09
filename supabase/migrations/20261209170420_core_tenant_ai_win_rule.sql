@@ -1,5 +1,5 @@
 -- Core migration Phase 5, group "ai": per-client AI settings in core.tenant.client_config, so the core_read AI
--- views (20261209170400) need no client names, run ids or version strings in their SQL.
+-- views (20261209153801) need no client names, run ids or version strings in their SQL.
 --
 -- Decided by Brian Watson, 9 Dec 2026: each client keeps its own AI-win rule, as a tenant setting, not view code.
 --

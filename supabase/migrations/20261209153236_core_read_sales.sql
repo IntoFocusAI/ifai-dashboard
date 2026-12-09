@@ -33,7 +33,7 @@
 -- security_invoker: core row-level security decides which tenants a signed-in user sees. SELECT for
 -- authenticated and service_role only.
 --
--- Not yet applied.
+-- Applied to prod 9 Dec 2026 15:32 UTC by Claude for Brian Watson (version 20261209153236).
 --
 -- Undo: drop view core_read.canvas_listing_offer_state_v2; drop view core_read.canvas_listing_sales_loss_v2;
 --       drop view core_read._amazon_stock_day;

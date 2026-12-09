@@ -2,7 +2,7 @@
 -- (docs/core-migration.md, Phase 5).
 --
 -- ADDITIVE ONLY. Adds 3 helper views and 8 dashboard views in core_read. No existing object changes.
--- Not yet applied. The app does not read core_read yet.
+-- Applied to prod 9 Dec 2026 15:33 UTC by Claude for Brian Watson (version 20261209153339).
 --
 -- Every view is security_invoker (core RLS decides which tenants a signed-in user sees), readable by
 -- authenticated and service_role only, starts with client_key, then the columns of the current canvas

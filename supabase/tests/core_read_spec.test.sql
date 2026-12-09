@@ -1,4 +1,4 @@
--- Core migration Phase 5 (20261209170200): the catalog, content, spec readiness and findability views in
+-- Core migration Phase 5 (20261209153339): the catalog, content, spec readiness and findability views in
 -- core_read map core rows to the canvas columns (brand-neutral names), apply the tenant's listing scope and
 -- catalog category settings from client_config, keep the latest reading, give each organization only its own
 -- tenant's rows, refuse anon, and run as the caller. Rolled back at the end.

@@ -3,8 +3,8 @@
 -- (public.<view> for Fender, ledlenser.<view> for Ledlenser), client_key first, brand-neutral names.
 --
 -- ADDITIVE ONLY. Creates 5 helper views and 17 views in core_read (the 18th, canvas_ai_error_calls, is in
--- 20261209170410). No existing object or row changes.
--- Not yet applied. The app does not read core_read yet.
+-- 20261209153805). No existing object or row changes.
+-- Applied to prod 9 Dec 2026 15:38 UTC by Claude for Brian Watson (version 20261209153801).
 --
 -- Where the data comes from:
 --   core.reading_run (source 'ai_audit')  the legacy audit run; its legacy id is the tail of legacy_run_key
@@ -267,7 +267,7 @@ select g.client_key, g.category, g.competitor, g.wins, tot.resolved as category_
        round(100.0 * g.wins / nullif(tot.resolved, 0), 1) as sov_pct
 from g join tot on tot.client_key = g.client_key and tot.category = g.category;
 
--- canvas_ai_error_calls is in 20261209170410 (it joins command.ai_engine_error_patterns).
+-- canvas_ai_error_calls is in 20261209153805 (it joins command.ai_engine_error_patterns).
 
 -- ===== History =====
 

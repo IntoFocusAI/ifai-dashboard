@@ -51,9 +51,9 @@ supabase/migrations/20261208195946_core_record_ai_runs.sql
 supabase/migrations/20261208211300_core_market_estimate.sql
 supabase/migrations/20261209152017_core_read_schema.sql
 supabase/migrations/20261209153510_core_phase4_gap_fill.sql
-supabase/migrations/20261209170300_core_read_sales.sql
-supabase/migrations/20261209170200_core_read_spec.sql
-supabase/migrations/20261209170100_core_read_retail.sql
-# Core Phase 5, AI answer read views (20261209170410, canvas_ai_error_calls, needs the prod-only
+supabase/migrations/20261209153236_core_read_sales.sql
+supabase/migrations/20261209153339_core_read_spec.sql
+supabase/migrations/20261209153645_core_read_retail.sql
+# Core Phase 5, AI answer read views (20261209153805, canvas_ai_error_calls, needs the prod-only
 # command.ai_engine_error_patterns and is not loaded)
-supabase/migrations/20261209170400_core_read_ai.sql
+supabase/migrations/20261209153801_core_read_ai.sql

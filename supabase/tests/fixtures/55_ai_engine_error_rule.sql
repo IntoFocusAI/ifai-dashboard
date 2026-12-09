@@ -1,11 +1,11 @@
--- Production pieces the core_read AI views (20261209170400) need and the 2026-11-18 snapshot lacks:
+-- Production pieces the core_read AI views (20261209153801) need and the 2026-11-18 snapshot lacks:
 -- command.ai_run_is_complete (the 97% rule, 20261207194510) as defined in production on 9 Dec 2026.
 -- Production also grants select on command.ai_engine_error_marks to authenticated (its client_read row policy
 -- still applies); core_read_ai.test.sql grants that inside its own transaction, because
 -- client_isolation.test.sql treats every command table as Fender-only and does not expect client_key rows.
 -- command.ai_engine_error_patterns is left out on purpose: production gives it a `using (true)` policy, which
 -- catalog_guard.test.sql refuses for a command table, so core_read.canvas_ai_error_calls (which joins it) is in
--- its own migration, 20261209170410, not loaded here.
+-- its own migration, 20261209153805, not loaded here.
 create or replace function command.ai_run_is_complete(p_client_key text, p_run_id uuid, p_run_state text,
   p_expected integer, p_answered integer)
 returns boolean language sql stable set search_path to '' as $function$
