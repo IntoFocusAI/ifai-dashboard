@@ -150,7 +150,7 @@ Schema `core_read` (migration 20261209152017, applied 9 Dec 2026) holds one view
 
 Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retail `20261209153645`, AI `20261209153801` and `20261209153805`. 36 of the 41 views; group 5 (canvas_metrics, canvas_freshness, canvas_divisions, set-asides, site types) next. Before parity, migration `20261209153510` filled the gap between the 8 Dec catch-up and the Phase 4 switch (Fender: 758 spec, 120 findability, 796 retailer checks, 12 Keepa days). After it, Fender retail prices and price history equal the legacy views row for row; AI views match except probe facts (no core table) and a run still in progress.
 
-**Waiting on Brian Watson (data change to core.tenant.client_config):** `20261209170420_core_tenant_ai_win_rule.sql` (ai_win_rule, ai_history_extra_runs, ai_probe_models_in_scope) and the spec settings (Ledlenser `listing_scope = 'client_brand'`; Fender `catalog_category_attribute = 'product_subtype'`, `catalog_group_source = 'division'`).
+**Applied 9 Dec 15:41 UTC after Brian Watson approved (data change to core.tenant.client_config):** `20261209154150_core_tenant_ai_win_rule.sql` (ai_win_rule, ai_history_extra_runs, ai_probe_models_in_scope) and the spec settings (Ledlenser `listing_scope = 'client_brand'`; Fender `catalog_category_attribute = 'product_subtype'`, `catalog_group_source = 'division'`).
 
 **Gaps found (core lacks the data; views read legacy or return null):**
 - Retailer lists, price-match searches/results, catalog-harvest offer fields (sales rank, offer count, FBA, withheld-offer sellers) and seller names: read from legacy tables. `core.seller` has no grant for signed-in users.

@@ -3,8 +3,8 @@
 --
 -- Decided by Brian Watson, 9 Dec 2026: each client keeps its own AI-win rule, as a tenant setting, not view code.
 --
--- DATA CHANGE to existing rows (core.tenant.client_config of fender and ledlenser): waits for Brian Watson, who
--- applies it. Not yet applied. No table, view or permission changes. Re-runnable (jsonb merge).
+-- DATA CHANGE to existing rows (core.tenant.client_config of fender and ledlenser): approved by Brian Watson ("1. Yes", 9 Dec 2026);
+-- applied to prod 9 Dec 2026 15:41 UTC by Claude (version 20261209154150). No table, view or permission changes. Re-runnable (jsonb merge).
 --
 -- Keys added (existing keys are kept; collector_version_pin and lead_brand_label are already there):
 --   ai_win_rule               which answers count as the client's win in the AI rollups
