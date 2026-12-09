@@ -1,0 +1,1537 @@
+[
+ {
+  "client": "Fender",
+  "asin": "B07T91SK12",
+  "title": "Squier Classic Vibe 60s Stratocaster Electric Guitar, with 2-Year Warranty, Candy Apple Red, Laurel Fingerboard",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D4B2FPYK",
+  "title": "Fender Player II Telecaster - Transparent Cherry Bundle with Gig Bag, Strap, Cable, 3-Pack Picks and Guitar Cleaning Kit",
+  "map_usd": 949.99,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0GY5483VC",
+  "title": "Fender Squier Sonic Stratocaster - Fiesta Red Bundle with Mustang Micro Headphone Amp, Cable, Tuner, Strap, Picks, and Austin Bazaar Instructional Video",
+  "map_usd": 249.99,
+  "sellers": 10,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0DJWHPJ9Q",
+  "title": "Fender Jimmy Page Telecaster - Natural Bundle with Case, Strap, Cable, and Guitar Cleaning Kit",
+  "map_usd": 1849.99,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0H8B6LL3R",
+  "title": "Fender Limited Edition Jim Root Telecaster Electric Guitar - Shoreline Gold",
+  "map_usd": 2099.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 1889.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1889.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1889.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - creamcitymusic",
+    "domain": "www.ebay.com",
+    "price": 1889.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 1889.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Haggerty's Music",
+    "domain": "haggertysmusic.com",
+    "price": 1889.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0DQ1W9HJW",
+  "title": "Fender Player II Modified Telecaster Electric Guitar - Electric Blue with Maple Fingerboard",
+  "map_usd": 1049.99,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 944.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - sweetwatersound",
+    "domain": "www.ebay.com",
+    "price": 944.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0H246K75F",
+  "title": "Fender American Vintage II 1977 Telecaster Custom - 3-Color Sunburst Bundle with Hat, Strap, Instrument Cable, Guitar Cleaning Kit, and Austin Bazaar Instructional DVD",
+  "map_usd": 2599.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - proaudiostar",
+    "domain": "www.ebay.com",
+    "price": 2339.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0H1SV3L4M",
+  "title": "Fender Squier Sonic Mustang SS Electric Guitar - Daphne Blue Bundle with Tuner, Strap, Picks, and Austin Bazaar Instructional DVD",
+  "map_usd": 249.99,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0GNNTC8YS",
+  "title": "Fender Player II Jaguar Electric Guitar - Rallye Orange",
+  "map_usd": 879.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 791.82,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 791.82,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 791.82,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - geartree",
+    "domain": "www.ebay.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B07N283FZR",
+  "title": "Squier Classic Vibe 60s Jazzmaster Electric Guitar, Sonic Blue",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 399.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - musiciansfriend",
+    "domain": "www.ebay.com",
+    "price": 399.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Korena",
+    "domain": "korena.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Chicago Music Exchange",
+    "domain": "www.chicagomusicexchange.com",
+    "price": 350,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 333,
+    "class": "used",
+    "below": true
+   },
+   {
+    "seller": "gear4music.com",
+    "domain": "www.gear4music.com",
+    "price": 467,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D87PR597",
+  "title": "Fender American Ultra II Meteora Electric Guitar - Ultraburst with Ebony Fingerboard",
+  "map_usd": 2359.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - creamcitymusic",
+    "domain": "www.ebay.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ProAudioStar",
+    "domain": "www.proaudiostar.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D8G5N85J",
+  "title": "Fender Affinity Jazz Bass V Active 5-String Bass Guitar, Black Metallic",
+  "map_usd": 519.99,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0DWYX66NH",
+  "title": "Fender Player II Stratocaster Rosewood Fingerboard White Blonde Bundle with Hardcase, Cable, Tuner, Strap and Liberty Music Pick Pack(12)",
+  "map_usd": 949.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 854.8,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 829.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Heid Music Co",
+    "domain": "www.heidmusic.com",
+    "price": 849.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Spicer's Music",
+    "domain": "spicersmusic.com",
+    "price": 849.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D7G4LMH7",
+  "title": "Fender Affinity Series Stratocaster Mustang Micro Pack, Laurel Fingerboard, Black, Gig Bag, HD9, US, CA, EU, AU, JP",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - musiciansfriend",
+    "domain": "www.ebay.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Hermes Music",
+    "domain": "www.hermesmusic.com",
+    "price": 424.9915,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B07T7H78BL",
+  "title": "Squier Classic Vibe Starcaster Electric Guitar, with 2-Year Warranty, Natural, Maple Fingerboard",
+  "map_usd": 529.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 476.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0F6NTWD6Z",
+  "title": "Classic Vibe '60s Jazzmaster, Laurel Fingerboard, Tortoishell Pickguard, Tahitian Coral",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0BVGQG7F5",
+  "title": "Squire Sonic Stratocaster Electric Guitar, California Blue, Laurel Fingerboard, Black Pickguard",
+  "map_usd": 249.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 199.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 209.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 224.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 209.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 209.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - dealonline18",
+    "domain": "www.ebay.com",
+    "price": 199.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 224.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0FZWTHTNW",
+  "title": "Fender Squier Sonic Stratocaster - Fiesta Red Bundle with Frontman 10G Amp, Instrument Cable, Tuner, Strap, Picks, and Austin Bazaar Instructional Video",
+  "map_usd": 249.99,
+  "sellers": 10,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0H2468NQN",
+  "title": "Fender American Vintage II 1973 Stratocaster - Olympic White Bundle with Hat, Strap, Instrument Cable, Guitar Cleaning Kit, and Austin Bazaar Instructional DVD",
+  "map_usd": 2679.99,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D2LQ6NTT",
+  "title": "Fender Player II Stratocaster HSS, Maple Fingerboard, Black",
+  "map_usd": 879.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 699.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - creamcitymusic",
+    "domain": "www.ebay.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 791.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0HH9YPXXR",
+  "title": "Fender Squier Paranormal VI Electric Guitar - 3-Color Sunburst",
+  "map_usd": 509.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 458.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 458.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 458.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 458.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 458.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D821T9G7",
+  "title": "Fender American Ultra II Stratocaster Electric Guitar - Noble Blue with Ebony Fingerboard",
+  "map_usd": 2299.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1999.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1999.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 2069.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 2069.53,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 2069.53,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 2069.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - creamcitymusic",
+    "domain": "www.ebay.com",
+    "price": 2069.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "The Guitar Sanctuary",
+    "domain": "www.guitarsanctuary.com",
+    "price": 2123.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 2069.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0H6BZW6TJ",
+  "title": "Ledlenser HF4, LED headlamp, 450 lm, range 110 m, IP67, AAA batteries",
+  "map_usd": 39.95,
+  "sellers": 7,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 28.37,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 26.2,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Sports District",
+    "domain": "sports-district.com",
+    "price": 34.9,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMJC8T3Z",
+  "title": "Ledlenser H7R Signature Black Headlamp",
+  "map_usd": 154.95,
+  "sellers": 8,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "Trekkinn.com",
+    "domain": "www.tradeinn.com",
+    "price": 130.99,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B09T3RY85Y",
+  "title": "Ledlenser 502754 Children's LED Light, Kidbeam4 Green, Dinosaur Pattern, Flashlight, Battery Operated, Up to 70 Lumens, Genuine Japanese Product",
+  "map_usd": 29.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "eibmarkt.com",
+    "domain": "www.eibmarkt.com",
+    "price": 16.45,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibabo.us",
+    "domain": "www.eibabo.us",
+    "price": 17.73,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibmarkt.com",
+    "domain": "www.eibmarkt.com",
+    "price": 16.45,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibabo.us",
+    "domain": "www.eibabo.us",
+    "price": 17.73,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0C2FTKJ1K",
+  "title": "Ledlenser W1R Work Clip Flashlight, Magnetic Work Light, 220 Lumens",
+  "map_usd": 29.95,
+  "sellers": 7,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "tme.eu",
+    "domain": "www.tme.eu",
+    "price": 27.72,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibmarkt.com",
+    "domain": "www.eibmarkt.com",
+    "price": 18.57,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "tme.com",
+    "domain": "www.tme.com",
+    "price": 24.36,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMJNY6S4",
+  "title": "Ledlenser HF4R Pro LED Headlamp, IP67 Water & Dust Resistant, Helmet Mount",
+  "map_usd": 59.95,
+  "sellers": 1,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 45.07,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0H6BVCK6N",
+  "title": "Ledlenser HF4, LED headlamp, 450 lm, range 110 m, IP67, AAA batteries",
+  "map_usd": 39.95,
+  "sellers": 7,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 28.37,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 26.2,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Sports District",
+    "domain": "sports-district.com",
+    "price": 34.9,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMJGWSTQ",
+  "title": "Ledlenser HF4R LED Headlamp, IP67 Water & Dust Resistant, 55 Degree Tilt",
+  "map_usd": 49.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 38.75,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 32.07,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Sports District",
+    "domain": "sports-district.com",
+    "price": 49.9,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HK1FZ3DS",
+  "title": "Ledlenser H5R Pro LED Headlamp, 275m Spot Beam, IP67, Advanced Focus System",
+  "map_usd": 114.95,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 90.25,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0F63KK6QK",
+  "title": "Ledlenser P3 Mini LED Torch, 130 Lumens, 110 m Zoom, IP54, 6.5 Hours Running Time, Lightweight 43 g, AAA Battery Operated Keyring Light, Children's Camping, Hiking, Dog Walking",
+  "map_usd": 29.95,
+  "sellers": 8,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "DK Hardware",
+    "domain": "www.dkhardware.com",
+    "price": 24.8,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "House of 1000 Kolors",
+    "domain": "houseof1000kolors.com",
+    "price": 15.59,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "PADI-Dja",
+    "domain": "www.padidja.cm",
+    "price": 19.18,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMJ771GN",
+  "title": "Ledlenser HF7R RGB Headlamp, Adaptive Light Beam, IP67 Water Dust Resistant",
+  "map_usd": 139.95,
+  "sellers": 8,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 97.47,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Sports District",
+    "domain": "sports-district.com",
+    "price": 119,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CWGYXD54",
+  "title": "Ledlens AF2R Work 502921 Work Light, Small, LED Light, Rechargeable, Floodlight, LED Light",
+  "map_usd": 99.95,
+  "sellers": 7,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "price": 48.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - lwtooling",
+    "domain": "www.ebay.com",
+    "price": 72.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "bhphotovideo.com",
+    "domain": "www.bhphotovideo.com",
+    "price": 59.97,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B09LX1DCRH",
+  "title": "Ledlenser Kidled4R Headlamp Flashlight for Kids, Camping Essentials, 25g",
+  "map_usd": 29.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Central Florida Archery & Hunting Club",
+    "domain": "centralfloridaarchery.net",
+    "price": 24.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Foggy Forest Outdoors",
+    "domain": "foggyforestoutdoors.myshopify.com",
+    "price": 19.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B09LNJ1WNY",
+  "title": "Ledlenser Kidled2 Kids Headlamp, Camping Headlamp, Headband Light",
+  "map_usd": 19.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Ledlenser USA",
+    "domain": "www.ledlenserusa.com",
+    "price": 14.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Hardhatgear",
+    "domain": "hardhatgear.com",
+    "price": 14.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Equipment Leader",
+    "domain": "equipmentleader.com",
+    "price": 14.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0H6BR83WP",
+  "title": "Ledlenser HF4R, Rechargeable LED Headlamp, 650lm, Range 130m, IP67",
+  "map_usd": 49.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 38.75,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 32.07,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Sports District",
+    "domain": "sports-district.com",
+    "price": 49.9,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0FN6VNMN8",
+  "title": "Ledlenser P4R LED Pocket Flashlight, Work Light, Pen Light, 300 Lumens",
+  "map_usd": 44.95,
+  "sellers": 1,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "bhphotovideo.com",
+    "domain": "www.bhphotovideo.com",
+    "price": 32.97,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08H5XGWW4",
+  "title": "Ledlenser H15R Core LED Headlamp Flashlight, 2500 Lumens, Hard Hat Light",
+  "map_usd": 169.95,
+  "sellers": 10,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMJHTX83",
+  "title": "Ledlenser HF4 Compact LED Headlamp, IP67 Rated, Red Front Light, Spot Beam",
+  "map_usd": 39.95,
+  "sellers": 4,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 26.47,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0BGMZ7R6D",
+  "title": "Ledlenser Kidbeam4 Mini Flashlight, Kids Flashlight, 100 Lumens, Low Glare",
+  "map_usd": 29.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "eibmarkt.com",
+    "domain": "www.eibmarkt.com",
+    "price": 16.45,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibabo.us",
+    "domain": "www.eibabo.us",
+    "price": 17.73,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibmarkt.com",
+    "domain": "www.eibmarkt.com",
+    "price": 16.45,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "eibabo.us",
+    "domain": "www.eibabo.us",
+    "price": 17.73,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0H6BN5CMT",
+  "title": "Ledlenser HF4R, Rechargeable LED Headlamp, 650lm, Range 130m, IP67",
+  "map_usd": 49.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 38.75,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 32.07,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Sports District",
+    "domain": "sports-district.com",
+    "price": 49.9,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ }
+]

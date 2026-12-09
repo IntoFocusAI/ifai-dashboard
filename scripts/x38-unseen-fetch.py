@@ -8,20 +8,24 @@ barcode forms (EAN-13, GTIN-14, brand + UPC-12) where a GTIN is stored. US, Engl
 standard queue, depth 40. Auth is added by the session proxy; no credentials are sent here.
 
 Usage:
-  python3 scripts/x38-unseen-fetch.py search   # writes unseen/searches.json
-  python3 scripts/x38-unseen-fetch.py sellers  # sellers for auto-accepted matches -> unseen/sellers.json
-Hard stop when cumulative spend reaches CAP_USD.
+  python3 scripts/x38-unseen-fetch.py search  [dir] [cap_usd]  # writes <dir>/searches.json
+  python3 scripts/x38-unseen-fetch.py sellers [dir] [cap_usd]  # sellers for auto-accepted matches -> <dir>/sellers.json
+dir defaults to docs/store-data-sample-test/unseen/ and cap to $3.00 (Worker 38.13 ran the
+recheck with dir docs/store-data-sample-test/recheck/ and caps $0.35 + $0.15). A post that
+could take spend past the cap is not sent; spend is also checked after every call.
 """
 import csv
 import json
+import os
 import re
 import sys
 import time
 import urllib.request
 
 API = "https://api.dataforseo.com/v3/"
-DIR = "docs/store-data-sample-test/unseen/"
-CAP_USD = 3.00
+DIR = (sys.argv[2].rstrip("/") + "/") if len(sys.argv) > 2 else "docs/store-data-sample-test/unseen/"
+CAP_USD = float(sys.argv[3]) if len(sys.argv) > 3 else 3.00
+EST_PER_TASK = 0.0015  # upper estimate of one standard-queue task, for the pre-post check
 spent = 0.0
 
 
@@ -41,6 +45,8 @@ def post(kind, payloads):
     ids = []
     for i in range(0, len(payloads), 100):
         chunk = [{**p["payload"], "location_code": 2840, "language_code": "en", "priority": 1, "tag": p["tag"]} for p in payloads[i:i + 100]]
+        if spent + EST_PER_TASK * len(chunk) > CAP_USD:
+            raise SystemExit(f"not posting {len(chunk)} tasks: spent {spent:.4f} would pass cap {CAP_USD}")
         j = call("POST", f"merchant/google/{kind}/task_post", chunk)
         for t in j["tasks"]:
             if t["status_code"] != 20100:
@@ -138,6 +144,9 @@ def sellers():
     m = json.load(open(DIR + "matcher-output.json"))
     jobs = [{"tag": o["asin"], "payload": {k: o[k] for k in ("product_id", "data_docid", "gid") if o.get(k)}}
             for o in m if o["dec"] == "auto"]
+    only = os.environ.get("X38_ASINS")  # optional comma list: fetch sellers for these products only
+    if only:
+        jobs = [j for j in jobs if j["tag"] in only.split(",")]
     t0 = time.time()
     res = collect("sellers", post("sellers", jobs))
     out = {}
