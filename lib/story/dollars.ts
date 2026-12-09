@@ -7,7 +7,7 @@
 
 import { formatLastCheckDay } from "@/lib/fender-canvas/canvas-reads";
 import { formatMoneyShort, formatMoneySpan } from "@/lib/fender-canvas/format";
-import { opportunityCandidates, pickOpportunity } from "@/lib/fender-canvas/hub-slot-picks";
+import { opportunityCandidates, pickOpportunity } from "@/lib/fender-canvas/largest-line-pick";
 import type { EstimateResult } from "@/lib/estimates/types";
 import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import type { StoryInput } from "@/lib/story/build-stories";

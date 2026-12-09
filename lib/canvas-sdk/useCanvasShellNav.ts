@@ -37,7 +37,7 @@ export function useCanvasShellNav({
   beginOverviewChromeExit,
 }: Args) {
   const { tourSuspendedRef, panelViewRef, activeSpokeRef, tourActiveRef, tooltipRef, panelLayoutBeforeHideRef } = s;
-  const { setTourSuspended, setPanelView, setActiveSpoke, setInspectedBubbleId, setHubSlotsVisible } = s;
+  const { setTourSuspended, setPanelView, setActiveSpoke, setInspectedBubbleId, setSpokeStoryShown } = s;
   const { setOverviewNonce, panelLayout, setPanelLayout, setActiveTab } = s;
   const focusScale = spec.focusScale ?? DEFAULT_FOCUS_SCALE;
 
@@ -73,10 +73,10 @@ export function useCanvasShellNav({
       restoreTourLauncher();
     }
     setInspectedBubbleId("hub");
-    setHubSlotsVisible(false);
+    setSpokeStoryShown(false);
     setOverviewNonce((nonce) => nonce + 1);
     frameOverview();
-  }, [frameOverview, iom, restoreTourLauncher, setActiveSpoke, setHubSlotsVisible, setInspectedBubbleId, setOverviewNonce]);
+  }, [frameOverview, iom, restoreTourLauncher, setActiveSpoke, setSpokeStoryShown, setInspectedBubbleId, setOverviewNonce]);
 
   /** Same as the sidebar Close on IOM (hide panel + overview); closes drilldown elsewhere. */
   const resetMainView = useCallback(() => {

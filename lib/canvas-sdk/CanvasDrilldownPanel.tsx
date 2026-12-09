@@ -7,6 +7,7 @@ import type { CanvasSpecWithViews } from "@/lib/canvas-sdk/canvas-views";
 import type { CanvasShellState } from "@/lib/canvas-sdk/useCanvasShellState";
 import { ChevronLeft, Compass, Maximize2, Minimize2, X } from "lucide-react";
 
+
 type Spoke = CanvasSpecWithViews["spokes"][string];
 
 type Props = {
@@ -75,7 +76,8 @@ export function CanvasDrilldownPanel({
           {panelLayout === "wide" ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </button>
       )}
-      <button className="drilldown-hide-btn" onClick={hidePanel} aria-label={iom ? "Show full map" : "Hide sidebar"}>
+      {/* An icon-only control at laptop widths (canvas-sdk.css), so it carries a title hint. */}
+      <button className="drilldown-hide-btn" onClick={hidePanel} aria-label={iom ? "Show full map" : "Hide sidebar"} title="Close panel">
         <X size={15} strokeWidth={3} aria-hidden="true" />
         <span>Close panel</span>
       </button>

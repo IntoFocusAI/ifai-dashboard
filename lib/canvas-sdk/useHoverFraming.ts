@@ -5,7 +5,7 @@ import { hoverSlide, type Box } from "@/lib/canvas-sdk/hover-frame";
 import { fittedSatelliteClusters, groupBounds } from "@/lib/canvas-sdk/satellite-fit";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 
-/** `.hub-slots` sits 18px in and is 268px wide; keep 16px clear of it. */
+/** The story column (ST-01) sits 18px in and is 268px wide; keep 16px clear of it. */
 const SLOT_COLUMN_RIGHT = 302;
 /** Pointer travel that counts as the reader moving on, not the map sliding under a still cursor. */
 const POINTER_TRAVEL = 6;

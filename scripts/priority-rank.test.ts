@@ -8,7 +8,7 @@ import type { BriefingFinding, BriefingFindingId } from "../lib/fender-canvas/br
 import { buildLiveCommandCenter, inPriorities, PRIORITIES_CAP, priorityId, priorityItems } from "../lib/fender-canvas/command-center-from-live.ts";
 import { bulletsPlanItem, BULLETS_ROW_ID } from "../lib/fender-canvas/action-items-bullets-row.ts";
 import { groupQuestions, type FocusAction } from "../lib/fender-canvas/roadmap-focus.ts";
-import { buildHubSlots } from "../lib/fender-canvas/hub-slots.ts";
+import { storyActions } from "../lib/story/actions.ts";
 import {
   compareRankInputs,
   placeByRank,
@@ -279,26 +279,15 @@ test("one list drives every view: Priorities, Urgent Interventions, deck, map ca
   const deck = deckFixes({ brandSite: "brand.test", plan } as unknown as DeckInput);
   assert.deepEqual(deck.map((fix) => fix.rank), [1, 2, 3, 4, 5]);
   assert.deepEqual(deck.map((fix) => fix.ratio), plan.slice(0, 5).map((item) => countRatio(item.count!)));
-  // Map action cards: each card names its bubble's best-ranked item at that item's rank.
-  const feeds = buildHubSlots({
-    suppressed: "loading",
-    ai: { phase: "loading" },
-    findability: { phase: "loading" },
-    missingSpecPages: null,
-    phaseOneValue: "",
-    phaseOneDetail: "",
-    commandItems: priorities,
-  });
-  const specs = feeds["spoke-specs"]!.slots[2];
-  assert.equal(specs.figure, "#1");
-  assert.equal(specs.label, priorities[0]!.title);
-  const retail = feeds["spoke-retail"]!.slots[2];
-  assert.equal(retail.figure, "#2");
-  assert.equal(retail.label, priorities[1]!.title);
-  for (const feed of Object.values(feeds)) {
-    const action = feed.slots[2];
-    const rank = /^#(\d+)$/.exec(action.figure)?.[1];
-    if (rank) assert.equal(action.label, priorities[Number(rank) - 1]!.title, feed.bubbleId);
+  // Story column (ST-01): Summary leads with #1; each spoke's action is its best-ranked item at that
+  // item's rank, Action Items #1 left out (the clash rule).
+  assert.deepEqual(storyActions(priorities, null, 1).map((action) => [action.rank, action.title]), [[1, priorities[0]!.title]]);
+  for (const spokeId of ["ecommerce", "specs", "aeo", "competitors"]) {
+    for (const action of storyActions(priorities, spokeId, 1)) {
+      assert.notEqual(action.rank, 1, spokeId);
+      assert.equal(action.title, priorities[action.rank - 1]!.title, spokeId);
+      assert.equal(priorities[action.rank - 1]!.spokeId, spokeId, spokeId);
+    }
   }
   // Roadmap: read column by column, the order is the rank (no prerequisite reorders these five).
   const roadmap = PLAN_PHASES.flatMap((phase) => phaseItems(plan, phase.id)).map((item) => item.id);
