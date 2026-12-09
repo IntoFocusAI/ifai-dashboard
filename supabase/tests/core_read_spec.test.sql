@@ -62,6 +62,11 @@ select l.tenant_id, l.id, now() - interval '1 hour',
        case when l.external_id = 'BTSPEC0L4' then 'No Active Offer' else '3P Confirmed' end,
        case when l.external_id <> 'BTSPEC0L4' then (select id from core.seller where seller_key = 'TESTSPECSELLER') end
 from core.listing l where l.external_id like 'BTSPEC0%';
+-- The flags read the catalog state (20261209155410): Buy Box seller id and current price, as the legacy catalog.
+insert into core.listing_catalog_state (listing_id, tenant_id, buybox_seller_key, current_price_cents)
+select l.id, l.tenant_id, case when l.external_id <> 'BTSPEC0L4' then 'TESTSPECSELLER' end,
+       case when l.external_id <> 'BTSPEC0L4' then 4999 end
+from core.listing l where l.external_id like 'BTSPEC0%';
 
 -- Spec readiness: an older and a newer Amazon reading for L1; a brand-site reading only with the newer one.
 insert into core.spec_observation (tenant_id, listing_id, observed_at, surface, page_url, page_found, fields_found, fields, completeness, detail)

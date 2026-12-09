@@ -50,6 +50,24 @@ begin
   if (select title from core.listing where id = l) <> 'Ledlenser H7R Core Headlamp' then raise exception 'title not refreshed'; end if;
   if (select count(*) from core.content_snapshot where listing_id = l) <> 2 then raise exception 'expected 2 snapshots'; end if;
   if exists (select 1 from core.content_snapshot_default) then raise exception 'rows landed in a default partition'; end if;
+
+  -- 20261209155410: the catalog-harvest fields of the catalog row are stored (current price in cents, rank,
+  -- monthly sold, extracted_at, Buy Box seller) and follow the catalog.
+  perform set_config('timezone', 'UTC', true);
+  update ledlenser.catalog set current_price = 39.95, sales_rank = 1234, monthly_sold = 50, buybox_seller = 'ATESTCATSELLER',
+         extracted_at = '2026-12-09 08:00+00' where asin = 'BTESTL0007';
+  cat := (select jsonb_agg(to_jsonb(c)) from ledlenser.catalog c where asin = 'BTESTL0007');
+  perform core.record_catalog_content('ledlenser', 'test_cat:run5', cat, null);
+  if (select (current_price_cents, sales_rank, monthly_sold, buybox_seller_key, extracted_at)::text
+      from core.listing_catalog_state where listing_id = l) <> '(3995,1234,50,ATESTCATSELLER,"2026-12-09 08:00:00+00")' then
+    raise exception 'catalog state wrong: %', (select to_jsonb(c) from core.listing_catalog_state c where listing_id = l);
+  end if;
+  update ledlenser.catalog set current_price = null where asin = 'BTESTL0007';
+  cat := (select jsonb_agg(to_jsonb(c)) from ledlenser.catalog c where asin = 'BTESTL0007');
+  perform core.record_catalog_content('ledlenser', 'test_cat:run6', cat, null);
+  if (select current_price_cents from core.listing_catalog_state where listing_id = l) is not null then
+    raise exception 'delisted price must be null';
+  end if;
 end $$;
 
 set local role authenticated;
