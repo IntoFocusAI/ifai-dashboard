@@ -74,7 +74,7 @@ function instrument() {
     if (state.pending == null) return;
     const touched = records.some((record) => {
       const el = record.target instanceof Element ? record.target : record.target.parentElement;
-      return Boolean(el?.closest("[data-hub-slots]")) || [...record.addedNodes].some((n) => n instanceof Element && n.matches("[data-hub-slots]"));
+      return Boolean(el?.closest("[data-story-column]")) || [...record.addedNodes].some((n) => n instanceof Element && n.matches("[data-story-column]"));
     });
     if (!touched) return;
     const start = state.pending;

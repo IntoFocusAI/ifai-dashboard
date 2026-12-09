@@ -1,0 +1,502 @@
+[
+ {
+  "client": "Fender",
+  "asin": "B0DQ21XRD4",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Epiphone Les Paul Special VE Electric Guitar",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Stories Collection Mike Campbell Red Dog Telecaster E"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0C8BJVNPZ",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Bottle Opener Stainless Steel Anti-Skid Labour-Saving Jar Opener Lid Kitchen",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Tom DeLonge Stratocaster Electric Guitar - Graffiti Y"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0C8BKBXRJ",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Timberland Women's Stone Street 6-Inch Waterproof Platform Boot",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Tom DeLonge Stratocaster Electric Guitar - Black"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0C8BNCWFS",
+  "dec": "none",
+  "conf": 0.3,
+  "cand": "Fender Limited Edition Tom DeLonge Stratocaster",
+  "verdict": "exact",
+  "why": "cov=0.60 conflict=0 extra=2 price_ok=True",
+  "title": "Fender Tom DeLonge Stratocaster Electric Guitar - Daphne Blu"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0B621QCRQ",
+  "dec": "none",
+  "conf": 0.2,
+  "cand": "Fender American Ultra II Stratocaster",
+  "verdict": "wrong",
+  "why": "cov=0.75 conflict=0 extra=1 price_ok=True",
+  "title": "Fender American Vintage II 1973 Stratocaster Electric Guitar"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0CS9Y3WF4",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Merrell Men's Speed Strike 2 Mid Waterproof",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Susan Tedeschi Telecaster Electric Guitar - Aged Cari"
+ },
+ {
+  "client": "Fender",
+  "asin": "B083ZRMLTK",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Timberland Men's Mt. Maddsen Mid Waterproof Hiking",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Jim Root V4 Jazzmaster Electric Guitar, Arctic White,"
+ },
+ {
+  "client": "Fender",
+  "asin": "B07N17HFH7",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Fender Jimmy Page Mirror Telecaster",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender Jimmy Page Mirror Telecaster Electric Guitar, White B"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0HH9MDT64",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Squier Electric Guitar Paranormal Stratocaster Deluxe",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender Squier Paranormal Stratocaster Deluxe Electric Guitar"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0FVG2D1DJ",
+  "dec": "none",
+  "conf": 0,
+  "cand": "2Cellos \u2013 Luka Sulic & Stjepan Hauser",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender American Professional Classic Jaguar - Faded Lake Pla"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0DQ22DH8Y",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Fender American Vintage II 1966 Jazzmaster",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender American Vintage II 1966 Jazzmaster Electric Guitar -"
+ },
+ {
+  "client": "Fender",
+  "asin": "B07N28P3W9",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Squier Classic Vibe Bass VI",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Squier Classic Vibe 6-String Bass VI, Black, Laurel Fingerbo"
+ },
+ {
+  "client": "Fender",
+  "asin": "B00I2IR604",
+  "dec": "auto",
+  "conf": 0.6,
+  "cand": "Fender Kurt Cobain Signature Jaguar Electric Guitar",
+  "verdict": "exact",
+  "why": "cov=0.75 conflict=0 extra=1 price_ok=True",
+  "title": "Fender Kurt Cobain Jaguar Electric Guitar, 3-Color Sunburst,"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0BVGS4KG1",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Gibson Les Paul Standard 50s Guitar with Bigsby",
+  "verdict": "exact",
+  "why": "brand",
+  "title": "Squier Sonic Mustang Electric Guitar, 2-Color Sunburst, Mapl"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0C2496NZ4",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Squier Sonic Telecaster Bundle",
+  "verdict": "variant",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender Squier Sonic Telecaster - Black Bundle with Amp, Tune"
+ },
+ {
+  "client": "Fender",
+  "asin": "B097FGRWK1",
+  "dec": "none",
+  "conf": 0.2,
+  "cand": "Fender Squier Affinity Series Stratocaster HSS Pack",
+  "verdict": "variant",
+  "why": "cov=0.50 conflict=0 extra=2 price_ok=True",
+  "title": "Squier Affinity Stratocaster Electric Guitar Pack, Charcoal "
+ },
+ {
+  "client": "Fender",
+  "asin": "B09BK95NMN",
+  "dec": "auto",
+  "conf": 0.71,
+  "cand": "Fender Squier Affinity Stratocaster FMT HSS Black Burst Bundle with Frontman 10G Amplifier",
+  "verdict": "variant",
+  "why": "cov=0.86 conflict=0 extra=1 price_ok=True",
+  "title": "Fender Squier Affinity Stratocaster HSS - Metallic Black Bun"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0BVGSWXDY",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Squier Sonic Stratocaster Pack",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Squier Sonic Stratocaster Electric Guitar, Black, Maple Fing"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV66",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Fender Eric Clapton Stratocaster",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender Eric Clapton Stratocaster Electric Guitar, Maple Fing"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV6G",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Fender Eric Clapton Stratocaster",
+  "verdict": "wrong",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender Eric Clapton Stratocaster, Maple Fretboard - Black"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV6Q",
+  "dec": "none",
+  "conf": 0,
+  "cand": "White Mountain Women's Icebin Clog Slipper",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Eric Clapton Stratocaster Electric Guitar (Pewter)"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV70",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Cable Leader Slim Cat6a Ethernet Cable",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender Eric Clapton Stratocaster, Maple Fretboard - Torino R"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV7K",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Fender Jeff Beck Stratocaster",
+  "verdict": "wrong",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Fender Jeff Beck Stratocaster, Rosewood Fretboard - Surf Gre"
+ },
+ {
+  "client": "Fender",
+  "asin": "B0002KZV7U",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Merrell Men's Speed Strike 2 Mid Waterproof",
+  "verdict": "none",
+  "why": "brand",
+  "title": "Fender Jeff Beck Stratocaster Electric Guitar, Rosewood Fing"
+ },
+ {
+  "client": "Fender",
+  "asin": "B000GACWAA",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Everyday Oil",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Fender James Burton Telecaster, Maple Fretboard - Red Paisle"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0BJ7L2TMR",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Merino.tech Merino Wool Base Layer Mens Set",
+  "verdict": "none",
+  "why": "brand",
+  "title": "Ledlenser Flex10 Portable USB Device, IP65 Water Resistant, "
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CG7QHBPM",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Headlamp Ledlenser HF6R",
+  "verdict": "none",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser HF6R Work LED Headlamp, IP68, Focus Wheel, 800 Lum"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CYVTDQJT",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Ledlenser AF12R Work Area Light",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser AF12R Work, Rechargeable and AC Powered Area Light"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CYW3TYRW",
+  "dec": "auto",
+  "conf": 0.6,
+  "cand": "Ledlenser AF4R Work Area Light",
+  "verdict": "exact",
+  "why": "cov=0.75 conflict=0 extra=1 price_ok=True",
+  "title": "Ledlenser AF4R LED Work Light, Magnetic Flashlight, Inspecti"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08H5X2SPX",
+  "dec": "review",
+  "conf": 0.52,
+  "cand": "Ledlenser H19R Pro headlamp",
+  "verdict": "exact",
+  "why": "cov=0.67 conflict=0 extra=1 price_ok=True",
+  "title": "Ledlenser H19R Core LED Headlamp Flashlight, 3500 Lumens, 30"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CG7W5T64",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Headlamp Ledlenser HF6R",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser HF6R Core Headlamp, Running Headlamp, 800 lumens, "
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0F63KJFPG",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Torch Ledlenser P7R Pro",
+  "verdict": "variant",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser P7R Pro Rechargeable Torch, 2000lm, 320m Beam, Wor"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0F63S9RZZ",
+  "dec": "auto",
+  "conf": 0.6,
+  "cand": "Led Lenser P7R",
+  "verdict": "none",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser P7R Rechargeable LED Flashlight, 2000 Lumens, 320 "
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0FN6HB4Y3",
+  "dec": "review",
+  "conf": 0.35,
+  "cand": "Torch Ledlenser P2R",
+  "verdict": "variant",
+  "why": "cov=0.50 conflict=0 extra=1 price_ok=True",
+  "title": "Ledlenser P2R Pen Flashlight, Aluminum Flashlight, 200 Lumen"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B09LNQ1P5C",
+  "dec": "none",
+  "conf": 0.0,
+  "cand": "Headlamp Ledlenser Kidled2",
+  "verdict": "wrong",
+  "why": "cov=0.50 conflict=1 extra=1 price_ok=True",
+  "title": "Ledlenser Kids LED Headlamp, Reading Headlamp, Headband Ligh"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMGWJDS7",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Ledlenser H7R Pro headlamp",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser H7R Pro Headlamp, 350m Spot Beam, IP67, Helmet Att"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMH87TGK",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Ledlenser H9R headlamp",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser H9R Signature Headlamp, IP67, Auto Focus, 2400 lm,"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMGSM5GS",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "LED Lenser Headlamp H7R.2",
+  "verdict": "variant",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser H7R LED Headlamp, Stepless Dimming & Focusing, 350"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0HMJJJRL3",
+  "dec": "none",
+  "conf": 0,
+  "cand": "WUBEN H4 Headlamp White",
+  "verdict": "none",
+  "why": "brand",
+  "title": "Ledlenser H21R Camping Headlamp, Adaptive Light Beam, IP67 W"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0H6BRNKCR",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Headlamp Ledlenser HF4R",
+  "verdict": "none",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser HF4R, Rechargeable LED Headlamp, 650lm, Range 130m"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B073LFZDSS",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "LED Lenser Ledlenser MH10 LED Headlamp",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser MH10 LED Headlamp, Work Light, Running Headlamp, R"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08C95F3QC",
+  "dec": "auto",
+  "conf": 0.6,
+  "cand": "Ledlenser H8R Rechargeable LED Headlamp",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser H8R Headlamp, Hard Hat Light, 600 Lumens, 150m Bea"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08H5WFGKF",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Wolverine Men's Floorhand Waterproof Steel Toe Work Boot",
+  "verdict": "none",
+  "why": "brand",
+  "title": "Ledlenser H7R Core Headlamp, 1000 lm Boost, Hard Hat Light, "
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0BGMXJHND",
+  "dec": "auto",
+  "conf": 0.7,
+  "cand": "Flashlight Ledlenser Kidbeam4",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=False",
+  "title": "Ledlenser Kidbeam4 Mini Flashlight for Kids, Power Outage Es"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B07FD2VPJ3",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Ledlenser ML6 Lantern",
+  "verdict": "variant",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser ML6 White Light Rechargeable LED Lantern, up to 20"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B07Y3XG9LM",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Lantern Ledlenser ML6",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser ML6 Warm Light Lantern, 750 lm (Amazon title in Fr"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08C8ZR9G5",
+  "dec": "none",
+  "conf": 0,
+  "cand": "BioLite Range 400 Headlamp",
+  "verdict": "none",
+  "why": "brand",
+  "title": "Ledlenser MH8 Headlamp, LED Headlamp, Hard Hat Light, Head F"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08C95P9J4",
+  "dec": "none",
+  "conf": 0,
+  "cand": "Hvarlaun Collapsible LED Camping Lantern Solar Hand Crank Camping Light for Power Outage",
+  "verdict": "none",
+  "why": "brand",
+  "title": "Ledlenser ML6 Warm Light Lantern, 750 lm, Triple Mount, IP66"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08FBFKHCC",
+  "dec": "none",
+  "conf": 0,
+  "cand": "HF6R Signature Headlamp",
+  "verdict": "wrong",
+  "why": "brand",
+  "title": "Ledlenser Head lamp"
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B08FBFPVRT",
+  "dec": "auto",
+  "conf": 1.0,
+  "cand": "Ledlenser ML4 Lantern",
+  "verdict": "exact",
+  "why": "cov=1.00 conflict=0 extra=0 price_ok=True",
+  "title": "Ledlenser ML4 Warm Light Lantern, 300 lm (Amazon title in Ge"
+ }
+]

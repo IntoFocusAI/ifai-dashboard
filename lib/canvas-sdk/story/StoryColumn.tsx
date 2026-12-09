@@ -29,7 +29,7 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
   // Three action rows take evidence row 3's place (spec section 5, decision 5's alternative).
   const evidence = actionCount === 3 ? story.evidence.slice(0, 2) : story.evidence;
   return (
-    <section className="story-column" aria-label={`${STORY_LABEL}: ${story.name}`} data-story-column={story.id} data-hub-slots>
+    <section className="story-column" aria-label={`${STORY_LABEL}: ${story.name}`} data-story-column={story.id}>
       <div className="story-head">
         <p className="story-head-name">
           <span className="story-head-week">{STORY_LABEL}</span>
