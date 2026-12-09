@@ -152,6 +152,8 @@ Applied to prod (additive): sales `20261209153236`, spec `20261209153339`, retai
 
 **Applied 9 Dec 15:41 UTC after Brian Watson approved (data change to core.tenant.client_config):** `20261209154150_core_tenant_ai_win_rule.sql` (ai_win_rule, ai_history_extra_runs, ai_probe_models_in_scope) and the spec settings (Ledlenser `listing_scope = 'client_brand'`; Fender `catalog_category_attribute = 'product_subtype'`, `catalog_group_source = 'division'`).
 
+**Decided 9 Dec (Brian Watson):** review counts come from Keepa (`reviews_count`, `bundle_reviews`); the old Buy Box table's review count was always 0.
+
 **Gaps found (core lacks the data; views read legacy or return null):**
 - Retailer lists, price-match searches/results, catalog-harvest offer fields (sales rank, offer count, FBA, withheld-offer sellers) and seller names: read from legacy tables. `core.seller` has no grant for signed-in users.
 - Catalog current price and Buy Box seller: not stored by `record_catalog_content`.
