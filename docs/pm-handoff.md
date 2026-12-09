@@ -209,35 +209,36 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM37 handoff (9 Dec 2026). Badge 37.1. Decisions 224-229 in docs/pm23-decisions.md; 8 Dec answers below are NOT yet logged
-  as decisions: log them (230+) at the next close-out.
-- **Merged 8 Dec:** 400, 415, 419, 421, 423, 424, 430, 431, 433 (onboarding asks for sales by channel; Merchant Center = data@).
-- **Ready for Brian (send nothing new until he answers):**
-  - PR 426 X-36 round 3 + 3b (closed explainers, Amazon Specs tidy, header 64px fix, Engine Comparison pies, N of M only in
-    tooltips on that tab). PM asked: make each percentage clickable to its filtered Run Details rows (drill path lost with
-    the N of M line) before merge. Still Brian's: buy-box Draft B, collapse Findability recheck row, status words on 3 cards.
-    Worktree .claude/worktrees/agent-a3f9dc93e6d30497f; remove after merge. Close-out: X-36 evidence, changelog, badge.
-  - PR 432 C-05 head to head (Worker 37.9, session_014cLKpCn8j9zBPugy26n5hw). Brian approved wording, picker, C-05 TARGET,
-    open items. Awaits his OK on the rule-9 string "No deciding sentence: picked by how often each brand is named (N answers)."
-    and the merge. Tab counts read answers only (asterisk). Back-to bar on Run Details. After 427 merges add "Head to head"
-    to e2e/ai-search.spec.ts Radar tab list.
-  - PR 351 Google Shopping sample (DataForSEO direct; $0.24): GTIN search 0 of 22, title 27 of 50; seller data good. Brian's
-    calls 1-4 in PR body (match confirmation, below-MAP = new US sellers, refresh Fender MAP, ask Fender for Merchant Center).
-  - PR 434 AI demand gap proposal (Worker 37.11, docs only). Brian loved the direction (8 Dec). Formula + figures in PR body.
-- **In progress:** PR 427 ST-01 story column (Worker 37.6, session_014cLKpF2kbYCKHGcaY3yos6). Brian's answers sent: "named
-  first" to "recommended"; plain "Fender"; expert Brian Magazu OK; asterisk on Progress hero; outreach slice as compact
-  range (fallback tooltip); fix ?story_actions=3; tour pill overlap at 1280x720. Eyebrow without window OK; X-22 code
-  deletion = follow-up PR after merge; close PR 416 on merge.
-- **A-12 coverage gap (big):** 30 days: Fender ~280 older + today's ~380, Ledlenser 336 counted answers have no reading. A
-  run with any unread answer falls back to "named most" on every wins tab except Head to head. DM'd Watson 8 Dec
-  (D0BTDQQDVJB ts 1796773738.897999) asking why and to finish catch-up. Fallback idea: count read answers only everywhere
-  (shared code; needs Brian). Rule 9 on head-to-head questions: Brian's call later, fits A-14.
+- PM37 handoff (9 Dec 2026). Badge 37.11. Decisions 224-235 in docs/pm23-decisions.md (230-235 cover 8-9 Dec).
+- **Merged 8-9 Dec:** 400, 415, 419, 421, 423, 424, 426 (X-36 r3/3b), 427 (ST-01 story column), 430-433, 432 + 436
+  (C-05 Head to head), 434 (AI demand gap proposal, formula NOT approved), 435, 437 (close-out), 438 (X-22 code removed;
+  Radar tab bar one row at 1280; Close panel icon-only below 1366), 351 (Google Shopping test). PR 416 closed.
+- **Open, mine:** PR 440 guided-tour button above the zoom buttons (right edges aligned, same height). Preview built,
+  tests pass; waits on Brian's look, then merge. Worker 37.6 (session_014cLKpF2kbYCKHGcaY3yos6) built it.
+- **PM38 first jobs (Brian, 9 Dec):**
+  1. Demand gap revision 3 (docs/ai-demand-gap-proposal.md): research with a high-reasoning model (Brian asked for Fable)
+     on (a) Amazon's own AI shopping assistant usage and its effect on Amazon sales, where listing fixes apply, and
+     (b) value at risk in categories the brand leads (Fender leads electrics, basses, amps; ~$162K a month at the mid,
+     rough). Rev 2 today: Fender mid $4.9K a month, Ledlenser $889; 12-month projection beside, never added.
+  2. Dollar framework: every insight and action should carry an upside or risk-of-downside dollar figure, labeled
+     analyst estimate, starting from research and recalibrated with real client outcomes over time (ST-10). Brian's
+     standing goal; propose how to show it before building.
+  3. Ledlenser Merchant Center: access granted to data@intofocus.ai (9 Dec). Confirm the access level; recommended path
+     is a Google service account added as a Merchant Center user, read via the Merchant API (needs a Google Cloud project:
+     ask Marc; PM37 asked Brian whether to DM him). Gives exact product matches, benchmark price, best sellers, issues.
+  4. Google Shopping (X-38): barcodes are a dead end (3 of 22 at best). The automatic matcher accepted 27 of 50, 25 right
+     (93%, tuned on the same 50: ceiling). Test it on unseen products; recompute below-MAP on new-condition US sellers.
+     No one-time expert match job; prospects get automatic partial matches as N of M (decision 233).
+- **A-12 coverage gap (big):** Fender ~280 older and Ledlenser 336 counted answers have no reading; a run with any unread
+  answer counts by "named most" on every wins tab except Head to head. Watson DM'd 8 Dec (D0BTDQQDVJB ts
+  1796773738.897999), no reply yet. Fallback: count read answers only everywhere (needs Brian). Rule 9 on head-to-head
+  questions: Brian's call later (A-14). Fender vs Yamaha questions are both beginner acoustics; propose 2-3 electric
+  matchups (Brian's call).
 - **A-14** is ours: start from Watson's draft branch once pushed (tables in migration 20261208211332). Opus.
-- **DataForSEO:** IntoFocus account, saved as a network secret on the org environment ifai-dash (proxy injects; send no
-  auth header). Balance about $50.10. Brian prefers going direct over waiting on Apexti.
-- **Dollars:** Brian worries AI values look too small to matter (Ledlenser). Agreed plan: demand gap formula (PR 434),
-  all-channel revenue at onboarding, trend lines (ST-10). Pricing by client revenue is another department's call.
-- **Ledger:** still open = Phase 1 listing-fix lines not Done/set aside, / 12; Fender $142K*, Ledlenser $5.69K*.
+- **DataForSEO:** IntoFocus account, network secret on org environment ifai-dash (proxy injects; send no auth header).
+  Balance about $48.8; all spend ours.
+- **Ledger:** still open Fender $137K*, Ledlenser $5.69K* a month; won back $0 until measured fixes land.
 - Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04).
 - Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives. Preview links only after Netlify
   built. `gh pr create` blocked; use REST. Browser-heavy workers in cloud sessions. Toolbelt = FenderTest MCP (prod SELECT).
+  update-branch can fail silently on a conflict: merge main locally.
