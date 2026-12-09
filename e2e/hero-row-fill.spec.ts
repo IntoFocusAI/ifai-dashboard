@@ -378,6 +378,21 @@ for (const client of CLIENTS) {
       await expect(groups.first()).toHaveAttribute("data-ai-engine-group-hero", "api");
       await page.locator(".ai-engine-switch [data-ai-engine-choice='all']").click();
       await expect(groups).toHaveCount(2);
+
+      // Round 3b: each hero percentage keeps its tooltip and opens its rows on Run Details. A group
+      // figure also sets the Engines switch to its group, so Run Details lists only those engines.
+      for (const role of ["unbranded_discovery", "branded_consideration"]) {
+        await expect(page.locator(`[data-ai-win-rate='${role}'] .ifai-evidence-link [data-ifai-tooltip-desc]`)).toHaveCount(1);
+      }
+      const live = page.locator("[data-ai-engine-group-rate='search'] .ifai-evidence-link");
+      await expect(live.locator("[data-ifai-tooltip-desc]")).toHaveAttribute("data-ifai-tooltip-desc", /resolved answers/);
+      const color = await page.locator("[data-ai-engine-group-rate='search']").evaluate((el) => getComputedStyle(el).color);
+      expect(await live.evaluate((el) => getComputedStyle(el).color)).toBe(color);
+      await live.click();
+      await expect(page.locator(".drilldown-tab-btn.active")).toHaveText("Run Details", { timeout: 60_000 });
+      await expect(page.locator("[data-ai-role-filter='unbranded_discovery']")).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator(".ai-engine-switch [data-ai-engine-choice='search']")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#ai-simulation-list td[data-engine-group='api']")).toHaveCount(0);
     });
 
     test("round 3b: Catalog Health explainers start closed, so the notes are no taller than the heroes", async ({ page }) => {
@@ -423,6 +438,30 @@ for (const client of CLIENTS) {
       await toggle.click();
       await expect(band.locator("[data-amazon-specs-required-detail]")).toBeVisible();
       await expect(band.locator("[data-amazon-specs-required-detail]")).toContainText("Required fields");
+    });
+
+    test("round 3b: the Buy Box explainer reads Draft B and Findability's to-do row starts closed", async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(url(client, "spoke=ecommerce&tab=suppressed-listings"));
+      const explainer = page.locator("[data-suppressed-listings-notes]");
+      await expect(explainer).toBeVisible({ timeout: 120_000 });
+      await explainer.locator("[data-explainer-toggle]").click();
+      const body = explainer.locator("[data-explainer-body]");
+      await expect(body).toContainText("Amazon withholds the Buy Box when the offer costs more than the lowest price it found elsewhere.");
+      await expect(body).not.toContainText("recently found outside Amazon");
+      await expect(body.locator(".ifai-term", { hasText: "Buy Box" }).first()).toHaveAttribute(
+        "data-ifai-tooltip-desc",
+        /does not name the store[\s\S]*confirmed only where Amazon published that price\./,
+      );
+
+      await page.goto(url(client, "spoke=specs&tab=findability"));
+      const toggle = page.locator("[data-findability-todos-toggle]");
+      await expect(toggle).toBeVisible({ timeout: 120_000 });
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator("[data-findability-todos-body]")).toBeHidden();
+      await toggle.click();
+      await expect(page.locator("[data-findability-todos-body] [data-findability-todo]").first()).toBeVisible();
     });
 
     test("round 3b: the panel starts right under the header, even after the header wrapped", async ({ page }) => {

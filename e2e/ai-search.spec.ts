@@ -689,6 +689,14 @@ test.describe("Competitive Radar", () => {
     expect(parseFloat(header)).toBeGreaterThanOrEqual(13);
     expect(parseFloat(note)).toBeGreaterThanOrEqual(14);
 
+    // Round 3b: the percentage itself opens the role's resolved answers on Run Details.
+    await lead.locator("[data-ai-win-rate='unbranded_discovery'] .ifai-evidence-link").click();
+    await expect(canvas.activeTab).toHaveText("Run Details");
+    await expect(page.locator("[data-ai-role-filter='unbranded_discovery']")).toBeVisible();
+    const roles = await canvas.simulations.evaluateAll((els) => els.map((el) => el.getAttribute("data-role")));
+    expect(roles.length).toBeGreaterThan(0);
+    for (const role of roles) expect(role).toBe("unbranded_discovery");
+
   });
 
   test("old tab slugs still open the renamed tabs", async ({ page }) => {

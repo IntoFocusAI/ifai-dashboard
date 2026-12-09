@@ -4,8 +4,11 @@ import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { CitationPieDisc } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
+import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
+import { setEngineGroupChoice } from "@/components/v3/live/ai-search/engine-group-store";
 import { pieTip, ratePie } from "@/components/v3/live/ai-search/EngineComparisonLead";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
+import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import { ENGINE_GROUP_TIPS, type EngineGroup } from "@/lib/ai-search/engine-group";
 import { engineGroupUnbranded } from "@/lib/ai-search/engine-group-tally";
 import type { RoleGroupTally } from "@/lib/ai-search/question-role";
@@ -18,7 +21,9 @@ const GROUPS: readonly EngineGroup[] = ["search", "api"];
  * web) and model memory engines (the API lanes, web search off). Each figure follows the Engines
  * switch: a group the switch leaves out, or with no resolved answer, shows no figure. Round 3b
  * (Brian Magazu, 8 Dec 2026): each figure has the same pie as the cards beside it, and its N of M
- * sits in the percentage's tooltip only, whose title names the Unbranded Discovery rate.
+ * sits in the percentage's tooltip only, whose title names the Unbranded Discovery rate. The
+ * percentage opens that group's resolved Unbranded Discovery answers on Run Details: it sets the
+ * shared Engines switch to the group, so Run Details shows the same engines.
  */
 export function EngineGroupHeroes({ engines, mixed }: { engines: readonly RoleGroupTally[]; mixed: boolean }) {
   const sides = GROUPS.map((group) => ({ group, tally: engineGroupUnbranded(engines, group) })).filter(
@@ -46,9 +51,15 @@ export function EngineGroupHeroes({ engines, mixed }: { engines: readonly RoleGr
                   style={lead.color ? { color: lead.color } : undefined}
                   data-ai-engine-group-rate={group}
                 >
-                  <MixedScoringTip mixed={mixed} basis={{ label: `${tip.title}: Unbranded Discovery rate`, note: leadRateTip(tally) }}>
-                    {lead.rate}
-                  </MixedScoringTip>
+                  <EvidenceLink
+                    focus={{ field: "role", value: "unbranded_discovery/resolved" }}
+                    tab={AI_TABS.simulations}
+                    onOpen={() => setEngineGroupChoice(group)}
+                  >
+                    <MixedScoringTip mixed={mixed} basis={{ label: `${tip.title}: Unbranded Discovery rate`, note: leadRateTip(tally) }}>
+                      {lead.rate}
+                    </MixedScoringTip>
+                  </EvidenceLink>
                 </span>
                 <CitationPieDisc pie={ratePie(`engine-group-${group}`, tip.title, tally)} tip={pieTip(tally)} />
               </>

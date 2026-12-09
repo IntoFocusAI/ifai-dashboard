@@ -4497,6 +4497,25 @@
       margin: 0;
     }
 
+    /* Round 3b: "To do from the recheck" opens from its heading (FindabilityTodoLists.tsx). */
+    .findability-todos-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .findability-todos-toggle[aria-expanded="true"] .retail-explore-chevron {
+      transform: rotate(180deg);
+    }
+
     /* Five outcome heroes in one row; wrap when the panel is narrow. */
     .findability-leads {
       display: flex;
@@ -4713,6 +4732,12 @@
 
     .ai-engine-comparison-band .hero-compact-details {
       flex-basis: 52px;
+    }
+
+    /* Each hero percentage opens its rows on Run Details and keeps its status colour. */
+    .ai-engine-comparison-band .ai-lead-figure > .ifai-evidence-link {
+      color: inherit !important;
+      font-weight: inherit !important;
     }
 
     .ai-engine-group-heroes {

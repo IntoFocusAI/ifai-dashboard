@@ -5,7 +5,9 @@ import { StatusMark } from "@/components/v3/live/StatusMark";
 import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
+import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
+import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
 import type { AiTermKey } from "@/lib/ai-search/definitions";
 import {
   HEADLINE_ROLES,
@@ -68,7 +70,8 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
     );
   }
   // X-36: the status sits beside the figure and pie. Round 3b (Brian Magazu, 8 Dec 2026): on this
-  // tab the N of M lives in the percentage's tooltip only, to save space.
+  // tab the N of M lives in the percentage's tooltip only, to save space, and the percentage opens the
+  // role's resolved answers on Run Details (the rows the N of M line used to open).
   return (
     <HeroCompact
       attrs={{ "data-ai-role": role }}
@@ -76,9 +79,11 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
       figure={
         <>
           <span className="ai-lead-figure" style={{ color: lead.color }} data-ai-win-rate={role} data-ai-lead-figure={role}>
-            <MixedScoringTip mixed={mixed} basis={{ label: `${title} rate`, note: leadRateTip(tally) }}>
-              {lead.rate}
-            </MixedScoringTip>
+            <EvidenceLink focus={{ field: "role", value: `${role}/resolved` }} tab={AI_TABS.simulations}>
+              <MixedScoringTip mixed={mixed} basis={{ label: `${title} rate`, note: leadRateTip(tally) }}>
+                {lead.rate}
+              </MixedScoringTip>
+            </EvidenceLink>
           </span>
           <AiStaleMark />
           <CitationPieDisc
