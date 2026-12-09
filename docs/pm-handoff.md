@@ -209,30 +209,35 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM37 on (8 Dec 2026), mid-session checkpoint. Badge 37.1. Decisions 224-229 added today (read before asking Brian).
-- **Merged today:** PR 400 (X-36 round 2), 415 (onboarding requests list in docs/go-live-inputs.md), 419/430 (close-outs),
-  421 (ST-01 story spec, docs/st01-story-spec.md), 423 (S-03 Progress tab), 424 (every Done with a dollar saves its estimate).
-- **Workers running (check PR bodies for state):**
-  - 37.2 local subagent, PR 426: X-36 round 3 (equal heroes; AI Search heroes beside the switch; Amazon Specs top; Findability
-    colours per 223) plus live web vs model memory heroes on Engine Comparison (228). Brian lifted its budget cap.
-  - 37.6 cloud session session_014cLKpF2kbYCKHGcaY3yos6, PR 427: ST-01 story column replacing X-22 cards. Sent back to reuse
-    lib/roadmap/progress-read.ts for the ledger (one source with the Progress tab) and to baseline 23 e2e failures on main.
-    Close PR 416 (trial) when 427 merges; X-22 code deletion is a follow-up PR.
-  - 37.9 cloud session session_014cLKpCn8j9zBPugy26n5hw: C-05 head-to-head tab on A-12 readings via
-    lib/ai-search/answer-readings.ts; new files only; tab registration after PR 426 merges.
-  - 37.4 not started: Google Shopping sample (docs/store-data-services-survey.md step 2). Waits on Marc opening an IntoFocus
-    DataForSEO account ($50 min); then request_credential for api.dataforseo.com. Sonnet.
-- **Next:** A-14 (expert review grouping) is now ours (Brian, 8 Dec): start from Watson's draft branch once pushed; his
-  tables command.ai_answer_unsure_groups / _group_rules / _group_rule_hits are in prod (migration 20261208211332). Goal: one
-  Brian decision becomes a rule that settles similar unsure answers. Opus. MAP listings Done fix after Watson's PR 410.
-- **A-12 live** (Watson PR 428): wins = recommended brand. Fender Branded Consideration 96% to 62% is real (7 head-to-head
-  questions drive it). Boss/BOSS merged (PR 429). Aliases: Watson to merge true aliases automatically; ESP LTD in ESP family.
-- **Open with others:** Marc: DataForSEO account, Shopify API account, info@intofocus.ai as a Google account for Ledlenser's
-  Merchant Center (first add refused). Watson: push A-14 draft, sheet cap 30, aliases.
-- **Ledger rule (benchmark register):** still open = Phase 1 listing-fix lines not Done/set aside, / 12; AI lines 8/9 out
-  (ST-10 note, decision 229). Fender $142K, Ledlenser ~$7.3K a month.
-- Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04), 351 (store sample).
-- Website copy waits for the redesign; product name AI Commerce Control; tagline "An expert owns the loop" (211, 214).
-- Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives (it always does). Send preview links
-  only after Netlify has built. Slack: send when Brian asks. `gh pr create` blocked; use REST. Browser-heavy workers go in
-  their own cloud session (create_session). Toolbelt = FenderTest MCP (prod SELECT via execute_sql).
+- PM37 handoff (9 Dec 2026). Badge 37.1. Decisions 224-229 in docs/pm23-decisions.md; 8 Dec answers below are NOT yet logged
+  as decisions: log them (230+) at the next close-out.
+- **Merged 8 Dec:** 400, 415, 419, 421, 423, 424, 430, 431, 433 (onboarding asks for sales by channel; Merchant Center = data@).
+- **Ready for Brian (send nothing new until he answers):**
+  - PR 426 X-36 round 3 + 3b (closed explainers, Amazon Specs tidy, header 64px fix, Engine Comparison pies, N of M only in
+    tooltips on that tab). PM asked: make each percentage clickable to its filtered Run Details rows (drill path lost with
+    the N of M line) before merge. Still Brian's: buy-box Draft B, collapse Findability recheck row, status words on 3 cards.
+    Worktree .claude/worktrees/agent-a3f9dc93e6d30497f; remove after merge. Close-out: X-36 evidence, changelog, badge.
+  - PR 432 C-05 head to head (Worker 37.9, session_014cLKpCn8j9zBPugy26n5hw). Brian approved wording, picker, C-05 TARGET,
+    open items. Awaits his OK on the rule-9 string "No deciding sentence: picked by how often each brand is named (N answers)."
+    and the merge. Tab counts read answers only (asterisk). Back-to bar on Run Details. After 427 merges add "Head to head"
+    to e2e/ai-search.spec.ts Radar tab list.
+  - PR 351 Google Shopping sample (DataForSEO direct; $0.24): GTIN search 0 of 22, title 27 of 50; seller data good. Brian's
+    calls 1-4 in PR body (match confirmation, below-MAP = new US sellers, refresh Fender MAP, ask Fender for Merchant Center).
+  - PR 434 AI demand gap proposal (Worker 37.11, docs only). Brian loved the direction (8 Dec). Formula + figures in PR body.
+- **In progress:** PR 427 ST-01 story column (Worker 37.6, session_014cLKpF2kbYCKHGcaY3yos6). Brian's answers sent: "named
+  first" to "recommended"; plain "Fender"; expert Brian Magazu OK; asterisk on Progress hero; outreach slice as compact
+  range (fallback tooltip); fix ?story_actions=3; tour pill overlap at 1280x720. Eyebrow without window OK; X-22 code
+  deletion = follow-up PR after merge; close PR 416 on merge.
+- **A-12 coverage gap (big):** 30 days: Fender ~280 older + today's ~380, Ledlenser 336 counted answers have no reading. A
+  run with any unread answer falls back to "named most" on every wins tab except Head to head. DM'd Watson 8 Dec
+  (D0BTDQQDVJB ts 1796773738.897999) asking why and to finish catch-up. Fallback idea: count read answers only everywhere
+  (shared code; needs Brian). Rule 9 on head-to-head questions: Brian's call later, fits A-14.
+- **A-14** is ours: start from Watson's draft branch once pushed (tables in migration 20261208211332). Opus.
+- **DataForSEO:** IntoFocus account, saved as a network secret on the org environment ifai-dash (proxy injects; send no
+  auth header). Balance about $50.10. Brian prefers going direct over waiting on Apexti.
+- **Dollars:** Brian worries AI values look too small to matter (Ledlenser). Agreed plan: demand gap formula (PR 434),
+  all-channel revenue at onboarding, trend lines (ST-10). Pricing by client revenue is another department's call.
+- **Ledger:** still open = Phase 1 listing-fix lines not Done/set aside, / 12; Fender $142K*, Ledlenser $5.69K*.
+- Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04).
+- Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives. Preview links only after Netlify
+  built. `gh pr create` blocked; use REST. Browser-heavy workers in cloud sessions. Toolbelt = FenderTest MCP (prod SELECT).

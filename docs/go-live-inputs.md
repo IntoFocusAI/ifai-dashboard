@@ -273,11 +273,11 @@ What the account expert requests from a new client. Added by PM37, 8 Dec 2026, a
 
 | Request | Feeds | How the client grants it | Status |
 |---|---|---|---|
-| Annual US sales, and the share sold on Amazon | Row 37; every dollar estimate (H-09) | Tells the account expert | Fender and Ledlenser on public stand-ins |
+| Annual sales by channel: Amazon, own store, dealers and retailers, other marketplaces (US first; global if they sell abroad), ideally split by product category | Row 37; every dollar estimate (H-09), including the AI demand gap estimate (proposal, Worker 37.11), which then uses the whole business instead of the Amazon slice | Tells the account expert | Fender and Ledlenser on public stand-ins. Widened from "US sales and Amazon share" by Brian Magazu, 8 Dec 2026 |
 | MAP price list | Row 14 | Sends a price file | Loaded by script today (open question 3) |
 | Amazon seller account access (brand-led) | Specs Complete, seller data | Marc Savy owns the application | Durvet waits on it |
 | Shopify store, read-only (X-37) | Brand-store checks; Shopify sales | Installs IntoFocus's private app from a link | Not built; owner not decided |
-| Google Merchant Center access (X-38) | Google price benchmark, best-seller rank, clicks and impressions, item issues | A Merchant Center admin adds an IntoFocus Google account under Settings, People and access, at the lowest level that shows reports | Ledlenser has an account (8 Dec 2026). IntoFocus account: info@intofocus.ai; Ledlenser's first add was refused, likely because info@ is not a Google account yet (Marc fixing). An automated read may need Admin (survey open question) |
+| Google Merchant Center access (X-38) | Google price benchmark, best-seller rank, clicks and impressions, item issues | A Merchant Center admin adds an IntoFocus Google account under Settings, People and access, at the lowest level that shows reports | Ledlenser has an account (8 Dec 2026). IntoFocus account: data@intofocus.ai (mail goes to Slack #data); the first add, to info@, was refused because info@ is not a Google account. Brian Magazu sent Ledlenser the new address, 8 Dec 2026. An automated read may need Admin (survey open question) |
 
 ## Open questions
 

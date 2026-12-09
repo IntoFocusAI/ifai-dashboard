@@ -66,6 +66,7 @@ export const RADAR_TABS = {
   battlecards: "Category Battlecards",
   wins: "Competitor Wins",
   engines: "Engine Comparison",
+  headToHead: "Head to head",
 } as const;
 
 /** One name per figure (decision 5): the map, the tabs, and the Briefing all use these. */
