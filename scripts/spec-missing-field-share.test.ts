@@ -59,7 +59,8 @@ test("a missing sku_count stays pending without inventing a zero share", () => {
 
 test("Amazon Specs wires spec_checked into the missing-field rows and bars", () => {
   const panel = read("components/v3/live/FenderSpecPanel.tsx");
-  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx");
+  // Round 3b: the notes column lives in AmazonSpecsNotes.tsx, beside CatalogReadinessSpec.
+  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx") + read("components/v3/live/AmazonSpecsNotes.tsx");
   const helper = read("lib/fender-canvas/spec-missing-fields.ts");
 
   assert.match(helper, /presentMissingFieldShare/);
@@ -74,7 +75,8 @@ test("Amazon Specs wires spec_checked into the missing-field rows and bars", () 
 });
 
 test("Amazon Specs puts Top missing fields beside the completeness hero", () => {
-  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx");
+  // Round 3b: the notes column lives in AmazonSpecsNotes.tsx, beside CatalogReadinessSpec.
+  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx") + read("components/v3/live/AmazonSpecsNotes.tsx");
   const panel = read("components/v3/live/FenderSpecPanel.tsx");
   const brandSite = read("components/v3/live/MachineReadabilityPanel.tsx");
   const css = read("lib/canvas-sdk/canvas-sdk.css");
@@ -83,7 +85,7 @@ test("Amazon Specs puts Top missing fields beside the completeness hero", () => 
   const band = read("components/v3/live/HeroBand.tsx");
   assert.match(catalog, /<HeroBand/);
   assert.match(catalog, /"data-amazon-specs-band": ""/);
-  assert.match(band, /className=\{notes \? "hero-band"/);
+  assert.match(band, /\["hero-band", notes \? null : "hero-band-no-notes"/);
   assert.match(css, /\.hero-band \{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*flex-start/);
   assert.match(css, /\.hero-band-notes \{[^}]*flex:\s*1 1 280px/);
   assert.match(catalog, /MissingFieldList/);
