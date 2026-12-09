@@ -1762,6 +1762,45 @@
       flex-basis: 100%;
     }
 
+    /*
+     * At laptop widths the sub-tab strip takes the room the row has left (flex basis 0), so the date
+     * pill and Close panel stay on the first row; when its tabs do not fit they wrap inside the strip,
+     * never hidden. Competitive Radar's four tabs fit on one row at 1280x720.
+     */
+    @media (min-width: 641px) {
+      .drilldown-header.drilldown-header-bar {
+        column-gap: 4px;
+      }
+
+      .ifai-canvas .drilldown-panel .drilldown-header-bar .drilldown-tabs {
+        flex: 1 1 0;
+        column-gap: 3px;
+      }
+
+      .drilldown-header-bar .drilldown-tab-btn,
+      .drilldown-header-bar .drilldown-tab-btn.active {
+        padding: 4px 6px;
+        white-space: nowrap;
+      }
+    }
+
+    /* Up to 1366px wide, Close panel shows its X only; the button keeps its name for screen readers. */
+    @media (min-width: 641px) and (max-width: 1366px) {
+      .drilldown-header-bar .drilldown-hide-btn {
+        padding: 0 7px;
+      }
+
+      .drilldown-header-bar .drilldown-hide-btn > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+    }
+
     @media (max-width: 640px) {
       .drilldown-header.drilldown-header-bar {
         flex-direction: column;
