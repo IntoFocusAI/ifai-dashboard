@@ -27,6 +27,8 @@ supabase/migrations/20261207214400_ai_answer_reviews.sql
 supabase/migrations/20261208153309_client_brand_family_edit.sql
 # command.ai_engine_error_marks (A-13), not in the snapshot
 supabase/tests/fixtures/50_ai_engine_error_marks.sql
+# The 97% rule and the marks grant (prod), for the core_read AI views
+supabase/tests/fixtures/55_ai_engine_error_rule.sql
 supabase/migrations/20261208153351_ai_answer_reader_batches.sql
 supabase/migrations/20261208160050_core_schema.sql
 # Rows (as owner, after the migrations)
@@ -48,3 +50,6 @@ supabase/migrations/20261208195145_core_record_offers.sql
 supabase/migrations/20261208195946_core_record_ai_runs.sql
 supabase/migrations/20261208211300_core_market_estimate.sql
 supabase/migrations/20261209152017_core_read_schema.sql
+# Core Phase 5, AI answer read views (20261209170410, canvas_ai_error_calls, needs the prod-only
+# command.ai_engine_error_patterns and is not loaded)
+supabase/migrations/20261209170400_core_read_ai.sql
