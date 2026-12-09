@@ -11,8 +11,8 @@ import type { CanvasSpec } from "@/lib/canvas-sdk/types";
  */
 export const STORY_FOLD_BELOW = 0;
 
-/** The column's right edge plus 16px clear: it sits 18px in and is 268px wide (as useHoverFraming). */
-export const STORY_COLUMN_RIGHT = 302;
+/** The column's right edge plus 16px clear: it sits 18px in and is 320px wide (Brian Magazu, 9 Dec 2026). useHoverFraming reads it. */
+export const STORY_COLUMN_RIGHT = 354;
 
 /** Room kept around every bubble, for its halo and label. */
 const HALO = 30;

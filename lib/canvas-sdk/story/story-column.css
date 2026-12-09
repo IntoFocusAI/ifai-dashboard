@@ -1,6 +1,7 @@
 /* ST-01 story column (docs/st01-story-spec.md section 1). Sits where the X-22 cards sat: 18px in,
-   268px wide, below the header. Text sizes are today's: 11px labels, 12 to 13px body, 15px title,
-   30px card figure. Nothing scrolls: every story fits 540px or less at 1280x720. */
+   320px wide (Brian Magazu, 9 Dec 2026), below the header. Text sizes: 11px labels, 12 to 13px body,
+   15px title, 30px card figure; Summary and Catalog Health use the focal-card layout below (17px
+   headline, 40px card figure). Nothing scrolls: every story fits at 1280x720. */
 
 .story-column {
   position: absolute;
@@ -10,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: 268px;
+  width: 320px;
   pointer-events: auto;
 }
 

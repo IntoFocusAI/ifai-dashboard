@@ -18,13 +18,13 @@ const go = (onOpen: Open, open: StoryOpen) => () => onOpen(open.spokeId, open.su
  * The shared custom tooltip on a whole card (custom-tooltips rule): a nested focusable term
  * inside a button is not allowed, so the button carries the term attributes itself.
  */
-function tip(label: string, desc: string | null | undefined, base: string) {
+export function tip(label: string, desc: string | null | undefined, base: string) {
   if (!desc) return { className: base };
   return { className: `${base} ifai-term story-has-tip`, "data-ifai-tooltip-title": label, "data-ifai-tooltip-desc": desc };
 }
 
 /** A status mark with its word: never color alone (Red never alone). */
-function Mark({ tone, word }: { tone: StoryEvidence["tone"]; word: string | null }) {
+export function Mark({ tone, word }: { tone: StoryEvidence["tone"]; word: string | null }) {
   const status = dataStatusFromNode(tone);
   if (!status || !word) return null;
   return (
@@ -36,7 +36,7 @@ function Mark({ tone, word }: { tone: StoryEvidence["tone"]; word: string | null
 }
 
 /** "66 of 1,014 listings with an active offer": the N of M in bold, the words after it muted. */
-function Figure({ text }: { text: string }) {
+export function Figure({ text }: { text: string }) {
   const m = /^((?:in )?[\d,]+\*? of [\d,]+)(.*)$/.exec(text);
   if (!m) return <PendingFigure value={text} />;
   return (
@@ -61,7 +61,7 @@ export function EvidenceRow({ row, live, onOpen }: { row: StoryEvidence; live?: 
 }
 
 /** Opens the figure's trail (inputs, sources, formula) over the canvas, or Revenue Estimates. */
-function useTrail() {
+export function useTrail() {
   const [host, setHost] = useState<Element | null>(null);
   const ref = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => {
@@ -100,13 +100,26 @@ export function DollarCard({ dollar, onOpen, compact = false }: { dollar: StoryD
 }
 
 /** Summary's ledger: won back to date beside still open, in the dollar card's space (ST-09). */
-export function LedgerCard({ open, wonBack, onOpen }: { open: StoryDollar | null; wonBack: ReactNode; onOpen: Open }) {
+export function LedgerCard({
+  open,
+  wonBack,
+  onOpen,
+  openLabel = "Still open",
+  wonKey = "summary-won-back",
+}: {
+  open: StoryDollar | null;
+  wonBack: ReactNode;
+  onOpen: Open;
+  /** Catalog Health's strip names its total here ("Catalog Health total"). */
+  openLabel?: string;
+  wonKey?: string;
+}) {
   const { ref: trailRef, host: trailHost, show: showTrail, close: closeTrail } = useTrail();
   return (
     <div className="story-ledger" data-story-ledger>
       <span className="story-dollar-role">Analyst estimate, a month</span>
       <div className="story-ledger-pair">
-        <div className="story-ledger-cell" data-story-figure="summary-won-back">
+        <div className="story-ledger-cell" data-story-figure={wonKey}>
           <span className="story-ledger-figure is-won">{wonBack}</span>
           <span className="story-dollar-label">Won back to date</span>
         </div>
@@ -114,7 +127,7 @@ export function LedgerCard({ open, wonBack, onOpen }: { open: StoryDollar | null
           <button
             ref={trailRef}
             type="button"
-            {...tip("Still open", open.tip, "story-ledger-cell")}
+            {...tip(openLabel, open.tip, "story-ledger-cell")}
             data-story-figure={open.key}
             data-story-trail={open.trail?.lineId ?? undefined}
             aria-haspopup={open.trail ? "dialog" : undefined}
@@ -123,7 +136,7 @@ export function LedgerCard({ open, wonBack, onOpen }: { open: StoryDollar | null
             <span className="story-ledger-figure" data-story-figure-text>
               <PendingFigure value={open.figure} />
             </span>
-            <span className="story-dollar-label">Still open</span>
+            <span className="story-dollar-label">{openLabel}</span>
           </button>
         ) : null}
       </div>
@@ -133,10 +146,27 @@ export function LedgerCard({ open, wonBack, onOpen }: { open: StoryDollar | null
 }
 
 /** The top action: rank, a verb-first action, one context line with N of M. */
-export function ActionCard({ action, onOpen }: { action: StoryAction; onOpen: Open }) {
+export function ActionCard({ action, onOpen, slim = false }: { action: StoryAction; onOpen: Open; slim?: boolean }) {
   const status = dataStatusFromNode(action.tone);
   // Red never alone: the mark carries the central ranking's word.
   const word = action.tone === "danger" ? "Critical" : action.tone === "warning" ? "At risk" : null;
+  if (slim) {
+    // The card layout's one row: rank, the verb-first action, its mark; the context line goes to the tooltip.
+    return (
+      <button type="button" {...tip(action.title, action.context || null, `story-action is-slim tone-${action.tone}`)} data-story-action={action.id} data-story-tab={action.open.subTab ?? ""} onClick={go(onOpen, action.open)}>
+        <span className="story-action-rank" aria-label={`Next action ${action.rank}`}>
+          #{action.rank}
+        </span>
+        <span className="story-action-title">{action.title}</span>
+        {status && word ? (
+          <span className={`story-mark data-status-${status}`}>
+            <StatusGlyph status={status} />
+            <span>{word}</span>
+          </span>
+        ) : null}
+      </button>
+    );
+  }
   return (
     <button type="button" {...tip(action.title, action.context || null, `story-action tone-${action.tone}`)} data-story-action={action.id} data-story-tab={action.open.subTab ?? ""} onClick={go(onOpen, action.open)}>
       <span className="story-action-role">
