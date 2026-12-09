@@ -52,7 +52,7 @@ for (const client of CLIENTS) {
       const label = (await roadmapItem.locator("[data-roadmap-item-label]").textContent())!.trim();
       expect(label).toMatch(/^\d+\. Potentially Miscategorized listings$/);
       const phase = await roadmapItem.locator("xpath=ancestor::*[@data-roadmap-phase][1]").getAttribute("data-roadmap-phase");
-      await expect(roadmapItem).toContainText(/[\d,]+ of [\d,]+ Amazon listings are potentially miscategorized \([\d,]+ likely, [\d,]+ possible\)\./);
+      await expect(roadmapItem).toContainText(/[\d,]+ of [\d,]+ Amazon listings are likely miscategorized, and the dollar estimate covers these [\d,]+ \([\d,]+ more are possible\)\./);
       await roadmapItem.scrollIntoViewIfNeeded();
       await noSidewaysScroll(page);
       await page.screenshot({ path: info.outputPath(`${tag}-roadmap.png`) });

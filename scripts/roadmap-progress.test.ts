@@ -120,7 +120,7 @@ test("won back adds the monthly estimates the Done listing fixes carried; N of M
 });
 
 test("won back follows the overlap rules: MAP and AI shares listed, not added; each line once", () => {
-  assert.deepEqual([...WON_BACK_LINES].sort(), ["amazon_bullets", "aplus", "buy_box", "missing_specs", "out_of_stock", "splintered"]);
+  assert.deepEqual([...WON_BACK_LINES].sort(), ["amazon_bullets", "aplus", "buy_box", "miscategorized", "missing_specs", "out_of_stock", "splintered"]);
   const records = [
     record({ id: "bb-new", set_at: "2026-12-07T10:00:00Z" }),
     record({ id: "bb-old", entity_key: "B0X", check_key: "buy_box_asin", set_at: "2026-12-04T10:00:00Z" }),
