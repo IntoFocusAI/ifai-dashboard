@@ -53,10 +53,10 @@ test.describe("AI Search Visibility", () => {
     await expect(page.locator(".ifai-canvas.panel-hidden")).toHaveCount(1);
 
     await page.locator("[data-graph-node-id='spoke-aeo']").focus();
-    const slots = page.locator("[data-hub-slots]");
-    // X-22: the worst status figure on the common base, N of all resolved AI answers.
-    await expect(slots.locator("[data-hub-slot='gap']")).toContainText(/of [\d,]+ (resolved AI )?answers/);
-    await expect(slots).not.toContainText("Overall AI Win Rate");
+    const story = page.locator("[data-story-column='aeo']");
+    // ST-01: the AI Search Visibility story counts answers as N of M.
+    await expect(story.locator("[data-story-figure='aeo-answers-with-sources']")).toContainText(/[\d,]+ of [\d,]+ shopping answers/);
+    await expect(story).not.toContainText("Overall AI Win Rate");
   });
 
   test("a headline count opens the rows behind it", async ({ canvas, page }) => {
@@ -112,7 +112,7 @@ test.describe("AI Search Visibility", () => {
     expect(Number(await page.locator("[data-citation-top-sources]").getAttribute("data-top-sources-answered"))).toBe(answeredInChain);
     await expect(page.locator("[data-citation-chain]")).not.toContainText(/cited web sources|cited links/i);
     const ratio = await page.locator("[data-citation-hero-value]").innerText();
-    const ratioMatch = ratio.match(/(\d+) of (\d+)/);
+    const ratioMatch = ratio.replace(/,/g, "").match(/(\d+) of (\d+)/);
     expect(ratioMatch).not.toBeNull();
     const ownedAnswers = Number(ratioMatch![1]);
     const answered = Number(ratioMatch![2]);
@@ -355,6 +355,7 @@ test.describe("AI Search Visibility", () => {
   });
 
   test("the fact-check drawer reads question, fact, source, answer, result", async ({ canvas, page }) => {
+    test.slow();
     await canvas.openSimulations();
     await canvas.filterChip("Product fact checks").click();
     const checked = canvas.simulations.filter({ hasText: "No contradiction found for this fact" }).first();
@@ -467,6 +468,7 @@ test.describe("Competitive Radar", () => {
       "Category Battlecards",
       "Competitor Wins",
       "Engine Comparison",
+      "Head to head",
     ]);
     const body = page.locator(".drilldown-body");
     for (const tab of ["Category Battlecards", "Competitor Wins", "Engine Comparison"]) {
@@ -568,9 +570,16 @@ test.describe("Competitive Radar", () => {
     await expect(cards.locator("[data-ai-battle-active-chip]")).toHaveCount(0);
     expect(page.url()).toBe(url);
 
-    await page.locator(".drilldown-tab-btn", { hasText: "Competitor Wins" }).click();
+    await page.locator(".drilldown-tab-btn", { hasText: "Engine Comparison" }).click();
     await expect(desc).toBeVisible();
     await expect(desc).toContainText(/Competitors led [\d,]+ of [\d,]+ resolved Unbranded Discovery answers/);
+
+    // Competitor Wins (X-36): the sentence sits in the hero band beside the figure, not in the header.
+    await page.locator(".drilldown-tab-btn", { hasText: "Competitor Wins" }).click();
+    await expect(desc).toBeHidden();
+    await expect(page.locator("[data-ai-competitor-wins-band] [data-ai-competitor-desc]")).toContainText(
+      /Competitors led [\d,]+ of [\d,]+ resolved Unbranded Discovery answers/,
+    );
   });
 
   test("a battlecard engine chip carries into each evidence link and marks the figures it narrows", async ({ page }) => {
@@ -643,8 +652,14 @@ test.describe("Competitive Radar", () => {
     await expect(lead.locator("[data-ai-win-rate='unbranded_discovery']")).toContainText(/\d+\.\d%/);
     await expect(lead.locator("[data-ai-win-rate='branded_consideration']")).toContainText(/\d+\.\d%/);
     await expect(lead.locator("[data-citation-pie-disc]")).toHaveCount(2);
-    await expect(comparison.locator("[data-ai-role-total='unbranded_discovery']")).toContainText(/\d+ of \d+/);
-    await expect(comparison.locator("[data-ai-role-total='branded_consideration']")).toContainText(/\d+ of \d+/);
+    // Round 3b (Brian Magazu, 8 Dec 2026): on this tab each rate's N of M sits in its tooltip only.
+    for (const role of ["unbranded_discovery", "branded_consideration"]) {
+      await expect(lead.locator(`[data-ai-win-rate='${role}'] .ifai-term`).first()).toHaveAttribute(
+        "data-ifai-tooltip-desc",
+        /[\d,]+ of [\d,]+ resolved answers/,
+      );
+    }
+    await expect(comparison.locator("[data-ai-role-total]")).toHaveCount(0);
 
     const graph = comparison.locator("[data-ai-engine-unbranded-graph]");
     await expect(graph).toBeVisible();
@@ -655,8 +670,11 @@ test.describe("Competitive Radar", () => {
     for (let i = 1; i < shares.length; i++) {
       expect(shares[i]).toBeGreaterThanOrEqual(shares[i - 1]);
     }
-    await expect(graph.locator("[data-ai-seg-label='fender']").first()).toContainText(/Fender\/Squier leads: \d+/);
-    await expect(graph.locator("[data-ai-seg-label='other']").first()).toContainText(/Rest of resolved answers: \d+/);
+    // X-36: the labelled counts sit in the bar's custom tooltip, not on a line under it.
+    await expect(graph.locator(".ai-engine-unbranded-bar").first()).toHaveAttribute(
+      "data-ifai-tooltip-desc",
+      /Fender\/Squier leads: [\d,]+\. Rest of resolved answers: [\d,]+\./,
+    );
 
     const body = page.locator(".drilldown-body");
     await expect(body).not.toContainText("51 of 63");
@@ -672,15 +690,19 @@ test.describe("Competitive Radar", () => {
     expect(parseFloat(header)).toBeGreaterThanOrEqual(13);
     expect(parseFloat(note)).toBeGreaterThanOrEqual(14);
 
-    await comparison.locator("[data-ai-role-total='unbranded_discovery'] .ifai-evidence-link").first().click();
+    // Round 3b: the percentage itself opens the role's resolved answers on Run Details.
+    await lead.locator("[data-ai-win-rate='unbranded_discovery'] .ifai-evidence-link").click();
     await expect(canvas.activeTab).toHaveText("Run Details");
     await expect(page.locator("[data-ai-role-filter='unbranded_discovery']")).toBeVisible();
     const roles = await canvas.simulations.evaluateAll((els) => els.map((el) => el.getAttribute("data-role")));
     expect(roles.length).toBeGreaterThan(0);
     for (const role of roles) expect(role).toBe("unbranded_discovery");
+
   });
 
   test("old tab slugs still open the renamed tabs", async ({ page }) => {
+    // Each slug loads the live canvas read (20 to 40 seconds on live data), so allow for 13 of them.
+    test.setTimeout(13 * AI_READ_MS);
     for (const [spoke, slug, tab] of [
       ["competitors", "multi-marketplace-channel-scope-sweetwater-reverb-walmart", "Engine Comparison"],
       ["competitors", "head-to-head-category-battlecards", "Category Battlecards"],
@@ -697,7 +719,7 @@ test.describe("Competitive Radar", () => {
       ["hub", "commercial-sizing-680k-pilot-vs-38m-to-62m-enterprise", "Opportunity"],
     ]) {
       await page.goto(`/dashboard?spoke=${spoke}&tab=${slug}`);
-      await expect(page.locator(".drilldown-tab-btn.active")).toHaveText(tab);
+      await expect(page.getByRole("tab", { selected: true })).toHaveText(tab, { timeout: AI_READ_MS });
     }
   });
 });

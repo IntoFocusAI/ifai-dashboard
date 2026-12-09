@@ -23,6 +23,7 @@ import {
 } from "@/lib/fender-canvas/retailer-prices";
 import type { CanvasBundle, CanvasRetailListingRow } from "@/lib/fender-canvas/types";
 import { loadMismatchCounts, type MismatchCounts } from "@/lib/findability/listing-catalog-category";
+import { loadRequiredFieldRead, withRequiredFieldTotals } from "@/lib/fender-canvas/required-field-metrics";
 
 /**
  * D-12: the Potentially Miscategorized counts the plan item ranks with. This pages the whole
@@ -64,6 +65,8 @@ export async function loadCanvas(
   const actuation = limit(loadActuationBasis()).catch(() => null);
   // D-12: the Potentially Miscategorized counts ride with the bundle so the plan item ranks with it.
   const mismatch = limit(options.categoryMismatch ?? loadCanvasMismatchCounts(supabase)).catch(() => null);
+  // D-05: Amazon attribute completeness counts against each listing's product type list, computed here.
+  const requiredFields = limit(loadRequiredFieldRead(supabase)).catch(() => null);
   const queries: Record<BundleReadKey, PromiseLike<CanvasReadResult>> = {
     m: supabase.from("canvas_metrics").select("*").single(),
     cats: supabase.from("canvas_ai_category").select("*").order("fender_win_pct"),
@@ -84,17 +87,21 @@ export async function loadCanvas(
   const reads = Object.fromEntries(
     BUNDLE_READ_KEYS.map((key, index) => [key, settled[index]]),
   ) as Record<BundleReadKey, PromiseSettledResult<CanvasReadResult>>;
-  const [[specPagesRead], [listingContentRead], actuationRead, mismatchRead] = await Promise.all([
+  const [[specPagesRead], [listingContentRead], actuationRead, mismatchRead, requiredRead] = await Promise.all([
     specPages,
     listingContent,
     actuation,
     mismatch,
+    requiredFields,
   ]);
-  return {
-    ...assembleCanvasBundle(reads, { specPages: specPagesRead, listingContent: listingContentRead }),
-    actuation: actuationRead,
-    categoryMismatch: mismatchRead,
-  };
+  return withRequiredFieldTotals(
+    {
+      ...assembleCanvasBundle(reads, { specPages: specPagesRead, listingContent: listingContentRead }),
+      actuation: actuationRead,
+      categoryMismatch: mismatchRead,
+    },
+    requiredRead,
+  );
 }
 
 export type RetailListingFilter = { status?: string; violationsOnly?: boolean; bundlesOnly?: boolean };

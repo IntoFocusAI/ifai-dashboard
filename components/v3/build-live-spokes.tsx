@@ -5,6 +5,8 @@ import { CategoryBattlecardsPanel } from "@/components/v3/live/ai-search/Categor
 import { CitationEcosystemPanel } from "@/components/v3/live/ai-search/CitationEcosystemPanel";
 import { CompetitorWinsPanel } from "@/components/v3/live/ai-search/CompetitorWinsPanel";
 import { EngineComparisonPanel } from "@/components/v3/live/ai-search/EngineComparisonPanel";
+import { HeadToHeadPanel } from "@/components/v3/live/head-to-head/HeadToHeadPanel";
+import { EvidenceReturnBar } from "@/components/v3/live/EvidenceReturnBar";
 import { AiSearchSurface } from "@/components/v3/live/ai-search/AiSearchSurface";
 import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { RunHistoryControl } from "@/components/v3/live/ai-search/RunHistoryControl";
@@ -18,6 +20,7 @@ import { MapChannelPanel } from "@/components/v3/live/MapChannelPanel";
 import { RetailOverview } from "@/components/v3/live/RetailOverview";
 import { ActionItemsPanel } from "@/components/v3/live/ActionItemsPanel";
 import { RoadmapFindingsPanel } from "@/components/v3/live/RoadmapFindingsPanel";
+import { RoadmapProgressPanel } from "@/components/v3/live/progress/RoadmapProgressPanel";
 import { StockLossPanel } from "@/components/v3/live/StockLossPanel";
 import { SuppressedListingsPanel } from "@/components/v3/live/SuppressedListingsPanel";
 import { CatalogReadinessSpec } from "@/components/v3/live/CatalogReadinessSpec";
@@ -90,6 +93,7 @@ const TAB_OVERRIDES: Partial<
     ),
     1: () => (
       <AiSearchSurface>
+        <EvidenceReturnBar />
         <SimulationsExplorer />
       </AiSearchSurface>
     ),
@@ -114,6 +118,7 @@ const TAB_OVERRIDES: Partial<
     0: () => <CategoryBattlecardsPanel />,
     1: () => <CompetitorWinsPanel />,
     2: () => <EngineComparisonPanel />,
+    3: () => <HeadToHeadPanel />,
   },
   // Action Items and the Roadmap read the same plan on the map's AI population (decision 7).
   suggestions: {
@@ -122,6 +127,8 @@ const TAB_OVERRIDES: Partial<
   },
   roadmap: {
     0: (bundle, _vars, retail) => <RoadmapFindingsPanel read={retail} bundle={bundle} />,
+    // S-03: Progress, the work completed against the estimates it carried (Brian Magazu, 8 Dec 2026).
+    1: (bundle, _vars, retail) => <RoadmapProgressPanel read={retail} bundle={bundle} />,
   },
 };
 

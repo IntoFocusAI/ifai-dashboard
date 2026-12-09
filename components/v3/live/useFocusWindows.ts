@@ -80,6 +80,7 @@ export function useFocusWindows(): FocusWindowsRead {
   const history = useAiHistory();
   const published = history.current.phase === "ready" ? history.current.snapshot : null;
   const end = history.windowEnd;
+  const noRun = history.current.phase === "no-run";
   const runs = useMemo(() => {
     if (history.source !== "live" || history.catalog.phase !== "ready" || !end) return null;
     return focusWindowRuns(history.catalog.runs, end);
@@ -118,10 +119,15 @@ export function useFocusWindows(): FocusWindowsRead {
       return { phase: "ready", windows: { current: published, previous: null }, summary: { current: empty, previous: empty } };
     }
     if (history.catalog.phase === "error") return { phase: "error", message: history.catalog.message };
+    // X-35: no published run means no windows to pool; settled, not loading.
+    if (noRun) {
+      const empty = { engines: [], questions: [], runs: [] };
+      return { phase: "ready", windows: { current: null, previous: null }, summary: { current: empty, previous: empty } };
+    }
     if (!split || !battery) return { phase: "loading" };
     if (battery.error) return { phase: "error", message: battery.error };
     return focusWindowsReady(split, pending, currentApi, previousApi);
-  }, [battery, currentApi, history.catalog, history.source, pending, previousApi, published, split]);
+  }, [battery, currentApi, history.catalog, history.source, noRun, pending, previousApi, published, split]);
 
   return useMemo<FocusWindowsRead>(() => {
     if (pooled.phase !== "ready" || history.source === "fixture") return pooled;

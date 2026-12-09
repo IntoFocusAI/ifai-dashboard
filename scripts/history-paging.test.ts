@@ -1,6 +1,7 @@
 // node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-ts-extensions.mjs --test scripts/history-paging.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ENGINE_ERROR_VIEW } from "../lib/ai-search/engine-errors.ts";
 import {
   HISTORY_CITATION_VIEW,
   loadHistorySnapshot,
@@ -169,7 +170,9 @@ test("a run past the 1,000-row response cap loads every call, fact check, and ci
   assert.equal(pages("canvas_ai_history_calls").length, 3);
   assert.equal(pages(HISTORY_CITATION_VIEW).length, 8);
   assert.equal(pages("canvas_ai_history_citations").length, 0, "the per-run view replaces the old one");
-  for (const request of requests.filter((r) => r.view !== "canvas_ai_history_runs")) {
+  // The engine-error marks (FDD A-13) are one small read per page load, not per run.
+  assert.ok(pages(ENGINE_ERROR_VIEW).length <= 1, "the engine-error marks are read once");
+  for (const request of requests.filter((r) => r.view !== "canvas_ai_history_runs" && r.view !== ENGINE_ERROR_VIEW)) {
     assert.deepEqual(request.filters, [["audit_run_id", RUN]], `${request.view} reads one run`);
     assert.equal(request.range, null, `${request.view} never skips ahead by offset`);
     assert.equal(request.limit, 1000, `${request.view} asks for one page`);

@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { loadPrompts, savePrompt, type EditablePrompt, type PromptEditorStatus } from "@/lib/ai-search/prompt-editor";
-import { callsPerRun, generateQuestions, reviewQuestions, type DesignMode, type ReviewedQuestion } from "@/lib/battery-builder/generate";
-import type { BuilderPreset } from "@/lib/battery-builder/presets";
+import { saveQuestion } from "@/lib/ai-search/prompt-editor";
+import { generateQuestions, reviewQuestions, type DesignMode, type ReviewedQuestion } from "@/lib/battery-builder/generate";
+import { presetFor, presetsFor, type BuilderPreset } from "@/lib/battery-builder/presets";
 import { renderPrompt, type Attributes, type Slot } from "@/lib/battery-builder/render";
 import { DASHBOARD_PATH } from "@/lib/auth/dashboard-path";
-import { activeClient } from "@/lib/client/active-client";
+import { MAX_ACTIVE_QUESTIONS, type QuestionType } from "@/lib/prompts/question-types";
 import { ThemedMain } from "@/components/theme/ThemedMain";
 import { AdvancedSettings } from "./AdvancedSettings";
+import { CategoryPicker } from "./CategoryPicker";
 import { DetailRow, type Detail } from "./DetailRow";
+import { ManualQuestion } from "./ManualQuestion";
 import { QuestionList } from "./QuestionList";
+import { useQuestionStore } from "./useQuestionStore";
 import "./battery-builder.css";
 
 function toDetails(preset: BuilderPreset): Detail[] {
@@ -36,81 +39,56 @@ function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-/** `presets` come from the staff-only server page, so the client's starting points are in no browser bundle (X-16). */
-export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] }) {
+const FIRST = presetFor("general");
+
+/**
+ * Build questions from shopper details and save them, each with the type staff set, to the active
+ * client's list. One page and one save path for every client (A-08, X-35): the starting points come
+ * from the client's own question categories, never from a per-client file.
+ */
+export function BatteryBuilder() {
   const params = useSearchParams();
-  const client = activeClient();
+  const store = useQuestionStore();
+  const { client } = store;
   const backHref = `${DASHBOARD_PATH}${params.toString() ? `?${params.toString()}` : ""}`;
 
-  const [presetCategory, setPresetCategory] = useState(presets[0].category);
-  const preset: BuilderPreset = presets.find((p) => p.category === presetCategory) ?? presets[0];
-  const [item, setItem] = useState(preset.item);
-  const [personaNoun, setPersonaNoun] = useState(preset.personaNoun);
-  const [details, setDetails] = useState<Detail[]>(() => toDetails(preset));
-  const [baseline, setBaseline] = useState<Attributes>(preset.baseline);
-  const [tested, setTested] = useState<string[]>(preset.tested);
+  const [extraCategories, setExtraCategories] = useState<string[]>([]);
+  const presets = useMemo(() => presetsFor([...store.categories, ...extraCategories]), [store.categories, extraCategories]);
+  const [presetCategory, setPresetCategory] = useState("");
+  const preset: BuilderPreset = presets.find((p) => p.category === presetCategory) ?? presets[0] ?? FIRST;
+  // Null follows the chosen category ("work lights" for work_lights); typing in Advanced sets it.
+  const [itemOverride, setItem] = useState<string | null>(null);
+  const item = itemOverride ?? preset.item;
+  const [personaNoun, setPersonaNoun] = useState(FIRST.personaNoun);
+  const [details, setDetails] = useState<Detail[]>(() => toDetails(FIRST));
+  const [baseline, setBaseline] = useState<Attributes>(FIRST.baseline);
+  const [tested, setTested] = useState<string[]>(FIRST.tested);
   const [mode, setMode] = useState<DesignMode>("one_at_a_time");
-
-  const [existing, setExisting] = useState<EditablePrompt[]>([]);
-  const [status, setStatus] = useState<PromptEditorStatus | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [types, setTypes] = useState<Record<string, QuestionType>>({});
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<{ added: string[]; error: string | null } | null>(null);
 
-  const refresh = useCallback(async () => {
-    const data = await loadPrompts();
-    setExisting(data.prompts);
-    setStatus(data.status);
-  }, []);
-
-  const editable = client.promptsEditable;
-  useEffect(() => {
-    // The editable list is one client's (public.ai_prompts_list). Another client's page never
-    // reads it (X-16 isolation test, 30 Nov 2026).
-    if (!editable) return;
-    let cancelled = false;
-    loadPrompts()
-      .then((data) => {
-        if (cancelled) return;
-        setExisting(data.prompts);
-        setStatus(data.status);
-      })
-      .catch((e: unknown) => {
-        if (!cancelled) setLoadError(errorText(e));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [editable]);
-
   function choosePreset(category: string) {
-    const next = presets.find((p) => p.category === category) ?? presets[0];
-    setPresetCategory(next.category);
-    setItem(next.item);
+    const next = presetFor(category);
+    setPresetCategory(category);
+    setItem(null);
     setPersonaNoun(next.personaNoun);
     setDetails(toDetails(next));
     setBaseline(next.baseline);
     setTested(next.tested);
     setSelected(new Set());
+    setTypes({});
     setResult(null);
+  }
+
+  function addCategory(category: string) {
+    if (!presets.some((p) => p.category === category)) setExtraCategories((c) => [...c, category]);
+    choosePreset(category);
   }
 
   function updateDetail(name: string, change: (d: Detail) => Detail) {
     setDetails((ds) => ds.map((d) => (d.name === name ? change(d) : d)));
-  }
-
-  function addValue(name: string, value: string) {
-    updateDetail(name, (d) => (d.values.includes(value) ? d : { ...d, values: [...d.values, value], addedValues: [...d.addedValues, value] }));
-  }
-
-  function removeValue(name: string, value: string) {
-    updateDetail(name, (d) => ({ ...d, values: d.values.filter((v) => v !== value), addedValues: d.addedValues.filter((v) => v !== value) }));
-    setBaseline((b) => (b[name] === value ? { ...b, [name]: "" } : b));
-  }
-
-  function toggleTried(name: string) {
-    setTested((t) => (t.includes(name) ? t.filter((n) => n !== name) : [...t, name]));
   }
 
   function removeDetail(name: string) {
@@ -135,15 +113,16 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
     () => generateQuestions({ item, personaNoun }, details, { mode, baseline, tested }),
     [item, personaNoun, details, mode, baseline, tested],
   );
-  const reviewed: ReviewedQuestion[] = useMemo(() => reviewQuestions(generated.questions, existing), [generated, existing]);
+  const reviewed: ReviewedQuestion[] = useMemo(
+    () => reviewQuestions(generated.questions, store.existing, store.words),
+    [generated, store.existing, store.words],
+  );
   const startQuestion = renderPrompt(product, details, baseline);
+  const typeOf = (q: ReviewedQuestion): QuestionType => types[q.text] ?? q.type;
 
   const chosen = reviewed.filter((q) => !q.duplicateOf && selected.has(q.text));
-  const locked = status?.locked ?? false;
-  const activeAfter = (status?.active_count ?? 0) + chosen.length;
-  const overLimit = status ? activeAfter > status.max_active : false;
-  const engines = status?.engines ?? 3;
-  const repeats = status?.repeats ?? 3;
+  const activeAfter = store.activeCount + chosen.length;
+  const overLimit = activeAfter > MAX_ACTIVE_QUESTIONS;
 
   function toggle(text: string) {
     setSelected((s) => {
@@ -154,15 +133,23 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
     });
   }
 
+  async function refreshAfterSave() {
+    try {
+      await store.refresh();
+    } catch (e) {
+      store.setLoadError(errorText(e));
+    }
+  }
+
   async function addToBattery() {
     setSaving(true);
     setResult(null);
     const added: string[] = [];
     let error: string | null = null;
-    // One at a time through the editor's save, so each prompt gets its own key and edit log row.
+    // One at a time through the store's save, so each question gets its own key and version 1.
     for (const q of chosen) {
       try {
-        added.push(await savePrompt(null, q.text, preset.category));
+        added.push(await saveQuestion(client.key, null, q.text, preset.category, typeOf(q)));
       } catch (e) {
         error = errorText(e);
         break;
@@ -170,35 +157,14 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
     }
     setResult({ added, error });
     setSelected(new Set());
-    try {
-      await refresh();
-    } catch (e) {
-      setLoadError(errorText(e));
-    }
+    await refreshAfterSave();
     setSaving(false);
   }
 
-  const header = (
-    <header className="bb-header">
-      <div>
-        <h1>Build prompts</h1>
-        <p className="bb-sub">Describe a shopper and get AI-search questions to add to {client.brandName}&apos;s battery.</p>
-      </div>
-      <Link href={backHref} className="bb-back">
-        <ArrowLeft size={14} aria-hidden /> <span>Dashboard</span>
-      </Link>
-    </header>
-  );
-
-  if (!client.promptsEditable) {
-    return (
-      <ThemedMain className="bb-page profile-modal-theme-canvas" lightClass="is-light">
-        <article className="bb-card">
-          {header}
-          <p className="bb-lead">{client.brandName} prompts are not edited from the dashboard.</p>
-        </article>
-      </ThemedMain>
-    );
+  async function saveTyped(text: string, type: QuestionType): Promise<string> {
+    const key = await saveQuestion(client.key, null, text, preset.category, type);
+    await refreshAfterSave();
+    return key;
   }
 
   const rowFor = (d: Detail) => (
@@ -209,25 +175,32 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
       tried={tested.includes(d.name)}
       valueLabel={d.slot === "frame" ? styleLabel : undefined}
       onPick={(value) => setBaseline((b) => ({ ...b, [d.name]: value }))}
-      onToggleTry={() => toggleTried(d.name)}
-      onAddValue={(value) => addValue(d.name, value)}
-      onRemoveValue={(value) => removeValue(d.name, value)}
+      onToggleTry={() => setTested((t) => (t.includes(d.name) ? t.filter((n) => n !== d.name) : [...t, d.name]))}
+      onAddValue={(value) =>
+        updateDetail(d.name, (x) => (x.values.includes(value) ? x : { ...x, values: [...x.values, value], addedValues: [...x.addedValues, value] }))
+      }
+      onRemoveValue={(value) => {
+        updateDetail(d.name, (x) => ({ ...x, values: x.values.filter((v) => v !== value), addedValues: x.addedValues.filter((v) => v !== value) }));
+        setBaseline((b) => (b[d.name] === value ? { ...b, [d.name]: "" } : b));
+      }}
       onRemoveDetail={() => removeDetail(d.name)}
     />
   );
 
   return (
     <ThemedMain className="bb-page profile-modal-theme-canvas" lightClass="is-light">
-      <article className="bb-card">
-        {header}
-
-        {locked ? (
-          <div className="bb-banner bb-banner-warn" role="status">
-            The AI battery is running (started {status?.run_started_at ? new Date(status.run_started_at).toLocaleString() : "recently"}).
-            Prompts can be added after it publishes.
+      <article className="bb-card" data-builder-client={client.key}>
+        <header className="bb-header">
+          <div>
+            <h1>Build prompts</h1>
+            <p className="bb-sub">Describe a shopper and get AI-search questions to add to {client.brandName}&apos;s battery.</p>
           </div>
-        ) : null}
-        {loadError ? <div className="bb-banner bb-banner-error" role="alert">{loadError}</div> : null}
+          <Link href={backHref} className="bb-back">
+            <ArrowLeft size={14} aria-hidden /> <span>Dashboard</span>
+          </Link>
+        </header>
+
+        {store.loadError ? <div className="bb-banner bb-banner-error" role="alert">{store.loadError}</div> : null}
         {result ? (
           <div className={`bb-banner ${result.error ? "bb-banner-error" : "bb-banner-ok"}`} role="status">
             {result.added.length ? `Added ${result.added.join(", ")}. The battery asks them from its next run.` : null}
@@ -235,25 +208,7 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
           </div>
         ) : null}
 
-        <section className="bb-step bb-step-wide" aria-labelledby="bb-step-1">
-          <h2 id="bb-step-1">
-            <span className="bb-step-num">1</span> What&apos;s the shopper looking for?
-          </h2>
-          <div className="bb-cats" role="radiogroup" aria-labelledby="bb-step-1">
-            {presets.map((p) => (
-              <button
-                key={p.category}
-                type="button"
-                role="radio"
-                aria-checked={p.category === presetCategory}
-                className={`bb-cat${p.category === presetCategory ? " is-on" : ""}`}
-                onClick={() => choosePreset(p.category)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </section>
+        <CategoryPicker presets={presets} current={preset.category} onChoose={choosePreset} onAdd={addCategory} />
 
         <div className="bb-layout">
           <section className="bb-step" aria-labelledby="bb-step-2">
@@ -283,6 +238,8 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
               questions={reviewed}
               notes={generated.notes}
               selected={selected}
+              typeOf={typeOf}
+              onType={(text, type) => setTypes((t) => ({ ...t, [text]: type }))}
               onToggle={toggle}
               onSelect={(texts) => setSelected(new Set(texts))}
             />
@@ -292,19 +249,21 @@ export function BatteryBuilder({ presets }: { presets: readonly BuilderPreset[] 
         <footer className="bb-footer">
           <p className="bb-sub">
             <strong>{chosen.length} selected</strong>
-            <span title={`${engines} engines × ${repeats} answers each`}>
-              {" "}· +{callsPerRun(chosen.length, engines, repeats).toLocaleString()} calls per run
+            <span className={overLimit ? "bb-over" : undefined}>
+              {" "}
+              · {activeAfter} of {MAX_ACTIVE_QUESTIONS} questions asked
             </span>
-            {status ? <span className={overLimit ? "bb-over" : undefined}> · {activeAfter} of {status.max_active} active prompts</span> : null}
           </p>
           <button
             className="bb-btn bb-btn-primary"
-            disabled={saving || locked || chosen.length === 0 || overLimit || !status}
+            disabled={saving || !store.loaded || chosen.length === 0 || overLimit}
             onClick={() => void addToBattery()}
           >
             {saving ? "Adding…" : chosen.length === 1 ? "Add 1 prompt" : `Add ${chosen.length} prompts`}
           </button>
         </footer>
+
+        <ManualQuestion category={preset.category} disabled={!store.loaded || store.activeCount >= MAX_ACTIVE_QUESTIONS} onSave={saveTyped} />
       </article>
     </ThemedMain>
   );

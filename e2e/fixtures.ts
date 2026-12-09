@@ -106,7 +106,7 @@ export class Canvas {
 
   async openPriority(titleFragment: string) {
     await this.openCommandCenter();
-    await this.priority(titleFragment).locator(".cc-open-btn").click();
+    await this.priority(titleFragment).locator(".cc-open-btn", { hasText: "Open details" }).click();
     await expect(this.page.locator(".drilldown-back-btn")).toBeVisible();
   }
 

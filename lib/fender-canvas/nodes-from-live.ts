@@ -6,7 +6,7 @@ import { aiNodeFaces } from "@/lib/ai-search/canvas-surfaces";
 import type { AiSearchRead } from "@/lib/ai-search/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import {
-  EXACT_PAGE_SHARE_BANDS,
+  exactPageShareTone,
   outcomeShareFigure,
   outcomeSharePct,
 } from "@/lib/findability/lead";
@@ -128,14 +128,7 @@ function findabilitySatellite(findability: FindabilityRead): Pick<
   }
   const pct = outcomeSharePct(counts, "exact_official_product");
   const value = outcomeShareFigure(counts, "exact_official_product") ?? "Not available";
-  const status: NodeStatus =
-    pct == null
-      ? "neutral"
-      : pct < EXACT_PAGE_SHARE_BANDS.redBelow
-        ? "danger"
-        : pct > EXACT_PAGE_SHARE_BANDS.greenAbove
-          ? "success"
-          : "warning";
+  const status: NodeStatus = pct == null ? "neutral" : exactPageShareTone(pct);
   return {
     status,
     title: "Findability",

@@ -18,6 +18,8 @@ import {
 } from "@/lib/fender-canvas/ai-readiness-lead";
 import { failedReadTip, markPartial, partialFigureTip, type PartialFigure } from "@/lib/fender-canvas/canvas-reads";
 import { findabilityStale } from "@/lib/findability/last-checked";
+import { requiredFieldBundlePartial } from "@/lib/fender-canvas/required-field-metrics";
+import { mergePartial } from "@/lib/fender-canvas/row-stale";
 import { listingContentHeroes } from "@/lib/fender-canvas/listing-content";
 import { machineReadabilityHeroes, pageFoundRowsStale } from "@/lib/fender-canvas/machine-readability";
 import { brandSitePageFoundHero } from "@/lib/fender-canvas/page-found-hero";
@@ -118,7 +120,11 @@ export const READINESS_ENTRIES: MinimalEntry[] = [
       const totals = resolveAmazonFieldTotals(ctx.bundle.m, ctx.amazonFieldTotals);
       const share = presentAmazonCompletenessFieldShare(totals?.found, totals?.expected, ctx.bundle.m.spec_avg_amazon_pct);
       // X-25: Amazon-checked listings with no spec check inside twice the weekly schedule.
-      const partial = ctx.retail.phase === "ready" ? ctx.retail.snapshot.amazonSpecGaps.stale ?? null : null;
+      // D-05: listings with no list for their product type, or not yet read against it, are left out.
+      const partial = mergePartial(
+        requiredFieldBundlePartial(ctx.bundle),
+        ctx.retail.phase === "ready" ? ctx.retail.snapshot.amazonSpecGaps.stale ?? null : null,
+      );
       return {
         value: markPartial(hero.percent, partial),
         tone: toneFromColor(hero.color),

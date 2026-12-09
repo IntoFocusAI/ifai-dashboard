@@ -4,7 +4,8 @@
  * src/main/services/experimentGenerator.ts, MIT License, Copyright (c) 2026 GeneticMarauder).
  */
 
-import { questionRole, type QuestionRole } from "@/lib/ai-search/question-role";
+import { suggestType, type BrandWords } from "@/lib/battery-builder/suggest-type";
+import type { QuestionType } from "@/lib/prompts/question-types";
 import { renderPrompt, type Attributes, type RenderProduct, type Slot } from "@/lib/battery-builder/render";
 
 export const MAX_COMBINATIONS = 250;
@@ -105,7 +106,8 @@ export function generateQuestions(product: RenderProduct, variables: readonly Bu
 export type ExistingPrompt = { prompt_key: string; prompt_text: string; active: boolean };
 
 export type ReviewedQuestion = GeneratedQuestion & {
-  role: QuestionRole;
+  /** The type the question starts on, from the client's brand words; staff can change it before saving. */
+  type: QuestionType;
   /** Key of a prompt with the same wording, active or removed. Such a question cannot be added. */
   duplicateOf: string | null;
 };
@@ -114,17 +116,16 @@ function wording(text: string): string {
   return text.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** Adds the dashboard's question role and any existing prompt with the same wording. */
-export function reviewQuestions(questions: readonly GeneratedQuestion[], existing: readonly ExistingPrompt[]): ReviewedQuestion[] {
+/** Adds a starting type and any existing question with the same wording. */
+export function reviewQuestions(
+  questions: readonly GeneratedQuestion[],
+  existing: readonly ExistingPrompt[],
+  words: BrandWords = { brands: [], productLines: [] },
+): ReviewedQuestion[] {
   const byWording = new Map(existing.map((p) => [wording(p.prompt_text), p.prompt_key]));
   return questions.map((q) => ({
     ...q,
-    role: questionRole({ prompt_kind: "commercial", prompt: q.text }),
+    type: suggestType(q.text, words),
     duplicateOf: byWording.get(wording(q.text)) ?? null,
   }));
-}
-
-/** Calls one run makes for this many new prompts. */
-export function callsPerRun(prompts: number, engines: number, repeats: number): number {
-  return prompts * engines * repeats;
 }

@@ -19,8 +19,7 @@ import { aiMetrics } from "@/lib/ai-search/canvas-surfaces";
 import type { AiSearchRead } from "@/lib/ai-search/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import { buildLiveCommandCenter, priorityItems } from "@/lib/fender-canvas/command-center-from-live";
-import { specPageCounts } from "@/lib/fender-canvas/machine-readability";
-import { buildHubSlots } from "@/lib/fender-canvas/hub-slots";
+import { buildCanvasStory } from "@/lib/fender-canvas/canvas-story";
 import { headlineSentence, headlineSurface } from "@/lib/fender-canvas/portfolio-retail-display";
 import { buildLiveMetrics } from "@/lib/fender-canvas/metrics-from-live";
 import { withAiEstimates } from "@/lib/estimates/ai-gap-read";
@@ -37,7 +36,7 @@ import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 
 /** Documentation version shown beside the product name in the canvas header. */
-export const DOCUMENTATION_VERSION = "34.15";
+export const DOCUMENTATION_VERSION = "37.1";
 
 const FOCUS_TARGETS = withPrimaryFocusTargets(
   graphLayout.focusTargets as Record<string, { x: number; y: number }>,
@@ -130,21 +129,18 @@ export function buildFenderCanvasSpec(
     promptsEditor: (close) => <PromptsEditor onClose={close} />,
     promptBuilderHref: `${DASHBOARD_PATH}/battery-builder`,
     glossary: fenderGlossary,
-    hubSlots: buildHubSlots({
-      suppressed: retail.phase === "ready" ? retail.snapshot.suppressedListings : retail.phase,
+    // ST-01 (decision 224): the story column replaces the X-22 hover cards on Balanced.
+    story: buildCanvasStory({
+      bundle,
       ai: aiSearch,
-      findability,
-      missingSpecPages: specPageCounts(bundle?.specPages)?.missingSpecBlock ?? null,
-      phaseOneValue: metrics.phaseOneLift.value,
-      phaseOneDetail: metrics.phaseOneLift.detail,
-      // Every ranked item, not only the ten Priorities shows, so each card keeps its bubble's best rank.
+      // Every ranked item, not only the ten Priorities shows, so each story keeps its spoke's best rank.
       commandItems: options.plan?.length ? priorityItems(options.plan) : commandCenter.items,
       plan: options.plan ?? null,
-      estimates: bundle?.estimates?.phase === "ready" ? bundle.estimates.estimates : null,
-      estimatesLoading: bundle?.estimates?.phase === "loading",
+      nodes,
+      edges: fenderCanvasEdges(),
     }),
     brand: {
-      name: "IntoFocus AI Consensus Control",
+      name: "IntoFocus AI Commerce Control",
       subtitle: "",
       logoSrc: "/icon.png",
       badge: DOCUMENTATION_VERSION,

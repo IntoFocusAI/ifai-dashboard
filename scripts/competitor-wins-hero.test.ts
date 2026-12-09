@@ -138,8 +138,9 @@ test("Competitor Wins panel leads with the hero before the table title", () => {
   const titleAt = panel.indexOf("Competitors named more than {leadBrand()}");
   const barsAt = panel.indexOf("<CompetitorWinsBars");
   assert.ok(barsAt >= 0 && titleAt > barsAt, "title stays under the bars");
-  assert.match(panel, /trailing=\{<CompetitorWinsHero \/>\}/, "hero rides the Engines switch row");
-  assert.match(panel, /No competitor was named most/);
+  assert.match(panel, /heroes=\{<CompetitorWinsHero \/>\}/, "hero opens the tab's hero band (X-36)");
+  assert.match(panel, /notes=\{<CompetitorsSpokeDescription \/>\}/, "the opening sentence fills the band beside it");
+  assert.match(panel, /No competitor was \{winVerb\(\)\}/);
   assert.doesNotMatch(panel, /\u2014/);
   assert.doesNotMatch(hero, /\u2014/);
   assert.doesNotMatch(hero, /\stitle=/);

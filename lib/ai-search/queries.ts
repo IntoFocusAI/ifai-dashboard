@@ -1,3 +1,5 @@
+import { withAnswerReadings } from "@/lib/ai-search/answer-readings";
+import { loadEngineErrorMarks, withoutEngineErrors } from "@/lib/ai-search/engine-errors";
 import {
   isCatalogProbe,
   PROBE_CATALOG_COLUMNS,
@@ -101,19 +103,19 @@ export async function loadAiSearchRead(client: AiReadClient): Promise<AiSearchRe
   const run = runs[0];
 
   try {
-    const [calls, probes, citations] = await Promise.all([
+    const [calls, probes, citations, engineErrors] = await Promise.all([
       readAll<AiCallRow>(client, "canvas_ai_simulations", AI_CALL_COLUMNS, AI_READ_ORDER.calls),
       readAll<AiProbeRow>(client, "canvas_ai_probes", AI_PROBE_COLUMNS, AI_READ_ORDER.probes),
       readAll<AiCitationRow>(client, "canvas_ai_citations", AI_CITATION_COLUMNS, AI_READ_ORDER.citations),
+      loadEngineErrorMarks(client),
     ]);
     const inRun = <T extends { audit_run_id: string }>(rows: T[]) =>
       rows.filter((row) => row.audit_run_id === run.audit_run_id);
-    const snapshot: AiSearchSnapshot = {
-      run,
-      calls: inRun(calls),
-      probes: inRun(probes),
-      citations: inRun(citations),
-    };
+    // FDD A-13: an engine error stored as an answer counts as an error call.
+    // FDD A-12: wins and rivals from what each answer recommends, once the run is fully read.
+    const snapshot: AiSearchSnapshot = await withAnswerReadings(
+      withoutEngineErrors({ run, calls: inRun(calls), probes: inRun(probes), citations: inRun(citations) }, engineErrors),
+    );
     if (snapshot.probes.some(isCatalogProbe)) {
       // A failed coverage read is null, never an empty catalog. The run itself still loads.
       const coverage = await client.from(PROBE_COVERAGE_VIEW).select(PROBE_COVERAGE_COLUMNS).eq("audit_run_id", run.audit_run_id);

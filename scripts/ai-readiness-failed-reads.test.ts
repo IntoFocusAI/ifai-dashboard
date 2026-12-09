@@ -38,10 +38,12 @@ test("an unreported count is not a failed read", () => {
 
 test("Top missing Amazon fields stays on a failed read and names it; shares name a failed metrics read", () => {
   const panel = read("components/v3/live/FenderSpecPanel.tsx");
-  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx");
-  assert.match(catalog, /missingFailure=\{bundle\.unavailable\?\.missing \?\? null\}/);
-  assert.match(catalog, /metricsFailure=\{bundle\.unavailable\?\.m \?\? null\}/);
-  assert.match(catalog, /specChecked=\{bundle\.m\.spec_checked\}/);
+  // Round 3b: the notes column lives in AmazonSpecsNotes.tsx, beside CatalogReadinessSpec.
+  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx") + read("components/v3/live/AmazonSpecsNotes.tsx");
+  // D-05: top missing fields come from the required-field read; its failure is named the same way.
+  assert.match(catalog, /missingFailure=\{missingFailure\}/);
+  assert.match(catalog, /required\.phase === "unavailable" \? readFailure\("missing"/);
+  assert.match(catalog, /specChecked=\{required\.phase === "ready" \? required\.summary\.judged : null\}/);
 
   const failedBox = panel.slice(panel.indexOf("if (missingFailure) {"), panel.indexOf("if (amazonOnly.length === 0) return null;"));
   assert.ok(failedBox.length > 0, "the failed-read box comes before the empty-list return");

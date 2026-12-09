@@ -2,12 +2,13 @@
 
 import { LoadingMark } from "@/components/v3/live/LoadingMark";
 import { PlanAction, PlanEvidence, PlanFigure, PlanSetAside, PlanStatus } from "@/components/v3/live/RoadmapPlanParts";
+import { PlanNeedHelp } from "@/components/v3/live/need-help/PlanNeedHelp";
 import type { CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { planFigure, type PlanItem, type PLAN_PHASES } from "@/lib/fender-canvas/roadmap-plan";
 
 type Phase = (typeof PLAN_PHASES)[number];
 
-/** One plan action: what it is, its figure and status, the fact and the action, its evidence, and Set aside. */
+/** One plan action: what it is, its figure and status, the fact and the action, its evidence, Set aside, and Need help? (N-07). */
 function RoadmapItem({ item, setAside }: { item: PlanItem; setAside: CheckSetAsides | null }) {
   return (
     <li className="roadmap-item" data-roadmap-item={item.id} data-roadmap-kind={item.kind}>
@@ -23,6 +24,7 @@ function RoadmapItem({ item, setAside }: { item: PlanItem; setAside: CheckSetAsi
         <PlanStatus item={item} />
         <PlanEvidence item={item} />
         {setAside ? <PlanSetAside item={item} ctl={setAside} /> : null}
+        <PlanNeedHelp item={item} />
       </div>
     </li>
   );

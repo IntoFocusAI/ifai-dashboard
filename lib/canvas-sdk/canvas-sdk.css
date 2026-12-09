@@ -177,6 +177,13 @@
 
     .ifai-canvas {
       --canvas-header-height: 64px;
+      /*
+       * The header's floor. useCanvasShellFrame writes the header's measured height into
+       * --canvas-header-height, so the header must not take its min-height from that variable:
+       * once the header wrapped (a narrow window, a late button), the measured height held itself
+       * up and left an empty band above every panel (X-36 round 3b).
+       */
+      --canvas-header-min-height: 64px;
       --drilldown-width: 620px;
       width: 100%;
       height: 100dvh;
@@ -236,7 +243,7 @@
       left: 0;
       right: 0;
       width: 100%;
-      min-height: var(--canvas-header-height);
+      min-height: var(--canvas-header-min-height);
       z-index: 55;
       background: var(--bg-glass);
       border-bottom: 1px solid var(--border-color);
@@ -1689,6 +1696,93 @@
       font-weight: 600;
     }
 
+    /*
+     * X-36: the panel header is one row on a spoke: back pill, crumb, sub-tabs, then the date pill
+     * and Close panel at the right. The crumb ends in "›" and the active sub-tab is its last item.
+     * When the row runs out of room the date pill and Close panel wrap to a second row at the right;
+     * at phone width every part stacks at full width. The spoke sentence, when there is one, sits under it.
+     */
+    .drilldown-header.drilldown-header-bar {
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 8px 14px;
+    }
+
+    .drilldown-header-bar .drilldown-back-btn {
+      margin-bottom: 0;
+      flex: none;
+    }
+
+    .drilldown-header-bar .drilldown-crumb {
+      flex: none;
+      gap: 4px;
+      padding: 0;
+      background: none;
+    }
+
+    .ifai-canvas .drilldown-panel .drilldown-header-bar .drilldown-tabs {
+      flex: 0 1 auto;
+      min-width: 0;
+      padding: 0;
+      column-gap: 5px;
+      row-gap: 6px;
+      background: none;
+      border-bottom: 0;
+    }
+
+    .drilldown-header-bar .drilldown-tab-btn,
+    .drilldown-header-bar .drilldown-tab-btn.active {
+      margin: 0;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .drilldown-header-end {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+      min-width: 0;
+    }
+
+    .drilldown-header-end .ai-history-control {
+      margin-top: 0;
+    }
+
+    /* The date pill sits at the right of the row, so its dialog opens leftward from its right edge. */
+    .drilldown-header-end .ai-history-dialog {
+      left: auto;
+      right: 0;
+    }
+
+    .drilldown-bar-desc {
+      flex-basis: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .drilldown-header.drilldown-header-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 8px 16px;
+      }
+
+      .drilldown-header-bar .drilldown-crumb,
+      .ifai-canvas .drilldown-panel .drilldown-header-bar .drilldown-tabs,
+      .drilldown-header-end {
+        flex: none;
+        width: 100%;
+      }
+
+      .drilldown-header-end {
+        justify-content: space-between;
+        margin-left: 0;
+      }
+    }
+
     .drilldown-body {
       flex: 1;
       overflow-x: hidden;
@@ -2020,15 +2114,6 @@
     /* Dark page: the "other" segment is slate (--chart-rest), so its count takes the light text color. */
     .ifai-canvas:not(.light-theme) .ai-engine-unbranded-seg[data-ai-seg="other"] {
       color: var(--text-main);
-    }
-
-    .ai-engine-unbranded-legend {
-      grid-column: 2 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 14px;
-      font-size: 13px;
-      color: var(--text-muted);
     }
 
     .tag-badge {
@@ -3928,6 +4013,34 @@
       transform: rotate(180deg);
     }
 
+    /* X-36 round 3b: an explainer bubble opens from its question (ExplainerCallout.tsx). */
+    .explainer-callout-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .explainer-callout[data-explainer-open="false"] {
+      gap: 0;
+    }
+
+    .explainer-callout-toggle[aria-expanded="true"] .retail-explore-chevron {
+      transform: rotate(180deg);
+    }
+
     .findability-count[aria-expanded="true"] .retail-explore-chevron {
       transform: rotate(180deg);
     }
@@ -4384,6 +4497,25 @@
       margin: 0;
     }
 
+    /* Round 3b: "To do from the recheck" opens from its heading (FindabilityTodoLists.tsx). */
+    .findability-todos-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .findability-todos-toggle[aria-expanded="true"] .retail-explore-chevron {
+      transform: rotate(180deg);
+    }
+
     /* Five outcome heroes in one row; wrap when the panel is narrow. */
     .findability-leads {
       display: flex;
@@ -4438,12 +4570,227 @@
       min-width: 0;
     }
 
+    /* Two rate cards in a band's hero column sit side by side and wrap when the column is narrow. */
+    .ifai-canvas .hero-band-heroes > .metric-grid-2 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 32px;
+    }
+
+    /*
+     * X-36: a compact hero card (HeroCompact in HeroBand.tsx). The title sits on top; the figure and
+     * its pie sit at the left with the detail lines beside them, so the card has no blank half. When
+     * less than 96px is left beside the figure, the detail lines wrap under it. The figure and the
+     * lines line up at the top, so every pie in a band sits on one line.
+     */
+    .hero-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .hero-compact-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 4px 10px;
+      min-width: 0;
+    }
+
+    .hero-compact-figure {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Round 2 (X-36): a 40px pie, the size of the category pies, keeps each card about 90px tall. */
+    .hero-compact .hero-compact-figure .citation-pie-disc {
+      width: 40px;
+      height: 40px;
+    }
+
+    .hero-compact-details {
+      display: flex;
+      flex: 1 1 96px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      min-width: 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    .hero-compact-details > * {
+      margin: 0;
+    }
+
+    /*
+     * X-36 round 3: equal-height hero cards (HeroBand equalHeights). Every card on a row takes the
+     * row's height. Several cards set align-self: flex-start inline for their other homes, so the
+     * band's rule needs !important. A wrapper around a card group (the Amazon Specs lead) passes
+     * the height on. On Amazon A+ Matrix a card's detail sentence wraps to the width its title and
+     * figure need, so it does not push the last card onto a second row.
+     */
+    .hero-band-equal > .hero-band-heroes > * {
+      align-self: stretch !important;
+      flex-grow: 1 !important;
+    }
+
+    /*
+     * Beside the notes, the hero column keeps its own width (the notes take nearly all the free
+     * space, 999 to 1). When the notes wrap below, the column is alone on its line and its cards
+     * grow to fill the row, so a narrow screen leaves no blank strip beside the heroes.
+     */
+    .hero-band-equal > .hero-band-heroes {
+      flex-grow: 1;
+    }
+
+    .hero-band-equal > .hero-band-notes {
+      flex-grow: 999;
+    }
+
+    .hero-band-equal > .hero-band-heroes > .ai-readiness-lead {
+      display: flex;
+    }
+
+    .hero-band-equal > .hero-band-heroes > .ai-readiness-lead > .findability-leads {
+      flex: 1 1 auto;
+      width: auto;
+    }
+
+    .hero-band-equal > .hero-band-heroes > .ai-readiness-lead .findability-lead-card {
+      flex: 1 1 auto;
+      width: auto;
+    }
+
+    .hero-band-equal [data-content-hero] > .metric-card-sub {
+      display: block;
+      contain: inline-size;
+    }
+
+    /*
+     * X-36 round 3: the engine switch beside the tab's hero card (EngineSwitchBand.tsx), as on
+     * Competitive Radar. When the card would be narrower than 600px (about 1100 wide and below) it
+     * wraps under the switch, so its figures do not squeeze onto extra lines.
+     */
+    .ai-engine-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px 16px;
+      min-width: 0;
+    }
+
+    .ai-engine-band > .ai-engine-switch {
+      flex: none;
+      margin: 0;
+    }
+
+    .ai-engine-band > .ai-engine-band-main {
+      flex: 1 1 600px;
+      min-width: 0;
+    }
+
+    .ai-engine-band > .ai-engine-band-main > * {
+      margin-top: 0;
+    }
+
+    /*
+     * Decision 228: Engine Comparison's hero band holds the two rates and, beside them, the live web
+     * and model memory figures (EngineGroupHeroes.tsx). When the row is too narrow, the two group
+     * figures wrap under the rates.
+     */
+    .ai-engine-comparison-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px 24px;
+      min-width: 0;
+    }
+
+    /*
+     * Round 3b: the two rates and the two engine-group figures share the band evenly, and each
+     * card's status sits beside its figure and pie (its N of M is in the percentage's tooltip).
+     */
+    .ai-engine-comparison-band > [data-ai-engine-comparison-lead] {
+      flex: 1 1 440px;
+      min-width: 0;
+    }
+
+    .ifai-canvas .ai-engine-comparison-band > [data-ai-engine-comparison-lead] {
+      flex-wrap: nowrap;
+      gap: 12px 24px;
+    }
+
+    .ai-engine-comparison-band > [data-ai-engine-comparison-lead] > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ai-engine-comparison-band .hero-compact-details {
+      flex-basis: 52px;
+    }
+
+    /* Each hero percentage opens its rows on Run Details and keeps its status colour. */
+    .ai-engine-comparison-band .ai-lead-figure > .ifai-evidence-link {
+      color: inherit !important;
+      font-weight: inherit !important;
+    }
+
+    .ai-engine-group-heroes {
+      flex: 1 1 330px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px 24px;
+      min-width: 0;
+    }
+
     /* Official-page read freshness under the hero band (X-12). */
     .findability-last-checked {
       font-size: 13px;
       line-height: 1.45;
       color: var(--text-muted);
       margin: 10px 0 0;
+    }
+
+    /*
+     * X-36 round 3b: under Top missing Amazon fields, Last checked and the label that opens the
+     * required-field lines share one line (AmazonSpecsNotes.tsx), wrapping when the column is narrow.
+     */
+    .amazon-specs-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 14px;
+    }
+
+    .amazon-specs-meta > .findability-last-checked {
+      margin: 0;
+    }
+
+    .amazon-specs-required-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .amazon-specs-required-toggle[aria-expanded="true"] .retail-explore-chevron {
+      transform: rotate(180deg);
+    }
+
+    [data-amazon-specs-required-detail] > .findability-last-checked:first-child {
+      margin-top: 0;
     }
 
     .findability-lead-card {
@@ -5458,11 +5805,6 @@
     }
 
     /* Out of stock and lost sales. */
-    .stock-loss-lead {
-      width: 100%;
-      margin-bottom: 12px;
-    }
-
     .stock-loss-hero .source-tag-estimate.ifai-term {
       cursor: help;
     }

@@ -1,5 +1,8 @@
 "use client";
 
+import { noPickPart } from "@/lib/ai-search/answer-readings";
+
+import { HeroCompact } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
@@ -11,6 +14,7 @@ import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CitationPieDisc, type PieDiscInput } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
 import { RunCompletenessCard } from "@/components/v3/live/ai-search/RunCompletenessCard";
@@ -103,32 +107,40 @@ function RoleRate({
   mixed: boolean;
 }) {
   const lead = roleRateLead(tally, bands);
-  return (
-    <div data-ai-role={tally.role}>
-      <div>
-        <AiTerm term={term}>{label}</AiTerm>
+  const heading = <AiTerm term={term}>{label}</AiTerm>;
+  if (lead.rate == null || lead.color == null) {
+    return (
+      <div data-ai-role={tally.role}>
+        <div>{heading}</div>
+        <span className="ai-lead-figure" data-ai-lead-figure={tally.role}>
+          {`No resolved answers in this ${unit}`}
+        </span>
       </div>
-      {lead.rate != null && lead.color != null ? (
+    );
+  }
+  // X-36: the status and the N of M sit beside the figure and pie.
+  return (
+    <HeroCompact
+      attrs={{ "data-ai-role": tally.role }}
+      heading={heading}
+      figure={
         <>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
-            <span
-              className="ai-lead-figure"
-              style={{ color: lead.color }}
-              data-ai-win-rate={tally.role}
-              data-ai-lead-figure={tally.role}
-            >
-              <MixedScoringTip mixed={mixed} basis={{ label: `${label} rate`, note: leadRateTip(tally) }}>
-                {lead.rate}
-              </MixedScoringTip>
-            </span>
-            <AiStaleMark />
-            <CitationPieDisc
-              pie={ratePie(`summary-${tally.role}`, label, tally)}
-              tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
-            />
-          </div>
+          <span className="ai-lead-figure" style={{ color: lead.color }} data-ai-win-rate={tally.role} data-ai-lead-figure={tally.role}>
+            <MixedScoringTip mixed={mixed} basis={{ label: `${label} rate`, note: leadRateTip(tally) }}>
+              {lead.rate}
+            </MixedScoringTip>
+          </span>
+          <AiStaleMark />
+          <CitationPieDisc
+            pie={ratePie(`summary-${tally.role}`, label, tally)}
+            tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
+          />
+        </>
+      }
+      details={
+        <>
           {lead.status ? <StatusMark status={lead.status} /> : null}
-          <p className="ai-role-footnote" style={{ margin: "6px 0 0" }} data-ai-role-total={tally.role}>
+          <p className="ai-role-footnote" data-ai-role-total={tally.role}>
             <EvidenceLink focus={{ field: "role", value: `${tally.role}/fender_win` }} tab={SIM}>
               {formatInt(tally.fenderWins)} {leadBrand()} leads
             </EvidenceLink>{" "}
@@ -139,12 +151,8 @@ function RoleRate({
             <AiTerm term="resolved" /> answers
           </p>
         </>
-      ) : (
-        <span className="ai-lead-figure" data-ai-lead-figure={tally.role}>
-          {`No resolved answers in this ${unit}`}
-        </span>
-      )}
-    </div>
+      }
+    />
   );
 }
 
@@ -177,7 +185,7 @@ function SummaryLead({ snapshot, unit, mixed }: { snapshot: AiSearchSnapshot; un
 
 function keptOut(tally: RoleTally): string {
   const parts = [resolvedPhrase(tally)];
-  if (tally.unresolved > 0) parts.push(`${formatInt(tally.unresolved)} with no clear leader`);
+  if (tally.unresolved > 0) parts.push(noPickPart(tally.unresolved, tally.answered));
   if (tally.errors > 0) parts.push(`${formatInt(tally.errors)} provider errors`);
   return parts.join(", ");
 }
@@ -369,7 +377,7 @@ function SummaryBody({ snapshot }: { snapshot: AiSearchSnapshot }) {
   const trend = useTrendSlot();
   return (
     <>
-      <SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} />
+      <EngineSwitchBand><SummaryLead snapshot={snapshot} unit={unit} mixed={mixed} /></EngineSwitchBand>
       {trend ? <div style={{ marginTop: 12 }}>{trend}</div> : null}
       <WinCard snapshot={snapshot} />
       <EngineTable snapshot={snapshot} showSmallSample={showSmallSample} />

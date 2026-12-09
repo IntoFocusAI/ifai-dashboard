@@ -8,6 +8,7 @@
   "column_naming": "neutral",
   "logo_src": "/ledlenser-logo-white.png",
   "lead_brand_label": "Ledlenser",
+  "expert_name": "Brian Magazu",
   "lead_brand_phrase": "Ledlenser",
   "brand_name_terms": ["ledlenser", "led lenser"],
   "product_line_terms": [],
@@ -47,7 +48,6 @@
     "brand_sheet": true
   },
   "collector_version_pin": null,
-  "prompts_editable": false,
   "roadmap_focus_category": null,
   "revenue_inputs": {
     "annual_sales_usd": 11000000,

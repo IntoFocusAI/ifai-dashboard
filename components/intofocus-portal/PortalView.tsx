@@ -307,7 +307,7 @@ export function PortalView({ v }: Props) {
     
             <div style={css("display:flex;flex-direction:column;gap:14px")}>
               <div style={css("display:flex;align-items:center;gap:10px")}>
-                <div style={css("font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#8e8e99;font-weight:600")}>Module map</div>
+                <div style={css("font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#8e8e99;font-weight:600")}>View map</div>
                 <div style={css("margin-left:auto;display:flex;align-items:center;gap:8px")}>
                   <HoverButton onClick={m.toggleStack} style={css("all:unset;cursor:pointer;font-size:12px;color:#5c5c66;border:1px solid #e8e8ec;background:#ffffff;border-radius:6px;padding:5px 10px")} hoverStyle="border-color:#c9c9d2">{m.stackLabel}</HoverButton>
                   <HoverButton onClick={m.toggleTheme} style={css("all:unset;cursor:pointer;font-size:12px;color:#5c5c66;border:1px solid #e8e8ec;background:#ffffff;border-radius:6px;padding:5px 10px")} hoverStyle="border-color:#c9c9d2">{m.themeLabel} theme</HoverButton>

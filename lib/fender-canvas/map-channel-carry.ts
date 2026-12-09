@@ -18,7 +18,8 @@ async function amazonCarry(): Promise<ChannelCarry | null> {
 
 /**
  * Per MAP-channel retailer, from its price-check rows: the listings it carries (a price, or a
- * checked page without one) and how many of those have no price. A retailer with no rows carries
+ * listing page without one) and how many of those have no price. A no_match check's search page
+ * (R-21) is not a listing page: retailerPriceIndex leaves it out of the cell. A retailer with no rows carries
  * nothing and is missing nothing.
  */
 export function retailerCarry(index: RetailerPriceIndex): ChannelCarryMap {

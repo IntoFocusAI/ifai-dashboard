@@ -32,15 +32,20 @@ async function retailRead(): Promise<RetailCanvasRead> {
   }
 }
 
-async function aiRead(): Promise<Pick<ScoreSnapshotReads, "ai" | "aiWindow">> {
+/**
+ * The AI read Summary makes on first load. `windowEnd` (YYYY-MM-DD) ends the 30-day window on that
+ * day instead of on today's published run: the SC-05 rebuild reads a past week's window with it.
+ */
+export async function aiRead(windowEnd: string | null = null): Promise<Pick<ScoreSnapshotReads, "ai" | "aiWindow">> {
   const client = getCanvasSupabase();
   await ensureSiteTypes(client);
   const history = client as unknown as HistoryReadClient & AiReadClient;
+  const scope = { ...DEFAULT_SCOPE, windowEnd };
   // Citations on: AI Actuation's E1 counts brand pages cited in unbranded answers (decision 97).
-  let loaded = await loadAiSelection(history, DEFAULT_SCOPE, { citations: true });
+  let loaded = await loadAiSelection(history, scope, { citations: true });
   // The screen's engine switch reads Not available* when the API runs are missing or failed, and its
   // figures are then the search engines'. Read the same way.
-  if (!loaded.ok) loaded = await loadAiSelection(history, { ...DEFAULT_SCOPE, enginesReady: false }, { citations: true });
+  if (!loaded.ok) loaded = await loadAiSelection(history, { ...scope, enginesReady: false }, { citations: true });
   if (!loaded.ok) return { ai: { phase: "error", message: loaded.message }, aiWindow: null };
   const { selection } = loaded;
   return {

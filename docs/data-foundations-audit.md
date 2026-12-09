@@ -159,6 +159,10 @@ buy, for the question as asked.
 6. Every option the answer recommends is from one brand (P-Bass vs Jazz Bass): that brand.
 7. No product to buy (a spec fact, buying advice, a generic "low-power kids' light"): no clear pick.
 8. Any brand counts, listed as a competitor or not. Error text or an empty answer is not an answer.
+9. No pick under rules 1-8, but one brand is named at least twice as often as the next: that brand
+   (added 3 Dec 2026, decision 208). Refined 7 Dec 2026 (decision 218): rule 9 never applies when
+   rule 7 decided (no product to buy). If only one brand is named in the answer, that brand is the
+   pick unless the answer is negative about it.
 
 ### Results
 

@@ -17,5 +17,33 @@ supabase/migrations/20261123170000_r10_retailer_rows.sql
 supabase/migrations/20261123190000_r15_price_matches.sql
 supabase/migrations/20261123210000_withheld_offer_seller.sql
 supabase/migrations/20261123220000_fender_guitar_center_retailer.sql
+supabase/migrations/20261207164408_client_questions.sql
+supabase/migrations/20261207193439_ai_answer_readings.sql
+supabase/migrations/20261207195716_ai_current_run_client_check.sql
+supabase/migrations/20261207201046_ai_answer_readings_certainty.sql
+supabase/migrations/20261207210625_ai_answer_readings_escalation.sql
+supabase/migrations/20261207213858_client_brand_family.sql
+supabase/migrations/20261207214400_ai_answer_reviews.sql
+supabase/migrations/20261208153309_client_brand_family_edit.sql
+# command.ai_engine_error_marks (A-13), not in the snapshot
+supabase/tests/fixtures/50_ai_engine_error_marks.sql
+supabase/migrations/20261208153351_ai_answer_reader_batches.sql
+supabase/migrations/20261208160050_core_schema.sql
 # Rows (as owner, after the migrations)
 supabase/tests/fixtures/90_test_accounts.sql
+# Core Phase 2 copies the legacy rows, so it loads after them
+supabase/migrations/20261208161211_core_reference_backfill.sql
+# X-40 data parity check
+supabase/migrations/20261208165746_data_parity_check.sql
+supabase/migrations/20261208164607_core_history_backfill_3a.sql
+supabase/migrations/20261208165341_core_history_backfill_3b.sql
+supabase/migrations/20261208172527_core_history_backfill_3a_fix.sql
+supabase/migrations/20261208175751_core_content_snapshot_redo.sql
+supabase/migrations/20261208182114_core_history_catchup.sql
+supabase/migrations/20261208190250_core_record_keepa_days.sql
+supabase/migrations/20261208193408_core_record_retail_checks.sql
+supabase/migrations/20261208194003_core_record_spec_checks.sql
+supabase/migrations/20261208194718_core_record_catalog_content.sql
+supabase/migrations/20261208195145_core_record_offers.sql
+supabase/migrations/20261208195946_core_record_ai_runs.sql
+supabase/migrations/20261208211300_core_market_estimate.sql

@@ -48,7 +48,7 @@ async function parkingSpot(page: Page) {
 const CARD_BUBBLES = ["spoke-retail", "spoke-aeo", "spoke-specs", "spoke-competitors"];
 
 test.describe("map hover", () => {
-  test("pointing at a bubble opens its signal slots in the same frame", { tag: "@1440" }, async ({ canvas, page }) => {
+  test("pointing at a bubble swaps the story column in the same frame", { tag: "@1440" }, async ({ canvas, page }) => {
     const park = await parkingSpot(page);
     await page.mouse.move(park.x, park.y);
     // In the frame the pointer enters a bubble, record which slots are already on screen.
@@ -63,7 +63,7 @@ test.describe("map hover", () => {
           if (!id || id === last || !/^(hub|spoke-)/.test(id)) return;
           last = id;
           requestAnimationFrame(() => {
-            w.__arrivals.push({ id, source: document.querySelector("[data-hub-slot-source]")?.textContent ?? null });
+            w.__arrivals.push({ id, source: document.querySelector("[data-story-column]")?.getAttribute("data-story-column") ?? null });
           });
         },
         true,
@@ -78,11 +78,12 @@ test.describe("map hover", () => {
     const arrivals = await page.evaluate(() => (window as unknown as { __arrivals: { id: string; source: string | null }[] }).__arrivals);
     expect(arrivals.map((arrival) => arrival.id)).toEqual(MAIN_BUBBLES);
     for (const [index, arrival] of arrivals.entries()) {
+      // ST-01: a bubble without a story keeps the Summary story; a data spoke shows its own in its first frame.
       if (!CARD_BUBBLES.includes(arrival.id)) {
-        expect(arrival.source, `${arrival.id} should show no cards`).toBeNull();
+        expect(arrival.source, `${arrival.id} should keep Summary`).toBe("summary");
         continue;
       }
-      expect(arrival.source, `${arrival.id} had no slots in its first frame`).not.toBeNull();
+      expect(arrival.source, `${arrival.id} had no story in its first frame`).not.toBe("summary");
       if (index > 0) expect(arrival.source, `${arrival.id} still showed the last bubble's slots`).not.toBe(arrivals[index - 1].source);
     }
   });
@@ -244,8 +245,8 @@ test.describe.skip("custom cursor", () => {
   test("only one cursor shows, and the reticle stacks above every overlay", async ({ canvas, page }) => {
     const points = [await center(canvas, "spoke-retail"), await center(canvas, "spoke-aeo"), { x: 1100, y: 20 }];
     await page.mouse.move(points[0].x, points[0].y);
-    await expect(page.locator("[data-hub-slots]")).toBeVisible();
-    const slot = (await page.locator(".hub-slot").first().boundingBox())!;
+    await expect(page.locator("[data-story-column='retail']")).toBeVisible();
+    const slot = (await page.locator("[data-story-column] [data-story-figure]").first().boundingBox())!;
     points.push({ x: slot.x + 20, y: slot.y + 20 });
     for (const point of points) {
       await page.mouse.move(point.x, point.y);

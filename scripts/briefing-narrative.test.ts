@@ -32,6 +32,7 @@ import { priorityId } from "../lib/fender-canvas/command-center-from-live.ts";
 import { GAP_KINDS } from "../lib/fender-canvas/priority-list.ts";
 import { specHero } from "../lib/fender-canvas/retail-overview-lead.ts";
 import { signalActions } from "../lib/fender-canvas/roadmap-signals.ts";
+import { d05Capture, requiredInputs } from "./fixtures/d05-required.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -216,11 +217,18 @@ test("Block 2: gaps come from the hero-row findings; exact pages counts the list
 
 test("Ruling 2: missing specs is the count Action Items shows (listings missing at least one field)", () => {
   const rows = [
-    ...Array.from({ length: 6 }, (_, i) => ({ asin: `B00000000${i}`, title: null, amazon_checked: true, amazon_missing_fields: i < 4 ? "color; weight" : null })),
+    ...Array.from({ length: 6 }, (_, i) => ({
+      asin: `B00000000${i}`,
+      title: null,
+      amazon_checked: true,
+      amazon_missing_fields: null,
+      d05: d05Capture("GUITARS", i < 4 ? ["neck_material_type"] : ["neck_material_type", "fretboard_material_type", "color"]),
+    })),
     { asin: "B000000009", title: null, amazon_checked: false, amazon_missing_fields: "color" },
   ];
+  const required = requiredInputs(Object.fromEntries(rows.map((row) => [row.asin, "GUITARS"])));
   const unavailable = { status: "unavailable" as const, issueCount: null, missingMessage: "x", detail: null };
-  const findings = { suppressedListings: unavailable, mapLeakage: unavailable, unnestedBundles: unavailable, amazonSpecGaps: amazonSpecGapsFinding(rows) };
+  const findings = { suppressedListings: unavailable, mapLeakage: unavailable, unnestedBundles: unavailable, amazonSpecGaps: amazonSpecGapsFinding(rows, { required }) };
   const snapshot = { ...findings, headline: selectRetailHeadline(findings) } as PortfolioRetailSnapshot;
   const [spec] = narrativeGaps([], specHero(snapshot));
   const action = signalActions({ retail: { phase: "ready", snapshot }, ai: { phase: "loading" }, stock: { phase: "loading" } }).find(

@@ -241,3 +241,29 @@ test("a failed retailer read throws instead of reading as zero", async () => {
   };
   await assert.rejects(loadRetailerPrices(client), /permission denied/);
 });
+
+// R-21 (3 Dec 2026): checks now store the page they read. A no_match row stores the retailer's
+// search page; that page must not link from a price or count the listing as carried.
+test("a no_match check's search page is not a listing page: no link, not carried", async () => {
+  const { retailerCarry } = await import("../lib/fender-canvas/map-channel-carry.ts");
+  const index = retailerPriceIndex(FENDER_RETAILERS, [
+    latest({ asin: "B000PRICED", status: "priced", price: 90, url: "https://www.walmart.com/ip/1", map_price: 100 }),
+    latest({ asin: "B000NOMATC", url: "https://www.walmart.com/search?q=Fender%20Player" }),
+  ]);
+  assert.equal(index.byAsin.get("B000PRICED")?.[0].url, "https://www.walmart.com/ip/1");
+  const [missing] = index.byAsin.get("B000NOMATC") ?? [];
+  assert.equal(missing.price, null);
+  assert.equal(missing.url, null);
+  assert.deepEqual(retailerCarry(index).Walmart, { carried: 1, missing: 0 });
+});
+
+test("a first miss keeps the earlier price's listing page, not the miss's search page", () => {
+  const index = retailerPriceIndex(
+    FENDER_RETAILERS,
+    [latest({ asin: "B0DYKS9M5B", url: "https://www.walmart.com/search?q=Fender%20Player" })],
+    FIRST_MISS_HISTORY,
+  );
+  const [cell] = index.byAsin.get("B0DYKS9M5B") ?? [];
+  assert.equal(cell.price, 258.99);
+  assert.equal(cell.url, "https://www.walmart.com/ip/18009572514");
+});

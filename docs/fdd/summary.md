@@ -149,4 +149,15 @@ These are approved design formulas. AI Foundation, AI Commerce, and AI Consensus
 - **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 92, commits 7bf55cf and b5c6ce2. Published on main at 65e2c79.
 - **Open decision:** None.
 
+**SC-05 TARGET** · Launch
+
+**Status source:** Explicit (Brian Magazu, 8 Dec 2026, decision 222)
+
+- **Current:** The weekly score snapshot still runs, but since the 23 Nov access change it cannot read its inputs: Actuation saves blank after 16 Nov and other parts save wrong (Fender's saved Foundation fell from 34.4 to 8.3). The scores-over-time chart is wrong for 23 Nov, 30 Nov and 7 Dec. The live on-screen score is correct.
+- **Desired:** Every weekly snapshot saves Foundation, Commerce, Actuation and AI Consensus exactly as the live screen computes them, for every client.
+- **User value:** The score history shows real movement, never a false drop.
+- **Acceptance:** Before launch: the snapshot job passes the access check; the three bad weeks are re-saved for both clients; each saved point matches the live computation for its date; a snapshot that saves any failed read raises an alert instead of saving a wrong score.
+- **Evidence:** Found by Worker 36.13, 8 Dec 2026 (snapshots 16 Nov to 7 Dec; failed reads in the saved rows). Owner: Watson. Fix built 8 Dec (Brian Watson, PR watson/sc-05-score-snapshots, replaces PR 276): the job signs in as the read-only review-bot; a client is saved only when every read and every part of the retail read loaded, otherwise nothing is saved, the run fails and #operations is told; `--rebuild` re-saves a past week from what was true then (inputs the original save did read are kept; spec checks and catalog by date; AI runs published by then; Actuation has no records, so E1 alone). Prod check 8 Dec: the 23 Nov, 30 Nov and 7 Dec rows show Fender's AI, spec and Actuation reads failed and Ledlenser's Actuation read failed; the spec history rebuilds the 16 Nov save exactly (1,083 listings, 195 pages). Waiting on: review-bot secrets, then Watson's re-save run.
+- **Open decision:** None.
+
 *Whether seller type itself should change a score is LATER. Until validated, score performance against the assigned model rather than ranking models as inherently superior.*

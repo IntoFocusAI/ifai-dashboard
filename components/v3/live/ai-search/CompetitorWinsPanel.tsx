@@ -1,6 +1,9 @@
 "use client";
 
+import { winVerb } from "@/lib/ai-search/answer-readings";
+
 import { useMemo, useState } from "react";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
@@ -8,6 +11,7 @@ import { AiReadGate, EmptyRows, mutedText } from "@/components/v3/live/ai-search
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { CompetitorWinsBars, CompetitorWinsHero } from "@/components/v3/live/ai-search/CompetitorWinsHero";
+import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
 import { WhyNotFender } from "@/components/v3/live/ai-search/WhyNotFender";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
@@ -27,6 +31,7 @@ import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import type { AiSearchSnapshot } from "@/lib/ai-search/types";
 import { isWindowHistoryKind } from "@/lib/ai-search/window-display";
 import { leadBrand } from "@/lib/brand-copy";
+import { sameBrand } from "@/lib/ai-search/brand-fold";
 
 const COLUMNS = [
   clientColumn("competitor", "Competitor", "text", 160, 110),
@@ -75,7 +80,7 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
     () => citationEvidence(snapshot.calls, snapshot.citations, "commercial").rows,
     [snapshot],
   );
-  const shown = brand ? losses.filter((row) => row.primary_brand === brand) : losses;
+  const shown = brand ? losses.filter((row) => sameBrand(row.primary_brand, brand)) : losses;
   const emptyUnit = windowed ? "selection" : "run";
   const competitorWins = summarizeRun(snapshot).competitorWins;
 
@@ -86,7 +91,7 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
       {competitorWins === 0 ? (
         <div className="content-box" style={{ marginTop: 12 }}>
           <EmptyRows>
-            No competitor was named most in a resolved <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>{" "}
+            No competitor was {winVerb()} in a resolved <AiTerm term="Unbranded Discovery">Unbranded Discovery</AiTerm>{" "}
             answer in this {emptyUnit}.
           </EmptyRows>
         </div>
@@ -156,10 +161,25 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
   );
 }
 
+/**
+ * The hero and the tab's opening sentence share one band under the Engines switch (X-36), so the
+ * hero row has no blank half. The sentence leaves the panel header on this tab (engine-group.css).
+ * Both read the selection narrowed by the switch, each once.
+ */
 export function CompetitorWinsPanel() {
   return (
-    <EngineGroupScope trailing={<CompetitorWinsHero />}>
-      <AiReadGate>{(snapshot) => <Wins snapshot={snapshot} />}</AiReadGate>
-    </EngineGroupScope>
+    <div className="ai-competitor-wins-tab" data-ai-competitor-wins-tab="">
+      <EngineGroupScope
+        lead={
+          <HeroBand
+            heroes={<CompetitorWinsHero />}
+            notes={<CompetitorsSpokeDescription />}
+            bandAttrs={{ "data-ai-competitor-wins-band": "" }}
+          />
+        }
+      >
+        <AiReadGate>{(snapshot) => <Wins snapshot={snapshot} />}</AiReadGate>
+      </EngineGroupScope>
+    </div>
   );
 }

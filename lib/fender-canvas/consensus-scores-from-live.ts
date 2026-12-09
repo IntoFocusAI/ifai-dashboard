@@ -51,7 +51,7 @@ export function foundationInputsFromLive(args: {
 
   let requiredMarketplaceSpecs: ShareInput | null = null;
   if (retail.phase === "ready") {
-    const detail = retail.snapshot.amazonSpecGaps.detail;
+    const detail = retail.snapshot.amazonSpecStored;
     if (detail && detail.checked > 0) {
       requiredMarketplaceSpecs = requiredMarketplaceSpecShare(detail.gaps, detail.checked);
     }

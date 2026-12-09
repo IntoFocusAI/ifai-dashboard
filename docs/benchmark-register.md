@@ -139,6 +139,17 @@ The out-of-stock change (item 1, Option A) uses no benchmark: each listing's own
 11. Ledlenser's brand sales base from $75M (global) to **$11M** (Ledlenser USA, the middle of $7.5M to $15M), a settings change in `data/clients/ledlenser.json`. See Brand sales bases above.
 12. Fender's base stays $1B, with the tracked-catalog note above.
 
+## Roadmap Progress figures (S-03; Brian Magazu, 8 Dec 2026, on PR 423)
+
+This section adds no benchmark and changes no value above. It records how Roadmap · Progress adds up the estimates, so the story column's Summary ledger (ST-01, ST-09) uses the same method. The code is `lib/roadmap/progress.ts`.
+
+Both figures are a month, labeled analyst estimate, and follow the approved overlap rules (`docs/dollar-estimates-proposal.md` section 4), the same rules as Phase 1, the measured total and the P1 Spoke total.
+
+- **Still open** is Phase 1 rebuilt from its listing-fix lines (out of stock, Buy Box, splintered listings, missing Amazon specs, A+ content, Amazon bullets) whose to-do is not marked Done or set aside, divided by 12. The content lines keep their combined 30% cap (rule 3). MAP sits beside it and is never added (rule 2). The AI Search slices, brand-site pages, Actuation and Roadmap dollars are shares of the AI lines and are never added (rule 6). The low adds the lows and the high adds the highs (rule 8). With no listing fix marked, still open equals Phase 1 divided by 12, the Phase 1 lift on Action Items shown a month, and Fender's and Ledlenser's figures reconcile with it. The figure opens the same trail as Phase 1, with the formula naming the lines left out.
+- **Won back to date** is the monthly estimate each Done item carried when it was marked Done (`public.done_estimate_snapshots`, decision 194), added up under the same rules: only the Phase 1 lines count, each line once (the newest Done on that line, so no fix is counted twice), and MAP and the AI Search shares are listed with the estimate they carried but not added. Counting starts on 3 Dec 2026, the day the table was applied (decision 202). Test records (a Done note of "test") are left out.
+- **What moves between them.** When a listing fix is marked Done, its line leaves still open and the estimate it carried joins won back. The two match on the day it is marked Done. They can differ later, because still open is recalculated from the latest readings while won back keeps the figure carried at that moment. The Buy Box to-do on Priorities carries R-06's 30-day figure, while still open uses the yearly Buy Box line divided by 12.
+- **Not included.** The AI Search lines (8 and 9) are in the measured total but not in still open, because no single to-do closes them. ST-10's observed results after a fix are LATER, and none are shown.
+
 ## Text fixes for the proposal (docs/dollar-estimates-proposal.md)
 
 - Line 8: "nearly $12B ... (Amazon Q3 2025 earnings call)" should read "over $10B (Q3 2025 call), about 1.2% of $830B". "Nearly $12B" is from Q4 2025 materials and was seen only in press coverage.

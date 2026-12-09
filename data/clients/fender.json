@@ -8,6 +8,7 @@
   "column_naming": "fender",
   "logo_src": "/image.png",
   "lead_brand_label": "Fender/Squier",
+  "expert_name": "Brian Magazu",
   "lead_brand_phrase": "Fender or Squier",
   "brand_name_terms": ["fender", "squier"],
   "product_line_terms": ["stratocaster", "telecaster", "acoustasonic", "jaguar", "mustang", "precision bass", "jazz bass", "affinity"],
@@ -51,7 +52,6 @@
     "brand_sheet": false
   },
   "collector_version_pin": "v11",
-  "prompts_editable": true,
   "roadmap_focus_category": null,
   "revenue_inputs": {
     "annual_sales_usd": 1000000000,

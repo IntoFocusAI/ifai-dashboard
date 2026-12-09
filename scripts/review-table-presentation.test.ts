@@ -120,8 +120,8 @@ test("Amazon Specs gives leftover width to Missing Amazon fields", () => {
   assert.match(panel, /fillColumnId="missing"/);
   assert.match(panel, /wrapColumnIds=\{\["model"\]\}/);
   assert.match(panel, /SPEC_TABLE_MAX_HEIGHT = 420/);
-  assert.match(panel, /spec-field-pill/);
-  assert.match(panel, /presentMissingAmazonFields/);
+  assert.match(panel, /RequiredMissingCell/);
+  assert.match(read("components/v3/live/AmazonRequiredCells.tsx"), /spec-field-pill/);
   const css = read("lib/canvas-sdk/canvas-sdk.css");
   assert.match(css, /\.table-sm \{[^}]*font-size:\s*12px/s);
   assert.match(css, /\.resizable-table \.spec-field-pill \{[^}]*font-size:\s*12px/s);

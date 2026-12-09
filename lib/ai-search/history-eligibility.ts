@@ -1,4 +1,5 @@
 import { activeClient, type ClientProfile } from "@/lib/client/active-client";
+import { clientRegistry } from "@/lib/client/registry";
 
 /**
  * Which AI Search runs may enter the client-safe history.
@@ -11,12 +12,12 @@ import { activeClient, type ClientProfile } from "@/lib/client/active-client";
 export const TRUSTED_COLLECTOR_VERSION = "v11";
 
 /**
- * The collector a client's history view pins. Fender's view admits only v11. Ledlenser's view
- * has no collector pin (its collector is named ledlenser_ai_v1), so its runs pass on the other
- * rules alone.
+ * The collector a client's history view pins, from the client's settings (collector_version_pin),
+ * so no client is named here (X-40). Fender's view admits only v11. Ledlenser's view has no
+ * collector pin (its collector is named ledlenser_ai_v1), so its runs pass on the other rules alone.
  */
 export function trustedCollectorVersion(schema: ClientProfile["schema"] = activeClient().schema): string | null {
-  return schema === "public" ? TRUSTED_COLLECTOR_VERSION : null;
+  return clientRegistry().find((c) => c.data_schema === schema)?.collector_version_pin ?? null;
 }
 
 export type HistoryRunSummary = {
@@ -86,10 +87,20 @@ export function formatDay(day: string): string {
   }).format(new Date(Date.UTC(year, month - 1, date)));
 }
 
+/**
+ * Runs in capture order: when the run started, then when it was published. Publish time alone put
+ * the Fender run started 1 Dec after the one started 3 Dec, because it finished later (Build Audit
+ * #5, M9). The current-run views order the same way (20261207194510_ai_current_run_by_capture_window).
+ */
 export function compareRuns(a: HistoryRunSummary, b: HistoryRunSummary): number {
-  const at = a.published_at ?? a.completed_at ?? "";
-  const bt = b.published_at ?? b.completed_at ?? "";
-  return at.localeCompare(bt) || a.audit_run_id.localeCompare(b.audit_run_id);
+  const time = (run: HistoryRunSummary) => Date.parse(run.started_at ?? run.published_at ?? run.completed_at ?? "");
+  const at = time(a);
+  const bt = time(b);
+  if (Number.isFinite(at) && Number.isFinite(bt) && at !== bt) return at - bt;
+  if (Number.isFinite(at) !== Number.isFinite(bt)) return Number.isFinite(at) ? 1 : -1;
+  const ap = a.published_at ?? a.completed_at ?? "";
+  const bp = b.published_at ?? b.completed_at ?? "";
+  return ap.localeCompare(bp) || a.audit_run_id.localeCompare(b.audit_run_id);
 }
 
 /** The trustworthy run immediately before `anchorId`, when that run is in the list. */

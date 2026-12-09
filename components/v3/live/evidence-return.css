@@ -1,0 +1,17 @@
+/* The way back from an evidence deep link (EvidenceReturnBar). */
+.evidence-return-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  padding: 6px 0;
+  margin-bottom: 6px;
+  background: var(--bg-primary);
+}
+
+.evidence-return-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}

@@ -19,6 +19,7 @@ import { ArrowRight, Building2, Check, PauseCircle, Sparkles, Undo2 } from "luci
 import { useCallback, useMemo, useState } from "react";
 import { CommandCenterLoading } from "@/lib/canvas-sdk/CommandCenterLoading";
 import { PriorityWhy } from "@/lib/canvas-sdk/PriorityWhy";
+import { PriorityNeedHelp } from "@/components/v3/live/need-help/PlanNeedHelp";
 import { StatusGlyph, StatusMark } from "@/components/v3/live/StatusMark";
 
 /** Severity in the brand status colors, each with its mark and word (X-34). Moderate stays plain. */
@@ -277,6 +278,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                     Done
                   </button>
                 )}
+                <PriorityNeedHelp item={item} />
               </div>
 
               {item.spokeId ? (
@@ -303,6 +305,7 @@ export function CommandCenter({ spec, onOpenItem }: Props) {
                     ...input,
                     entityKey: queueItemKey(item.id),
                     entityLabel: item.title,
+                    estimate: item.whyFigure?.trail ?? null,
                   });
                   if (result.ok) setFormFor(null);
                   return result;

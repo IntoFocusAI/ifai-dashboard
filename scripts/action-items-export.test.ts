@@ -192,6 +192,7 @@ test("the prompt download lists asked prompts, then removed ones, with the scree
     prompt_key: key,
     prompt_text: `Best ${key} guitar?`,
     category: "electric",
+    question_type: kind === "probe" ? "product_fact" : "unbranded_discovery",
     prompt_kind: kind,
     active,
     created_at: null,
@@ -199,8 +200,8 @@ test("the prompt download lists asked prompts, then removed ones, with the scree
   });
   const rows = promptRows([prompt("a1", true), prompt("old", false), prompt("p2", true, "probe")]);
   assert.deepEqual(rows.map((row) => row.key), ["a1", "p2", "old"]);
-  assert.deepEqual(rows[1]!.cells, ["p2", "electric", "Fact check", "Best p2 guitar?", "Asked"]);
-  assert.equal(rows[2]!.cells[4], "Removed");
+  assert.deepEqual(rows[1]!.cells, ["p2", "electric", "Product fact", "Fact check", "Best p2 guitar?", "Asked"]);
+  assert.equal(rows[2]!.cells[5], "Removed");
   const csv = shownCsv(
     {
       table: "prompts",
@@ -217,7 +218,7 @@ test("the prompt download lists asked prompts, then removed ones, with the scree
   const lines = csv.trim().split(/\r?\n/);
   assert.match(lines[0]!, /^Filter,/);
   assert.match(lines[3]!, /1 of 3 rows/);
-  assert.match(lines[5]!, /^p2,electric,Fact check,/);
+  assert.match(lines[5]!, /^p2,electric,Product fact,Fact check,/);
 });
 
 test("N of M rows shows on every table, searching or not (decided 11 Nov 2026)", () => {

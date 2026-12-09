@@ -96,6 +96,17 @@ and to every worker.
 - **Context hygiene.** Read files by range (`grep -n`, `sed -n`), not whole.
   Edit files; do not rewrite whole files. Check screenshots by script; read
   an image only when a script cannot decide.
+- **PM context (PM36, 3 Dec 2026).** PM35 and PM36 hit 40%+ after a few asks.
+  The PM sends Slack reads, Toolbelt checks and long docs to a Sonnet helper
+  that returns three lines; never dump raw tool or service lists. Do not
+  re-check what the FDD or a survey already settles; the worker finds out.
+  Slack reads: set `oldest` to today, concise, limit 5. Opening a PR
+  subscribes the session automatically and every bot comment then wakes the
+  PM: right after any PR opens (the PM's or a worker's), call
+  unsubscribe_pr_activity for it and recheck it by hand. The subscription
+  can land after the unsubscribe; if a subscription notice arrives, unsubscribe again.
+  Slack: when Brian asks to send, send and give the link, not a draft;
+  shared channels with other companies (#ext-intofocus) only take drafts (decision 207).
 - **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
   one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
   Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
@@ -174,7 +185,8 @@ says nothing about IntoFocus fees. Do not build delegation or paid tiers.
 Let the data speak: caveats go in tooltips. Call Brian Watson "Watson" and
 Brian Magazu "Brian" (decision 63). Custom tooltips only. Database
 changes follow "Database changes" in AGENTS.md. Merge only pull requests
-Brian approves. Every review request ends with a "This PR contains" box
+Brian approves. If he already approved the content (a decision, a rule, a
+build), merge once checks pass without asking him again (decision 205). Every review request ends with a "This PR contains" box
 listing everything in the pull request and "Nothing else". If Brian approves
 every item in it and raises nothing new, that counts as "merge N": merge once
 Unit tests pass on the current head and it merges cleanly with main (update
@@ -197,38 +209,35 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM35 handed off 3 Dec 2026; PM36 is on. Launch scope 91 of 102 CURRENT (Launch and Launch aid only rows, LATER
-  excluded). Badge 34.15. Decisions 175-203 in docs/pm23-decisions.md. Check that log before asking Brian
-  anything: he does not want approved items brought back. Watson merges his own PRs (decision 195).
-- **Biggest issue: "wins" are wrong.** Worker 35.5's audit (docs/data-foundations-audit.md, PR 348): in 103 of 186
-  sampled answers (55%) the brand counted as named first is not the brand the answer recommends, almost always
-  in the client's favour. Fixes are new Launch rows: A-12 (record every brand each answer names and the brand
-  it recommends; rivals come from the answers, not the hand-typed list kept in three copies) and A-13 (engine
-  errors never stored or counted as answers; 7% of sampled rows were error text). Next: Brian approves the
-  audit's "recommends" rule; pick owners (A-12 a Toolbelt step like the site-type classifier; A-13 touches
-  Watson's collectors); Ryan costs A-12. Hold the ST-04 (339) and C-05 builds until A-12 lands.
-- **Open, mine:**
-  - 339 ST-04 headline spec: on hold until A-12.
-  - 344 Done estimate (Worker 35.3): table APPLIED to production 3 Dec (version 20261203200837). Run its e2e
-    specs (the worker could not sign in), then mark ready and merge. Later: load-order.txt and changelog rows
-    once Watson's 271/277/315/238 settle. Not on the sandbox/mirror/claude copies (sandbox lacks
-    private.can_read_set_aside_client; the claude copy is not enabled on the Toolbelt assistant).
-- **PM36 first:** Marc Savy replied in Brian's Slack DM (D0BSZRGUJAK, after 3 Dec 20:09 UTC) about which
-  DataForSEO and SerpApi accounts and plans we hold. Read it, then run the X-38/X-39 sample test (under $5;
-  docs/store-data-services-survey.md). Fender is on TikTok Shop via retailers; Ledlenser is not.
-- Merged 3 Dec: 342 (store rows X-30/X-37/X-38/X-39), 343 (C-05 spec), 346 (survey), 347 (/clarify skill),
-  348 (audit), 349, 350 (A-12, A-13).
-- Fender's catalog is electric guitars only; 29 of 59 Fender questions (amps, acoustics, basses) have little
-  or no catalog behind them. Brian wants questions and catalog aligned before adding matchup questions;
-  widening the catalog needs a cost.
-- One-client-only features are a red flag for Brian (audit section 2): the Prompts editor and Battery Builder
-  save to Fender's table only; Ledlenser has a read-only list; each client has its own collector copies.
-- Watson still owes Brian (DM): stored Priorities order, R-21 no-page share, AI Search re-runs after the 27 Nov
-  outage, D-12 title-read date. N-07 is his (PR 345).
-- Held until Brian says: X-35 third-client test, D-12 Check 1, A-02, R-06, A-07.
-- Not ours: Watson 345, 337, 318, 315, 297, 294, 277, 276, 271, 238, 219; Marc 253; old 42.
-- `/clarify` (.claude/skills/clarify): Brian uses it to ask for a terse, plain-language re-explanation.
-- Ops: `gh pr create` is blocked, use REST. Fresh worktrees need `npm ci` (and `npx next typegen` for tsc).
-  Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Toolbelt (FenderTest MCP) reaches the collectors (wrench_list)
-  and production read/apply (get_project_url shows qftczrlksczfimnzfiov). Isolation logins IFAI_ISO_* only.
-- Leadership doc: https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm
+- PM37 handoff (9 Dec 2026). Badge 37.1. Decisions 224-229 in docs/pm23-decisions.md; 8 Dec answers below are NOT yet logged
+  as decisions: log them (230+) at the next close-out.
+- **Merged 8 Dec:** 400, 415, 419, 421, 423, 424, 430, 431, 433 (onboarding asks for sales by channel; Merchant Center = data@).
+- **Ready for Brian (send nothing new until he answers):**
+  - PR 426 X-36 round 3 + 3b (closed explainers, Amazon Specs tidy, header 64px fix, Engine Comparison pies, N of M only in
+    tooltips on that tab). PM asked: make each percentage clickable to its filtered Run Details rows (drill path lost with
+    the N of M line) before merge. Still Brian's: buy-box Draft B, collapse Findability recheck row, status words on 3 cards.
+    Worktree .claude/worktrees/agent-a3f9dc93e6d30497f; remove after merge. Close-out: X-36 evidence, changelog, badge.
+  - PR 432 C-05 head to head (Worker 37.9, session_014cLKpCn8j9zBPugy26n5hw). Brian approved wording, picker, C-05 TARGET,
+    open items. Awaits his OK on the rule-9 string "No deciding sentence: picked by how often each brand is named (N answers)."
+    and the merge. Tab counts read answers only (asterisk). Back-to bar on Run Details. After 427 merges add "Head to head"
+    to e2e/ai-search.spec.ts Radar tab list.
+  - PR 351 Google Shopping sample (DataForSEO direct; $0.24): GTIN search 0 of 22, title 27 of 50; seller data good. Brian's
+    calls 1-4 in PR body (match confirmation, below-MAP = new US sellers, refresh Fender MAP, ask Fender for Merchant Center).
+  - PR 434 AI demand gap proposal (Worker 37.11, docs only). Brian loved the direction (8 Dec). Formula + figures in PR body.
+- **In progress:** PR 427 ST-01 story column (Worker 37.6, session_014cLKpF2kbYCKHGcaY3yos6). Brian's answers sent: "named
+  first" to "recommended"; plain "Fender"; expert Brian Magazu OK; asterisk on Progress hero; outreach slice as compact
+  range (fallback tooltip); fix ?story_actions=3; tour pill overlap at 1280x720. Eyebrow without window OK; X-22 code
+  deletion = follow-up PR after merge; close PR 416 on merge.
+- **A-12 coverage gap (big):** 30 days: Fender ~280 older + today's ~380, Ledlenser 336 counted answers have no reading. A
+  run with any unread answer falls back to "named most" on every wins tab except Head to head. DM'd Watson 8 Dec
+  (D0BTDQQDVJB ts 1796773738.897999) asking why and to finish catch-up. Fallback idea: count read answers only everywhere
+  (shared code; needs Brian). Rule 9 on head-to-head questions: Brian's call later, fits A-14.
+- **A-14** is ours: start from Watson's draft branch once pushed (tables in migration 20261208211332). Opus.
+- **DataForSEO:** IntoFocus account, saved as a network secret on the org environment ifai-dash (proxy injects; send no
+  auth header). Balance about $50.10. Brian prefers going direct over waiting on Apexti.
+- **Dollars:** Brian worries AI values look too small to matter (Ledlenser). Agreed plan: demand gap formula (PR 434),
+  all-channel revenue at onboarding, trend lines (ST-10). Pricing by client revenue is another department's call.
+- **Ledger:** still open = Phase 1 listing-fix lines not Done/set aside, / 12; Fender $142K*, Ledlenser $5.69K*.
+- Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04).
+- Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives. Preview links only after Netlify
+  built. `gh pr create` blocked; use REST. Browser-heavy workers in cloud sessions. Toolbelt = FenderTest MCP (prod SELECT).

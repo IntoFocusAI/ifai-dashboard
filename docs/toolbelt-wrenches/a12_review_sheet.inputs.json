@@ -1,0 +1,8 @@
+{
+ "sample": 20,
+ "flipCap": 20,
+ "days": 7,
+ "questionTypes": ["unbranded_discovery"],
+ "reviewer": "Brian Magazu",
+ "linkDays": 7
+}
