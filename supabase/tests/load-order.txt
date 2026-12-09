@@ -51,3 +51,4 @@ supabase/migrations/20261209152017_core_read_schema.sql
 supabase/migrations/20261209153510_core_phase4_gap_fill.sql
 supabase/migrations/20261209170300_core_read_sales.sql
 supabase/migrations/20261209170200_core_read_spec.sql
+supabase/migrations/20261209170100_core_read_retail.sql
