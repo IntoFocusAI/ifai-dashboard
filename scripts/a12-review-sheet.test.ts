@@ -61,7 +61,7 @@ test("wrench builds the sheet from the Monday set and saves it with a link", asy
   const sel = calls.find((c) => String(c.args.query || "").includes("ai_answer_review_set"))!;
   assert.match(String(sel.args.query), /'\{"fishingrods":\["Shimano","Ugly-Stik"\]\}'::jsonb/, "brand families come from command.client_brand_family");
   assert.match(String(sel.args.query), /ARRAY\['unbranded_discovery'\]::text\[\]/, "Unbranded Discovery only by default");
-  assert.match(String(sel.args.query), /, 7, 20, 20, NULL,/);
+  assert.match(String(sel.args.query), /, 7, 30, 30, NULL,/);
   assert.equal(out.linkExpires, "2026-12-14T21:33:12.000Z", "the save's own 7-day link is used");
   assert.ok(out.link.endsWith("Signature=abc"), "the link stops at the end of the URL");
   assert.ok(!calls.some((c) => c.tool === "manage_shared_artifacts"), "create_link (about an hour) is only the fallback");
@@ -93,10 +93,10 @@ test("a families input must be an object; the win label uses the brand family's 
   assert.equal(data.items[0].win, true, "Ugly-Stik in the family matches UGLY STIK");
 });
 
-test("workflow inputs: Unbranded Discovery only, 20 and 20, no brand families (they come from the database)", () => {
+test("workflow inputs: Unbranded Discovery only, 30 and 30, no brand families (they come from the database)", () => {
   assert.deepEqual(INPUTS.questionTypes, ["unbranded_discovery"], "decision 218: Unbranded Discovery only");
-  assert.equal(INPUTS.sample, 20);
-  assert.equal(INPUTS.flipCap, 20);
+  assert.equal(INPUTS.sample, 30);
+  assert.equal(INPUTS.flipCap, 30);
   assert.ok(!("families" in INPUTS));
 });
 

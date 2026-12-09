@@ -18,8 +18,8 @@ async function run(inputs) {
   }
   const to = inputs.to ? new Date(inputs.to) : new Date();
   if (isNaN(to.getTime())) return { success: false, error: 'to is not a date' };
-  const sample = Math.max(0, Math.min(60, Number(inputs.sample === undefined ? 20 : inputs.sample)));
-  const flipCap = Math.max(0, Math.min(60, Number(inputs.flipCap === undefined ? 20 : inputs.flipCap)));
+  const sample = Math.max(0, Math.min(60, Number(inputs.sample === undefined ? 30 : inputs.sample)));
+  const flipCap = Math.max(0, Math.min(60, Number(inputs.flipCap === undefined ? 30 : inputs.flipCap)));
   const days = Math.max(1, Math.min(31, Number(inputs.days || 7)));
   const types = Array.isArray(inputs.questionTypes) && inputs.questionTypes.length ? inputs.questionTypes.map(String) : ['unbranded_discovery'];
   const reviewer = String(inputs.reviewer || '').slice(0, 80);

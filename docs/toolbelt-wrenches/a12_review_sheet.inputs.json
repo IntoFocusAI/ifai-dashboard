@@ -1,6 +1,6 @@
 {
- "sample": 20,
- "flipCap": 20,
+ "sample": 30,
+ "flipCap": 30,
  "days": 7,
  "questionTypes": ["unbranded_discovery"],
  "reviewer": "Brian Magazu",

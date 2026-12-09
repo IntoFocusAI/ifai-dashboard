@@ -424,9 +424,12 @@ holds:
 - **Could change a win:** every Unbranded Discovery reading still `unsure` after the escalation model
   where the client's win could change: the recommended brand, a brand the answer names (or one of its
   words), or the first model's brand is in the client's brand family (`command.client_brand_family`).
-  Newest first, at most 20; the sheet says how many more wait. Unreviewed ones carry over to later weeks.
-- **Random sample:** 20 Unbranded Discovery readings from the week, picked in a repeatable random order
+  Newest first, at most 30; the sheet says how many more wait. Unreviewed ones carry over to later weeks.
+- **Random sample:** 30 Unbranded Discovery readings from the week, picked in a repeatable random order
   (seeded by the ISO week). Reused readings are left out (reviewing the original covers them).
+
+Both caps were 20 until 9 Dec 2026, when Brian Magazu raised them to 30 (wrench v5; v3 with 20 is kept as
+`docs/toolbelt-wrenches/a12_review_sheet.v3.js` for rollback).
 
 Each answer shows in full with the reader's call, its rule, whether it counts as a win, the deciding
 sentence (highlighted in the answer), and Right / Wrong / Unsure buttons with a note. "Copy my results"
