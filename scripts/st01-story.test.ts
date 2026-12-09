@@ -14,7 +14,7 @@ import type { CanvasSpec } from "../lib/canvas-sdk/types.ts";
 import { brandFamilyWords } from "../lib/story/brand-words.ts";
 import type { PlanItem } from "../lib/fender-canvas/roadmap-plan.ts";
 import { storyActions } from "../lib/story/actions.ts";
-import { buildStories, type StoryInput } from "../lib/story/build-stories.ts";
+import { buildStories, storyEyebrow, type StoryInput } from "../lib/story/build-stories.ts";
 import { catalogHeadline, readinessHeadline, searchHeadline, radarHeadline } from "../lib/story/headline.ts";
 import { FIGURE_OWNER, noRepeatProblems, storyFigures } from "../lib/story/no-repeat.ts";
 import { aiSearchTotal, listingSpokeTotal } from "../lib/story/spoke-totals.ts";
@@ -99,7 +99,7 @@ function input(patch: Partial<StoryInput> = {}): StoryInput {
     brand: "Fender",
     brandFamily: "Fender and Squier",
     site: "fender.com",
-    sellerLed: false,
+    buyBoxLine: false,
     ai: aiRead(),
     offers: { brand: 0, oneP: 40, threeP: 50, unknown: 10, noOffer: 5, active: 100 },
     listingContent: { rows: [], bulletsRead: 0, fullBullets: 0, aplusPresent: 0, aplusLivePresent: 30, aplusLiveRead: 90, videoPresent: 0, videoLivePresent: 0, videoLiveRead: 0 },
@@ -119,18 +119,18 @@ test("Summary: the ST-04 headline names the lost category's rival and the won ca
   const stories = buildStories(input());
   assert.equal(stories.summary.headline, "AI sends Acoustics shoppers to Taylor. Electrics shoppers still get Fender.");
   for (const story of Object.values(stories)) assert.ok(!DIGIT.test(story.headline), `${story.id} headline has a figure: ${story.headline}`);
-  const [lost, won, buyBox] = stories.summary.evidence;
+  const [lost, won] = stories.summary.evidence;
   assert.equal(lost.label, "AI recommends Fender in Acoustics answers");
   assert.equal(lost.figure, "4 of 18");
   assert.deepEqual([lost.tone, lost.statusWord], ["danger", "Behind"]);
   assert.equal(won.figure, "16 of 20");
   assert.deepEqual([won.tone, won.statusWord], ["success", "On track"]);
-  assert.equal(buyBox.label, "Amazon holds the Buy Box");
-  assert.equal(buyBox.figure, "40 of 100 listings with an active offer");
+  assert.equal(stories.summary.evidence.length, 2);
+  assert.ok(!stories.summary.evidence.some((e) => e.id === "summary-buy-box-holder"), "a client that is not brand_led has no Buy Box line");
 });
 
-test("Summary: a brand-led client reads its own store, from the seller_type setting", () => {
-  const stories = buildStories(input({ sellerLed: true, brand: "Ledlenser", offers: { brand: 70, oneP: 5, threeP: 20, unknown: 5, noOffer: 0, active: 100 } }));
+test("Summary: the Buy Box line shows for a brand_led client only, from the seller_type setting (Brian Magazu, 9 Dec 2026)", () => {
+  const stories = buildStories(input({ buyBoxLine: true, brand: "Ledlenser", offers: { brand: 70, oneP: 5, threeP: 20, unknown: 5, noOffer: 0, active: 100 } }));
   assert.equal(stories.summary.evidence.at(-1)?.label, "Ledlenser's own store holds the Buy Box");
   assert.equal(stories.summary.evidence.at(-1)?.figure, "70 of 100 listings with an active offer");
 });
@@ -422,4 +422,26 @@ test("one source (decision 242): Catalog Health's card and analysis line both co
   assert.equal(buildStories(input()).retail.evidence[0].figure, "12 of 300 monitored listings");
   const row = { asin: "A1", title: null, offline_now: true, current_oos_days: 3, history_through: "2026-12-05" };
   assert.equal(stockCard({ rows: [row], population: 300 }).count, "1 of 300");
+});
+
+function readWith(engines: Array<[string, string]>, choice?: "all" | "search" | "api"): AiSearchRead {
+  const calls = engines.map(([engine, status]) => ({ ...call("electrics", "fender_win", "Fender", engine), call_status: status }) as AiCallRow);
+  const snapshot = { run: RUN, calls, probes: [], citations: [], ...(choice ? { engineScope: { choice, probesBefore: [] } } : {}) } as unknown as AiSearchSnapshot;
+  return { phase: "ready", snapshot };
+}
+
+test("Eyebrow counts engines that answered, even when none resolved a brand", () => {
+  const ai = readWith([["chatgpt", "answered"], ["gemini", "answered"], ["perplexity", "answered"]]);
+  const noPick = ai.phase === "ready" ? { ...ai, snapshot: { ...ai.snapshot, calls: ai.snapshot.calls.map((c) => ({ ...c, outcome: "no_clear_pick", primary_brand: null })) } } : ai;
+  assert.equal(storyEyebrow({ brandFamily: "Fender and Squier", ai: noPick as AiSearchRead }), "Fender and Squier · 3 AI engines");
+});
+
+test("Eyebrow names the engine group the Engines switch chose", () => {
+  const search: Array<[string, string]> = [["chatgpt", "answered"], ["gemini", "answered"], ["perplexity", "answered"]];
+  const api: Array<[string, string]> = ["openai_api", "claude_api", "gemini_api", "grok_api", "crescent_api"].map((e) => [e, "answered"]);
+  const eyebrow = (ai: AiSearchRead) => storyEyebrow({ brandFamily: "Fender and Squier", ai });
+  assert.equal(eyebrow(readWith([...search, ...api], "all")), "Fender and Squier · 8 AI engines");
+  assert.equal(eyebrow(readWith([...search, ...api])), "Fender and Squier · 8 AI engines");
+  assert.equal(eyebrow(readWith(search, "search")), "Fender and Squier · 3 search engines");
+  assert.equal(eyebrow(readWith(api, "api")), "Fender and Squier · 5 API engines");
 });

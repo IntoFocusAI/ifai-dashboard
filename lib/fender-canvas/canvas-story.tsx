@@ -6,7 +6,7 @@ import { brandName, brandSite } from "@/lib/brand-copy";
 import { satelliteClusters } from "@/lib/canvas-sdk/satellite-clusters";
 import type { CanvasEdge, CanvasNode, CanvasSpec, CanvasStory, PriorityItem } from "@/lib/canvas-sdk/types";
 import { activeClientSettings } from "@/lib/client/active-client";
-import { activeOfferSplit, brandSellerLed } from "@/lib/fender-canvas/offer-clarity";
+import { activeOfferSplit } from "@/lib/fender-canvas/offer-clarity";
 import { isPlanPending } from "@/lib/fender-canvas/plan-settled";
 import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
@@ -49,7 +49,7 @@ export function buildCanvasStory({
     brand: brandName(),
     brandFamily: brandFamilyWords(settings.lead_brand_label),
     site: brandSite(),
-    sellerLed: brandSellerLed(),
+    buyBoxLine: settings.seller_type === "brand_led",
     ai,
     offers: bundle ? activeOfferSplit(bundle.m) : "loading",
     listingContent: bundle ? (bundle.listingContent ?? null) : "loading",
