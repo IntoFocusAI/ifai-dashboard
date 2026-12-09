@@ -86,9 +86,8 @@ function RateSide({ role, tally, mixed }: { role: HeadlineRole; tally: OutcomeTa
                 {lead.rate}
               </MixedScoringTip>
             </EvidenceLink>
-            <UnreadMark tally={tally} />
           </span>
-          <AiStaleMark />
+          <AiStaleMark unread={tally} />
           <CitationPieDisc
             pie={ratePie(`engine-${role}`, title, tally)}
             tip={pieTip(tally)}

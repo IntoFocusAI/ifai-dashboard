@@ -5,7 +5,6 @@ import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { CitationPieDisc, sliceColor } from "@/components/v3/live/ai-search/CitationPieDisc";
 import { useEngineGroupRead } from "@/components/v3/live/ai-search/EngineGroupScope";
 import { MixedScoringTip } from "@/components/v3/live/ai-search/MixedScoringTip";
-import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { competitorTallies } from "@/lib/ai-search/competitors";
 import {
   competitorLeadPie,
@@ -45,9 +44,8 @@ function HeroFigure({ snapshot, mixed }: { snapshot: AiSearchSnapshot; mixed: bo
             data-ai-competitor-lead-figure=""
           >
             <MixedScoringTip mixed={mixed}>{pct(competitorWins, resolved)}</MixedScoringTip>
-            <UnreadMark tally={summary.roles.unbranded} />
           </span>
-          <AiStaleMark />
+          <AiStaleMark unread={summary.roles.unbranded} />
         </span>
         <span className="ai-competitor-hero-detail">
           <span className="retail-overview-hero-ratio" data-ai-competitor-ratio="">

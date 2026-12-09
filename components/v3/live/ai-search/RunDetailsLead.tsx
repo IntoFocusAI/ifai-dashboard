@@ -76,9 +76,8 @@ function RateSide({
         <MixedScoringTip mixed={mixed} basis={{ label: `${label} rate`, note: leadRateTip(tally) }}>
           {lead.rate}
         </MixedScoringTip>
-        <UnreadMark tally={tally} />
       </span>
-      <AiStaleMark />
+      <AiStaleMark unread={tally} />
       <CitationPieDisc
         pie={ratePie(pieId, label, tally)}
         tip={`${formatInt(tally.fenderWins)} ${leadBrand()} leads. ${formatInt(tally.resolved - tally.fenderWins)} rest of resolved answers. Total ${formatInt(tally.resolved)} resolved answers.`}
