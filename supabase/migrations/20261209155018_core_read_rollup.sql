@@ -3,7 +3,7 @@
 -- ledlenser.<view> for Ledlenser), client_key first, brand-neutral names.
 --
 -- ADDITIVE ONLY. Creates 1 helper view and 5 views in core_read. No existing object or row changes.
--- Not yet applied.
+-- Applied to prod 9 Dec 2026 15:50 UTC by Claude for Brian Watson (version 20261209155018).
 --
 --   core_read.canvas_metrics          <- canvas_metrics (one row per tenant). Built on the other core_read views:
 --                                        catalog = core.listing (Amazon); Buy Box and MAP = canvas_retail_listings;

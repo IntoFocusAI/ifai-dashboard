@@ -1,4 +1,4 @@
--- Core migration Phase 5, rollup group (20261209170500): with made-up core and legacy rows for both tenants,
+-- Core migration Phase 5, rollup group (20261209155018): with made-up core and legacy rows for both tenants,
 -- core_read.canvas_metrics counts the catalog, Buy Box, spec and AI figures per tenant (AI headline counts by the
 -- tenant's ai_win_rule; Musician's Friend columns null for a tenant without that source); canvas_divisions keeps
 -- the latest division-metrics run; canvas_freshness carries job state, the KPI recompute time and the current AI
