@@ -9,6 +9,7 @@ import {
   buyBoxListingMid,
   useBuyBoxPeriodLine,
 } from "@/components/v3/live/estimates/BuyBoxEstimate";
+import { ExplainerCallout } from "@/components/v3/live/ExplainerCallout";
 import { DefinedTerm } from "@/components/v3/live/DefinedTerm";
 import { useWithheldListings } from "@/components/v3/live/useWithheldListings";
 import {
@@ -81,6 +82,13 @@ const NOTES_BOX_STYLE = {
 const TABLE_BLOCK_STYLE = {
   marginTop: 12,
 };
+
+/**
+ * Brian Magazu, 9 Dec 2026 (Draft B): the explainer says the rule in one sentence; this detail moves
+ * into its Buy Box tooltip.
+ */
+const BUY_BOX_DETAIL =
+  "Amazon does not name the store with that lowest price, and a listing can be withheld for other reasons too. A price cause is confirmed only where Amazon published that price.";
 
 const OBSERVED_OFFER_NOTE =
   "The observed offer and Amazon's reference price come from the same Amazon listing read, so the gap compares one moment. A blank gap means this reading has no comparable pair yet.";
@@ -202,23 +210,15 @@ function SuppressedListingsNotes({
   freshness?: CanvasFreshnessRow[] | null;
 }) {
   return (
-    <div
-      className="ceo-callout"
-      data-suppressed-listings-notes=""
+    <ExplainerCallout
+      question="Why can a listing lose the Buy Box?"
+      attrs={{ "data-suppressed-listings-notes": "" }}
       style={NOTES_BOX_STYLE}
     >
-      <div className="ceo-callout-header">
-        <span>Why can a listing lose the Buy Box?</span>
-      </div>
-      <div className="ceo-callout-body">
-        Amazon withholds the <DefinedTerm term="Buy Box" /> when the offer it observed,
-        including shipping, is above Amazon&apos;s reference price: the lowest price it
-        recently found outside Amazon. Amazon does not name that retailer, and a listing can
-        be withheld for other reasons too. A price cause is confirmed only where Amazon
-        published a reference price. <ReadingNotes read={read} freshness={freshness} />{" "}
-        {OBSERVED_OFFER_NOTE}
-      </div>
-    </div>
+      Amazon withholds the <DefinedTerm term="Buy Box" more={BUY_BOX_DETAIL} /> when the offer costs more than the
+      lowest price it found elsewhere. <ReadingNotes read={read} freshness={freshness} />{" "}
+      {OBSERVED_OFFER_NOTE}
+    </ExplainerCallout>
   );
 }
 
@@ -247,6 +247,7 @@ export function SuppressedListingsPanel({
   return (
     <div className="suppressed-listings retail-surface">
       <HeroBand
+        equalHeights
         bandAttrs={{ "data-suppressed-listings-top": "" }}
         heroes={
           <>

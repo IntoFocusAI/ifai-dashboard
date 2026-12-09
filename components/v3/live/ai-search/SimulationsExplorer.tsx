@@ -8,6 +8,7 @@ import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { AiReadGate, EmptyRows, mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { AiStatusTag, tagToneOf } from "@/components/v3/live/ai-search/AiStatusTag";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { RunDetailsLead } from "@/components/v3/live/ai-search/RunDetailsLead";
@@ -144,16 +145,18 @@ function Explorer({ snapshot }: { snapshot: AiSearchSnapshot }) {
 
   return (
     <div className="content-box ai-simulations">
-      {/* X-36: the explainer fills the space beside the two rates. */}
-      <HeroBand
-        heroes={<RunDetailsLead snapshot={snapshot} />}
-        notes={
-          <p className="ai-lead-explainer" style={mutedText}>
-            Shopping prompts are buying questions, scored by which brand the answer {winVerb() === "named most" ? "names most" : "recommends"}. A{" "}
-            <AiTerm term="product fact check">product fact check</AiTerm> tests one published {brandName()} fact instead.
-          </p>
-        }
-      />
+      {/* X-36: the engine switch, the two rates and the explainer share one band. */}
+      <EngineSwitchBand>
+        <HeroBand
+          heroes={<RunDetailsLead snapshot={snapshot} />}
+          notes={
+            <p className="ai-lead-explainer" style={mutedText}>
+              Shopping prompts are buying questions, scored by which brand the answer {winVerb() === "named most" ? "names most" : "recommends"}. A{" "}
+              <AiTerm term="product fact check">product fact check</AiTerm> tests one published {brandName()} fact instead.
+            </p>
+          }
+        />
+      </EngineSwitchBand>
       <SimulationFilters rows={snapshot.calls} filter={filter} onChange={changeFilter} />
       {filter.role ? (
         <p style={mutedText} data-ai-role-filter={filter.role}>

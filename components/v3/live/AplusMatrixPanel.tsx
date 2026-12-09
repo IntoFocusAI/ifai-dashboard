@@ -41,6 +41,7 @@ export function AplusMatrixPanel({ summary }: { summary: ListingContentSummary |
   return (
     <div className="readiness-surface" data-aplus-matrix="">
       <HeroBand
+        equalHeights
         bandAttrs={{ "data-aplus-matrix-lead": "" }}
         heroes={
           <>
