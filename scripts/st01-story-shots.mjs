@@ -68,6 +68,17 @@ function check(expectSpoke) {
     const overlapY = Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
     if (overlapX > 2 && overlapY > 2) out.problems.push(`bubble ${n.getAttribute("data-graph-node-id")} under the column`);
   }
+  // The map's chrome (tour pill, zoom controls, legend) never covers the column; no figure runs past its card.
+  for (const el of document.querySelectorAll(".tour-launcher, .hud-btn-group, .canvas-hud-legend")) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || getComputedStyle(el).visibility === "hidden") continue;
+    const ox = Math.min(r.right, box.right) - Math.max(r.left, box.left);
+    const oy = Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top);
+    if (ox > 0 && oy > 0) out.problems.push(`${el.className} overlaps the column`);
+  }
+  for (const el of col.querySelectorAll("[data-story-figure-text]")) {
+    if (el.getBoundingClientRect().right > box.right - 2) out.problems.push(`figure ${el.textContent} runs past the column`);
+  }
   out.figures = [...col.querySelectorAll("[data-story-figure]")].map((el) => ({
     key: el.getAttribute("data-story-figure"),
     text: (el.querySelector("[data-story-figure-text]")?.textContent ?? "").trim(),

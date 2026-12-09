@@ -17,15 +17,19 @@ const ACTIONS_KEY = "ifai-story-actions";
 function useActionCount(): 1 | 3 {
   const [count, setCount] = useState<1 | 3>(1);
   useEffect(() => {
+    // The address wins over the stored choice, whatever other parameters it carries; storage only remembers it.
+    const asked = new URLSearchParams(window.location.search).get("story_actions");
+    let stored: string | null = null;
     try {
-      const asked = new URLSearchParams(window.location.search).get("story_actions");
       if (asked === "1" || asked === "3") window.localStorage.setItem(ACTIONS_KEY, asked);
-      // Storage and the address are only known in the browser, after hydration.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCount(window.localStorage.getItem(ACTIONS_KEY) === "3" ? 3 : 1);
+      stored = window.localStorage.getItem(ACTIONS_KEY);
     } catch {
-      // Storage blocked: one action.
+      // Storage blocked: the address alone decides, for this page.
     }
+    const choice = asked === "1" || asked === "3" ? asked : stored;
+    // The address and storage are only known in the browser, after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCount(choice === "3" ? 3 : 1);
   }, []);
   return count;
 }

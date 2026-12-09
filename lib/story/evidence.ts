@@ -32,11 +32,11 @@ export function aiState(ai: AiSearchRead): string | null {
 
 const BATTLECARDS = { spokeId: "competitors", subTab: RADAR_TABS.battlecards };
 
-/** Summary rows 1 and 2: the brand named first in the headline's lost and won categories. */
+/** Summary rows 1 and 2: how often AI recommends the brand in the headline's lost and won categories. */
 export function categoryRow(key: "summary-lost-named-first" | "summary-won-named-first", lead: CategoryLead, brand: string): StoryEvidence {
   const tone = lead.status === "behind" ? "danger" : lead.status === "on_track" ? "success" : "neutral";
-  const rival = lead.topRival ? ` ${lead.topRival.brand} was named first in ${nOfM(lead.topRival.wins, lead.resolved)}.` : "";
-  return row(key, `${brand} named first in ${lead.label} answers`, nOfM(lead.fenderLeads, lead.resolved), BATTLECARDS, {
+  const rival = lead.topRival ? ` AI recommended ${lead.topRival.brand} in ${nOfM(lead.topRival.wins, lead.resolved)}.` : "";
+  return row(key, `AI recommends ${brand} in ${lead.label} answers`, nOfM(lead.fenderLeads, lead.resolved), BATTLECARDS, {
     tone,
     statusWord: LEAD_STATUS_LABELS[lead.status],
     tip: `Resolved answers to ${lead.label} shopping questions that name no brand, in the date pill's window.${rival}`,
@@ -92,7 +92,7 @@ export function radarRows(ai: AiSearchRead, rivalIsBubbleHero: boolean): { rows:
   const state = aiState(ai);
   if (state || ai.phase !== "ready") {
     return {
-      rows: [row("competitors-top-rival", "Top rival named first", state ?? NOT_AVAILABLE, open), row("competitors-top-guide", "Top guide in answers a rival led", state ?? NOT_AVAILABLE, open)],
+      rows: [row("competitors-top-rival", "AI recommends the top rival", state ?? NOT_AVAILABLE, open), row("competitors-top-guide", "Top guide in answers a rival led", state ?? NOT_AVAILABLE, open)],
       rival: null,
       guides: false,
     };
@@ -104,7 +104,7 @@ export function radarRows(ai: AiSearchRead, rivalIsBubbleHero: boolean): { rows:
   const rows: StoryEvidence[] = [];
   // When no category reads Behind, the Radar bubble's hero is this same share: the column leaves it out.
   if (top && !rivalIsBubbleHero) {
-    rows.push(row("competitors-top-rival", `${top.brand} named first`, `in ${nOfM(top.wins, top.resolved)} unbranded answers`, open));
+    rows.push(row("competitors-top-rival", `AI recommends ${top.brand}`, `in ${nOfM(top.wins, top.resolved)} unbranded answers`, open));
   }
   if (guide && rivalLed > 0) {
     rows.push(

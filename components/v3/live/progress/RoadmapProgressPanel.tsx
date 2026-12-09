@@ -21,9 +21,10 @@ import {
   STILL_OPEN_ERROR_TIP,
   STILL_OPEN_LABEL,
   WON_BACK_LABEL,
+  monthFigure,
   monthText,
   readErrorTip,
-  stillOpenTip,
+  stillOpenFigureTip,
   wonBackTip,
 } from "@/components/v3/live/progress/progress-copy";
 import { roadmapSetAsideKey } from "@/lib/export/roadmap-csv";
@@ -57,7 +58,7 @@ function Hero({ figure, label, testId }: { figure: Figure; label: string; testId
         ) : figure.trail ? (
           <span {...figureTipAttrs(label, figure.tip, testId)} className="progress-figure-tip">
             <TrailButton result={figure.trail} testId={testId}>
-              {monthText(figure.sum)}
+              {monthFigure(figure.sum, figure.trail)}
             </TrailButton>
           </span>
         ) : (
@@ -122,7 +123,7 @@ export function RoadmapProgressPanel({ read, bundle }: { read: RetailCanvasRead;
       ? { phase: "loading" }
       : estimates.phase === "error" || !open
         ? { phase: "error", message: estimates.phase === "error" ? estimates.message : "no Phase 1 figure", tip: STILL_OPEN_ERROR_TIP }
-        : { phase: "ready", sum: open.sum, tip: stillOpenTip(open.sum), trail: open.result };
+        : { phase: "ready", sum: open.sum, tip: stillOpenFigureTip(open.sum, open.result), trail: open.result };
   const settled = wonFigure.phase !== "loading";
 
   return (

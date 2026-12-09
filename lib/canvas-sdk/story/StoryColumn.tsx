@@ -3,7 +3,7 @@
 import { ChevronLeft } from "lucide-react";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { PendingFigure } from "@/components/v3/live/PendingFigure";
-import { ActionCard, ActionRows, DollarCard, EvidenceRow, LedgerCard } from "@/lib/canvas-sdk/story/StoryParts";
+import { ActionCard, ActionPending, ActionRows, DollarCard, EvidenceRow, LedgerCard } from "@/lib/canvas-sdk/story/StoryParts";
 import type { CanvasStory } from "@/lib/canvas-sdk/types";
 import type { Story } from "@/lib/story/types";
 import "@/lib/canvas-sdk/story/story-column.css";
@@ -57,7 +57,9 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
       ) : story.dollar ? (
         <DollarCard dollar={story.dollar} onOpen={onOpen} />
       ) : null}
-      {actionCount === 3 ? (
+      {story.actionsPending ? (
+        <ActionPending count={actionCount} />
+      ) : actionCount === 3 ? (
         actions.length ? <ActionRows actions={actions} onOpen={onOpen} /> : null
       ) : actions[0] ? (
         <ActionCard action={actions[0]} onOpen={onOpen} />

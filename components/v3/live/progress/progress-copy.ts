@@ -1,5 +1,6 @@
 import { formatInt, formatMoneyShort, formatMoneySpan } from "@/lib/fender-canvas/format";
 import { PLAN_PHASES } from "@/lib/fender-canvas/roadmap-plan";
+import type { EstimateResult } from "@/lib/estimates/types";
 import { PROGRESS_TRACKING_START, type ProgressSum, type ProgressWindow } from "@/lib/roadmap/progress";
 
 /* Every on-screen string of Roadmap · Progress (S-03), in one place so Brian Magazu can approve the
@@ -32,6 +33,20 @@ export const PROGRESS_NOTE = `Counted from ${TRACKING_START_LABEL}. When a to-do
 /** A month figure: "$12.4K". */
 export function monthText(sum: Pick<ProgressSum, "mid">): string {
   return formatMoneyShort(sum.mid);
+}
+
+/**
+ * A month figure with the asterisk its estimate carries (X-25): "$142K*". Shared by Roadmap ·
+ * Progress and the story column's Summary ledger (ST-01), so the two always print the same text.
+ */
+export function monthFigure(sum: Pick<ProgressSum, "mid">, result?: Pick<EstimateResult, "asterisk"> | null): string {
+  return `${monthText(sum)}${result?.asterisk ? "*" : ""}`;
+}
+
+/** Still open's tooltip, with the asterisk's reason when the figure carries one. */
+export function stillOpenFigureTip(sum: ProgressSum, result?: Pick<EstimateResult, "asterisk" | "trail"> | null): string {
+  const reason = result?.asterisk ? result.trail.coverage.tooltip : null;
+  return reason ? `${stillOpenTip(sum)} ${reason}.` : stillOpenTip(sum);
 }
 
 export function wonBackTip(sum: ProgressSum): string {

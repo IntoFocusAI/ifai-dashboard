@@ -8,6 +8,7 @@ import { PendingFigure } from "@/components/v3/live/PendingFigure";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import type { StoryAction, StoryDollar, StoryEvidence, StoryOpen } from "@/lib/story/types";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 type Open = (spokeId: string, subTab?: string) => void;
 
@@ -81,7 +82,7 @@ export function DollarCard({ dollar, onOpen, compact = false }: { dollar: StoryD
       <button
         ref={trailRef}
         type="button"
-        {...tip(dollar.label || "Analyst estimate", dollar.tip, `story-dollar${compact ? " is-compact" : ""}`)}
+        {...tip(dollar.label || "Analyst estimate", dollar.tip, `story-dollar${compact ? " is-compact" : ""}${dollar.range ? " is-range" : ""}`)}
         data-story-figure={dollar.key}
         data-story-trail={dollar.trail?.lineId ?? undefined}
         aria-haspopup={dollar.trail ? "dialog" : undefined}
@@ -164,6 +165,18 @@ export function ActionRows({ actions, onOpen }: { actions: StoryAction[]; onOpen
           <span className="story-action-row-title">{action.title}</span>
         </button>
       ))}
+    </div>
+  );
+}
+
+/** The action slot while Action Items' order is still read: the shared loading ring, never an empty gap. */
+export function ActionPending({ count }: { count: 1 | 3 }) {
+  return (
+    <div className={count === 3 ? "story-action-rows" : "story-action"} data-story-action-pending={count}>
+      <span className="story-dollar-role">{count === 3 ? "Next actions" : "Next action"}</span>
+      <span className="story-action-title">
+        <PendingFigure value={PENDING_FIGURE_WORD} />
+      </span>
     </div>
   );
 }

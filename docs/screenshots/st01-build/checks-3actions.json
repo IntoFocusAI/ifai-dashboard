@@ -5,11 +5,11 @@
     "figures": [
       {
         "key": "summary-lost-named-first",
-        "text": "107 of 1,950"
+        "text": "78 of 1,815"
       },
       {
         "key": "summary-won-named-first",
-        "text": "263 of 268"
+        "text": "1,551 of 3,211"
       },
       {
         "key": "summary-won-back",
@@ -17,18 +17,18 @@
       },
       {
         "key": "summary-still-open",
-        "text": "$142K*"
+        "text": "$137K*"
       }
     ],
     "heroes": [
-      "60.1%",
-      "6.5%",
+      "37.4%",
+      "6.3%",
       "68.1%*",
-      "58.6%",
-      "+$1.70M* est."
+      "46.1%",
+      "+$1.65M* est."
     ],
     "height": 501,
-    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Beginner shoppers still get Fender.\n\nFender named first in Acoustics answers\n107 of 1,950\nBehind\nFender named first in Beginner answers\n263 of 268\nOn track\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$142K*\nStill open\nNEXT ACTIONS\n#1\nPublish one fender.com page for each exact product\n#2\nAdd machine-readable specs to fender.com product pages\n#3\nRaise offers below MAP back to the floor\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Electrics shoppers still get Fender.\n\nAI recommends Fender in Acoustics answers\n78 of 1,815\nBehind\nAI recommends Fender in Electrics answers\n1,551 of 3,211\nOn track\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$137K*\nStill open\nNEXT ACTIONS\n#1\nPublish one fender.com page for each exact product\n#2\nAdd machine-readable specs to fender.com product pages\n#3\nRaise offers below MAP back to the floor\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   },
   {
     "shot": "ledlenser-1280x720-3actions-summary",
@@ -36,11 +36,11 @@
     "figures": [
       {
         "key": "summary-lost-named-first",
-        "text": "126 of 992"
+        "text": "64 of 307"
       },
       {
-        "key": "summary-won-named-first",
-        "text": "281 of 572"
+        "key": "summary-buy-box-holder",
+        "text": "60 of 177"
       },
       {
         "key": "summary-won-back",
@@ -52,13 +52,13 @@
       }
     ],
     "heroes": [
-      "30.9%",
+      "17.7%",
       "6.1%",
       "45.8%",
-      "30.3%",
+      "18.5%",
       "+$68.3K* est."
     ],
     "height": 501,
-    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Flashlights shoppers to Fenix. Work lights shoppers still get Ledlenser.\n\nLedlenser named first in Flashlights answers\n126 of 992\nBehind\nLedlenser named first in Work lights answers\n281 of 572\nOn track\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$5.69K*\nStill open\nNEXT ACTIONS\n#1\nAdd machine-readable specs to ledlenserusa.com product pages\n#2\nRaise offers below MAP back to the floor\n#3\nCorrect each offer so the Buy Box returns\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Kids shoppers to Petzl. No category clearly goes to Ledlenser yet.\n\nAI recommends Ledlenser in Kids answers\n64 of 307\nBehind\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$5.69K*\nStill open\nNEXT ACTIONS\n#1\nAdd machine-readable specs to ledlenserusa.com product pages\n#2\nRaise offers below MAP back to the floor\n#3\nCorrect each offer so the Buy Box returns\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
   }
 ]

@@ -54,7 +54,7 @@ export type StoryInput = {
 };
 
 const HEADLINE_TIP =
-  "Categories are the brand's product categories from its own questions. A category is compared once it has 10 or more resolved answers to shopping questions that name no brand, in the date pill's window. Rivals are named only from the answers.";
+  "Categories are the brand's product categories from its own questions. A category is compared once it has 10 or more resolved answers to shopping questions that name no brand, in the date pill's window. Rivals come only from what the answers recommend.";
 
 function summary(input: StoryInput, eyebrow: string): Story {
   const { ai, brand } = input;
@@ -184,7 +184,7 @@ function competitors(input: StoryInput, eyebrow: string): Story {
     name: "Competitive Radar",
     eyebrow,
     headline: state === PENDING_FIGURE_WORD ? state : radarHeadline(rival, input.brand, guides),
-    headlineTip: "The rival named first most often in answers to shopping questions that name no brand, in the date pill's window.",
+    headlineTip: "The rival AI recommends most often in answers to shopping questions that name no brand, in the date pill's window.",
     evidence: rows,
     dollar: radarDollar(input),
     ledger: false,
@@ -242,6 +242,6 @@ export function buildStories(input: StoryInput): Stories {
   const engines = storyEngines(input.ai);
   const eyebrowTip = engines.length > 1 ? `AI engines that answered in the date pill's window: ${engines.join(", ")}.` : null;
   const allEvidence = Object.values(stories).flatMap((story) => story.evidence.map((e) => e.figure));
-  for (const id of Object.keys(stories) as StoryId[]) stories[id] = { ...withoutRepeats(stories[id], visibleHeroes(input, id), allEvidence), eyebrowTip };
+  for (const id of Object.keys(stories) as StoryId[]) stories[id] = { ...withoutRepeats(stories[id], visibleHeroes(input, id), allEvidence), eyebrowTip, actionsPending: input.planPending };
   return stories;
 }

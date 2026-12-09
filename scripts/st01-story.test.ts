@@ -20,7 +20,7 @@ import { aiSearchTotal, listingSpokeTotal } from "../lib/story/spoke-totals.ts";
 import { storyForBubble, type Stories } from "../lib/story/types.ts";
 import { stillOpenDollar } from "../lib/story/dollars.ts";
 import { closedLines, stillOpen } from "../lib/roadmap/progress.ts";
-import { monthText, stillOpenTip } from "../components/v3/live/progress/progress-copy.ts";
+import { monthFigure, monthText, stillOpenFigureTip } from "../components/v3/live/progress/progress-copy.ts";
 import { FIX_ROW_LINES } from "../lib/fender-canvas/action-items-fix-list.ts";
 
 afterEach(() => resetActiveClientForTests(null));
@@ -116,7 +116,7 @@ test("Summary: the ST-04 headline names the lost category's rival and the won ca
   assert.equal(stories.summary.headline, "AI sends Acoustics shoppers to Taylor. Electrics shoppers still get Fender.");
   for (const story of Object.values(stories)) assert.ok(!DIGIT.test(story.headline), `${story.id} headline has a figure: ${story.headline}`);
   const [lost, won, buyBox] = stories.summary.evidence;
-  assert.equal(lost.label, "Fender named first in Acoustics answers");
+  assert.equal(lost.label, "AI recommends Fender in Acoustics answers");
   assert.equal(lost.figure, "4 of 18");
   assert.deepEqual([lost.tone, lost.statusWord], ["danger", "Behind"]);
   assert.equal(won.figure, "16 of 20");
@@ -134,7 +134,7 @@ test("Summary: a brand-led client reads its own store, from the seller_type sett
 test("Summary headline fallbacks: every category won, and too few answers to compare", () => {
   const won = [...many(16, () => call("electrics", "fender_win", "Fender")), ...many(12, () => call("amps", "fender_win", "Fender"))];
   const read = { phase: "ready", snapshot: { run: RUN, calls: won, probes: [], citations: [] } } as unknown as AiSearchRead;
-  assert.equal(buildStories(input({ ai: read })).summary.headline, "AI names Fender first for every category we track.");
+  assert.equal(buildStories(input({ ai: read })).summary.headline, "AI recommends Fender in every category we track.");
   const thin = { phase: "ready", snapshot: { run: RUN, calls: many(3, () => call("amps", "fender_win", "Fender")), probes: [], citations: [] } } as unknown as AiSearchRead;
   assert.equal(buildStories(input({ ai: thin })).summary.headline, "Early read: too few AI answers in any category to compare yet.");
 });
@@ -154,9 +154,9 @@ test("AI Search and Radar evidence read the window's answers and citations", () 
   assert.equal(stories.aeo.headline, "AI learns about Fender mostly from stores, not fender.com.");
   assert.deepEqual(stories.aeo.evidence.map((e) => e.figure), ["20 of 38 shopping answers", "20 of 26 cited links", "in 20 of 38 answers"]);
   assert.equal(stories.aeo.evidence[2].label, "Most cited site: sweetwater.com");
-  assert.equal(stories.competitors.headline, "Taylor is the brand AI names most in place of Fender. It wins with guides Fender is missing from.");
+  assert.equal(stories.competitors.headline, "Taylor is the brand AI recommends most in place of Fender. It wins with guides Fender is missing from.");
   assert.deepEqual(stories.competitors.evidence.map((e) => [e.label, e.figure]), [
-    ["Taylor named first", "in 14 of 38 unbranded answers"],
+    ["AI recommends Taylor", "in 14 of 38 unbranded answers"],
     ["guitarworld.com cited", "in 6 of 18 answers a rival led"],
   ]);
 });
@@ -257,7 +257,7 @@ test("headline patterns and their fallbacks", () => {
   assert.equal(readinessHeadline("missing_specs", "Ledlenser"), "AI cannot read Ledlenser's Amazon specs.");
   assert.equal(readinessHeadline(null, "Ledlenser"), "AI can read Ledlenser's product facts on Amazon.");
   assert.equal(searchHeadline("fender_owned", "Fender", "fender.com"), "AI learns about Fender mostly from fender.com.");
-  assert.equal(radarHeadline(null, "Fender", false), "No rival is named first in place of Fender.");
+  assert.equal(radarHeadline(null, "Fender", false), "AI recommends no rival in place of Fender.");
 });
 
 test("still open is Roadmap · Progress's figure: the same function, rule and words (one source)", () => {
@@ -266,7 +266,7 @@ test("still open is Roadmap · Progress's figure: the same function, rule and wo
   const progress = stillOpen(est.phase1, est.catalog, new Set(), est.dataAsOf);
   assert.equal(stillOpenDollar(est)?.figure, monthText(progress!.sum));
   assert.equal(stillOpenDollar(est)?.figure, "$310");
-  assert.equal(stillOpenDollar(est)?.tip, stillOpenTip(progress!.sum));
+  assert.equal(stillOpenDollar(est)?.tip, stillOpenFigureTip(progress!.sum, progress!.result));
   assert.equal(stillOpenDollar(est)?.key, "summary-still-open");
   const closed = closedLines(FIX_ROW_LINES, (itemId) => itemId === "finding:buy_box");
   assert.equal(stillOpenDollar(est, closed)?.figure, "$110");
@@ -305,4 +305,25 @@ test("an action's context line that is a visible hero's share keeps the title on
   assert.equal(stories.specs.actions.one[0].context, "Fill the specs: 3 of 10", "a hero on another spoke's satellite is not visible there");
   assert.deepEqual(noRepeatProblems(stories, [...heroes.main, ...heroes.satellites["spoke-retail"]]), []);
   assert.match(noRepeatProblems(stories, ["22.2%"]).join("\n"), /summary-lost-named-first repeats a map hero \(4 of 18\)/, "4 of 18 is the 22.2% a hero prints");
+});
+
+test("Radar's outreach slice shows as a compact range, never one middle figure (range-only, 30 Nov 2026)", () => {
+  const slice = { ...line("ai_unbranded", 120_000), rangeOnly: true, trail: { ...line("ai_unbranded", 1).trail, title: "Outreach to buying-guide sites" } };
+  const est = { ...estimates([]), slices: { outreach: slice, exactPages: slice, byPublication: new Map() } } as unknown as ClientEstimates;
+  const dollar = buildStories(input({ estimates: est })).competitors.dollar;
+  assert.equal(dollar?.figure, "$5.00K–$20.0K");
+  assert.equal(dollar?.range, true);
+  assert.ok(!(dollar?.tip ?? "").includes("$10.0K"), "the middle stays off screen");
+});
+
+test("while Action Items' order is read, every story's action slot is pending (never an empty gap)", () => {
+  const stories = buildStories(input({ planPending: true }));
+  for (const story of Object.values(stories)) assert.equal(story.actionsPending, true);
+  assert.equal(buildStories(input()).summary.actionsPending, false);
+});
+
+test("one formatter prints still open with its asterisk on the story and on Roadmap · Progress", () => {
+  assert.equal(monthFigure({ mid: 142_000 }, { asterisk: true }), "$142K*");
+  assert.equal(monthFigure({ mid: 142_000 }, { asterisk: false }), "$142K");
+  assert.equal(monthFigure({ mid: 0 }), "$0");
 });

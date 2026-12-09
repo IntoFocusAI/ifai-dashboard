@@ -33,9 +33,9 @@ export function summaryHeadline(pick: SummaryPick, brand: string, anyAnswers: bo
     if (won) return `${first} ${capital(shoppers(won))} still get ${brand}.`;
     return comparable > 1 ? `${first} No category clearly goes to ${brand} yet.` : first;
   }
-  if (won && comparable === 1) return `AI names ${brand} first for ${shoppers(won)}.`;
-  if (won) return `AI names ${brand} first for every category we track.`;
-  return "AI is split: no brand is named first in most answers.";
+  if (won && comparable === 1) return `AI recommends ${brand} to ${shoppers(won)}.`;
+  if (won) return `AI recommends ${brand} in every category we track.`;
+  return "AI is split: no brand is recommended in most answers.";
 }
 
 /** Catalog Health: the largest dollar line, in plain words. */
@@ -78,9 +78,9 @@ export function searchHeadline(topClass: string | null, brand: string, site: str
   return words ? `AI learns about ${brand} mostly from ${words}, not ${site}.` : null;
 }
 
-/** Competitive Radar: the rival named first most often in unbranded answers. */
+/** Competitive Radar: the rival AI recommends most often in unbranded answers (A-12 readings). */
 export function radarHeadline(rival: string | null, brand: string, guides: boolean): string {
-  if (!rival) return `No rival is named first in place of ${brand}.`;
-  const first = `${rival} is the brand AI names most in place of ${brand}.`;
+  if (!rival) return `AI recommends no rival in place of ${brand}.`;
+  const first = `${rival} is the brand AI recommends most in place of ${brand}.`;
   return guides ? `${first} It wins with guides ${brand} is missing from.` : first;
 }

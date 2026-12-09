@@ -370,3 +370,14 @@
 .story-pill:focus-visible {
   border-color: var(--accent-cyan);
 }
+
+/* The guided-tour pill sits bottom left on the map. With the story column open it moves to the
+   column's right, so on a short window (1280x720) it never covers the column's last row. */
+.ifai-canvas:has(.story-column) .tour-launcher {
+  left: calc(18px + 268px + 16px);
+}
+
+/* A range-only figure ("$4.41K–$13.2K") keeps to one line. */
+.story-dollar.is-range .story-dollar-figure {
+  white-space: nowrap;
+}

@@ -76,6 +76,8 @@ export type StoryDollar = {
   trail: EstimateResult | null;
   /** True when a line was missing and the spoke's largest line stands in for P1. */
   fallback: boolean;
+  /** A range-only figure ("$4.4K–$13.2K"): the approved AI slices. */
+  range?: boolean;
 };
 
 /** One action in the central order. */
@@ -105,6 +107,8 @@ export type Story = {
   ledger: boolean;
   /** Best-ranked first: one (the default) and three compact rows (behind the setting). */
   actions: { one: StoryAction[]; three: StoryAction[] };
+  /** True while the central plan (Action Items' order) is still read: the action slot shows the loading ring. */
+  actionsPending?: boolean;
   why: { label: string; open: StoryOpen };
 };
 
