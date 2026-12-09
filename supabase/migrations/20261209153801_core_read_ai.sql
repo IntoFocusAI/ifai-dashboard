@@ -27,7 +27,7 @@
 --                                           ai_win_rule              {method: winner_brand_family | outcome,
 --                                                                    include_archive}; used by
 --                                                                    _ai_call.brand_win_by_rule for the rollups
---                                         The last three are written by 20261209170420 (waits for Brian Watson).
+--                                         The last three are written by 20261209154150 (waits for Brian Watson).
 --   command.ai_engine_error_marks         GAP: no core table. canvas_ai_error_calls and the 97% completeness
 --                                         rule (command.ai_run_is_complete) read it, joined by client_key.
 --   probe facts                           GAP: command.fmic_ai_probe_facts / ledlenser.ai_probe_facts have no

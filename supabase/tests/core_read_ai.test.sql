@@ -2,7 +2,7 @@
 -- core_read AI views show the legacy ids and brand-neutral values (client_win as brand_win, Fender's
 -- probe_fender_sku as probe_brand_sku), pick each client's current run by the 97% rule, take brand-specific
 -- values from core.tenant.client_config (lead_brand_label, collector_version_pin, ai_history_extra_runs,
--- ai_probe_models_in_scope, ai_win_rule as 20261209170420 sets them), count API runs against history questions,
+-- ai_probe_models_in_scope, ai_win_rule as 20261209154150 sets them), count API runs against history questions,
 -- give each client's members only their own rows, refuse anon, and run as the caller. Rolled back at the end.
 \set ON_ERROR_STOP 1
 begin;
@@ -37,7 +37,7 @@ begin
   return v;
 end $$;
 
--- Tenant settings as 20261209170420 writes them (lead_brand_label and collector_version_pin exist in production).
+-- Tenant settings as 20261209154150 writes them (lead_brand_label and collector_version_pin exist in production).
 update core.tenant set client_config = client_config || '{"lead_brand_label": "Lead F", "collector_version_pin": "v11",
   "ai_win_rule": {"method": "winner_brand_family", "include_archive": true}, "ai_history_extra_runs": [],
   "ai_probe_models_in_scope": 180}'::jsonb where client_key = 'fender';
