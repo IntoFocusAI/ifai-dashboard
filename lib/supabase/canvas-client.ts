@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { activeClientSettings } from "@/lib/client/active-client";
 import { aliasingFetch } from "@/lib/client/column-aliases";
+import { coreReadFetch } from "@/lib/client/core-read";
+import { activeDataSource } from "@/lib/client/data-source";
 import { viewerAccessToken } from "@/lib/supabase/viewer-token";
 
 let publicClient: SupabaseClient | null = null;
@@ -37,18 +39,26 @@ export function getPublicCanvasSupabase(): SupabaseClient {
  * Browser-safe client for the active brand's read-only canvas_* views, from its settings record.
  * Fender reads `public` with the dashboard's column names. A brand whose views use brand-neutral
  * column names (Ledlenser, schema `ledlenser`) has them translated to the names the dashboard uses.
+ *
+ * When the brand reads core (data_source "core", or a staff override; lib/client/data-source.ts),
+ * reads of core_read's canvas views go to core_read filtered to this brand, and everything else
+ * (functions, other tables) still goes to the brand's own schema (lib/client/core-read.ts).
  */
 export function getCanvasSupabase(): SupabaseClient {
-  const { data_schema: schema, column_naming: naming } = activeClientSettings();
-  if (schema === "public" && naming === "fender") return getPublicCanvasSupabase();
-  const cacheKey = `${schema}:${naming}`;
+  const settings = activeClientSettings();
+  const { data_schema: schema, column_naming: naming, client_key: clientKey } = settings;
+  const source = activeDataSource();
+  if (source === "legacy" && schema === "public" && naming === "fender") return getPublicCanvasSupabase();
+  const cacheKey = source === "core" ? `core:${clientKey}:${schema}:${naming}` : `${schema}:${naming}`;
   const cached = brandClients.get(cacheKey);
   if (cached) return cached;
   const { url, key } = env();
+  const legacyFetch = naming === "neutral" ? aliasingFetch() : (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init);
+  const fetchFor = source === "core" ? coreReadFetch(clientKey, legacyFetch) : naming === "neutral" ? legacyFetch : undefined;
   const client = createClient(url, key, {
     accessToken: viewerAccessToken,
     db: { schema },
-    ...(naming === "neutral" ? { global: { fetch: aliasingFetch() } } : {}),
+    ...(fetchFor ? { global: { fetch: fetchFor } } : {}),
   }) as unknown as SupabaseClient;
   brandClients.set(cacheKey, client);
   return client;

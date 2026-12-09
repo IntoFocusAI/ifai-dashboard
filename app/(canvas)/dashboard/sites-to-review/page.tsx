@@ -3,6 +3,8 @@ import { SitesToReviewView } from "@/components/staff/SitesToReviewView";
 import { StaffOnlyNotice } from "@/components/staff/StaffOnlyNotice";
 import { loadSitesToReview } from "@/lib/ai-search/site-review-read";
 import { CLIENT_PARAM, defaultClientKey, isClientKey } from "@/lib/client/active-client";
+import { requestDataSourceOverride } from "@/lib/client/data-source-server";
+import { runWithDataSource } from "@/lib/client/server-client";
 import { getCommandSession } from "@/lib/command/session";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,7 @@ export default async function SitesToReviewPage({ searchParams }: { searchParams
   const client = isClientKey(raw) ? raw : defaultClientKey();
   if (!session?.isIntoFocusAdmin) return <StaffOnlyNotice client={client} />;
 
-  const read = await loadSitesToReview(client);
+  const dataOverride = await requestDataSourceOverride(true);
+  const read = await runWithDataSource(dataOverride, () => loadSitesToReview(client));
   return <SitesToReviewView client={client} read={read} />;
 }

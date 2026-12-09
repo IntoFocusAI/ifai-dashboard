@@ -79,11 +79,12 @@ test("the browser asks the route for its own brand, and reads the counts itself 
   assert.equal((await readMismatchCounts(fallback, "fender", unreachable))?.likely, 1);
 });
 
-test("the server cache key names the brand and the signed-in user, never the token", () => {
+test("the server cache key names the brand, the signed-in user and a staff data override, never the token", () => {
   // The server file imports next/cache, which the unit runner cannot load; read its source.
   const server = readFileSync("lib/findability/mismatch-counts-server.ts", "utf8");
-  assert.match(server, /return \["category-mismatch-counts", "v1", clientKey, userId\];/);
-  assert.match(server, /mismatchCountsCacheKey\(clientKey, userId\)/);
+  assert.match(server, /const key = \["category-mismatch-counts", "v1", clientKey, userId\];/);
+  assert.match(server, /return dataOverride \? \[\.\.\.key, `data:\$\{dataOverride\}`\] : key;/);
+  assert.match(server, /mismatchCountsCacheKey\(clientKey, userId, dataOverride\)/);
   assert.doesNotMatch(server, /mismatchCountsCacheKey\([^)]*token/);
   assert.match(server, /if \(!counts\) throw new CountsUnavailable\(\)/);
   const route = readFileSync("app/(canvas)/dashboard/category-mismatch-counts/route.ts", "utf8");

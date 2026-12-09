@@ -76,29 +76,33 @@ export function toDashboardBody(body: unknown): unknown {
   return Array.isArray(body) ? body.map(renameRow) : renameRow(body);
 }
 
+/** Renames a PostgREST JSON response's rows to dashboard names. Non-JSON and failed responses pass through. */
+export async function toDashboardResponse(response: Response): Promise<Response> {
+  const type = response.headers.get("content-type") ?? "";
+  if (!type.includes("json") || !response.ok) return response;
+  const text = await response.text();
+  if (!text) return new Response(text, response);
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return new Response(text, response);
+  }
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(JSON.stringify(toDashboardBody(body)), {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 /** fetch for the Ledlenser client: renames on the way out and on the way back. */
 export function aliasingFetch(base: typeof fetch = fetch): typeof fetch {
   return async (input, init) => {
     const raw = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
     const rewritten = toClientUrl(raw);
     const request = typeof input === "string" || input instanceof URL ? rewritten : new Request(rewritten, input);
-    const response = await base(request, init);
-    const type = response.headers.get("content-type") ?? "";
-    if (!type.includes("json") || !response.ok) return response;
-    const text = await response.text();
-    if (!text) return new Response(text, response);
-    let body: unknown;
-    try {
-      body = JSON.parse(text);
-    } catch {
-      return new Response(text, response);
-    }
-    const headers = new Headers(response.headers);
-    headers.delete("content-length");
-    return new Response(JSON.stringify(toDashboardBody(body)), {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
+    return toDashboardResponse(await base(request, init));
   };
 }

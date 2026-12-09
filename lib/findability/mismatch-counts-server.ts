@@ -1,15 +1,20 @@
 import { unstable_cache } from "next/cache";
 import { loadCanvasMismatchCounts } from "@/lib/canvasData";
-import { runWithClient } from "@/lib/client/server-client";
+import { runWithClient, runWithDataSource } from "@/lib/client/server-client";
+import type { DataSource } from "@/lib/client/settings-schema";
 import type { MismatchCounts } from "@/lib/findability/listing-catalog-category";
 import { runWithViewerToken } from "@/lib/supabase/server-viewer-token";
 
 /** How long one login's counts for one brand are reused: the views change once a day at most. */
 export const MISMATCH_COUNTS_REVALIDATE_SECONDS = 600;
 
-/** The cache key: the brand and the signed-in user, so no login ever reads another's entry. */
-export function mismatchCountsCacheKey(clientKey: string, userId: string): string[] {
-  return ["category-mismatch-counts", "v1", clientKey, userId];
+/**
+ * The cache key: the brand and the signed-in user, so no login ever reads another's entry, and a
+ * staff data-source override (core migration Phase 6), so core and current counts never mix.
+ */
+export function mismatchCountsCacheKey(clientKey: string, userId: string, dataOverride: DataSource | null = null): string[] {
+  const key = ["category-mismatch-counts", "v1", clientKey, userId];
+  return dataOverride ? [...key, `data:${dataOverride}`] : key;
 }
 
 /** Thrown inside the cache scope so a failed read is never stored. */
@@ -25,18 +30,21 @@ export async function cachedMismatchCounts(
   clientKey: string,
   userId: string,
   token: string | null,
+  dataOverride: DataSource | null = null,
 ): Promise<MismatchCounts | null> {
   if (!token) return null;
   const read = unstable_cache(
     () =>
       runWithViewerToken(token, () =>
-        runWithClient(clientKey, async () => {
-          const counts = await loadCanvasMismatchCounts();
-          if (!counts) throw new CountsUnavailable();
-          return counts;
-        }),
+        runWithDataSource(dataOverride, () =>
+          runWithClient(clientKey, async () => {
+            const counts = await loadCanvasMismatchCounts();
+            if (!counts) throw new CountsUnavailable();
+            return counts;
+          }),
+        ),
       ),
-    mismatchCountsCacheKey(clientKey, userId),
+    mismatchCountsCacheKey(clientKey, userId, dataOverride),
     { revalidate: MISMATCH_COUNTS_REVALIDATE_SECONDS },
   );
   try {
