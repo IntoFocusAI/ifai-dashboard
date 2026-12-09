@@ -44,7 +44,7 @@ export function mismatchPlanItem(counts: MismatchCounts | null | undefined): Unr
     ratio,
     tone: null,
     statusLabel: RECOMMENDED_LABEL,
-    fact: `${ratio} Amazon listings are potentially miscategorized (${formatInt(counts.likely)} likely, ${formatInt(counts.possible)} possible). Amazon files each one under a product type or category that belongs to a different kind of product.`,
+    fact: `${formatRatio(counts.likely, counts.listings)} Amazon listings are likely miscategorized, and the dollar estimate covers these ${formatInt(counts.likely)} (${formatInt(counts.possible)} more are possible). Amazon files each one under a product type or category that belongs to a different kind of product.`,
     action: "Refile each listing under its likely right product type and category, starting with the likely ones.",
     needsAction: true,
     noReading: false,

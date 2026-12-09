@@ -54,6 +54,7 @@ export function catalogHeadline(largestLine: string | null, brand: string): stri
 /** AI Readiness: the weakest content area, the spoke's largest dollar line. */
 export const READINESS_AREA_WORDS: Record<string, string> = {
   missing_specs: "Amazon specs",
+  miscategorized: "Amazon product types",
   aplus: "A+ content",
   amazon_bullets: "Amazon bullets",
 };
