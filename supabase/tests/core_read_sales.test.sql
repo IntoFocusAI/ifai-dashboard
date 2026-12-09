@@ -1,4 +1,5 @@
--- Core migration Phase 5 (20261209153236, hourly materialized views and Keepa stats since 20261209155730):
+-- Core migration Phase 5 (20261209153236; hourly materialized views and Keepa stats since 20261209155730, catalog price and the
+-- legacy population since 20261209160223):
 -- core_read.canvas_listing_sales_loss_v2 and
 -- core_read.canvas_listing_offer_state_v2 (and their helper core_read._amazon_stock_day) rebuild the stock-loss
 -- figures from core Keepa readings and SmartScout estimates: the latest reading of a day wins, in stock = a
@@ -98,6 +99,21 @@ select tenant_id, listing_id, asin, now() - interval '3 days', 1, 1, 1 from fx w
 union all
 select tenant_id, listing_id, asin, now() - interval '1 hour', 4321, 17, 55 from fx where client_key = 'ledlenser';
 
+-- Featured Offer check: the Fender listing was checked after its last offer change (the check time wins).
+insert into core.listing_offer_check (listing_id, tenant_id, featured_offer_checked_at)
+select listing_id, tenant_id, '2027-02-03 04:05:06+00' from fx where client_key = 'fender';
+
+-- Catalog price: the Ledlenser listing has one; a second Ledlenser listing has a price and no Featured Offer
+-- reading (legacy: a catalog row with a price and no Buy Box map row) and still belongs to the population.
+insert into core.listing_catalog_state (listing_id, tenant_id, current_price_cents)
+select listing_id, tenant_id, 4999 from fx where client_key = 'ledlenser';
+insert into core.listing (tenant_id, retailer, external_id, title)
+select id, 'amazon', 'BTESTSLcatonly', 'Catalog only' from core.tenant where client_key = 'ledlenser';
+insert into core.listing_catalog_state (listing_id, tenant_id, current_price_cents)
+select l.id, l.tenant_id, 1250 from core.listing l where l.external_id = 'BTESTSLcatonly';
+insert into core.listing (tenant_id, retailer, external_id, title)
+select id, 'amazon', 'BTESTSLnoprice', 'No price, no offer' from core.tenant where client_key = 'ledlenser';
+
 -- The views read hourly materialized views: refresh them as the cron job does.
 select core.refresh_stock_loss_v2();
 
@@ -107,7 +123,7 @@ declare r record; v_run_b timestamptz := '2030-01-01 00:00+00';
 begin
   select * into strict r from core_read.canvas_listing_sales_loss_v2 where asin = 'BTESTSLledlenser';
   if (r.client_key, r.title, r.is_bundle, r.current_price, r.featured_offer_state, r.featured_offer_checked_at)
-     is distinct from ('ledlenser'::text, 'Test ledlenser'::text, false, null::numeric, 'shown'::text, '2027-01-02 03:04:05+00'::timestamptz) then
+     is distinct from ('ledlenser'::text, 'Test ledlenser'::text, false, 49.99::numeric, 'shown'::text, '2027-01-02 03:04:05+00'::timestamptz) then
     raise exception 'listing columns: %', r;
   end if;
   if (r.history_from, r.history_through, r.last_in_stock_day, r.offline_now, r.current_oos_days)
@@ -135,10 +151,21 @@ begin
     raise exception 'Keepa stats columns (latest stats reading): %', r;
   end if;
 
+  select * into strict r from core_read.canvas_listing_sales_loss_v2 where asin = 'BTESTSLcatonly';
+  if (r.current_price, r.featured_offer_state, r.history_through, r.awaiting_inputs_reason)
+     is distinct from (12.50::numeric, null::text, null::date, 'no_keepa_history'::text) then
+    raise exception 'catalog-only listing: %', r;
+  end if;
+  if exists (select 1 from core_read.canvas_listing_sales_loss_v2 where asin = 'BTESTSLnoprice') then
+    raise exception 'a listing with no price and no Featured Offer reading is not in the legacy population';
+  end if;
+
   -- Fender: one day out of stock, no SmartScout row, no check time (only the monthly copy read it).
   select * into strict r from core_read.canvas_listing_sales_loss_v2 where asin = 'BTESTSLfender';
-  if (r.client_key, r.offline_now, r.current_oos_days, r.awaiting_inputs_reason, r.keepa_checked_at, r.sales_rank_current)
-     is distinct from ('fender'::text, true, 1::bigint, 'no_sales_source'::text, null::timestamptz, null::integer) then
+  if (r.client_key, r.offline_now, r.current_oos_days, r.awaiting_inputs_reason, r.keepa_checked_at, r.sales_rank_current,
+      r.featured_offer_checked_at)
+     is distinct from ('fender'::text, true, 1::bigint, 'no_sales_source'::text, null::timestamptz, null::integer,
+                       '2027-02-03 04:05:06+00'::timestamptz) then
     raise exception 'fender row: %', r;
   end if;
 
@@ -181,16 +208,18 @@ end $$;
 do $$
 declare o text; mv text;
 begin
-  foreach mv in array array['mv_amazon_stock_day', 'mv_listing_sales_loss_v2', 'mv_listing_offer_state_v2'] loop
+  foreach mv in array array['mv_listing_stock_day', 'mv_listing_sales_loss', 'mv_listing_offer_state', 'mv_amazon_stock_day', 'mv_listing_sales_loss_v2', 'mv_listing_offer_state_v2'] loop
     o := pg_temp.query_as('staff', format('select count(*)::text from core.%I', mv));
     if o is distinct from 'refused' then raise exception 'staff read core.% directly: %', mv, o; end if;
   end loop;
   o := pg_temp.query_as('a_admin', 'select core.refresh_stock_loss_v2()::text');
   if o is distinct from 'refused' then raise exception 'a member could refresh: %', o; end if;
-  o := pg_temp.query_as('anon', 'select count(*)::text from core.read_listing_sales_loss_v2()');
+  o := pg_temp.query_as('anon', 'select count(*)::text from core.read_listing_sales_loss()');
   if o is distinct from 'refused' then raise exception 'anon called the reader: %', o; end if;
+  o := pg_temp.query_as('staff', 'select count(*)::text from core.read_listing_sales_loss_v2()');
+  if o is distinct from 'refused' then raise exception 'the retired reader is still callable: %', o; end if;
   -- A member calling the reader directly gets only its tenant.
-  o := pg_temp.query_as('a_admin', 'select string_agg(distinct client_key, '','') from core.read_listing_sales_loss_v2() where asin like ''BTESTSL%''');
+  o := pg_temp.query_as('a_admin', 'select string_agg(distinct client_key, '','') from core.read_listing_sales_loss() where asin like ''BTESTSL%''');
   if o is distinct from 'fender' then raise exception 'reader gave a fender member %', o; end if;
 end $$;
 

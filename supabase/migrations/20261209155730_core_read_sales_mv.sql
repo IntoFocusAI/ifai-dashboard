@@ -28,6 +28,9 @@
 -- legacy views: Fender 1,223 of 1,223 listings and Ledlenser 216 of 228 with every day count, history, Keepa stats,
 -- SmartScout and estimate column equal; offer states Fender 4,193 = 4,193 and Ledlenser 862 = 862, all equal.
 --
+-- Superseded the same day by 20261209160223_core_read_sales_mv_catalog.sql (catalog price and full population): its
+-- materialized views and readers here are no longer read or refreshed and their readers have no grants.
+--
 -- Undo: re-create the two core_read views from 20261209153236_core_read_sales.sql (create or replace);
 --       select cron.unschedule('core_refresh_stock_loss_v2');
 --       drop function core.read_listing_offer_state_v2(); drop function core.read_listing_sales_loss_v2();
