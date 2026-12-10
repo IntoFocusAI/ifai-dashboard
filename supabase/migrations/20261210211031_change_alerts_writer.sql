@@ -2,7 +2,7 @@
 -- login (score_snapshot_writer, SCORE_SNAPSHOT_DB_URL), so no second database secret is needed
 -- (docs/change-alerts-spec.md 4.2).
 --
--- Changes: grants EXECUTE on five functions from 20261210190000_change_alerts to score_snapshot_writer.
+-- Changes: grants EXECUTE on five functions from 20261210211011_change_alerts to score_snapshot_writer.
 -- Each is SECURITY DEFINER with an empty search_path and touches only the change alert tables:
 --   canvas_daily_save                 writes one client's day of figures and listing lines
 --   canvas_change_alert_upsert        writes one alert
@@ -11,7 +11,7 @@
 --   canvas_change_alert_post_log      logs one #operations note
 -- The login still has no table, view or other function grants. No existing grant or row changes.
 --
--- A PERMISSIONS CHANGE: Brian Watson applies or approves it (AGENTS.md). Apply after 20261210190000;
+-- A PERMISSIONS CHANGE: Brian Watson applies or approves it (AGENTS.md). Apply after 20261210211011;
 -- if the functions do not exist, this file raises an error and changes nothing.
 --
 -- Check after applying (should list canvas_score_snapshot_save and the five functions above):
@@ -26,12 +26,12 @@
 --     public.canvas_change_alert_post_log(text, text, text, boolean, text, timestamptz)
 --   from score_snapshot_writer;
 --
--- Status: NOT APPLIED. Waiting for Brian Watson.
+-- Status: APPLIED 10 Dec 2026 21:10 UTC, approved by Brian Watson, recorded as version 20261210211031.
 
 do $$
 begin
   if to_regprocedure('public.canvas_daily_save(text, date, jsonb, jsonb, boolean)') is null then
-    raise exception 'public.canvas_daily_save does not exist; apply 20261210190000_change_alerts first';
+    raise exception 'public.canvas_daily_save does not exist; apply 20261210211011_change_alerts first';
   end if;
   if not exists (select 1 from pg_roles where rolname = 'score_snapshot_writer') then
     raise exception 'score_snapshot_writer does not exist; apply 20261116210000_score_snapshot_writer_role first';

@@ -4,7 +4,7 @@
 -- What it changes
 --   ADDITIVE. Adds four tables and ten functions. No existing table, view, column, row or grant
 --   changes. It does not schedule anything (20261210190200_change_alerts_cron.sql does) and grants
---   the writer login nothing (20261210190100_change_alerts_writer.sql, Brian Watson).
+--   the writer login nothing (20261210211031_change_alerts_writer.sql, Brian Watson).
 --
 --   public.canvas_daily_figures        one row per client (set-aside key: fmic, ledlenser), UTC day and
 --                                      figure: line:<estimate line>, story:retail-out-of-stock-now,
@@ -46,7 +46,7 @@
 --
 --   Writes go only through SECURITY DEFINER functions with an empty search_path. EXECUTE is revoked
 --   from public, anon and authenticated; service_role has it; the writer login gets it in
---   20261210190100 (Brian Watson):
+--   20261210211031 (Brian Watson):
 --     canvas_daily_save(client, day, figures jsonb, lines jsonb, rebuilt boolean)
 --     canvas_change_alert_upsert(alert jsonb)
 --     canvas_change_alerts_recent(client, since)        the writer reads open alerts through this
@@ -76,7 +76,7 @@
 --   Dropping the tables deletes the saved history and alerts. The dashboard reads absent history as
 --   no alerts and shows today's screen.
 --
--- Status: NOT APPLIED. Additive: the PM applies it through the Supabase connector after review
+-- Status: APPLIED 10 Dec 2026 21:10 UTC by an agent for Brian Watson from PR 483 head 43becc9a, recorded as version 20261210211011.
 -- (decision 252), then records here when and by whom.
 
 -- ---------------------------------------------------------------------------------------------

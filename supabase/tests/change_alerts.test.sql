@@ -1,4 +1,4 @@
--- Change alerts part 1 (20261210190000, NOT APPLIED; Worker 38.31): grants and row rules; the daily save
+-- Change alerts part 1 (20261210211011, Worker 38.31): grants and row rules; the daily save
 -- replaces a day and a rebuilt save never overwrites a real one; the hourly Buy Box check opens one
 -- confirming alert for a $10K-a-month flip (and not twice) and posts nothing when it opens, confirms it once a
 -- reading 24 hours later still shows it and logs the confirmed note (not sent: no Vault here); a change that

@@ -13,7 +13,7 @@
  * Reads: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, signed in as the read-only
  * review-bot (IFAI_REVIEW_EMAIL / IFAI_REVIEW_PASSWORD), like the weekly score save (SC-05).
  * Writes: SCORE_SNAPSHOT_DB_URL (the score_snapshot_writer login, EXECUTE on the change alert
- * functions: 20261210190100, Brian Watson). Slack: SLACK_OPERATIONS_WEBHOOK_URL.
+ * functions: 20261210211031, Brian Watson). Slack: SLACK_OPERATIONS_WEBHOOK_URL.
  * A client is saved only when every read loads. Otherwise nothing is saved for it, the run fails,
  * and #operations is told.
  *

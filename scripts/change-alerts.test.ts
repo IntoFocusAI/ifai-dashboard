@@ -63,7 +63,7 @@ test("the rules are the approved numbers (decision 254)", () => {
 });
 
 test("the hourly SQL check uses the same numbers as lib/alerts/rules.ts", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/20261210190000_change_alerts.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/20261210211011_change_alerts.sql", import.meta.url), "utf8");
   const constant = (name: string) => Number(new RegExp(`${name} constant (?:numeric|integer) := ([0-9.]+);`).exec(sql)?.[1]);
   assert.equal(constant("c_day_usd"), CHANGE_ALERT_RULES.buyBoxDayMonthlyUsd);
   assert.equal(constant("c_week_usd"), CHANGE_ALERT_RULES.buyBoxWeekMonthlyUsd);

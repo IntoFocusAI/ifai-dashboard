@@ -1,5 +1,5 @@
 /**
- * Database rows for the change alert tables (supabase/migrations/20261210190000_change_alerts.sql)
+ * Database rows for the change alert tables (supabase/migrations/20261210211011_change_alerts.sql)
  * and the SQL the daily job sends through psql. Pure.
  */
 

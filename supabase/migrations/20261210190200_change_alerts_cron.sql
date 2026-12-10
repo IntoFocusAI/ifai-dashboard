@@ -14,7 +14,7 @@
 --                           client screen. lib/alerts/config.ts says how to turn it off after the trial.
 --
 -- ADDITIVE: two new cron jobs. No existing object, row or permission is changed. pg_cron, pg_net and
--- Vault are already installed. Apply after 20261210190000_change_alerts.
+-- Vault are already installed. Apply after 20261210211011_change_alerts.
 --
 -- Needs one new Vault secret, created by Brian Watson in the SQL editor (never in a migration or chat):
 --   select vault.create_secret('<the #operations incoming webhook URL>', 'operations_slack_webhook');
