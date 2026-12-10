@@ -373,3 +373,12 @@ Two workers, in sequence, after Brian answers section 9. Both use Opus: the comp
 - The 540 px column limit holds.
 
 **Total:** about $70, and about two working days end to end, plus the 14-day shadow period.
+
+## Brian Magazu's answers, 10 Dec 2026 (decision 254)
+
+1. Change headlines may carry the count and the monthly dollar figure; standing headlines stay figure-free.
+2. First 24 hours: hidden from the client; the expert gets the Slack note within the hour.
+3. Thresholds: this spec's (Buy Box $5K a month in a day or $10K a month over 7 days, counted after 24 h; stock 2+ points and 5+ listings in a day, or 3+ points over 7 days).
+4. The change card replaces the Summary focal card while a change is active (7 days).
+5. Trial: 7 days Slack-only before clients see anything.
+Build approved: data and alerts first, then display. Watson grants the writer login and stores the Slack secret.
