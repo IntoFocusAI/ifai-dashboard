@@ -11,7 +11,7 @@ name: Daily figures and change alerts
 #
 # Reads sign in as the read-only review-bot (IFAI_REVIEW_EMAIL / IFAI_REVIEW_PASSWORD). Writes go
 # through the score_snapshot_writer login (SCORE_SNAPSHOT_DB_URL) with EXECUTE on the change alert
-# functions (20261210190100, Brian Watson). A client is saved only when every read loads; otherwise
+# functions (20261210211031, Brian Watson). A client is saved only when every read loads; otherwise
 # nothing is saved for it, the run fails, and #operations is told (SLACK_OPERATIONS_WEBHOOK_URL).
 # Backfill: run the script by hand with --rebuild (dry run first); see the script.
 
