@@ -5,9 +5,9 @@
 // runs lines 1 to 7 and the rollups. Nothing here names a client: the schema, column names and rank
 // category come from the client's settings record.
 //
-//   Phase 1      lines 1, 2, 4, 5, 7 added (rollupPhase1)
+//   Phase 1      lines 1, 2, 4, 5, 7 and Amazon bullets added (rollupPhase1)
 //   MAP          line 3, shown beside Phase 1, never added (overlap rule 2)
-//   Held         line 6, miscategorized listings, until the D-12 check exists
+//   Line 6       miscategorized listings the D-12 check flags Likely, inside the content cap
 //
 // A listing SmartScout tracks with no reported sales is measured, no sales: covered at $0 (decision
 // 113). Only a listing with no sales record at all and nothing to estimate from (no Keepa
@@ -17,6 +17,7 @@
 // view for a listing the sales view does not hold is left out, so no N of M counts it.
 
 import type { AiEstimatesRead } from "./ai-gap";
+import { loadMismatchRead } from "@/lib/findability/listing-catalog-category";
 import { RANK_CURVES } from "./benchmarks";
 import { estimateEnterprise, type BrandRevenueInput } from "./enterprise";
 import { calibrateRankCurve, type RankCurve } from "./rank-curve";
@@ -33,9 +34,11 @@ export type SalesLossInputRow = {
   smartscout_snapshot_date?: string | null;
   smartscout_ttm_revenue?: number | string | null;
   smartscout_monthly_units?: number | string | null;
+  smartscout_monthly_revenue?: number | string | null;
   baseline_daily_revenue?: number | string | null;
   est_lost_revenue_oos_365?: number | string | null;
   in_stock_days_30?: number | string | null;
+  no_buy_box_days_30?: number | string | null;
   in_stock_days_365?: number | string | null;
   oos_days_365?: number | string | null;
   no_buy_box_days_365?: number | string | null;
@@ -52,6 +55,8 @@ export type RetailInputRow = {
   amz_leakage?: number | string | null;
   is_bundle?: boolean | null;
   parent_asin?: string | null;
+  /** 'withheld' when Amazon withholds the Buy Box today (the Suppressed Listings read). */
+  featured_offer_state?: string | null;
 };
 
 /** canvas_spec_readiness: Amazon spec completeness. */
@@ -65,6 +70,7 @@ export type SpecInputRow = {
 export type ContentInputRow = {
   asin: string;
   aplus_state?: string | null;
+  bullet_count?: number | string | null;
 };
 
 export type EstimateViewRows = {
@@ -77,10 +83,10 @@ export type EstimateViewRows = {
 /** The columns each view is read with. Kept to what the formulas use. */
 export const ESTIMATE_VIEW_COLUMNS = {
   canvas_listing_sales_loss_v2:
-    "asin,title,current_price,sales_rank_current,smartscout_snapshot_date,smartscout_ttm_revenue,smartscout_monthly_units,baseline_daily_revenue,est_lost_revenue_oos_365,in_stock_days_30,in_stock_days_365,oos_days_365,no_buy_box_days_365,observed_days_365",
-  canvas_retail_listings: "asin,title,offer_price,sales_rank,monthly_sold,amz_leakage,is_bundle,parent_asin",
+    "asin,title,current_price,sales_rank_current,smartscout_snapshot_date,smartscout_ttm_revenue,smartscout_monthly_units,smartscout_monthly_revenue,baseline_daily_revenue,est_lost_revenue_oos_365,in_stock_days_30,no_buy_box_days_30,in_stock_days_365,oos_days_365,no_buy_box_days_365,observed_days_365",
+  canvas_retail_listings: "asin,title,offer_price,sales_rank,monthly_sold,amz_leakage,is_bundle,parent_asin,featured_offer_state",
   canvas_spec_readiness: "asin,amazon_checked,amazon_completeness_pct",
-  canvas_listing_content: "asin,aplus_state",
+  canvas_listing_content: "asin,aplus_state,bullet_count",
 } as const;
 
 export type EstimateView = keyof typeof ESTIMATE_VIEW_COLUMNS;
@@ -110,6 +116,8 @@ export function joinEstimateListings(rows: EstimateViewRows, rankCategory: strin
     l.smartscoutHasRecord = Boolean(r.smartscout_snapshot_date);
     l.smartscoutTtmRevenue = num(r.smartscout_ttm_revenue);
     l.smartscoutMonthlyUnits = num(r.smartscout_monthly_units);
+    l.smartscoutMonthlyRevenue = num(r.smartscout_monthly_revenue);
+    l.noBuyBoxDays30 = num(r.no_buy_box_days_30);
     l.baselineDailyRevenue = num(r.baseline_daily_revenue);
     l.missedSalesOos365 = num(r.est_lost_revenue_oos_365);
     l.inStockDays30 = num(r.in_stock_days_30);
@@ -128,6 +136,7 @@ export function joinEstimateListings(rows: EstimateViewRows, rankCategory: strin
     l.amzLeakage = num(r.amz_leakage);
     if (r.is_bundle != null) l.isBundle = r.is_bundle;
     l.parentAsin = r.parent_asin ?? null;
+    l.buyBoxWithheld = r.featured_offer_state === "withheld";
   }
   for (const r of rows.spec) {
     const l = byAsin.get(r.asin);
@@ -135,7 +144,9 @@ export function joinEstimateListings(rows: EstimateViewRows, rankCategory: strin
   }
   for (const r of rows.content) {
     const l = byAsin.get(r.asin);
-    if (l) l.aplusState = r.aplus_state ?? null;
+    if (!l) continue;
+    l.aplusState = r.aplus_state ?? null;
+    l.bulletCount = num(r.bullet_count);
   }
   return [...byAsin.values()];
 }
@@ -177,6 +188,8 @@ export type ClientEstimates = ListingEstimates & {
   revenue?: BrandRevenueInput | null;
   /** Lines 8 and 9, joined from the date-pill window's AI read (lib/estimates/ai-gap-read). Absent until joined. */
   ai?: AiEstimatesRead;
+  /** Items 2 and 5, slices of lines 8 and 9 (lib/estimates/ai-slices). Absent until the AI and official-page reads join. */
+  slices?: import("./ai-slices").AiSliceEstimates | null;
   /** Listings read. */
   listingCount: number;
   dataAsOf: string;
@@ -185,7 +198,7 @@ export type ClientEstimates = ListingEstimates & {
   ctx: SalesContext;
 };
 
-const LISTING_LINES: Array<keyof Pick<ListingEstimates, "outOfStock" | "buyBox" | "mapLeakage" | "splintered" | "missingSpecs" | "miscategorized" | "aplus">> = [
+const LISTING_LINES: Array<keyof Pick<ListingEstimates, "outOfStock" | "buyBox" | "mapLeakage" | "splintered" | "missingSpecs" | "miscategorized" | "aplus" | "bullets">> = [
   "outOfStock",
   "buyBox",
   "mapLeakage",
@@ -193,6 +206,7 @@ const LISTING_LINES: Array<keyof Pick<ListingEstimates, "outOfStock" | "buyBox" 
   "missingSpecs",
   "miscategorized",
   "aplus",
+  "bullets",
 ];
 
 function byListing(est: ListingEstimates): Map<string, ListingEstimate> {
@@ -228,7 +242,7 @@ export function buildClientEstimates(
   const est = estimateListingLines(listings, ctx);
   return {
     ...est,
-    lines: [est.outOfStock, est.buyBox, est.mapLeakage, est.splintered, est.missingSpecs, est.miscategorized, est.aplus],
+    lines: [est.outOfStock, est.buyBox, est.mapLeakage, est.splintered, est.missingSpecs, est.miscategorized, est.aplus, est.bullets],
     byListing: byListing(est),
     enterprise: estimateEnterprise(est.phase1, est.catalog, opts.revenue ?? null, opts.dataAsOf),
     revenue: opts.revenue ?? null,
@@ -293,8 +307,33 @@ export async function loadClientEstimates(
   dataAsOf: string = todayIso(),
 ): Promise<ClientEstimates> {
   const rankCategory = settings.amazon_rank_category ?? null;
-  const rows = await loadEstimateViewRows(client);
-  return buildClientEstimates(joinEstimateListings(rows, rankCategory), { rankCategory, dataAsOf, revenue: settings.revenue_inputs ?? null });
+  const [rows, likely] = await Promise.all([loadEstimateViewRows(client), loadLikelyMiscategorized(client)]);
+  const listings = joinEstimateListings(rows, rankCategory);
+  for (const l of listings) l.miscategorized = likely.has(l.asin);
+  return buildClientEstimates(listings, { rankCategory, dataAsOf, revenue: settings.revenue_inputs ?? null });
+}
+
+/**
+ * The ASINs the D-12 check flags Likely miscategorized (the Amazon Specs finding's own read and
+ * classification; Possible flags are left out). Empty when the client has no rules or the read
+ * fails, so line 6 then reads Not available* rather than pricing a guess.
+ */
+export async function loadLikelyMiscategorized(client: EstimateReadClient): Promise<Set<string>> {
+  try {
+    const read = await loadMismatchRead(
+      (page, size) =>
+        client
+          .from("canvas_spec_readiness")
+          .select("*", { count: "exact" })
+          .order("amazon_completeness_pct", { ascending: true })
+          .range(page * size, page * size + size - 1) as never,
+      client,
+    );
+    if (!read || read === "error") return new Set();
+    return new Set(read.flags.filter((flag) => flag.level === "likely").map((flag) => flag.asin));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Today's date as the trail's as-of date: "2026-11-18". */

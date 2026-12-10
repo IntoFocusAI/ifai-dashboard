@@ -9,7 +9,7 @@ import "./security.css";
 
 export const metadata: Metadata = {
   title: "Security · IntoFocus",
-  description: "How IntoFocus handles your data",
+  description: "How IntoFocus protects your brand's data and enforces access controls.",
 };
 
 function Section({ section }: { section: SecuritySection }) {

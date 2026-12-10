@@ -1,0 +1,770 @@
+[
+  {
+    "shot": "fender-1280x720-summary",
+    "problems": [],
+    "figures": [
+      {
+        "key": "summary-lost-named-first",
+        "text": "78 of 1,815"
+      },
+      {
+        "key": "summary-won-named-first",
+        "text": "1,551 of 3,211"
+      },
+      {
+        "key": "summary-buy-box-holder",
+        "text": "77 of 978"
+      },
+      {
+        "key": "summary-won-back",
+        "text": "$0"
+      },
+      {
+        "key": "summary-still-open",
+        "text": "$140K*"
+      }
+    ],
+    "heroes": [
+      "37.4%",
+      "6.0%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 499,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Electrics shoppers still get Fender.\n\nAI recommends Fender in Acoustics answers\n78 of 1,815\nBehind\nAI recommends Fender in Electrics answers\n1,551 of 3,211\nOn track\nAmazon holds the Buy Box\n77 of 978 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$140K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nPublish one fender.com page for each exact product\nListings without an exact official product page: 989 of 1,076\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1280x720-retail",
+    "problems": [],
+    "figures": [
+      {
+        "key": "retail-out-of-stock",
+        "text": "640 of 1,223"
+      },
+      {
+        "key": "retail-price-match",
+        "text": "30 of 62"
+      },
+      {
+        "key": "retail-total",
+        "text": "$97.8K*"
+      }
+    ],
+    "heroes": [
+      "5.1%",
+      "11.9%*",
+      "59.7%*",
+      "37.4%",
+      "6.0%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 413,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCatalog Health\n\nFender and Squier · 8 AI engines\n\nOut-of-stock days cost Fender the most on Amazon.\n\nListings out of stock\n640 of 1,223 monitored listings\nSuppressed listings with a price match\n30 of 62\nANALYST ESTIMATE, A MONTH\n$97.8K*\nCatalog Health total\nNEXT ACTION\n#3\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1280x720-specs",
+    "problems": [],
+    "figures": [
+      {
+        "key": "specs-required-fields",
+        "text": "53* of 753"
+      },
+      {
+        "key": "specs-aplus",
+        "text": "299 of 892"
+      },
+      {
+        "key": "specs-total",
+        "text": "$42.3K*"
+      }
+    ],
+    "heroes": [
+      "8.1%*",
+      "100.0%",
+      "73.8%",
+      "37.4%",
+      "6.0%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 413,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Readiness\n\nFender and Squier · 8 AI engines\n\nAI cannot read Fender's Amazon specs.\n\nListings with every required field\n53* of 753\nListings with A+ content\n299 of 892 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$42.3K*\nAI Readiness total\nNEXT ACTION\n#2\nCRITICAL\nAdd machine-readable specs to fender.com product pages\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1280x720-aeo",
+    "problems": [],
+    "figures": [
+      {
+        "key": "aeo-answers-with-sources",
+        "text": "5,275 of 15,485"
+      },
+      {
+        "key": "aeo-store-links",
+        "text": "8,341 of 32,768"
+      },
+      {
+        "key": "aeo-top-site",
+        "text": "in 2,384 of 15,485"
+      },
+      {
+        "key": "aeo-total",
+        "text": "$29.6K*"
+      }
+    ],
+    "heroes": [
+      "66.4%",
+      "14.3%",
+      "100.0%",
+      "37.4%",
+      "6.0%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 467,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Search Visibility\n\nFender and Squier · 8 AI engines\n\nAI learns about Fender mostly from guides and blogs, not fender.com.\n\nAnswers that showed sources\n5,275 of 15,485 shopping answers\nCited links that go to stores\n8,341 of 32,768 cited links\nMost cited site: guitarworld.com\nin 2,384 of 15,485 answers\nANALYST ESTIMATE, A MONTH\n$29.6K*\nAI Search Visibility total\nNEXT ACTION\n#8\nPR and review outreach to get Fender products into the guitarworld.com buying guides\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1280x720-competitors",
+    "problems": [],
+    "figures": [
+      {
+        "key": "competitors-top-rival",
+        "text": "in 1,468 of 8,242"
+      },
+      {
+        "key": "competitors-top-guide",
+        "text": "in 1,268 of 5,160"
+      }
+    ],
+    "heroes": [
+      "62.6%",
+      "20.5%",
+      "37.4%",
+      "6.0%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 364,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCompetitive Radar\n\nFender and Squier · 8 AI engines\n\nYamaha is the brand AI recommends most in place of Fender. It wins with guides Fender is missing from.\n\nAI recommends Yamaha\nin 1,468 of 8,242 unbranded answers\nguitarworld.com cited\nin 1,268 of 5,160 answers a rival led\nNEXT ACTION\n#14\nPublish comparison content on fender.com for Acoustics against Taylor\nTaylor leads Acoustics: 837 of 8,242\nWhy: Competitor Wins\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1280x720-after-leave",
+    "story": "summary",
+    "problems": []
+  },
+  {
+    "shot": "ledlenser-1280x720-summary",
+    "problems": [],
+    "figures": [
+      {
+        "key": "summary-lost-named-first",
+        "text": "64 of 307"
+      },
+      {
+        "key": "summary-buy-box-holder",
+        "text": "60 of 177"
+      },
+      {
+        "key": "summary-won-back",
+        "text": "$0"
+      },
+      {
+        "key": "summary-still-open",
+        "text": "$6.32K*"
+      }
+    ],
+    "heroes": [
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 446,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Kids shoppers to Petzl. No category clearly goes to Ledlenser yet.\n\nAI recommends Ledlenser in Kids answers\n64 of 307\nBehind\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$6.32K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nAdd machine-readable specs to ledlenserusa.com product pages\nListings whose ledlenserusa.com page lacks machine-readable specs: 88 of 88\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1280x720-retail",
+    "problems": [],
+    "figures": [
+      {
+        "key": "retail-out-of-stock",
+        "text": "179 of 214"
+      },
+      {
+        "key": "retail-price-match",
+        "text": "2 of 3"
+      },
+      {
+        "key": "retail-total",
+        "text": "$3.86K*"
+      }
+    ],
+    "heroes": [
+      "1.4%",
+      "20.0%",
+      "38.3%*",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 413,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCatalog Health\n\nLedlenser · 8 AI engines\n\nOut-of-stock days cost Ledlenser the most on Amazon.\n\nListings out of stock\n179 of 214 monitored listings\nSuppressed listings with a price match\n2 of 3\nANALYST ESTIMATE, A MONTH\n$3.86K*\nOut of stock\nNEXT ACTION\n#2\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1280x720-specs",
+    "problems": [],
+    "figures": [
+      {
+        "key": "specs-required-fields",
+        "text": "2* of 93"
+      },
+      {
+        "key": "specs-aplus",
+        "text": "49 of 134"
+      },
+      {
+        "key": "specs-total",
+        "text": "$1.40K*"
+      }
+    ],
+    "heroes": [
+      "37.0%*",
+      "100.0%",
+      "72.5%*",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 430,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Readiness\n\nLedlenser · 8 AI engines\n\nAI cannot read Ledlenser's Amazon specs.\n\nListings with every required field\n2* of 93\nListings with A+ content\n49 of 134 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$1.40K*\nAI Readiness total\nNEXT ACTION\n#4\nAT RISK\nPublish one ledlenserusa.com page for each exact product\nListings without an exact official product page: 121 of 192\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1280x720-aeo",
+    "problems": [],
+    "figures": [
+      {
+        "key": "aeo-answers-with-sources",
+        "text": "2,371 of 7,759"
+      },
+      {
+        "key": "aeo-store-links",
+        "text": "1,847 of 14,395"
+      },
+      {
+        "key": "aeo-top-site",
+        "text": "in 613 of 7,759"
+      },
+      {
+        "key": "aeo-total",
+        "text": "$683*"
+      }
+    ],
+    "heroes": [
+      "65.7%",
+      "23.1%",
+      "100.0%",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 484,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Search Visibility\n\nLedlenser · 8 AI engines\n\nAI learns about Ledlenser mostly from ledlenserusa.com.\n\nAnswers that showed sources\n2,371 of 7,759 shopping answers\nCited links that go to stores\n1,847 of 14,395 cited links\nMost cited site: ledlenser.com\nin 613 of 7,759 answers\nANALYST ESTIMATE, A MONTH\n$683*\nAI Search Visibility total\nNEXT ACTION\n#10\nWord the ledlenserusa.com product pages to answer these questions\nAnswers behind the best question: 545 of 1,192. \"Best rechargeable EDC flashlight under $100\" (127 of 262); \"Best tactical flashlight for law enforcement\" (99 of 204); \"Best rechargeable headlamp for backpacking and hiking\" (114 of 245); \"Best compact keychain flashlight that charges with USB-C\" (112 of 240); \"Best rechargeable camping lantern for a tent\" (93 of 241)\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1280x720-competitors",
+    "problems": [],
+    "figures": [
+      {
+        "key": "competitors-top-rival",
+        "text": "in 330 of 2,949"
+      },
+      {
+        "key": "competitors-top-guide",
+        "text": "in 107 of 2,426"
+      }
+    ],
+    "heroes": [
+      "82.3%",
+      "0.4%",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 364,
+    "hud": {
+      "pillRight": 1256,
+      "zoomRight": 1256,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCompetitive Radar\n\nLedlenser · 8 AI engines\n\nPetzl is the brand AI recommends most in place of Ledlenser. It wins with guides Ledlenser is missing from.\n\nAI recommends Petzl\nin 330 of 2,949 unbranded answers\nbeamandbezel.com cited\nin 107 of 2,426 answers a rival led\nNEXT ACTION\n#12\nPublish comparison content on ledlenserusa.com for Work lights against Milwaukee\nMilwaukee leads Work lights: 194 of 2,949\nWhy: Competitor Wins\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1280x720-after-leave",
+    "story": "summary",
+    "problems": []
+  },
+  {
+    "shot": "fender-1920x1080-summary",
+    "problems": [],
+    "figures": [
+      {
+        "key": "summary-lost-named-first",
+        "text": "78 of 1,815"
+      },
+      {
+        "key": "summary-won-named-first",
+        "text": "1,551 of 3,211"
+      },
+      {
+        "key": "summary-buy-box-holder",
+        "text": "77 of 978"
+      },
+      {
+        "key": "summary-won-back",
+        "text": "$0"
+      },
+      {
+        "key": "summary-still-open",
+        "text": "$140K*"
+      }
+    ],
+    "heroes": [
+      "37.4%",
+      "6.2%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 499,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nSummary\n\nFender and Squier · 8 AI engines\n\nAI sends Acoustics shoppers to Taylor. Electrics shoppers still get Fender.\n\nAI recommends Fender in Acoustics answers\n78 of 1,815\nBehind\nAI recommends Fender in Electrics answers\n1,551 of 3,211\nOn track\nAmazon holds the Buy Box\n77 of 978 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$140K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nPublish one fender.com page for each exact product\nListings without an exact official product page: 989 of 1,076\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1920x1080-retail",
+    "problems": [],
+    "figures": [
+      {
+        "key": "retail-out-of-stock",
+        "text": "640 of 1,223"
+      },
+      {
+        "key": "retail-price-match",
+        "text": "30 of 62"
+      },
+      {
+        "key": "retail-total",
+        "text": "$97.8K*"
+      }
+    ],
+    "heroes": [
+      "5.3%",
+      "11.9%*",
+      "59.7%*",
+      "37.4%",
+      "6.2%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 413,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCatalog Health\n\nFender and Squier · 8 AI engines\n\nOut-of-stock days cost Fender the most on Amazon.\n\nListings out of stock\n640 of 1,223 monitored listings\nSuppressed listings with a price match\n30 of 62\nANALYST ESTIMATE, A MONTH\n$97.8K*\nCatalog Health total\nNEXT ACTION\n#3\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1920x1080-specs",
+    "problems": [],
+    "figures": [
+      {
+        "key": "specs-required-fields",
+        "text": "53* of 763"
+      },
+      {
+        "key": "specs-aplus",
+        "text": "299 of 892"
+      },
+      {
+        "key": "specs-total",
+        "text": "$42.3K*"
+      }
+    ],
+    "heroes": [
+      "8.1%*",
+      "100.0%",
+      "73.8%",
+      "37.4%",
+      "6.2%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 413,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Readiness\n\nFender and Squier · 8 AI engines\n\nAI cannot read Fender's Amazon specs.\n\nListings with every required field\n53* of 763\nListings with A+ content\n299 of 892 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$42.3K*\nAI Readiness total\nNEXT ACTION\n#2\nCRITICAL\nAdd machine-readable specs to fender.com product pages\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1920x1080-aeo",
+    "problems": [],
+    "figures": [
+      {
+        "key": "aeo-answers-with-sources",
+        "text": "5,275 of 15,485"
+      },
+      {
+        "key": "aeo-store-links",
+        "text": "8,341 of 32,768"
+      },
+      {
+        "key": "aeo-top-site",
+        "text": "in 2,384 of 15,485"
+      },
+      {
+        "key": "aeo-total",
+        "text": "$29.6K*"
+      }
+    ],
+    "heroes": [
+      "66.4%",
+      "14.3%",
+      "100.0%",
+      "37.4%",
+      "6.2%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 467,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Search Visibility\n\nFender and Squier · 8 AI engines\n\nAI learns about Fender mostly from guides and blogs, not fender.com.\n\nAnswers that showed sources\n5,275 of 15,485 shopping answers\nCited links that go to stores\n8,341 of 32,768 cited links\nMost cited site: guitarworld.com\nin 2,384 of 15,485 answers\nANALYST ESTIMATE, A MONTH\n$29.6K*\nAI Search Visibility total\nNEXT ACTION\n#8\nPR and review outreach to get Fender products into the guitarworld.com buying guides\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1920x1080-competitors",
+    "problems": [],
+    "figures": [
+      {
+        "key": "competitors-top-rival",
+        "text": "in 1,468 of 8,242"
+      },
+      {
+        "key": "competitors-top-guide",
+        "text": "in 1,268 of 5,160"
+      }
+    ],
+    "heroes": [
+      "62.6%",
+      "20.5%",
+      "37.4%",
+      "6.2%",
+      "68.2%*",
+      "46.1%",
+      "+$1.68M* est."
+    ],
+    "height": 364,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCompetitive Radar\n\nFender and Squier · 8 AI engines\n\nYamaha is the brand AI recommends most in place of Fender. It wins with guides Fender is missing from.\n\nAI recommends Yamaha\nin 1,468 of 8,242 unbranded answers\nguitarworld.com cited\nin 1,268 of 5,160 answers a rival led\nNEXT ACTION\n#14\nPublish comparison content on fender.com for Acoustics against Taylor\nTaylor leads Acoustics: 837 of 8,242\nWhy: Competitor Wins\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "fender-1920x1080-after-leave",
+    "story": "summary",
+    "problems": []
+  },
+  {
+    "shot": "ledlenser-1920x1080-summary",
+    "problems": [],
+    "figures": [
+      {
+        "key": "summary-lost-named-first",
+        "text": "64 of 307"
+      },
+      {
+        "key": "summary-buy-box-holder",
+        "text": "60 of 177"
+      },
+      {
+        "key": "summary-won-back",
+        "text": "$0"
+      },
+      {
+        "key": "summary-still-open",
+        "text": "$6.32K*"
+      }
+    ],
+    "heroes": [
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 446,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nSummary\n\nLedlenser · 8 AI engines\n\nAI sends Kids shoppers to Petzl. No category clearly goes to Ledlenser yet.\n\nAI recommends Ledlenser in Kids answers\n64 of 307\nBehind\nLedlenser's own store holds the Buy Box\n60 of 177 listings with an active offer\nANALYST ESTIMATE, A MONTH\n$0\nWon back to date\n$6.32K*\nStill open\nNEXT ACTION\n#1\nCRITICAL\nAdd machine-readable specs to ledlenserusa.com product pages\nListings whose ledlenserusa.com page lacks machine-readable specs: 88 of 88\nWhy: Briefing\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1920x1080-retail",
+    "problems": [],
+    "figures": [
+      {
+        "key": "retail-out-of-stock",
+        "text": "179 of 214"
+      },
+      {
+        "key": "retail-price-match",
+        "text": "2 of 3"
+      },
+      {
+        "key": "retail-total",
+        "text": "$3.86K*"
+      }
+    ],
+    "heroes": [
+      "1.4%",
+      "20.0%",
+      "38.3%*",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 413,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCatalog Health\n\nLedlenser · 8 AI engines\n\nOut-of-stock days cost Ledlenser the most on Amazon.\n\nListings out of stock\n179 of 214 monitored listings\nSuppressed listings with a price match\n2 of 3\nANALYST ESTIMATE, A MONTH\n$3.86K*\nOut of stock\nNEXT ACTION\n#2\nCRITICAL\nRaise offers below MAP back to the floor\nWhy: Retail Overview\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1920x1080-specs",
+    "problems": [],
+    "figures": [
+      {
+        "key": "specs-required-fields",
+        "text": "2* of 93"
+      },
+      {
+        "key": "specs-aplus",
+        "text": "49 of 134"
+      },
+      {
+        "key": "specs-total",
+        "text": "$1.40K*"
+      }
+    ],
+    "heroes": [
+      "37.0%*",
+      "100.0%",
+      "72.5%*",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 430,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Readiness\n\nLedlenser · 8 AI engines\n\nAI cannot read Ledlenser's Amazon specs.\n\nListings with every required field\n2* of 93\nListings with A+ content\n49 of 134 live Amazon pages read\nANALYST ESTIMATE, A MONTH\n$1.40K*\nAI Readiness total\nNEXT ACTION\n#4\nAT RISK\nPublish one ledlenserusa.com page for each exact product\nListings without an exact official product page: 121 of 192\nWhy: Brand-Site Specs\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1920x1080-aeo",
+    "problems": [],
+    "figures": [
+      {
+        "key": "aeo-answers-with-sources",
+        "text": "2,371 of 7,759"
+      },
+      {
+        "key": "aeo-store-links",
+        "text": "1,847 of 14,395"
+      },
+      {
+        "key": "aeo-top-site",
+        "text": "in 613 of 7,759"
+      },
+      {
+        "key": "aeo-total",
+        "text": "$683*"
+      }
+    ],
+    "heroes": [
+      "65.7%",
+      "23.1%",
+      "100.0%",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 484,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nAI Search Visibility\n\nLedlenser · 8 AI engines\n\nAI learns about Ledlenser mostly from ledlenserusa.com.\n\nAnswers that showed sources\n2,371 of 7,759 shopping answers\nCited links that go to stores\n1,847 of 14,395 cited links\nMost cited site: ledlenser.com\nin 613 of 7,759 answers\nANALYST ESTIMATE, A MONTH\n$683*\nAI Search Visibility total\nNEXT ACTION\n#10\nWord the ledlenserusa.com product pages to answer these questions\nAnswers behind the best question: 545 of 1,192. \"Best rechargeable EDC flashlight under $100\" (127 of 262); \"Best tactical flashlight for law enforcement\" (99 of 204); \"Best rechargeable headlamp for backpacking and hiking\" (114 of 245); \"Best compact keychain flashlight that charges with USB-C\" (112 of 240); \"Best rechargeable camping lantern for a tent\" (93 of 241)\nWhy: Citation Ecosystem\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1920x1080-competitors",
+    "problems": [],
+    "figures": [
+      {
+        "key": "competitors-top-rival",
+        "text": "in 330 of 2,949"
+      },
+      {
+        "key": "competitors-top-guide",
+        "text": "in 107 of 2,426"
+      }
+    ],
+    "heroes": [
+      "82.3%",
+      "0.4%",
+      "17.7%",
+      "7.5%",
+      "45.8%",
+      "18.5%",
+      "+$75.8K* est."
+    ],
+    "height": 364,
+    "hud": {
+      "pillRight": 1896,
+      "zoomRight": 1896,
+      "pillH": 40,
+      "zoomH": 40,
+      "gap": 8
+    },
+    "text": "THIS WEEK\nCompetitive Radar\n\nLedlenser · 8 AI engines\n\nPetzl is the brand AI recommends most in place of Ledlenser. It wins with guides Ledlenser is missing from.\n\nAI recommends Petzl\nin 330 of 2,949 unbranded answers\nbeamandbezel.com cited\nin 107 of 2,426 answers a rival led\nNEXT ACTION\n#12\nPublish comparison content on ledlenserusa.com for Work lights against Milwaukee\nMilwaukee leads Work lights: 194 of 2,949\nWhy: Competitor Wins\nBM\nBrian Magazu\nyour IntoFocus expert\nAsk Brian"
+  },
+  {
+    "shot": "ledlenser-1920x1080-after-leave",
+    "story": "summary",
+    "problems": []
+  }
+]

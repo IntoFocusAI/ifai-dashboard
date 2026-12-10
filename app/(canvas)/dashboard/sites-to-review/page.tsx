@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SitesToReviewView } from "@/components/staff/SitesToReviewView";
 import { StaffOnlyNotice } from "@/components/staff/StaffOnlyNotice";
 import { loadSitesToReview } from "@/lib/ai-search/site-review-read";
-import { CLIENT_PARAM, isClientKey } from "@/lib/client/active-client";
+import { CLIENT_PARAM, defaultClientKey, isClientKey } from "@/lib/client/active-client";
 import { getCommandSession } from "@/lib/command/session";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +23,9 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function SitesToReviewPage({ searchParams }: { searchParams: SearchParams }) {
   const [session, params] = await Promise.all([getCommandSession().catch(() => null), searchParams]);
   const raw = params[CLIENT_PARAM];
-  const client = isClientKey(raw) ? raw : "fender";
-  const light = params.theme === "light";
-  if (!session?.isIntoFocusAdmin) return <StaffOnlyNotice client={client} light={light} />;
+  const client = isClientKey(raw) ? raw : defaultClientKey();
+  if (!session?.isIntoFocusAdmin) return <StaffOnlyNotice client={client} />;
 
   const read = await loadSitesToReview(client);
-  return <SitesToReviewView client={client} read={read} light={light} />;
+  return <SitesToReviewView client={client} read={read} />;
 }

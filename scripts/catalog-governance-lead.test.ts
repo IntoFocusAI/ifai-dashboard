@@ -60,8 +60,6 @@ function mapRow(overrides: Partial<MapLeakageRow> = {}): MapLeakageRow {
     map_price: 100,
     offer_price: 100,
     amz_leakage: 0,
-    wmt_leakage: null,
-    mf_leakage: null,
     ...overrides,
   };
 }
@@ -356,8 +354,9 @@ test("Catalog Governance places notes beside the share and the table under that 
   assert.match(panel, /hero\.explainer/);
   assert.match(panel, /hero\.tip/);
   assert.match(panel, /width:\s*["']fit-content["']/);
-  assert.match(panel, /alignItems:\s*["']flex-start["']/);
-  assert.match(panel, /alignItems:\s*["']stretch["']/);
+  // X-36: the shared hero band lays out the two heroes and the notes beside them.
+  assert.match(panel, /<HeroBand/);
+  assert.match(panel, /notes=\{<CatalogGovernanceNotes/);
   assert.match(panel, /What is catalog governance\?/);
   assert.match(panel, /CATALOG_GOVERNANCE_EXPLAINER/);
   assert.doesNotMatch(panel, /data-amazon-spec-gap-count/);

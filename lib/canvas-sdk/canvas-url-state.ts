@@ -54,7 +54,7 @@ const TAB_SLUG_ALIASES: Record<string, string> = {
   "citation-ecosystem-fender-dtc-opportunity": "citation-ecosystem",
   citation: "citation-ecosystem",
   "head-to-head-category-battlecards": "category-battlecards",
-  "head-to-head": "category-battlecards",
+  // "head-to-head" no longer points at Category Battlecards: it opens the C-05 Head to head tab (8 Dec 2026).
   "rival-strategies-countermeasures": "competitor-wins",
   "multi-marketplace-channel-scope-sweetwater-reverb-walmart": "engine-comparison",
   "current-findings": "urgent-interventions",

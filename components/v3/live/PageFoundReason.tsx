@@ -12,6 +12,7 @@ import {
 } from "@/lib/fender-canvas/page-found-reasons";
 import { storedReasonTooltip } from "@/lib/fender-canvas/page-found-stored-reason";
 import { setFindabilityRowFocus, type FindabilityRowLink } from "@/lib/findability/row-focus";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 export const ALL_REASONS = "all";
 
@@ -78,7 +79,7 @@ function FindabilityResultText({ result, link }: { result: FindabilityResult; li
       </Term>
     );
   }
-  return <>{label}</>;
+  return <PendingFigure value={label} />;
 }
 
 /** A not-found row: the stored spec-check reason first, then the listing's Findability result. */

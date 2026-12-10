@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode, RefObject } from "react";
+import type { EstimateResult } from "@/lib/estimates/types";
 
 export type NodeStatus = "danger" | "warning" | "success" | "neutral";
 export type EdgeKind = "default" | "critical" | "warning" | "active";
@@ -113,6 +114,12 @@ export type PriorityItem = {
   title: string;
   /** Why this sits at the top of the queue today. */
   why: string;
+  /**
+   * The analyst estimate inside `why` ("$9.7K a month"). A range-only one puts its range in the
+   * figure's tooltip, and the placeholder tooltip on its asterisk (Brian Magazu, 30 Nov 2026).
+   * With `trail`, the figure opens its inputs, sources and formula (FDD X-11).
+   */
+  whyFigure?: { text: string; rangeTip: string | null; asteriskTip: string | null; trail?: EstimateResult | null };
   /** Commercial consequence, shown as the item footer. */
   impact?: string;
   severity: PrioritySeverity;
@@ -129,6 +136,8 @@ export type CommandCenterSpec = {
   /** AI-written standing summary shown above the queue. */
   summary?: string;
   items: PriorityItem[];
+  /** True while a read the ranking needs is loading: the queue shows a loading indicator, never a partial order. */
+  loading?: boolean;
   /** Open the command center instead of a spoke on first paint. */
   openByDefault?: boolean;
   /** localStorage key for owner chips (and done state when `setAsideClientKey` is unset). */
@@ -169,36 +178,19 @@ export type CanvasMetricWidgets = {
   storageKey: string;
 };
 
-export type HubSlotRole = "gap" | "opportunity" | "action";
-
-/** A compact share whose two parts add up to `total`. */
-export type HubSlotChart = {
-  part: number;
-  total: number;
-  partLabel: string;
-  restLabel: string;
-  /** Plural noun for the total, shown as "of {total} {unit}". Defaults to "listings". */
-  unit?: string;
-};
-
-export type HubSlot = {
-  role: HubSlotRole;
-  figure: string;
-  label: string;
-  detail: string;
-  note: string;
-  tone: NodeStatus;
-  /** Text status so a red figure is never the only signal. */
-  statusWord: string;
-  chart: HubSlotChart | null;
-  spokeId: string;
-  subTab?: string;
-};
-
-export type HubSlotFeed = {
-  bubbleId: string;
-  title: string;
-  slots: [HubSlot, HubSlot, HubSlot];
+/** ST-01: the five stories, and the parts the page draws from reads the map does not load. */
+export type CanvasStory = {
+  stories: import("@/lib/story/types").Stories;
+  /** A live evidence figure ("price-match"). */
+  liveFigure?: (live: "price-match") => ReactNode;
+  /** Summary's ledger (won back to date, still open), drawn from the Done and set-aside records. */
+  ledger?: (onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
+  /** Summary and Catalog Health: the focal card with its live trend (Brian Magazu, 9 Dec 2026). */
+  card?: (story: import("@/lib/story/types").Story, onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
+  /** Catalog Health's slim dollar strip: the P1 total, with won back once a fix is measured. */
+  strip?: (story: import("@/lib/story/types").Story, onOpen: (spokeId: string, subTab?: string) => void) => ReactNode;
+  /** The slim expert row; the action is the story's top action. */
+  expert?: (action: import("@/lib/story/types").StoryAction | null) => ReactNode;
 };
 
 export type CanvasUserMenuOrganization = {
@@ -267,8 +259,8 @@ export type CanvasSpec = {
   tickers?: CanvasTicker[];
   /** Configurable top-left decision signals. Category names resolve from `spokes`. */
   metricWidgets?: CanvasMetricWidgets;
-  /** Three slots filled by hovering or focusing a main bubble. Keyed by node id. */
-  hubSlots?: Record<string, HubSlotFeed>;
+  /** ST-01: the story column on Balanced; hovering or focusing a data spoke swaps its story. */
+  story?: CanvasStory;
   search?: {
     placeholder?: string;
     matchers?: SearchMatcher[];

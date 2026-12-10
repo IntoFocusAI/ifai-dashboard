@@ -1,5 +1,6 @@
 "use client";
 
+import { formatInt } from "@/lib/fender-canvas/format";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useAiHistory } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { READ_ERROR_TITLE } from "@/components/v3/live/ai-search/AiReadGate";
@@ -16,20 +17,24 @@ import {
 } from "@/lib/ai-search/api-runs";
 import { API_QUESTION_RULE, API_REPEAT_RULE, shoppingQuestionCount } from "@/lib/ai-search/engine-group";
 import { formatDay, utcDay, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
-import { LAST_30_DAYS_LABEL } from "@/lib/ai-search/default-window";
+import { defaultWindowLabel, LAST_30_DAYS_LABEL } from "@/lib/ai-search/default-window";
 import { batteryGaps } from "@/lib/ai-search/prompt-battery";
 import {
   citationStorageCaution,
   hasPartialCoverage,
+  isReviewRunId,
   previousReviewRun,
   reviewCatalog,
   scoringLabel,
   STORED_RUN_COPY_LABEL,
 } from "@/lib/ai-search/review-runs";
-import { historyFixtureSnapshot } from "@/lib/ai-search/history-fixtures";
+import { storedRunFrom, useStoredRunCopy } from "@/lib/ai-search/useStoredRunCopy";
 import { API_NOT_AVAILABLE_TIPS } from "@/lib/ai-search/engine-group-read";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { runStateLabel } from "@/lib/ai-search/summary";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
+import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 
 function monthOf(day: string | null): { year: number; month: number } {
   if (!day) {
@@ -53,7 +58,7 @@ function PairedApiRun({ runId, day }: { runId: string; day: string | null }) {
   const loaded = read.find((item) => item.run.audit_run_id === runId) ?? null;
   if (catalog.phase === "off" || !day) return null;
   let text: ReactNode;
-  if (catalog.phase === "loading") text = "Loading";
+  if (catalog.phase === "loading") text = <PendingFigure value={PENDING_FIGURE_WORD} />;
   else if (catalog.phase === "missing" || catalog.phase === "error") {
     text = (
       <CopyTip
@@ -70,7 +75,7 @@ function PairedApiRun({ runId, day }: { runId: string; day: string | null }) {
     const covering = shoppingQuestions == null ? [] : apiRunsCoveringBattery(catalog.runs, [{ day, shoppingQuestions }]);
     const paired = nearestApiRun(covering, day);
     const pairedDay = paired ? apiRunDay(paired) : null;
-    if (shoppingQuestions == null) text = "Loading";
+    if (shoppingQuestions == null) text = <PendingFigure value={PENDING_FIGURE_WORD} />;
     else if (!paired || !pairedDay) text = "No counted API run";
     else {
       const apart = daysApart(pairedDay, day);
@@ -89,11 +94,12 @@ function PairedApiRun({ runId, day }: { runId: string; day: string | null }) {
 
 function RunDetail({ run }: { run: HistoryRunSummary }) {
   const day = utcDay(run.published_at ?? run.completed_at);
-  const answered = run.answered_calls == null ? "Not recorded" : `${run.answered_calls} answered`;
+  const answered = run.answered_calls == null ? "Not recorded" : `${formatInt(run.answered_calls)} answered`;
   const expected = run.expected_calls == null ? null : `${run.expected_calls} expected`;
   const scoring = scoringLabel(run);
   const caution = citationStorageCaution(run.audit_run_id);
-  const snapshot = historyFixtureSnapshot(run.audit_run_id);
+  // The stored review runs' calls come from the server, only for a viewer who may open their client.
+  const snapshot = storedRunFrom(useStoredRunCopy(isReviewRunId(run.audit_run_id)), run.audit_run_id);
   const gaps = snapshot ? batteryGaps(snapshot.calls) : [];
   return (
     <div className="ai-history-detail" data-ai-history-run={run.audit_run_id}>
@@ -125,10 +131,17 @@ function RunDetail({ run }: { run: HistoryRunSummary }) {
   );
 }
 
-export function RunHistoryControl() {
+/**
+ * The shared date pill. `runs` (the AI views) offers runs and date ranges. `dates` (Catalog Health and
+ * Action Items, whose figures count days, not runs) offers date ranges only: Last 30 days, a Date
+ * range, or All time. A run chosen on an AI view counts as its 30 days there and reads as the
+ * default window.
+ */
+export function RunHistoryControl({ mode = "runs" }: { mode?: "runs" | "dates" } = {}) {
   const history = useAiHistory();
+  const datesOnly = mode === "dates";
   const [open, setOpen] = useState(false);
-  const [pickingRange, setPickingRange] = useState(false);
+  const [pickingRange, setPickingRange] = useState(datesOnly);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [rangeStart, setRangeStart] = useState<string | null>(null);
   const [rangeEnd, setRangeEnd] = useState<string | null>(null);
@@ -201,7 +214,9 @@ export function RunHistoryControl() {
     setSelectedDay(day);
   }
 
-  const chosen = selectedDay
+  const runPicked = history.mode.kind === "run" || history.mode.kind === "legacy";
+  const label = datesOnly && runPicked ? defaultWindowLabel(history.windowEnd) : history.controlLabel;
+  const chosen = selectedDay && !datesOnly
     ? visible.filter((run) => utcDay(run.published_at ?? run.completed_at) === selectedDay)
     : [];
   const chosenRun = chosen.find((run) => run.audit_run_id === pickedId) ?? (chosen.length === 1 ? chosen[0] : null);
@@ -215,9 +230,10 @@ export function RunHistoryControl() {
         aria-expanded={open}
         aria-haspopup="dialog"
         data-ai-history-trigger
+        data-ai-history-pill-mode={mode}
         onClick={() => setOpen((value) => !value)}
       >
-        {history.controlLabel} ▾
+        {label} ▾
       </button>
       {open ? (
         <div
@@ -228,9 +244,9 @@ export function RunHistoryControl() {
           aria-labelledby={titleId}
           data-ai-history-dialog
         >
-          <h3 id={titleId}>Choose a run</h3>
+          <h3 id={titleId}>{datesOnly ? "Choose dates" : "Choose a run"}</h3>
           <div className="ai-history-dialog-body">
-          {history.source === "fixture" ? (
+          {history.source === "fixture" && !datesOnly ? (
             <p className="ai-history-note" data-ai-history-fixture>
               {STORED_RUN_COPY_LABEL} The default is the last 30 days of published review runs. The map stays on the live published run.
             </p>
@@ -238,12 +254,14 @@ export function RunHistoryControl() {
           <div className="ai-history-quick" role="group" aria-label="Quick choices">
             <button
               type="button"
-              aria-pressed={history.mode.kind === "month"}
+              aria-pressed={history.mode.kind === "month" || (datesOnly && runPicked)}
               data-ai-history-last-30-days
               onClick={() => { history.viewMonth(); setOpen(false); }}
             >
               {LAST_30_DAYS_LABEL}
             </button>
+            {datesOnly ? null : (
+            <>
             <button
               type="button"
               disabled={history.current.phase !== "ready"}
@@ -264,12 +282,14 @@ export function RunHistoryControl() {
             >
               Previous run
             </button>
-            <button type="button" aria-pressed={pickingRange} onClick={() => setPickingRange(true)}>
+            </>
+            )}
+            <button type="button" aria-pressed={datesOnly ? history.mode.kind === "range" : pickingRange} onClick={() => setPickingRange(true)}>
               Date range
             </button>
-            <button type="button" onClick={() => { history.viewAll(); setOpen(false); }}>All time</button>
+            <button type="button" aria-pressed={datesOnly ? history.mode.kind === "all" : undefined} onClick={() => { history.viewAll(); setOpen(false); }}>All time</button>
           </div>
-          {history.catalog.phase === "loading" ? <p className="ai-history-note">Loading runs.</p> : null}
+          {history.catalog.phase === "loading" ? <p className="ai-history-note"><LoadingMark label="Loading runs" /></p> : null}
           {history.catalog.phase === "error" ? (
             <p className="ai-history-note">
               Run history{" "}
@@ -279,8 +299,9 @@ export function RunHistoryControl() {
               .
             </p>
           ) : null}
-          {history.catalog.phase === "ready" ? (
+          {datesOnly || history.catalog.phase === "ready" ? (
             <RunHistoryCalendar
+              anyDay={datesOnly}
               runs={visible}
               month={month}
               onMonth={setMonth}
@@ -319,9 +340,9 @@ export function RunHistoryControl() {
                   setOpen(false);
                 }}
               >
-                View trends
+                {datesOnly ? "View dates" : "View trends"}
               </button>
-            ) : (
+            ) : datesOnly ? null : (
               <button
                 type="button"
                 disabled={!chosenRun}

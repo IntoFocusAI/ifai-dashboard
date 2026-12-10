@@ -5,6 +5,8 @@ import { CategoryBattlecardsPanel } from "@/components/v3/live/ai-search/Categor
 import { CitationEcosystemPanel } from "@/components/v3/live/ai-search/CitationEcosystemPanel";
 import { CompetitorWinsPanel } from "@/components/v3/live/ai-search/CompetitorWinsPanel";
 import { EngineComparisonPanel } from "@/components/v3/live/ai-search/EngineComparisonPanel";
+import { HeadToHeadPanel } from "@/components/v3/live/head-to-head/HeadToHeadPanel";
+import { EvidenceReturnBar } from "@/components/v3/live/EvidenceReturnBar";
 import { AiSearchSurface } from "@/components/v3/live/ai-search/AiSearchSurface";
 import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { RunHistoryControl } from "@/components/v3/live/ai-search/RunHistoryControl";
@@ -18,6 +20,7 @@ import { MapChannelPanel } from "@/components/v3/live/MapChannelPanel";
 import { RetailOverview } from "@/components/v3/live/RetailOverview";
 import { ActionItemsPanel } from "@/components/v3/live/ActionItemsPanel";
 import { RoadmapFindingsPanel } from "@/components/v3/live/RoadmapFindingsPanel";
+import { RoadmapProgressPanel } from "@/components/v3/live/progress/RoadmapProgressPanel";
 import { StockLossPanel } from "@/components/v3/live/StockLossPanel";
 import { SuppressedListingsPanel } from "@/components/v3/live/SuppressedListingsPanel";
 import { CatalogReadinessSpec } from "@/components/v3/live/CatalogReadinessSpec";
@@ -28,6 +31,7 @@ import type { SpokeDefinition, SpokeId } from "@/components/v3/spoke-data-types"
 import { spokeData } from "@/components/v3/spoke-data";
 import { aiSpokeDesc, competitorsSpokeDesc } from "@/lib/ai-search/canvas-surfaces";
 import type { AiSearchRead } from "@/lib/ai-search/types";
+import type { PriorityItem } from "@/lib/canvas-sdk/types";
 import type { FindabilityRead } from "@/lib/findability/copy";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
 import {
@@ -48,6 +52,7 @@ type TabOverride = (
   bundle: CanvasBundle,
   vars: Record<string, string>,
   retail: RetailCanvasRead,
+  commandItems: readonly PriorityItem[],
 ) => ReactNode | null;
 
 const TAB_OVERRIDES: Partial<
@@ -55,10 +60,10 @@ const TAB_OVERRIDES: Partial<
 > = {
   hub: {
     // Briefing, Opportunity and Revenue Estimates: generated from each client's settings and data (H-09).
-    0: (bundle, _vars, retail) => (
+    0: (bundle, _vars, retail, commandItems) => (
       <>
         <BriefingRetailHero bundle={bundle} read={retail} />
-        <BriefingAiLead bundle={bundle} />
+        <BriefingAiLead bundle={bundle} retail={retail} commandItems={commandItems} />
       </>
     ),
     1: (bundle, _vars, retail) => <ConsensusScoresPanel bundle={bundle} retail={retail} />,
@@ -88,6 +93,7 @@ const TAB_OVERRIDES: Partial<
     ),
     1: () => (
       <AiSearchSurface>
+        <EvidenceReturnBar />
         <SimulationsExplorer />
       </AiSearchSurface>
     ),
@@ -112,6 +118,7 @@ const TAB_OVERRIDES: Partial<
     0: () => <CategoryBattlecardsPanel />,
     1: () => <CompetitorWinsPanel />,
     2: () => <EngineComparisonPanel />,
+    3: () => <HeadToHeadPanel />,
   },
   // Action Items and the Roadmap read the same plan on the map's AI population (decision 7).
   suggestions: {
@@ -120,6 +127,8 @@ const TAB_OVERRIDES: Partial<
   },
   roadmap: {
     0: (bundle, _vars, retail) => <RoadmapFindingsPanel read={retail} bundle={bundle} />,
+    // S-03: Progress, the work completed against the estimates it carried (Brian Magazu, 8 Dec 2026).
+    1: (bundle, _vars, retail) => <RoadmapProgressPanel read={retail} bundle={bundle} />,
   },
 };
 
@@ -130,6 +139,7 @@ function wrapSpoke(
   retail: RetailCanvasRead,
   ai: AiSearchRead,
   _findability: FindabilityRead,
+  commandItems: readonly PriorityItem[],
 ): SpokeDefinition {
   const bound = bindNarrativeSpoke(spokeData[id], vars);
   const overrides = TAB_OVERRIDES[id] ?? {};
@@ -142,8 +152,13 @@ function wrapSpoke(
           desc: "Suppressed Buy Boxes, MAP Leakage, Splintered Listings, and out-of-stock days, and how those catalog and retail issues change what AI search can recommend.",
           tabs: [...RETAIL_PANEL_TABS],
           newTabs: [STOCK_LOSS_TAB],
+          // R-07: the Buy Box dollar counts the days in the shared date pill, so the pill sits here too.
+          // Retail counts days, not runs: the pill offers date ranges only.
+          headerAccessory: <RunHistoryControl mode="dates" />,
         }
       : {}),
+    // Action Items' Buy Box dollar follows the same pill (R-07), date ranges only.
+    ...(id === "suggestions" ? { headerAccessory: <RunHistoryControl mode="dates" /> } : {}),
     ...(id === "aeo"
       ? {
           desc: aiSpokeDesc(ai),
@@ -162,7 +177,7 @@ function wrapSpoke(
     // The Roadmap opens on its owner sentence and plan; no retail-headline preface.
     ...(id === "roadmap" ? { desc: "" } : {}),
     render: (tabIdx) => {
-      const custom = overrides[tabIdx]?.(bundle, vars, retail);
+      const custom = overrides[tabIdx]?.(bundle, vars, retail, commandItems);
       if (custom) return custom;
       const content = bound.render(tabIdx);
       if (typeof content === "string") return htmlBlock(content);
@@ -176,6 +191,8 @@ export function buildLiveSpokes(
   retail: RetailCanvasRead = { phase: "loading" },
   ai: AiSearchRead = { phase: "loading" },
   findability: FindabilityRead = { phase: "loading" },
+  /** The Priorities queue, in order; the Briefing's first move reads the first item. */
+  commandItems: readonly PriorityItem[] = [],
 ): Record<SpokeId, SpokeDefinition> {
   const vars = {
     ...buildTemplateVars(bundle),
@@ -183,6 +200,6 @@ export function buildLiveSpokes(
   };
   const ids = Object.keys(spokeData) as SpokeId[];
   const out = {} as Record<SpokeId, SpokeDefinition>;
-  for (const id of ids) out[id] = wrapSpoke(id, bundle, vars, retail, ai, findability);
+  for (const id of ids) out[id] = wrapSpoke(id, bundle, vars, retail, ai, findability, commandItems);
   return out;
 }

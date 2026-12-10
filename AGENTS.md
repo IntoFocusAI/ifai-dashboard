@@ -34,7 +34,7 @@ Keep this section **outside** the Next.js block above. Cursor agents also load `
 1. Show clearly how the brand is performing on ecommerce and AEO
 2. Show clearly how ecommerce issues change brand performance in AI search
 3. Give clear next steps to improve overall results
-4. Drill to foundational data: external listings/pages **and** IntoFocus measurements / assumption chains (e.g. a $680K uplift estimate must open to sniff-testable inputs and plain explanations; a suppressed Amazon listing must link to the Walmart listing causing it when that is the cause)
+4. Drill to foundational data: external listings/pages **and** IntoFocus measurements / assumption chains (e.g. a $680K uplift estimate must open to sniff-testable inputs and plain explanations; a suppressed Amazon listing links to any outside store selling at Amazon's benchmark price, labeled "price match", because Amazon never names the store it used)
 5. **Delegation / paid tiers — parked.** Do not design or build DIY / Done-with-You / Done-for-You workflows unless explicitly asked. Future awareness only: DIY (client/agents act), Done-with-You (shared ownership indicators), Done-for-You (IntoFocus owns actions)
 
 ## Implementation priority
@@ -49,8 +49,9 @@ Do not put qualifiers on screen that say what a figure is not, such as "not a ra
 
 The live dashboard reads the production Supabase database. In cloud agent environments, `SUPABASE_DB_URL` connects to it as a limited user (`cursor_map_writer`) that can read two catalog tables and update the MAP price columns on `command.fmic_retail_buybox_map`. It cannot read the dashboard views or create views, tables, or indexes, so schema changes are applied by an agent or person with owner access. Every database change starts as a migration file in `supabase/migrations`, committed with its pull request, so there is a log to revert from. Each file says what it changes and how to undo it.
 
-- **Additive changes** (a new view, table, column, or function that leaves existing objects and data as they are) may be applied to production by an agent after Brian Magazu approves. The pull request records when the change was applied and by whom.
-- **Anything that alters or deletes existing data, tables, columns, views, or permissions** waits for Brian Watson, who applies it.
+- **Additive changes** (a new view, table, column, or function that leaves existing objects and data as they are) may be applied to production by an agent or person with owner access. No approval is needed. The pull request records when the change was applied and by whom.
+- **PM agents may apply additive changes directly** through the Supabase connector's migration tool (Brian Magazu and Brian Watson, 9 Dec 2026, decision 252): pull the latest main first so two migration files never share a version; commit the migration file (what it changes and how to undo it) with its pull request; the pull request records when it was applied and by whom. No direct data edits outside a migration.
+- **Anything that alters or deletes existing data, tables, columns, views, or permissions** needs Brian Watson's approval before it is applied. Brian Watson applies it or approves it in the pull request. This includes changes made by Brian Magazu or an agent working for him (Brian Magazu, 30 Nov 2026).
 - Never run other writes against the production database.
 
 ## Client commercial terms

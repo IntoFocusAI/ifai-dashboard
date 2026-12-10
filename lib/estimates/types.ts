@@ -16,8 +16,9 @@ export type EstimateLineId =
   | "map_leakage" // 3, beside the total, never in it
   | "splintered" // 4
   | "missing_specs" // 5
-  | "miscategorized" // 6, held until D-12 exists
+  | "miscategorized" // 6, Likely D-12 flags only (released 9 Dec 2026)
   | "aplus" // 7
+  | "amazon_bullets" // Phase 1 content line: fill all five Amazon bullets (Brian, 30 Nov 2026, from PR 285)
   | "ai_unbranded" // 8 (chunk E5)
   | "ai_branded" // 9 (chunk E5)
   | "brand_site_pages" // 10 (chunk E5)
@@ -25,6 +26,9 @@ export type EstimateLineId =
   | "phase_1" // A: near-term upside
   | "monthly_potential" // Phase 1 divided by 12 (Briefing card)
   | "measured_total" // B
+  | "catalog_health_total" // ST-01 P1 spoke total: lines 1 + 2 + 4 (approved 8 Dec 2026)
+  | "ai_readiness_total" // ST-01 P1 spoke total: lines 5 + 7 + bullets
+  | "ai_search_total" // ST-01 P1 spoke total: (lines 8 + 9) x (1 minus the retailer share)
   | "enterprise_potential"; // C (chunk E6)
 
 /**
@@ -188,11 +192,13 @@ export type EstimateResult = {
   label: "analyst estimate";
   /** True when the figure carries the asterisk (coverage is partial). */
   asterisk: boolean;
-  /** False for lines shown beside the total (MAP) or held (miscategorized). */
+  /** False for lines shown beside the total (MAP). */
   countsInTotal: boolean;
   trail: EstimateTrail;
   /** Rollups only: the lines added together. */
   parts?: EstimateResult[];
+  /** Shown as a range only, never a single figure (the AI slices, items 2 and 5, approved 30 Nov 2026). */
+  rangeOnly?: boolean;
 };
 
 /**
@@ -212,6 +218,8 @@ export type EstimateListingInput = {
   smartscoutTtmRevenue?: number | null;
   /** canvas_listing_sales_loss_v2.smartscout_monthly_units */
   smartscoutMonthlyUnits?: number | null;
+  /** canvas_listing_sales_loss_v2.smartscout_monthly_revenue: SmartScout sales, last 30 days, USD (R-06). */
+  smartscoutMonthlyRevenue?: number | null;
   /** canvas_listing_sales_loss_v2.baseline_daily_revenue: SmartScout sales per Keepa in-stock day. */
   baselineDailyRevenue?: number | null;
   /** canvas_listing_sales_loss_v2.est_lost_revenue_oos_365: sales per in-stock day x out-of-stock days (R-17). */
@@ -232,7 +240,12 @@ export type EstimateListingInput = {
   inStockDays30?: number | null;
   oosDays365?: number | null;
   noBuyBoxDays365?: number | null;
+  /** Days in the last 30 with a new offer and no Buy Box (canvas_listing_sales_loss_v2.no_buy_box_days_30). */
+  noBuyBoxDays30?: number | null;
   observedDays365?: number | null;
+
+  /** True when Amazon withholds the listing's Buy Box today (canvas_retail_listings.featured_offer_state = 'withheld'). */
+  buyBoxWithheld?: boolean | null;
 
   // MAP. canvas_retail_listings.amz_leakage: Amazon price minus MAP, negative when below MAP.
   amzLeakage?: number | null;
@@ -246,6 +259,8 @@ export type EstimateListingInput = {
   amazonCompletenessPct?: number | null;
   /** canvas_listing_content.aplus_state */
   aplusState?: string | null;
-  /** True when the D-12 check flags the listing. Not collected yet. */
+  /** Amazon bullets filled on the listing (canvas_listing_content.bullet_count), 0 to 5. Null when not read. */
+  bulletCount?: number | null;
+  /** True when the D-12 check flags the listing Likely miscategorized (Possible flags are not set). Read by loadClientEstimates. */
   miscategorized?: boolean | null;
 };

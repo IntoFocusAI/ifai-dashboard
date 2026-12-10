@@ -9,17 +9,30 @@
   display: none;
 }
 
+/* Its row under the one-row panel header goes too (X-36). */
+.drilldown-panel:has([data-ai-battlecards-tab]) .drilldown-bar-desc:has(> .drilldown-desc > [data-ai-competitor-desc]) {
+  display: none;
+}
+
 .ai-battlecards {
   container-type: inline-size;
 }
 
-/* Three hero pies in one row. RunDetailsLead's two-column grid joins this one. */
+/* Three compact hero cards in one band (X-36): title, then figure and pie with the detail lines beside
+   them. RunDetailsLead's two-column grid joins this one. The on-track card takes its own width, up to
+   about a quarter, so the two rate cards have room for their lines beside the figure. */
 .ai-battle-heroes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 16px;
+  grid-template-columns: fit-content(24%) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
   row-gap: 2px;
   align-items: start;
+}
+
+.ai-battle-heroes > .hero-compact + .hero-compact,
+.ai-battle-heroes > [data-ai-run-details-lead] > .hero-compact {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-color);
 }
 
 .ai-battle-heroes > [data-ai-run-details-lead] {
@@ -30,13 +43,6 @@
 .ai-battle-heroes .citation-pie-disc {
   width: 62px;
   height: 62px;
-}
-
-.ai-battle-hero-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
 }
 
 .ai-battle-hero-caption {
@@ -55,34 +61,17 @@
   font-weight: 600;
 }
 
+/* Under 620px the three hero cards stack, each still with its detail lines beside the figure. */
 @container (max-width: 620px) {
   .ai-battle-heroes {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 6px;
+    row-gap: 10px;
   }
 
-  .ai-battle-heroes > [data-ai-on-track-hero] {
-    order: 1;
-  }
-
-  .ai-battle-heroes > [data-ai-on-track-caption] {
-    order: 2;
-  }
-
-  .ai-battle-heroes [data-ai-role="unbranded_discovery"] {
-    order: 3;
-  }
-
-  .ai-battle-heroes > [data-ai-battle-role-total="unbranded_discovery"] {
-    order: 4;
-  }
-
-  .ai-battle-heroes [data-ai-role="branded_consideration"] {
-    order: 5;
-  }
-
-  .ai-battle-heroes > [data-ai-battle-role-total="branded_consideration"] {
-    order: 6;
+  .ai-battle-heroes > .hero-compact + .hero-compact,
+  .ai-battle-heroes > [data-ai-run-details-lead] > .hero-compact {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
@@ -117,10 +106,11 @@
   flex: 0 0 auto;
 }
 
-/* Six across from about 900px wide, so every category pie shares one row at 1280 by 720. */
+/* Six across from about 900px wide, so every category pie shares one row at 1280 by 720. auto-fit lets
+   fewer than six cards share the whole row in equal columns. */
 .ai-battle-pies {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(140px, calc((100% - 30px) / 6)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(140px, calc((100% - 30px) / 6)), 1fr));
   gap: 6px;
   margin: 8px 0 0;
   padding: 0;
@@ -222,13 +212,14 @@
   color: var(--text-muted);
 }
 
-/* Filter chips: the engine and who-leads groups share one row at 1280 wide, the status line sits under them. */
+/* Filter box (X-36): the shared engine switch, then the Engine chips, which wrap in the rest of that row.
+   Who leads takes the next row with the count at its right end. Active filters sit under them. */
 .ai-battle-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 7px 8px;
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background: color-mix(in srgb, var(--border-color) 22%, transparent);
@@ -238,11 +229,46 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
+}
+
+/* The Engine chips start from their one-line width, so Who leads moves to the next row instead of
+   squeezing them onto two lines when the engine list grows (nine engines from 7 Dec). */
+.ai-battle-chip-group[aria-label="Engine"] {
+  flex: 1 1 auto;
+  min-width: min(280px, 100%);
+}
+
+.ai-battle-switch {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+  border-right: 1px solid var(--border-color);
+}
+
+/* Round 2 (X-36): a tighter switch, so it and the Engine chips share one line at 1280 wide. */
+.ai-battle-switch > .ai-engine-switch {
+  gap: 6px;
+  margin: 0;
+}
+
+.ai-battle-switch .segmented-control {
+  padding: 2px;
+  gap: 2px;
+}
+
+.ai-battle-switch .segmented-btn {
+  padding: 4px 6px;
+}
+
+.ai-battle-shown {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-muted);
 }
 
 .ai-battle-chip-group-label {
-  margin-right: 2px;
+  margin-right: 1px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
@@ -254,13 +280,13 @@
   gap: 4px;
   min-height: 24px;
   box-sizing: border-box;
-  padding: 3px 9px;
+  padding: 3px 5px;
   border: 1px solid var(--border-dark);
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.3;
   cursor: pointer;

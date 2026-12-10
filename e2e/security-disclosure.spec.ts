@@ -68,18 +68,27 @@ test.describe("Security disclosure", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Security" })).toBeVisible();
 
     const section = (name: string) => page.getByRole("region", { name });
-    await expect(section("In place now").locator("li")).toHaveText([
-      /No secret keys ship in the browser bundle\.\s*The browser uses only the public key\./,
-      "IntoFocus's internal notes never appear in your evidence views.",
+    await expect(section("Access control").locator("li")).toHaveText([
+      /Authenticated access required\s*Every dashboard view, CSV export, and saved action requires an active account session\./,
+      /Role-based access control\s*Access is governed by three roles: Org User, Org Lead, and IntoFocus Staff\./,
+      /Immediate access revocation\s*Brand access is verified by the database on every request, not only at login\./,
+      /Managed authentication\s*Passwords are managed and verified by a dedicated authentication service/,
     ]);
-    await expect(section("Planned").locator("li")).toHaveText([
-      /Separating client data by brand\s*Planned before a second client joins\./,
+    await expect(section("Data isolation and architecture").locator("li")).toHaveText([
+      /Database-enforced tenant isolation\s*Row-level security enforces brand boundaries across every client table and view/,
+      /Transport and storage security\s*Traffic between your browser, the dashboard, and the database is encrypted in transit over HTTPS\/TLS\./,
+      /Authenticated data delivery and exports\s*Brand data, configuration, and CSV exports are delivered from the server only after verifying/,
+      /Server-side privilege boundaries\s*Browser sessions use non-administrative credentials scoped to the signed-in user\./,
     ]);
-    await expect(section("Not decided yet").locator("li")).toHaveText([
-      "Single sign-on (SSO)",
-      "Audit export",
-      "Data-processing agreement wording",
+    await expect(section("Verification and testing").locator("li")).toHaveText([
+      /Automated database isolation tests\s*Every proposed database change runs an automated test suite against an isolated test database/,
+      /Automated application and build checks\s*Every proposed change to the dashboard runs automated tests, including checks that fail/,
+      /Multi-tenant browser testing\s*Automated browser tests sign in across separate test brands/,
     ]);
+    await expect(page.locator(".security-status-dot")).toHaveCount(3);
+    await expect(section("In place now")).toHaveCount(0);
+    await expect(section("Planned")).toHaveCount(0);
+    await expect(section("Not decided yet")).toHaveCount(0);
 
     // Nothing on the page talks about fees or commercial terms.
     await expect(page.locator("main")).not.toContainText(/fee|pric|retainer|monthly|commercial|\$/i);

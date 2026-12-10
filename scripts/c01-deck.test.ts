@@ -20,6 +20,7 @@ import {
   type SuppressionSupportRow,
 } from "../lib/fender-canvas/portfolio-retail.ts";
 import { buyBoxHero, catalogHero, mapHero } from "../lib/fender-canvas/retail-overview-lead.ts";
+import { countRatio } from "../lib/fender-canvas/priority-rank.ts";
 import { rankedFindings } from "../lib/fender-canvas/roadmap-plan.ts";
 import { sumLostSales, type StockLossRow } from "../lib/fender-canvas/stock-loss.ts";
 import { outcomeRatioFigure, outcomeShareFigure } from "../lib/findability/lead.ts";
@@ -53,8 +54,6 @@ const mapRow = (asin: string, leak: number | null): MapLeakageRow => ({
   map_price: 100,
   offer_price: 80,
   amz_leakage: leak,
-  wmt_leakage: null,
-  mf_leakage: null,
 });
 
 const bundle = (asin: string, parent: string | null): CatalogBundleRow => ({
@@ -233,7 +232,8 @@ test("the fix list is Action Items' order on Summary's read", async () => {
   const fixes = deckFixes(input);
   assert.deepEqual(
     fixes.map((fix) => [fix.ratio, fix.statusWord]),
-    ranked.slice(0, 5).map((row) => [`${row.finding.ratio ?? ""}${row.finding.partial ? "*" : ""}`, row.statusLabel]),
+    // Slide 9 shows each row's one count (the problem count), as Action Items does.
+    ranked.slice(0, 5).map((row) => [row.count ? countRatio(row.count) : `${row.finding.ratio ?? ""}${row.finding.partial ? "*" : ""}`, row.statusLabel]),
   );
   const s9 = buildDeck(input).slides.find((slide) => slide.id === "s9");
   assert.equal(s9?.meta?.value, "+$680K est. a year");
@@ -253,6 +253,23 @@ test("a slide whose data is missing is left out, never shown as Not available*",
   for (const id of ["s5", "s6", "s7", "b2", "b3", "b4"]) assert.ok(!ids.includes(id), `${id} is left out`);
   assert.ok(deck.omitted.some((item) => item.id === "s5"));
   assert.doesNotMatch(JSON.stringify(deck.slides), /Not available\*/);
+});
+
+test("X-35: a client with no stored reading gets one cover slide, so the deck opens", async () => {
+  const input = await fixture();
+  const deck = buildDeck({
+    ...input,
+    brand: "Durvet",
+    tabAi: null,
+    retail: { phase: "error" },
+    findability: { phase: "ready", dealerBundleLoaded: true, rows: [] },
+    stockLoss: null,
+    phaseOneLift: null,
+    enterprisePotential: null,
+  });
+  assert.deepEqual(deck.slides.map((slide) => slide.id), ["s1"]);
+  assert.equal(deck.slides[0]!.headline, "No reading for Durvet is stored yet.");
+  assert.ok(deck.omitted.some((item) => item.id === "s1"));
 });
 
 test("deck copy keeps the brand voice: no em dashes, no contractions, no fees", async () => {

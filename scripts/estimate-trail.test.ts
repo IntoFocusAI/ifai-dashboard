@@ -97,7 +97,7 @@ test("inputs: value in its unit with the benchmark's range; kinds in the operato
   assert.equal(inputValueText({ unit: "usd_per_day", value: 1_234 }), "$1.23K a day");
   assert.deepEqual(
     ["collected", "benchmark", "assumption", "derived", "client"].map(inputKindLabel),
-    ["Measured", "Benchmark", "Placeholder", "Worked out", "Client-provided"],
+    ["Measured", "Benchmark", "Placeholder", "Calculated", "Client-provided"],
   );
   assert.match(inputKindTip(byKey("brand_sales")), /Read from: canvas_listing_sales_loss_v2\.smartscout_ttm_revenue\.$/);
   assert.equal(inputKindLabel(byKey("category_share").kind), "Client-provided");

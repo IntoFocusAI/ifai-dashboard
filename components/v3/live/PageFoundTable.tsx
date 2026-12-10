@@ -24,6 +24,8 @@ import {
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import "@/components/v3/live/page-found.css";
 import { brandSite } from "@/lib/brand-copy";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { AsinLink } from "@/components/v3/live/AsinLink";
 
 const PAGE = 50;
 
@@ -59,10 +61,6 @@ function sortValue(row: PageFoundRow, columnId: string, reasons: Reasons): SortI
   return null;
 }
 
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
-}
-
 function rowsFor(evidence: PageFoundEvidence, filter: Filter, reason: string, reasons: Reasons): PageFoundRow[] {
   if (filter === "found") return evidence.rows.filter((row) => row.found);
   if (filter === "not_found") {
@@ -90,17 +88,10 @@ function Evidence({ row, reason }: { row: PageFoundRow; reason: NotFoundReason |
 }
 
 function SkuRow({ row, reason }: { row: PageFoundRow; reason: NotFoundReason | undefined }) {
-  const amazon = amazonHref(row.asin);
   return (
     <tr data-page-found-row={row.found ? "found" : "not_found"} data-asin={row.asin}>
       <td>
-        {amazon ? (
-          <a className="listing-link" href={amazon} target="_blank" rel="noopener noreferrer">
-            <span className="asin-chip">{row.asin}</span>
-          </a>
-        ) : (
-          <span className="asin-chip">{row.asin}</span>
-        )}
+        <AsinLink asin={row.asin} />
       </td>
       <td>
         <span className="page-found-model">{row.model}</span>
@@ -281,7 +272,7 @@ export function PageFoundTable({
         <tbody>
           {read.phase === "loading" ? (
             <tr>
-              <td colSpan={COLUMNS.length}>Loading checked SKUs…</td>
+              <td colSpan={COLUMNS.length}><LoadingMark label="Loading checked SKUs" /></td>
             </tr>
           ) : null}
           {read.phase === "error" ? (

@@ -1,24 +1,39 @@
 "use client";
 
 import "@/components/v3/live/roadmap-plan.css";
+import "@/components/v3/live/resizable-table.css";
+import { useEffect, useRef, useState } from "react";
 import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
+import type { CheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { StatusMark } from "@/components/v3/live/StatusMark";
+import { DOWNLOAD_FAILED } from "@/components/v3/live/TableToolbar";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
 import { formatEvidence, setEvidenceFocus, type EvidenceFocus } from "@/lib/ai-search/evidence-focus";
 import { engineLabel } from "@/lib/ai-search/run-metrics";
 import { brandName } from "@/lib/brand-copy";
+import { activeClient, activeClientKey, clientStorageKey, defaultClientKey } from "@/lib/client/active-client";
+import { loadDashboardAsOf } from "@/lib/export/as-of";
+import { ROADMAP_EXPORT_TABLE, ownersFromStore, roadmapCsv, roadmapSetAsideKey, type RoadmapOwners } from "@/lib/export/roadmap-csv";
+import { exportFileName } from "@/lib/export/tables";
+import { landOnPlanItem } from "@/lib/fender-canvas/plan-landing";
+import { staffFocus } from "@/lib/fender-canvas/roadmap-focus";
+import { SetAsideForm } from "@/lib/set-aside/SetAsideForm";
 import { dataStatusColor, dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { targetAnswers } from "@/lib/fender-canvas/roadmap-actuation";
-import type { PlanItem } from "@/lib/fender-canvas/roadmap-plan";
+import { planFigure, type PlanItem } from "@/lib/fender-canvas/roadmap-plan";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** Cited pages listed under a source action (21e). */
 const PAGE_LIMIT = 10;
 
 /** The figure in its status color for a finding, plain for an action, then N of M. */
 export function PlanFigure({ item }: { item: PlanItem }) {
-  const status = item.ratio ? dataStatusFromNode(item.tone) : null;
+  // The one count (priority-rank.ts), so the figure shows the N the rank reason shows.
+  const { percent, ratio } = planFigure(item);
+  const status = ratio ? dataStatusFromNode(item.tone) : null;
   return (
     <span>
       <span
@@ -26,21 +41,21 @@ export function PlanFigure({ item }: { item: PlanItem }) {
         data-fix-percent=""
         style={{
           whiteSpace: "nowrap",
-          color: status ? dataStatusColor(status) : item.ratio ? "var(--text-main)" : "var(--text-muted)",
+          color: status ? dataStatusColor(status) : ratio ? "var(--text-main)" : "var(--text-muted)",
         }}
       >
         <PartialFigureMark partial={item.partial} testId={`plan-${item.id}`}>
-          {item.loading ? BRIEFING_LOADING : item.percent}
+          {item.loading ? <PendingFigure value={BRIEFING_LOADING} /> : percent}
         </PartialFigureMark>
       </span>
-      {item.ratio ? (
+      {ratio ? (
         <span
           {...(item.tip ? figureTipAttrs(item.label, item.tip, `plan-latest-${item.id}`) : {})}
           className={item.tip ? "plan-cell-ratio ifai-term" : "plan-cell-ratio"}
           data-fix-ratio=""
           data-fix-latest={item.tip ?? undefined}
         >
-          {item.ratio}
+          {ratio}
         </span>
       ) : null}
     </span>
@@ -67,6 +82,8 @@ export function PlanAction({ item }: { item: PlanItem }) {
         </p>
       ) : null}
       <p className="plan-action" data-fix-action="">
+        {item.loading ? <PendingRing /> : null}
+        {item.loading ? " " : null}
         <DefinedCopy text={item.action} />
       </p>
       <PlanTargets item={item} />
@@ -156,7 +173,10 @@ export function PlanEvidence({ item }: { item: PlanItem }) {
         data-ifai-open={item.open.spokeId}
         data-ifai-tab={item.open.tab}
         data-ifai-evidence={focus ? formatEvidence(focus) : undefined}
-        onClickCapture={focus ? () => setEvidenceFocus(focus) : undefined}
+        onClickCapture={() => {
+          landOnPlanItem(item.id);
+          if (focus) setEvidenceFocus(focus);
+        }}
         data-fix-open=""
       >
         Open {item.open.tab} →
@@ -185,5 +205,124 @@ export function PlanEvidence({ item }: { item: PlanItem }) {
         </details>
       ) : null}
     </span>
+  );
+}
+
+/** S-05: Set aside on one item. The form opens full width above the columns (RoadmapSetAsideForm). */
+export function PlanSetAside({ item, ctl }: { item: PlanItem; ctl: CheckSetAsides }) {
+  if (!ctl.enabled) return null;
+  const key = roadmapSetAsideKey(item);
+  const open = ctl.formFor?.key === key && ctl.formFor.mode === "set_aside";
+  return (
+    <button
+      type="button"
+      className="cc-undo-btn roadmap-set-aside-btn"
+      aria-expanded={open}
+      data-set-aside-open={key}
+      onClick={() => ctl.toggleForm(key, "set_aside")}
+    >
+      Set aside
+    </button>
+  );
+}
+
+/**
+ * The shared set-aside form (reason, note, name) for the item whose Set aside was clicked, across
+ * the full width of the tab and scrolled into view, so it is never squeezed into one column. The
+ * Roadmap is a list, not a table, so it renders the form itself rather than SetAsideFormRow.
+ */
+export function RoadmapSetAsideForm({ ctl, plan }: { ctl: CheckSetAsides; plan: readonly PlanItem[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const key = ctl.formFor?.key ?? null;
+  const item = key ? plan.find((entry) => roadmapSetAsideKey(entry) === key) : null;
+  const shown = Boolean(item && !ctl.active.has(key!));
+  useEffect(() => {
+    if (shown) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [key, shown]);
+  if (!item || !shown) return null;
+  return (
+    <div ref={ref} className="content-box roadmap-set-aside" data-roadmap-set-aside-form={key}>
+      <SetAsideForm
+        checkKey={ctl.checkKey}
+        subject={`${item.title} on ${ctl.checkName}`}
+        onCancel={ctl.closeForm}
+        onSubmit={async (input) => {
+          const result = await ctl.setAside({ ...input, entityKey: key!, entityLabel: item.title });
+          if (result.ok) ctl.closeForm();
+          return result;
+        }}
+      />
+    </div>
+  );
+}
+
+/** The owners picked on Priorities in this browser, so the file names the same owner. */
+function priorityOwners(): RoadmapOwners {
+  try {
+    const raw = window.localStorage.getItem(clientStorageKey("ifai:fender:command-center"));
+    return raw ? ownersFromStore(JSON.parse(raw)) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Saves text as a CSV file in the browser. */
+function saveCsv(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** S-05: Download CSV of exactly the items on screen, column by column, without set-aside items. */
+export function RoadmapDownload({ items, setAside, pending }: { items: readonly PlanItem[]; setAside: number; pending: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  if (pending || !items.length) return null;
+  const onDownload = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const focus = staffFocus(activeClient().roadmapFocusCategory);
+      const asOf = await loadDashboardAsOf();
+      saveCsv(
+        roadmapCsv({
+          items,
+          setAside,
+          focus: focus.kind === "category" ? focus.key : null,
+          owners: priorityOwners(),
+          origin: window.location.origin,
+          clientKey: activeClientKey(),
+          defaultKey: defaultClientKey(),
+          today: new Date(),
+          asOf: asOf.asOf,
+        }),
+        exportFileName(ROADMAP_EXPORT_TABLE),
+      );
+    } catch {
+      setMessage(DOWNLOAD_FAILED);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="roadmap-download" data-roadmap-download="">
+      <button
+        type="button"
+        className="table-download-btn"
+        data-table-download={ROADMAP_EXPORT_TABLE}
+        disabled={busy}
+        onClick={() => void onDownload()}
+      >
+        {busy ? "Preparing CSV…" : "Download CSV"}
+      </button>
+      {message ? (
+        <span className="table-toolbar-error" role="status" data-table-download-error="">
+          {message}
+        </span>
+      ) : null}
+    </div>
   );
 }

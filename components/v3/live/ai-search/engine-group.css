@@ -65,6 +65,36 @@
   gap: 2px;
 }
 
+/* Competitor Wins (X-36): the hero and the tab's opening sentence share one band, so the sentence
+   leaves the panel header on this tab. */
+.drilldown-panel:has([data-ai-competitor-wins-tab]) .drilldown-desc:has(> [data-ai-competitor-desc]) {
+  display: none;
+}
+
+.drilldown-panel:has([data-ai-competitor-wins-tab]) .drilldown-bar-desc:has(> .drilldown-desc > [data-ai-competitor-desc]) {
+  display: none;
+}
+
+.ai-competitor-wins-tab > [data-ai-competitor-wins-band] {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.ai-competitor-wins-tab [data-hero-band-notes] {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.ai-competitor-wins-tab [data-hero-band-notes] .ai-lead-figure {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.ai-competitor-wins-tab [data-hero-band-notes] .ai-lead-explainer {
+  margin-top: 2px;
+}
+
 /* Citation Ecosystem engine chips beside the presets (decision 86). */
 .ai-engine-chips {
   display: flex;

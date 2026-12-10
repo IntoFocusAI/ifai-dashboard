@@ -1,4 +1,6 @@
 import { defaultWindowRuns, runDay } from "@/lib/ai-search/default-window";
+import { withAnswerReadings } from "@/lib/ai-search/answer-readings";
+import { loadEngineErrorMarks, withEngineErrorCounts, withoutEngineErrors } from "@/lib/ai-search/engine-errors";
 import { API_REPEAT_CAP, capApiRepeats, shoppingQuestionCount } from "@/lib/ai-search/engine-group";
 import { compareRuns, utcDay, type HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
 import type { HistoryMode } from "@/lib/ai-search/history-mode";
@@ -203,13 +205,18 @@ function messageOf(error: unknown): string {
 
 export async function loadApiRunCatalog(client: HistoryReadClient): Promise<ApiCatalogResult> {
   try {
-    const result = await apiReadLimit(() =>
-      client.from(API_RUN_VIEW).select(API_RUN_COLUMNS).order("completed_at", { ascending: true }).limit(1000),
-    );
+    const [result, engineErrors] = await Promise.all([
+      apiReadLimit(() =>
+        client.from(API_RUN_VIEW).select(API_RUN_COLUMNS).order("completed_at", { ascending: true }).limit(1000),
+      ),
+      loadEngineErrorMarks(client, apiReadLimit),
+    ]);
     if (result.error) {
       return historyViewMissing(result.error) ? { phase: "missing" } : { phase: "error", message: result.error.message };
     }
-    return { phase: "ready", runs: (result.data ?? []) as ApiRunSummary[] };
+    // FDD A-13: a run's engine errors stored as answers count as errors, so a run of errors alone is not counted.
+    const runs = ((result.data ?? []) as ApiRunSummary[]).map((run) => withEngineErrorCounts(run, engineErrors));
+    return { phase: "ready", runs };
   } catch (error) {
     return { phase: "error", message: messageOf(error) };
   }
@@ -235,10 +242,11 @@ export async function loadApiRunSnapshot(
   const callColumns = answers ? API_CALL_COLUMNS : withoutAnswerText(API_CALL_COLUMNS);
   const probeColumns = answers ? API_PROBE_COLUMNS : withoutAnswerText(API_PROBE_COLUMNS);
   try {
-    const [calls, probes, citations] = await Promise.all([
+    const [calls, probes, citations, engineErrors] = await Promise.all([
       readRunPages<AiCallRow>(client, API_CALL_VIEW, callColumns, runId, ["sim_id", "id"], read, API_REPEAT_FILTER),
       readRunPages<AiProbeRow>(client, API_PROBE_VIEW, probeColumns, runId, ["sim_id"], read),
       readRunPages<AiCitationRow>(client, API_CITATION_VIEW, API_CITATION_COLUMNS, runId, ["sim_id", "position"], read),
+      loadEngineErrorMarks(client, read.limit),
     ]);
     for (const result of [calls, probes, citations]) {
       if (!result.error) continue;
@@ -266,7 +274,11 @@ export async function loadApiRunSnapshot(
       probes: mine(probes.rows),
       citations: mine(citations.rows),
     };
-    return { phase: "ready", snapshot: capApiRepeats(snapshot, API_REPEAT_CAP, run.repeats) };
+    // FDD A-13: engine errors stored as answers count as error calls. The run's counts came from the
+    // run list, which already moved them.
+    // FDD A-12: wins and rivals from what each read answer recommends; unread answers are left out.
+    const counted = await withAnswerReadings(withoutEngineErrors(snapshot, engineErrors, { runCounts: false }));
+    return { phase: "ready", snapshot: capApiRepeats(counted, API_REPEAT_CAP, run.repeats) };
   } catch (error) {
     return { phase: "error", message: messageOf(error) };
   }

@@ -46,7 +46,7 @@ test("an old Current findings link lands on Urgent Interventions, and nothing li
     "components/v3/fender-metrics.ts",
     "lib/fender-canvas/metrics-from-live.ts",
     "lib/fender-canvas/minimal-metrics-summary.ts",
-    "lib/fender-canvas/hub-slots.ts",
+    "lib/story/build-stories.ts",
     "lib/fender-canvas/build-canvas-spec.tsx",
     "lib/fender-canvas/nodes-from-live.ts",
     "lib/fender-canvas/tour-from-live.ts",
@@ -60,7 +60,7 @@ test("an old Current findings link lands on Urgent Interventions, and nothing li
 test("links that opened Interactive ROI now open Revenue Estimates", () => {
   const metrics = read("components/v3/fender-metrics.ts");
   const live = read("lib/fender-canvas/metrics-from-live.ts");
-  const slots = read("lib/fender-canvas/hub-slots.ts");
+  const slots = read("lib/story/build-stories.ts");
   const canvas = read("lib/fender-canvas/build-canvas-spec.tsx");
   const destinations = read("scripts/metric-widget-destinations.test.ts");
 

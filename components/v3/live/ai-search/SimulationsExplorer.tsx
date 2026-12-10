@@ -1,5 +1,6 @@
 "use client";
 
+import { winVerb } from "@/lib/ai-search/answer-readings";
 import { ModelName } from "@/components/v3/live/ai-search/ModelName";
 import { Fragment, useMemo, useState } from "react";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
@@ -7,9 +8,11 @@ import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { AiReadGate, EmptyRows, mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { EngineSwitchBand } from "@/components/v3/live/ai-search/EngineSwitchBand";
 import { AiStatusTag, tagToneOf } from "@/components/v3/live/ai-search/AiStatusTag";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { RunDetailsLead } from "@/components/v3/live/ai-search/RunDetailsLead";
+import { HeroBand } from "@/components/v3/live/HeroBand";
 import { SimulationEvidenceDrawer } from "@/components/v3/live/ai-search/SimulationEvidenceDrawer";
 import { SimulationFilters } from "@/components/v3/live/ai-search/SimulationFilters";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
@@ -35,7 +38,7 @@ import {
   modelKey,
   modelLabel,
   modelNamer,
-  OUTCOME_LABELS,
+  rowOutcomeLabel,
   type CallOutcome,
 } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow, AiSearchSnapshot } from "@/lib/ai-search/types";
@@ -58,12 +61,9 @@ const SIM_COLUMNS = [
 ];
 
 function simulationSortValue(row: AiCallRow, columnId: string, cited: number): SortInput {
-  const outcome = callOutcome(row);
   if (columnId === "prompt") return cleanPrompt(row.prompt).trim() || null;
   if (columnId === "outcome") {
-    return outcome === "competitor_win" && row.primary_brand
-      ? `${row.primary_brand} named most`
-      : OUTCOME_LABELS[outcome];
+    return rowOutcomeLabel(row);
   }
   if (columnId === "engine") return engineLabel(row.engine);
   if (columnId === "model") return modelKey(row.model) || modelLabel(row.model);
@@ -84,6 +84,7 @@ const OUTCOME_TONE: Record<CallOutcome, string> = {
   unresolved: "tag-neutral",
   error: "tag-warning",
   probe: "tag-neutral",
+  unread: "tag-neutral",
   unsupported: "tag-neutral",
 };
 
@@ -145,21 +146,28 @@ function Explorer({ snapshot }: { snapshot: AiSearchSnapshot }) {
 
   return (
     <div className="content-box ai-simulations">
-      <RunDetailsLead snapshot={snapshot} />
-      <p className="ai-lead-explainer" style={mutedText}>
-        Shopping prompts are buying questions, scored by which brand the answer names most. A{" "}
-        <AiTerm term="product fact check">product fact check</AiTerm> tests one published {brandName()} fact instead.
-      </p>
+      {/* X-36: the engine switch, the two rates and the explainer share one band. */}
+      <EngineSwitchBand>
+        <HeroBand
+          heroes={<RunDetailsLead snapshot={snapshot} />}
+          notes={
+            <p className="ai-lead-explainer" style={mutedText}>
+              Shopping prompts are buying questions, scored by which brand the answer {winVerb() === "named most" ? "names most" : "recommends"}. A{" "}
+              <AiTerm term="product fact check">product fact check</AiTerm> tests one published {brandName()} fact instead.
+            </p>
+          }
+        />
+      </EngineSwitchBand>
       <SimulationFilters rows={snapshot.calls} filter={filter} onChange={changeFilter} />
       {filter.role ? (
         <p style={mutedText} data-ai-role-filter={filter.role}>
           Showing {ROLE_LABELS[filter.role]}
-          {filter.outcome === "resolved" ? " with a clear leader" : filter.outcome === "fender_win" ? ` where ${leadBrand()} was named most` : ""}.
+          {filter.outcome === "resolved" ? " with a clear leader" : filter.outcome === "fender_win" ? ` where ${leadBrand()} was ${winVerb()}` : ""}.
         </p>
       ) : null}
       {filter.brand ? (
         <p style={mutedText}>
-          Showing answers where {filter.brand} was named most.{" "}
+          Showing answers where {filter.brand} was {winVerb()}.{" "}
           <button type="button" className="segmented-btn" onClick={() => changeFilter({ ...filter, brand: "" })}>
             Clear brand
           </button>
@@ -183,10 +191,7 @@ function Explorer({ snapshot }: { snapshot: AiSearchSnapshot }) {
                 const outcome = callOutcome(row);
                 const open = openId === row.id;
                 const cited = citations.get(row.id) ?? [];
-                const outcomeLabel =
-                  outcome === "competitor_win" && row.primary_brand
-                    ? `${row.primary_brand} named most`
-                    : OUTCOME_LABELS[outcome];
+                const outcomeLabel = rowOutcomeLabel(row);
                 return (
                   <Fragment key={row.id}>
                     <tr

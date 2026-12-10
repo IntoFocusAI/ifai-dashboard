@@ -2,6 +2,7 @@
 
 import type { NodeTooltipHandle } from "@/lib/canvas-sdk/NodeTooltip";
 import type { CanvasSpecWithViews } from "@/lib/canvas-sdk/canvas-views";
+import { useThemePreference } from "@/lib/theme/use-theme-preference";
 import { useEffect, useRef, useState } from "react";
 
 export type PanelLayout = "wide" | "narrow" | "hidden";
@@ -29,13 +30,14 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
   const columnLayoutRef = useRef(false);
   const tooltipRef = useRef<NodeTooltipHandle>(null);
 
-  const [lightTheme, setLightTheme] = useState(!iom);
+  // The viewer's last choice, shared with every other page. Light by default only outside the IOM shell.
+  const { light: lightTheme, ready: themeReady, toggle: toggleTheme } = useThemePreference(!iom);
   const [promptsOpen, setPromptsOpen] = useState(false);
   const [activeSpoke, setActiveSpoke] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(0);
   const [inspectedBubbleId, setInspectedBubbleId] = useState("hub");
   /** The signal slots show only while a main bubble is hovered or focused. */
-  const [hubSlotsVisible, setHubSlotsVisible] = useState(false);
+  const [spokeStoryShown, setSpokeStoryShown] = useState(false);
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   /** Set when the tour is parked behind an open drilldown rather than ended. */
@@ -80,7 +82,8 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
     tooltipRef,
     panelLayoutBeforeHideRef,
     lightTheme,
-    setLightTheme,
+    themeReady,
+    toggleTheme,
     promptsOpen,
     setPromptsOpen,
     activeSpoke,
@@ -89,8 +92,8 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
     setActiveTab,
     inspectedBubbleId,
     setInspectedBubbleId,
-    hubSlotsVisible,
-    setHubSlotsVisible,
+    spokeStoryShown,
+    setSpokeStoryShown,
     tourActive,
     setTourActive,
     tourStep,

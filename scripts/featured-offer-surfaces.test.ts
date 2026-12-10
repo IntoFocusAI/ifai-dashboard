@@ -64,7 +64,7 @@ function snapshot(): PortfolioRetailSnapshot {
   return {
     suppressedListings: suppressedListingsFinding([withheld(), notChecked()]),
     mapLeakage: mapLeakageFinding([
-      { map_price: null, offer_price: 433.06, amz_leakage: null, wmt_leakage: null, mf_leakage: null },
+      { map_price: null, offer_price: 433.06, amz_leakage: null },
     ]),
     unnestedBundles: unnestedBundlesFinding([
       {
@@ -239,7 +239,7 @@ test("definition terms use the custom tooltip attributes, never a bare title", (
 
 function tsxFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
-    if (entry === "node_modules" || entry === ".next" || entry === ".git") continue;
+    if (entry === "node_modules" || entry === ".next" || entry === ".git" || entry === ".claude") continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) tsxFiles(full, out);
     else if (full.endsWith(".tsx")) out.push(full);

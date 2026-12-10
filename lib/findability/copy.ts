@@ -10,6 +10,7 @@ import {
   type OutcomeCounts,
 } from "@/lib/findability/outcomes";
 import { brandSite } from "@/lib/brand-copy";
+import { uncheckedReason } from "@/lib/findability/unchecked-reason";
 
 export const OUTCOME_LABEL: Record<FindabilityOutcome, string> = {
   exact_official_product: "Exact official product page",
@@ -291,16 +292,8 @@ export function presentExplanation(row: FindabilityRow): string {
   return "None";
 }
 
-/** Why an unchecked listing was not checked. The first matching flag wins. */
-export function uncheckedReason(row: FindabilityRow): string {
-  if (row.counts_as_blocked === true) return "Blocked";
-  if (row.counts_as_timeout === true) return "Timeout";
-  if (row.counts_as_parse_failure === true) return "Parse failure";
-  if (row.counts_as_unsupported === true) return "Unsupported";
-  const stored = row.explanation?.trim() ?? "";
-  if (!stored || stored === "None") return "Reason not recorded";
-  return stored;
-}
+/** Why an unchecked listing was not checked (D-09). See lib/findability/unchecked-reason. */
+export { uncheckedReason, uncheckedReasonDetail } from "@/lib/findability/unchecked-reason";
 
 export function listingTitle(row: FindabilityRow): string {
   return row.title?.trim() || "No title stored";

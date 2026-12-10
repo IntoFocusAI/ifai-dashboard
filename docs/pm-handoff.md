@@ -40,7 +40,7 @@ greater than the PM number in State. Your workers are that number .1, .2,
    to start (a PR, file or doc) and, if blocked, why and on whom.
 
 Preserve every DECISION and LATER row unless Brian changes it. The header
-title follows FDD X-26. X-20 stays TARGET.
+title follows FDD X-26.
 
 ## Cost rules (Brian Magazu, 10 Nov 2026)
 
@@ -63,12 +63,18 @@ and to every worker.
     copies an existing pattern.
   Always name the model when starting a subagent; a subagent without one
   inherits the PM's.
-- **Parallel workers.** Run up to 3 workers at once on one seat when their
+- **Parallel workers.** Run up to 5 workers at once on one seat (Brian, 23 Nov;
+  be careful running several Fable workers together) when their
   files do not overlap (the worker briefs list each view's files) and no
   worker needs another's unmerged change. Shared files (lib/ai-search reads,
   canvas-reads.ts, ResizableTable, StatusMark) belong to one worker per
   batch; others wait or ask the PM. Work that touches the database or Brian
-  Watson's open pull requests runs alone. More than 3 only when Brian asks.
+  Watson's open pull requests runs alone. More than 5 only when Brian asks.
+- **Batch proposals.** Every proposed batch names each worker's number, model
+  (with a one-line reason) and estimated cost in API-equivalent dollars, and
+  waits for Brian's "go ahead".
+- **Review requests.** Always give the preview link, where to click, and what
+  to look for, for both clients.
 - **Budget.** Report usage in every review request: the seat's 5-hour window
   percentage and the cost per view so far. Pause new workers and report to
   Brian when the window passes 80%, or when one view passes $80. Let running
@@ -90,6 +96,27 @@ and to every worker.
 - **Context hygiene.** Read files by range (`grep -n`, `sed -n`), not whole.
   Edit files; do not rewrite whole files. Check screenshots by script; read
   an image only when a script cannot decide.
+- **PM context (PM36, 3 Dec 2026).** PM35 and PM36 hit 40%+ after a few asks.
+  The PM sends Slack reads, Toolbelt checks and long docs to a Sonnet helper
+  that returns three lines; never dump raw tool or service lists. Do not
+  re-check what the FDD or a survey already settles; the worker finds out.
+  Slack reads: set `oldest` to today, concise, limit 5. Opening a PR
+  subscribes the session automatically and every bot comment then wakes the
+  PM: right after any PR opens (the PM's or a worker's), call
+  unsubscribe_pr_activity for it and recheck it by hand. The subscription
+  can land after the unsubscribe; if a subscription notice arrives, unsubscribe again.
+  Slack: when Brian asks to send, send and give the link, not a draft;
+  shared channels with other companies (#ext-intofocus) only take drafts (decision 207).
+- **Machine limits (PM34, 1 Dec 2026).** The PM and every worker subagent share
+  one cloud machine (about 15 GB memory, 4 processors) and one disk allowance.
+  Each worker that runs the app and a browser takes 1-2 GB; two browser-heavy
+  workers at once (a page scan plus timing runs) crashed the browser on 1 Dec.
+  Run memory-heavy work one at a time, or start it in its own cloud session
+  (create_session; a fresh machine, same token cost; you see only its pull
+  request and reply). Each worker leaves a repo copy under `.claude/worktrees`
+  (about 0.7 GB each, growing with the repo): after a worker's pull request
+  merges or closes, remove its copy (`git worktree remove`), keeping any copy
+  a running worker still uses.
 
 ## How to run the work
 
@@ -153,19 +180,27 @@ Every AI figure, the map included, follows the date-pill window (decision
 83, replacing decision 7; lands with PR 190). The Competitive Radar bubble
 keeps the tab's lead rule (decision 40, FDD C-03). The shared date pill is
 the only period label. No tooltips on main map bubbles (decision 87). Cited pages are associations. Dollar figures
-stay analyst estimates, and their formulas stay parked. The client portal
+stay analyst estimates; each formula ships only after Brian approves it (decision 111). The client portal
 says nothing about IntoFocus fees. Do not build delegation or paid tiers.
 Let the data speak: caveats go in tooltips. Call Brian Watson "Watson" and
 Brian Magazu "Brian" (decision 63). Custom tooltips only. Database
 changes follow "Database changes" in AGENTS.md. Merge only pull requests
-Brian approves.
+Brian approves. If he already approved the content (a decision, a rule, a
+build), merge once checks pass without asking him again (decision 205). Every review request ends with a "This PR contains" box
+listing everything in the pull request and "Nothing else". If Brian approves
+every item in it and raises nothing new, that counts as "merge N": merge once
+Unit tests pass on the current head and it merges cleanly with main (update
+the branch and re-test if main moved), then tell him. "Hold N" stops it.
+End each update with a merge board: Ready for you / Merging after checks /
+In progress. Link files on unmerged branches by branch URL (blob/<branch>/…),
+never by a main path that does not exist yet.
 
 The brand book, `docs/brand/IntoFocus_AI_Brand_Book_V2.pdf`, is a standard
 below the FDD. Where the two conflict, ask Brian.
 
-Held, until he says otherwise: A-06, A-02, R-06, R-11, A-04, A-07, N-07,
-LATER rows. Dollar formulas are unparked (decision 111; see AGENTS.md). R-19 is held until the rest of the
-launch build is complete (decision 46). X-15 and X-16 are released
+Held, until he says otherwise: A-02, R-06, A-07. LATER rows start only when Brian
+picks them (3 Dec: ST-04, C-05, the Done estimate for S-03, and X-30 research). Dollar formulas are unparked
+(decision 111; see AGENTS.md). R-19 is LATER (decision 186). N-07 is Watson's (decision 187). X-15 and X-16 are released
 (decision 105; Watson is building them). Brian owns all on-screen wording
 (decision 108). Every client gets the same views from one template; no
 code may branch on a client name (X-35, decision 105).
@@ -174,34 +209,36 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM30 handed off 23 Nov 2026; next is PM31. Docs and header badge 30.10 (PR 262). Launch
-  CURRENT 77 of 102. Decisions 125 to 129 are PM30's (changelog 19 and 23 Nov rows).
-- 19 Nov pre-meeting tweaks, all merged and verified live: 255 compact hover cards; 256
-  Findability card bands and "not matched" labels; 257 cards on the four data bubbles only;
-  258 upside dollars in green; 259 estimate dialog wraps; 260 AI Search card bands; 261
-  "answers" on AI and Radar cards. Merge gate used: Unit tests green on the current head,
-  re-tested whenever main moved. Previews: deploy-preview-<PR>--ifai-dashboard.netlify.app.
-- Brian presented to Fender's former CMO and Ledlenser USA's owners on 19 Nov. He is
-  awaiting consensus on the feedback; nothing has reached the queue yet.
-- Leadership doc to watch (ArtifactComments): https://claude.ai/artifact/TXZ217nzUhNQFiuJyJEAUm
-- Queue, in order:
-  1. Brian's meeting feedback when it arrives.
-  2. Briefing narrative build: docs/briefing-narrative-spec.md, approved 23 Nov (decisions
-     128, 129). One Opus 5.5 worker, one PR; the worker proposes the AI-consequence clause
-     for each of the three gaps in its PR body for Brian's approval. Replaces BriefingAiLead.
-  3. Demo sweep leftovers (docs/demo-readiness.md, 18 Nov): one "fix first" order across
-     Priorities, Action Items, Roadmap and deck; active offers 1,004/1,005/1,006; missing
-     specs 524 vs 519; separators on fact-check and map hover.
-  4. Roadmap gap audit recs 4 to 8 (docs/roadmap-gap-audit.md); decision 123.
-  5. "No MAP" client setting (decision 122) and remaining lint:clients hits; C9 runbook.
-  6. Full E5 (lines 10, 11, source split, Roadmap dollars; Fable for allocation), E6
-     onboarding inputs, E7 value achieved (additive migration).
-  7. Open FDD rows buildable now: X-22 (confirm each card is the largest gap, opportunity
-     and top action; run time in a tooltip), X-36, X-11, X-29, SC-03, R-07, R-09, D-02,
-     D-09, D-12 (strings-as-guitar), S-05. Blocked on Watson or data: X-15, X-16, X-35,
-     R-10, R-15, A-02, D-05. Held by Brian: A-06, R-06, R-11, A-04, N-07; R-19 until launch.
-  8. 19 Nov leftovers: deck slides and the Summary template sentence still show dollars
-     uncoloured; Action Items CSV lacks the Buy Box cause rows, A+ row and dollars.
-- Open PRs not ours: Marc 253, 251, 249; Watson 244, 238, 223, 219, 214, 200; old 42.
-- Map vs tabs (worker 29.29): no mismatch; FDD A-02 text stale; map's Branded Consideration
-  lacks the tab's stale asterisk. Minor, unchanged.
+- PM37 handoff (9 Dec 2026). Badge 37.11. Decisions 224-235 in docs/pm23-decisions.md (230-235 cover 8-9 Dec).
+- **Merged 8-9 Dec:** 400, 415, 419, 421, 423, 424, 426 (X-36 r3/3b), 427 (ST-01 story column), 430-433, 432 + 436
+  (C-05 Head to head), 434 (AI demand gap proposal, formula NOT approved), 435, 437 (close-out), 438 (X-22 code removed;
+  Radar tab bar one row at 1280; Close panel icon-only below 1366), 351 (Google Shopping test). PR 416 closed.
+- **Open, mine:** PR 440 guided-tour button above the zoom buttons (right edges aligned, same height). Preview built,
+  tests pass; waits on Brian's look, then merge. Worker 37.6 (session_014cLKpF2kbYCKHGcaY3yos6) built it.
+- **PM38 first jobs (Brian, 9 Dec):**
+  1. Demand gap revision 3 (docs/ai-demand-gap-proposal.md): research with a high-reasoning model (Brian asked for Fable)
+     on (a) Amazon's own AI shopping assistant usage and its effect on Amazon sales, where listing fixes apply, and
+     (b) value at risk in categories the brand leads (Fender leads electrics, basses, amps; ~$162K a month at the mid,
+     rough). Rev 2 today: Fender mid $4.9K a month, Ledlenser $889; 12-month projection beside, never added.
+  2. Dollar framework: every insight and action should carry an upside or risk-of-downside dollar figure, labeled
+     analyst estimate, starting from research and recalibrated with real client outcomes over time (ST-10). Brian's
+     standing goal; propose how to show it before building.
+  3. Ledlenser Merchant Center: access granted to data@intofocus.ai (9 Dec). Confirm the access level; recommended path
+     is a Google service account added as a Merchant Center user, read via the Merchant API (needs a Google Cloud project:
+     ask Marc; PM37 asked Brian whether to DM him). Gives exact product matches, benchmark price, best sellers, issues.
+  4. Google Shopping (X-38): barcodes are a dead end (3 of 22 at best). The automatic matcher accepted 27 of 50, 25 right
+     (93%, tuned on the same 50: ceiling). Test it on unseen products; recompute below-MAP on new-condition US sellers.
+     No one-time expert match job; prospects get automatic partial matches as N of M (decision 233).
+- **A-12 coverage gap (big):** Fender ~280 older and Ledlenser 336 counted answers have no reading; a run with any unread
+  answer counts by "named most" on every wins tab except Head to head. Watson DM'd 8 Dec (D0BTDQQDVJB ts
+  1796773738.897999), no reply yet. Fallback: count read answers only everywhere (needs Brian). Rule 9 on head-to-head
+  questions: Brian's call later (A-14). Fender vs Yamaha questions are both beginner acoustics; propose 2-3 electric
+  matchups (Brian's call).
+- **A-14** is ours: start from Watson's draft branch once pushed (tables in migration 20261208211332). Opus.
+- **DataForSEO:** IntoFocus account, network secret on org environment ifai-dash (proxy injects; send no auth header).
+  Balance about $48.8; all spend ours.
+- **Ledger:** still open Fender $137K*, Ledlenser $5.69K* a month; won back $0 until measured fixes land.
+- Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04).
+- Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives. Preview links only after Netlify
+  built. `gh pr create` blocked; use REST. Browser-heavy workers in cloud sessions. Toolbelt = FenderTest MCP (prod SELECT).
+  update-branch can fail silently on a conflict: merge main locally.

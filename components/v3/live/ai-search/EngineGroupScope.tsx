@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { AiSearchProvider, useAiSearch } from "@/components/v3/live/ai-search/AiSearchContext";
 import { EngineGroupSwitch } from "@/components/v3/live/ai-search/EngineGroupSwitch";
@@ -76,6 +76,22 @@ export function useEngineGroupWindow(
   }, [choice, load, reader, trend, windowRuns]);
 }
 
+/** The switch a tab's own filter box can draw (X-36). Null when the scope draws no switch. */
+const SwitchSlot = createContext<ReactNode>(null);
+/** Registers a filter box that draws the switch, so the scope leaves out its own row. */
+const SwitchClaim = createContext<(() => () => void) | null>(null);
+
+/**
+ * A tab's filter box calls this to draw the All / Without API / API only switch inside it, beside
+ * its Engine chips (X-36). The scope then leaves out the switch's own row. When the filter box is
+ * not on screen (the read is loading or empty), the scope draws the switch on its own row again.
+ */
+export function useEngineSwitchSlot(): ReactNode {
+  const claim = useContext(SwitchClaim);
+  useLayoutEffect(() => claim?.(), [claim]);
+  return useContext(SwitchSlot);
+}
+
 /**
  * Wraps an AI Search or Competitive Radar tab body. The tab's figures read the narrowed selection.
  * The map keeps the published run.
@@ -84,27 +100,44 @@ export function EngineGroupScope({
   children,
   showSwitch = true,
   trailing = null,
+  lead = null,
   readChoice,
 }: {
   children: ReactNode;
   showSwitch?: boolean;
   /** Sits at the right end of the switch row. It reads the same narrowed selection as the tab. */
   trailing?: ReactNode;
+  /**
+   * Sits under the switch row, above the tab body, outside the narrowed read: a part that narrows
+   * itself (useEngineGroupRead) goes here, so the API runs are not added twice (X-36).
+   */
+  lead?: ReactNode;
   /** The group the tab body reads, when the tab narrows further itself and draws its own switch. */
   readChoice?: EngineGroupChoice;
 }) {
   const { read, state, choose, pairedDay } = useEngineGroupRead(readChoice);
+  const [claims, setClaims] = useState(0);
+  const claim = useCallback(() => {
+    setClaims((count) => count + 1);
+    return () => setClaims((count) => count - 1);
+  }, []);
+  const engineSwitch = showSwitch ? (
+    <EngineGroupSwitch
+      state={state}
+      onChoose={choose}
+      pairedDay={pairedDay}
+      trailing={trailing ? <AiSearchProvider read={read}>{trailing}</AiSearchProvider> : null}
+    />
+  ) : null;
   return (
     <>
-      {showSwitch ? (
-        <EngineGroupSwitch
-          state={state}
-          onChoose={choose}
-          pairedDay={pairedDay}
-          trailing={trailing ? <AiSearchProvider read={read}>{trailing}</AiSearchProvider> : null}
-        />
-      ) : null}
-      <AiSearchProvider read={read}>{children}</AiSearchProvider>
+      {claims > 0 ? null : engineSwitch}
+      {lead}
+      <SwitchClaim.Provider value={claim}>
+        <SwitchSlot.Provider value={engineSwitch}>
+          <AiSearchProvider read={read}>{children}</AiSearchProvider>
+        </SwitchSlot.Provider>
+      </SwitchClaim.Provider>
     </>
   );
 }

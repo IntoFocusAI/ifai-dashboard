@@ -1,8 +1,10 @@
 # D-05 Amazon required field lists per product type
 
 **Approved 16 Nov 2026 by Brian Magazu (decision 100).** Built by worker 26.9, 11 Nov 2026;
-updated by worker 28.3, 16 Nov 2026. The lists live in `lib/findability/amazon-field-lists.ts`;
-this page is the evidence behind them.
+updated by worker 28.3, 16 Nov 2026. Launched on these lists 8 Dec 2026 (decision 221). The lists
+live only in the shared table `public.amazon_required_fields` (migration 20261117150000); the app
+reads them from there (`lib/findability/amazon-field-lists.ts` keeps no copy). This page is the
+evidence behind them.
 
 ## How the lists were built
 
@@ -47,7 +49,8 @@ listings read "Not available*" for required fields, with a tooltip saying there 
 field list for that product type yet. They do not use another list and are not counted as
 complete.
 
-**Other types not covered** (these listings keep the interim rule, top 10 by fill rate in their category):
+**Other types not covered** (from 8 Dec 2026 these listings also read "Not available*"; the
+interim top-10-by-fill-rate rule is gone):
 
 - Fender (28): STRINGED_INSTRUMENTS 16, no product type recorded 4,
   INSTRUMENT_PARTS_AND_ACCESSORIES 3, SHIRT 2, MUSICAL_INSTRUMENT_STRING 1, CAPACITOR 1,
@@ -151,10 +154,12 @@ The ASIN is the one the scraped page returned (a variation link can land on a si
 4. **Variation fields** (`style_name`, `size`) stay off.
 5. **ELECTRIC_LIGHT and ELECTRIC_LANTERN** get no list yet.
 
-## Judging every field later
+## Judging every field (live 8 Dec 2026)
 
-The current spec check records 13 fields per client, so most required fields are named as not
-checked. A scheduled scrape of each client's own Amazon pages with the same scraper would judge
-every field on every list. At about 0.06 Toolbelt credits per Amazon page, one weekly pass costs
-about 64 credits for Fender (1,059 listings) and 11 credits for Ledlenser (181 listings), about
-75 credits a week, or about 325 credits a month. Not built here (no tables or Toolbelt tasks).
+From 8 Dec 2026 the spec checks (`fender_spec_readiness_audit` v17, `ledlenser_spec_readiness_audit`
+v12) read every field on the listing's product type list from the Amazon page and store the result
+in `amazon_spec_values.d05` (`product_type`, `list_source`, `expected`, `found`, `missing`, `fields`).
+Specs Complete, Amazon attribute completeness and the Amazon Specs tab count each listing against
+its list. A listing not yet read by the new check, or whose product type has no list, is left out
+and the figure carries an asterisk saying how many were left out. With no listing judged the figure
+reads "Not available*". The totals are computed in the app; the `canvas_metrics` view is unchanged.

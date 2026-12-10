@@ -123,5 +123,6 @@ test("Brand-Site Specs dates the page-found tooltip from the fender.com product 
   assert.match(read("components/v3/live/useSpecCheckRunAt.ts"), /loadSpecCheckRunAt\(\)/);
   const lead = read("components/v3/live/AiReadinessLead.tsx");
   assert.match(lead, /newestAmazonSpecCheckAt\(rows\)/);
-  assert.match(lead, /amazonSpecsHeroes\(bundle\.m, metricsTotals \?\? rowTotals, checkedAt\)/);
+  assert.match(lead, /amazonSpecsHeroes\(bundle\.m, totals, checkedAt\)/);
+  assert.match(lead, /requiredFieldBundlePartial\(bundle\)/);
 });

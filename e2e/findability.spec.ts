@@ -499,18 +499,13 @@ const OUTCOME_LISTINGS: Array<[string, string, string]> = [
 ];
 
 async function openFindabilityFromBubble(page: Page) {
+  // ST-01: the AI Readiness story replaced the X-22 cards; the bubble itself opens the spoke,
+  // where Findability shows the exact-page counts (2 of 6 in this fixture).
   await page.locator("[data-graph-node-id='spoke-specs']").focus();
-  const slot = page.locator("[data-hub-slot='opportunity']");
-  await expect(slot.locator("[data-hub-slot-figure]")).toHaveText("2");
-  await expect(slot).toContainText("1 family page");
-  await expect(slot).toContainText("1 No Defensible Page");
-  await expect(slot).toContainText("1 ambiguous match");
-  await expect(slot).toContainText("1 unchecked listing");
-  await expect(slot).not.toContainText("%");
-  await expect(slot).not.toContainText("50.0%");
-  await expect(slot).not.toContainText("29.2%");
-  await expect(slot).not.toContainText("pages found");
-  await slot.click();
+  await expect(page.locator("[data-story-column='specs']")).toBeVisible();
+  await page.locator("[data-graph-node-id='spoke-specs']").click();
+  const tab = page.locator(".drilldown-tab-btn", { hasText: "Findability" });
+  if (!(await tab.evaluate((el) => el.classList.contains("active")))) await tab.click();
 }
 
 async function chevronAngle(button: ReturnType<Page["locator"]>) {

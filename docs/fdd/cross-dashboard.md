@@ -24,16 +24,16 @@
 - **Evidence:** Approved by Brian Magazu on 3 Nov 2026. Worker 20.2, pull request 111 (main 2d68687) and pull request 114 (main 403b307). REFINE until Deep dive and the Ask IntoFocus prompt (N-09) exist. On 9 Nov 2026 Brian Magazu moved Deep dive and the Ask IntoFocus prompt (N-09) to LATER, so X-21 is CURRENT.
 - **Open decision:** None.
 
-**X-22 TARGET** · Launch
+**X-22 CLOSED (replaced by ST-01)** · Launch
 
 **Status source:** Explicit meeting
 
-- **Current:** Hover or focus on a main bubble opens three signal slots. They stay up until a click outside the bubbles and the slots. The map slides so the hovered bubble and its satellites sit clear of those slots.
+- **Current:** Replaced by ST-01 (decisions 224 and 226): the hover cards no longer show on Balanced. The approved largest-line pick carries into ST-01 as the spoke dollar's fallback; the per-spoke action pick carries into the stories with the clash rule.
 - **Desired:** On Balanced, remove those widgets. Hover/focus a main bubble fills three slots: largest performance gap, largest defensible opportunity, highest-priority action — large figure, short label, target, compact chart. Red never alone.
 - **User value:** The hub answers without opening every bubble.
 - **Acceptance:** Slots use live data, denominator, freshness, and evidence trail.
-- **Evidence:** Live on production main d9911c9, approved 26 Oct 2026 (workers 9.4 and 10.3). Status stays TARGET until the slots are confirmed as the largest gap, the largest opportunity, and the highest-priority action. Worker 20.3 (pull request 110) added a target, N of M, a last-checked date, an evidence link, and a one-line rule to each slot. Brian Magazu did not approve the picks on 3 Nov 2026. PR 110 closed 17 Nov 2026; the panels are rebuilt after the parity build (X-35) to decision 109: a status mark beside the figure instead of a word line, no repeated numbers, no "Opens" line, run time in a panel tooltip, and no vertical scroll on a small laptop screen. 19 Nov 2026, Brian Magazu's pre-meeting tweaks (decisions 125 to 127): the cards are four rows (role, figure with the status mark, label, one context line) and the column no longer scrolls at 1280x720 (worker 30.1, PR 255, main c16848f); the Findability cards take the satellite's share bands and read "Listings not matched / matched to an exact official page" (worker 30.2, PR 256, main 89124b7); only the four data bubbles open cards, and the map does not slide for Summary, Action Items or Roadmap (workers 30.3 and 30.4, PR 257, main 0f94cae); AI Search cards take the unbranded and branded bubble bands, Radar cards keep their own figure (workers 30.8 and 30.9, PR 260, main 02f58e5); AI and Radar cards count "answers", not listings (worker 30.10, PR 261, main 2439607). Still open before CURRENT: confirming each card is the largest gap, largest opportunity and top action, and the run time in a tooltip.
-- **Open decision:** None.
+- **Evidence:** Live on production main d9911c9, approved 26 Oct 2026 (workers 9.4 and 10.3). Worker 20.3 (pull request 110) added a target, N of M, a last-checked date, an evidence link, and a one-line rule to each slot. Brian Magazu did not approve the picks on 3 Nov 2026. PR 110 closed 17 Nov 2026; the panels are rebuilt after the parity build (X-35) to decision 109: a status mark beside the figure instead of a word line, no repeated numbers, no "Opens" line, run time in a panel tooltip, and no vertical scroll on a small laptop screen. 19 Nov 2026, Brian Magazu's pre-meeting tweaks (decisions 125 to 127): the cards are four rows (role, figure with the status mark, label, one context line) and the column no longer scrolls at 1280x720 (worker 30.1, PR 255, main c16848f); the Findability cards take the satellite's share bands and read "Listings not matched / matched to an exact official page" (worker 30.2, PR 256, main 89124b7); only the four data bubbles open cards, and the map does not slide for Summary, Action Items or Roadmap (workers 30.3 and 30.4, PR 257, main 0f94cae); AI Search cards take the unbranded and branded bubble bands, Radar cards keep their own figure (workers 30.8 and 30.9, PR 260, main 02f58e5); AI and Radar cards count "answers", not listings (worker 30.10, PR 261, main 2439607). 30 Nov 2026, Brian Magazu approved the picks, the monthly middle figure on screen with its range in the panel tooltip, and own cards for a bubble with no dollar item. Workers 33.4 and 33.13, PR 306 (main cfa9253): the top action is the bubble's best-ranked item in the central ranking; the opportunity is the bubble's largest monthly analyst-estimate middle figure, labeled "analyst estimate" (asterisk where it applies; range in the panel tooltip on the title); the gap is the worst status, then reach on the common base, shown as N of M. A bubble with no dollar item keeps its own opportunity card (Competitive Radar, both clients). Checked signed in on both clients, four bubbles, at 1280x720 and 1920x1080: no scroll in the card column, no sideways scroll; unit tests scripts/hub-slot-picks.test.ts. The run time is in the panel tooltip. Decisions recorded in docs/pm23-decisions.md. 9 Dec 2026: closed when PR 427 merged (decisions 226 and 232). History above is kept.
+- **Open decision:** The X-22 code and tests are deleted in a follow-up PR; the row is kept as history.
 
 **X-23 CURRENT** · Launch
 
@@ -209,15 +209,48 @@ Approved by Brian Magazu on 9 Nov 2026. Worker 23.1, pull request 148 (main c856
 
 None. Status words are Poor, Fair, and Good where a figure has no word of its own; the FDD's own words stay where they exist.
 
-**X-35 TARGET** · Launch
+**X-35 CURRENT** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decisions 105 and 106)
 
-- **Current:** Fender and Ledlenser views differ in 42 places (docs/client-parity-audit.md): hand-written per-client content, code that branches on the client name with Ledlenser as the fallback, and data only one client has. The client list is fixed in code.
+- **Current:** Every client gets the same views from one template. Adding a client takes a settings file and a logo, with no code change. An automated test loads a third client with no data (Durvet) next to Fender and Ledlenser: no client shows another client's name, site, products or category wording. The layouts match except where a section has nothing to show yet: before a brand's first AI run each AI tab shows "No published AI run", and the briefing deck skips slides with no data (exception accepted by Brian Magazu, 8 Dec 2026).
 - **Desired:** Every client gets the same views from one template. Client differences come only from a client settings record (repo file now, database table with X-16) and the client's own data. No client inherits another client's sites, fields, wording or categories. A missing input shows the same layout with Not available*.
 - **User value:** A new client's dashboard is ready in hours, and every client sees the same product.
-- **Acceptance:** Adding a client takes a settings record and a logo, with no code change. An automated test loads a made-up third client (for example a fishing-rod brand) and fails if any guitar or flashlight wording, site or data appears, or if any view's layout differs from the other clients'.
-- **Evidence:** Audit by worker 28.8 (PR 217, main 5cb722d).
+- **Acceptance:** Adding a client takes a settings record and a logo, with no code change. An automated test loads a third client with no data (Durvet, a prospect; test only) and fails if any guitar or flashlight wording, site or data appears, or if any view's layout differs from the other clients'.
+- **Evidence:** Audit by worker 28.8 (PR 217, main 5cb722d). PR 311 (Watson, merged 1 Dec 2026): the browser gets only the settings of clients the signed-in viewer may open (none signed out). PR 314 (Watson, merged 3 Dec 2026): keeps each client's text and fixture data out of the browser build. 8 Dec 2026 (Watson, branch watson/x35-third-client): adding a client is now a settings file and a logo with no code edit (the server's file lists are written from the folders before dev, build and test, scripts/gen-client-files.mjs; unit test scripts/third-client.test.ts drops the made-up fishing-rod client "Northline Rods" into the folder and checks it registers). The third-client test (e2e/client-parity.spec.ts) runs again after X-16 with a signed-in browser, and two no-data bugs it found are fixed: Action Items, the Roadmap and the deck stayed loading forever for a client with no published AI run, and the deck crashed with no slide. Run of 8 Dec against production: no guitar, flashlight or other client's name, site or data on any screen of Fender, Ledlenser or the fishing client (pass). Layout: Fender and Ledlenser differ in 7 places, all sections that draw only when there are rows (fact-check contradictions, miscategorized listings); the no-data fishing client differs in 98 more, where a tab shows its "No published AI run" notice instead of empty tables and the deck leaves out slides with no reading (docs/client-parity-gaps.md). Approved CURRENT by Brian Magazu on 8 Dec 2026, accepting the exception that a section with no data shows "No published AI run" and the deck skips slides with no data, and asking for Durvet in place of the fictional fishing-rod brand (https://intofocusai.slack.com/archives/D0BTDQQDVJB/p1796746338624019?thread_ts=1796058518.277909&cid=D0BTDQQDVJB). Same day (Watson, PR 406): the test client is now Durvet (e2e/fixtures/clients/durvet.json: durvet.com, animal-health product type and vertical, no MAP, no data, test fixtures and internal docs only), and the leak checks look for livestock, cattle, dewormer and veterinary wording on Fender and Ledlenser. Repeat run against production: 0 foreign hits for all three clients; 7 layout differences between Fender and Ledlenser and 98 more for Durvet, all the accepted no-data exception, the same as the first run.
+- **Open decision:** None.
+
+**X-40 TARGET** · Launch
+
+**Status source:** Explicit (Brian Magazu, 3 Dec 2026, decision 209; wording 7 Dec, decision 210)
+
+- **Current:** Some client inputs are kept by hand in code or files: Ledlenser's question types sit in a repo file, Fender's are guessed from guitar words, the rival list is hand-typed in three copies and decides which brands can be recorded as winners (11 of 60 real rival picks fell outside it), Builder presets are guitar-only, and each client has its own collector copies (docs/data-foundations-audit.md, section 2).
+- **Desired:** Facts only a person can know (authorized sellers, MAP, brand family, questions and their types) are entered by staff in admin screens and stored per client, the same way for every client. Anything runs and checks can measure (rivals, winners, mention share, cited sites) comes only from the data, with no hand-typed list deciding it. Staff may only merge brand-name spellings.
+- **User value:** A new client is set up in the product, and what the dashboard reports about rivals and wins is what AI actually said, not what we expected.
+- **Acceptance:** The last gate before go-live, for the launch clients Fender and Ledlenser (decision 221). A list of every client input, each marked "entered by staff" or "comes from data", with its admin screen or data source. No "comes from data" item has a hand-typed list behind it (rivals and wins come from A-12). A data parity check shows, for every data feed, that each client has data from the same engines and sources, or a stated reason (decision 221; found 8 Dec: Ledlenser had no API-engine fact checks). Setting up a new client without engineering moves to X-41.
+- **Evidence:** Builds on X-35 (one template), X-16 (settings in the database), A-08 (editable questions) and A-12 (rivals from answers). 8 Dec 2026 (Brian Watson, PR watson/x40-go-live-inputs): the go-live input list is docs/go-live-inputs.md, 51 inputs for Fender, Ledlenser and a made-up third client (Northline Rods), each marked entered by staff, comes from data or product rule, with where it lives and its admin screen or data source. 9 pass and 42 fail. Most failures share three causes: the client settings record is a repo file, collectors are copied per client, and rivals and wins still come from a hand-typed competitor list until A-12 switches. Fixed in the same PR: a staff Brand family page (/dashboard/brand-family, user menu) edits command.client_brand_family for any client through three staff-only functions (migration 20261208153309, additive, applied to production 8 Dec by the X-40 worker for Watson; test supabase/tests/client_brand_family_edit.test.sql with a made-up client); staff pages fall back to the default client instead of "fender"; the AI history collector pin is read from client settings, not a schema-name branch. Gaps A to H (settings table and screen, one collector per job, authorized sellers, MAP, fact-check facts, questions from the store, required spec fields, data-source flags) and six open questions (five for Brian Magazu, one for Brian Watson) are listed in the document. 8 Dec 2026 (Brian Watson, PR 409): data parity check built. public.data_parity_check() lists, for 17 feeds, each engine or source and each client, the latest row, the rows in 30 days, passed and a reason; reasons are kept by staff in command.data_parity_reasons (migration 20261208165746, additive, applied to production 8 Dec; test supabase/tests/data_parity_check.test.sql). First result: 90 rows, 85 pass, 5 fail, all Ledlenser AI fact checks on the five API engines (Fender 78 each in 30 days, Ledlenser none ever); 3 Ledlenser retailer rows pass on a stated reason (Musician's Friend, Guitar Center and Reverb are music-gear retailers). Cause: the API-engine collector asks only fixed questions, and Ledlenser's fact checks are all rotating catalog checks. Fixed in Ledlenser collector d6c36609 v5 (asks 9 of the battery's catalog checks per run on each API lane, about 89 credits a run); one real pass stored 45 of 45, and the check now shows 0 fails. Details in docs/go-live-inputs.md, section Data parity check. 8 Dec 2026 (Brian Watson, PR watson/a12-switch): the condition "rivals and wins come from A-12, no hand-typed list" is met for every read run (both clients, 9 Nov onward): wins, win rates, rival rankings and rival lists on the dashboard count the brand each answer recommends, and rivals are any brand the answers name. Not yet met in full: runs not fully read (and runs before 9 Nov) fall back to the stored brand named most, which the collectors still write from the hand-typed list; Citation Ecosystem still uses the list's domains to mark competitor-owned sites. No status change.
+- **Open decision:** None.
+
+**X-41 LATER** · After launch
+
+**Status source:** Explicit (Brian Magazu, 8 Dec 2026, decision 221)
+
+- **Current:** Fender and Ledlenser work, but each client's settings are a file in code, about 12 collectors are copied per client, and MAP prices, fact-check facts and authorized sellers have no staff screen (Watson's 8 Dec check: 9 of 51 inputs pass).
+- **Desired:** Staff set up and maintain a new client in the product: a client settings screen, one collector per job with the client as an input, and staff screens for MAP prices, fact-check facts and authorized sellers.
+- **User value:** A new client is onboarded in hours without engineering.
+- **Acceptance:** Done before a paying third client is signed. Durvet (free test via a consultant, 8 Dec) is set up with engineering help and every step that needed an engineer is logged; that log is this row's checklist. A made-up third client then passes X-40's list with no file edit, database script or code change.
+- **Evidence:** Not started. Watson's X-40 check, PR 401.
+- **Open decision:** None.
+
+**X-42 LATER** · After launch
+
+**Status source:** Explicit (Brian Magazu, 9 Dec 2026, decision 252)
+
+- **Current:** Production has daily backups only. On 9 Dec 2026 Marc Savy approved Supabase point-in-time backups (restore to any minute) at $100 a month for 7 days or $200 a month for 14 days, one charge for the single production database that holds every client, because PM agents now apply additive database changes directly.
+- **Desired:** The cheapest way to recover from a bad change or a broken data job within minutes, compared against the point-in-time add-on: for example, a logged snapshot taken before each migration, per-table history or audit tables for the tables agents and collectors write, a nightly export to storage the company already pays for, or keeping only daily backups plus the "undo" step every migration file already carries.
+- **User value:** A mistake never costs clients more than minutes of data, at the lowest monthly cost.
+- **Acceptance:** A one-page comparison (cost a month, how far back, how long a restore takes, what each misses) for Brian Magazu and Watson, ending in a recommendation; the chosen option is tested once by restoring a copy.
+- **Evidence:** Not started. Watson's #operations request and Marc's approval, 9 Dec 2026.
 - **Open decision:** None.
 
 **X-36 TARGET** · Launch
@@ -228,8 +261,8 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** One layout rule for every tab: hero cards line up from the top left, notes fill the space beside them, and the main table starts within the first screen at 1280 by 720.
 - **User value:** People see what they came for without scrolling past blank space.
 - **Acceptance:** At 1280 by 720, on every tab for every client, no hero row leaves more than a third of its width empty, and each tab's main table or chart starts above the fold. Screenshots of every tab for Fender and Ledlenser in the pull request.
-- **Evidence:** Brian Magazu's screenshots of Amazon Specs and Amazon A+ Matrix, 17 Nov 2026.
-- **Open decision:** None.
+- **Evidence:** Brian Magazu's screenshots of Amazon Specs and Amazon A+ Matrix, 17 Nov 2026. Round 1: PR 396 (Worker 36.10). Round 2: PR 400 (Workers 36.11 and 37.1), approved by Brian Magazu 8 Dec 2026: Competitive Radar, signed-in evidence for both clients at 1440, 1100 and 390. Category Battlecards hero band 81 to 84 px at 1440 (was 92 to 119 px). Engine switch and nine Engine chips on one line at 1280 and 1440. Category cards fill the row (was a 186 px gap). Competitor Wins hero band with its sentence (content 10 px higher at 1440; kept at narrower widths, decision 225). Engine Comparison per-engine counts in the bar's custom tooltip. No sideways scroll or clipped text. npm test 1558/1558; Competitive Radar e2e all pass. Screenshots in docs/screenshots/x36-r2/. Round 3 (other tabs) open. Round 3, PR 426, 8 to 9 Dec 2026: equal-height hero cards (HeroBand equalHeights) on Suppressed Listings, Catalog Governance, Out of Stock, Amazon Specs and Amazon A+ Matrix (Fender A+ Matrix hero row 34% to 3.7% empty); AI Search hero cards beside the Engines switch; Findability colours per decision 223; Engine Comparison Live web and Model memory figures (decision 228). Round 3b, approved by Brian Magazu (decision 230): Catalog Health explainers closed by default; Amazon Specs top tidied and its table first (top 1275 to 331 px at 1280); header gap fixed (64 px floor); Engine Comparison hero cards with pies and N of M only in tooltips, percentages linking to filtered Run Details rows; buy-box explainer Draft B; the Findability recheck row collapsed; status words kept on 3 more cards. Screenshots docs/screenshots/x36-r3/; npm test 1616/1616. Still open: MAP Leakage waits on Brian Watson's PR 315; the Competitive Radar tab bar now wraps at 1280 because Head to head was added (hero-row-fill "one header row" check fails on main), fix pending.
+- **Open decision:** MAP Leakage layout (waits on PR 315). The Competitive Radar tab bar wraps at 1280 with the fourth tab; fix pending.
 
 **X-07 CURRENT** · Launch
 
@@ -288,7 +321,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Approved by Brian Magazu on 9 Nov 2026. Worker 23.1, pull request 148 (main c8561cb): Download CSV is built on the server from the same query as the screen, keeps the on-screen order, and starts with Filter, Sort, As of, and the population sentence, for 9 tables: MAP listings, Out of Stock, Suppressed Listings, bundles, catalog spec gaps, spec readiness, page readability, page found, and A+ content. REFINE until the AI Search tables have server loaders that follow the date pill. Worker 24.3, pull request 152 (main ca22e8a) and worker 24.4, pull request 151 (main f1df1f5): Catalog Health and AI Search tables now follow the date pill with server loaders. PM26 close-out (12 Nov 2026): Worker 26.7, pull request 185 (merged 12 Nov 2026): server CSV added for the Action Items fix list, the prompt list and Findability listings, completing the views audited by workers 26.1 to 26.3.
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: CSV only for launch, built on the server from the same query as the screen, with the filter, sort, as-of time, and population sentence. Excel and a PDF of the view are LATER.
 
-**X-11 REFINE** · Launch
+**X-11 CURRENT** · Launch
 
 **Status source:** Explicit
 
@@ -296,7 +329,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** External findings link to the checked source. Estimates open inputs and formulas.
 - **User value:** Nobody trusts a closed number.
 - **Acceptance:** Every headline opportunity has a drill-down or is marked Not available\*.
-- **Evidence:** Checked-page links desktop-verified 22 Oct 2026 on preview PR 45, commit 931cc3f, Worker 8.6, and approved by Brian Magazu. Formula trails remain blocked by R-06.
+- **Evidence:** Checked-page links desktop-verified 22 Oct 2026 on preview PR 45, commit 931cc3f, Worker 8.6, and approved by Brian Magazu. Formula trails remain blocked by R-06. 1 Dec 2026, approved by Brian Magazu (decisions 170, 171): every Priorities dollar opens its per-month trail (PR 319, Worker 33.18, main e6eefc1; a yearly line opens the line divided by 12, the Buy Box item its 30-day figure, an AI slice its slice a month; Escape closes the trail only). The map Opportunity card opens the same trail, and hover cards hold "Loading" until their inputs are complete, so no card shows an intermediate dollar (PR 320, Workers 33.19 and 33.20, main 46a6914). Verified signed in as the review account on both clients at 1280x720 and 1920x1080: audit inventory of every headline opportunity in PR 319; `npm test` 1,421 pass; extended e2e/headline-drilldowns.spec.ts passes 4 of 4 and fails on the pre-fix code.
 - **Open decision:** None.
 
 **X-25 CURRENT** · Launch
@@ -345,26 +378,26 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Verified.
 - **Open decision:** None.
 
-**X-15 TARGET** · Launch
+**X-15 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Guest/login gate can be off.
+- **Current:** Login is required on the live dashboard (23 Nov 2026). Signed out, every dashboard link shows the Log in card; Skip Login and the guest Fender link are gone. Three roles: IntoFocus Staff (sees every client and picks one from a dropdown), Org Lead (sees their own brand and adds Org Users) and Org User (sees their own brand only). Downloads also need a login.
 - **Desired:** Watson’s access plan: required auth before non-IntoFocus users. Not a deploy blocker for internal pilots.
 - **User value:** Client data is not casually open.
 - **Acceptance:** Unsigned access disabled for external client tenants.
-- **Evidence:** Verified current guest path.
+- **Evidence:** Live on 23 Nov 2026. Roles: PR 263, applied to production 23 Nov by Brian Watson. Login screens, Manage users and invite flow: PR 265 (main a17b271), with the earlier login work from PR 200 and PR 249 folded in. Checked on the live site by signing in as staff, as a Fender Org Lead test login and as a Ledlenser Org User test login: each saw only what its role allows.
 - **Open decision:** None.
 
-**X-16 TARGET** · Launch
+**X-16 CURRENT** · Launch
 
 **Status source:** Explicit
 
-- **Current:** Single-brand pilot.
+- **Current:** Fender and Ledlenser are separated in the database (23 Nov 2026). Each login reads only the brand its org is linked to; staff read every brand. Someone not signed in can read none of the 156 client tables and views (61 were open before). A link that names another brand sends the user back to their own. General site-type labels (facts about public websites, no client data) are readable by any signed-in user.
 - **Desired:** Tenant partition before the first real client.
 - **User value:** Client data stays isolated.
 - **Acceptance:** No cross-tenant rows in browser-selectable views. Shared reference data (for example site-type labels) holds only facts about the public site, never anything drawn from another client's answers, listings or prompts. Every per-client list, count and export, staff screens included, filters to that client's own data. An automated test loads each client and checks that no other client's domains, ASINs or prompts appear (added by Brian Magazu, 12 Nov 2026, decision 84).
-- **Evidence:** Verified single brand. On 4 Nov 2026 Brian Magazu confirmed Fender and Ledlenser are beta dashboards on real catalogs, not clients yet, so separation waits for the first real client and the dashboards stay open without a login. Hold lifted by Brian Magazu on 17 Nov 2026 (decision 105); Watson is building logins and separation, with shared tables and a client column.
+- **Evidence:** Verified single brand. On 4 Nov 2026 Brian Magazu confirmed Fender and Ledlenser are beta dashboards on real catalogs, not clients yet, so separation waits for the first real client and the dashboards stay open without a login. Hold lifted by Brian Magazu on 17 Nov 2026 (decision 105); Watson is building logins and separation, with shared tables and a client column. Built and live on 23 Nov 2026: client data lockdown PR 264 (main e09c037) and the set-aside history fix PR 267 (main 8389a26), both applied to production 23 Nov by Brian Watson; PR 249 landed through PR 264. Automated database test supabase/tests/client_isolation.test.sql signs in as staff, a Fender Lead, a Fender User, a removed member, a Ledlenser Lead, a user with no brand and a visitor, and checks every client table and view returns only the rows that login may see. The live site was checked as staff, a Fender Org Lead test login and a Ledlenser Org User test login: each saw only its own brand. Approved by Brian Magazu on 30 Nov 2026 on condition that, before the first client link, two tests are added: a browser test that loads each client's main pages, a staff client switch and the exports and finds no other client's domains, ASINs or prompts; and a test that an Org Lead cannot list or invite another org's users. 1 Dec 2026, Brian Magazu approved CURRENT: both tests are in (PR 303, Watson, main 5ed6590). Run 30 Nov 2026 against the production database, four isolation tests pass: a Fender Org User sees only Fender on every page, dashboard spoke and download (Ledlenser refused with 403); a Ledlenser Org User sees only Ledlenser; IntoFocus Staff sweeps Fender, then Ledlenser, then switches back to each; a Fender Org Lead cannot read or insert Ledlenser membership rows, and a forged invite into Ledlenser is refused. The tests also fixed a redirect loop on a refused `?client=` link and Battery Builder fetching Fender's prompt list on Ledlenser. Related: PR 311 (main eb03b52, merged 1 Dec 2026) means the browser receives only the viewer's own client settings (staff all, a client login its own, signed out none). Still open: PR 314 (client names written into page code).
 - **Open decision:** None.
 
 **X-17 CURRENT** · Launch
@@ -397,32 +430,32 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** Use Buy Box in primary copy. Tooltip: Amazon also calls it the Featured Offer.
 - **User value:** Clients are not asked to translate the same button.
 - **Acceptance:** No primary client headline says only Featured Offer.
-- **Evidence:** Desktop-verified 21 Oct 2026 on local production build commit 1fdbfc0 (PR 43). Published GitHub Pages still serves main cfd45de until that branch deploys. The glossary keeps a secondary Featured Offer alias. It is not a primary headline.
+- **Evidence:** Desktop-verified 21 Oct 2026 on local production build commit 1fdbfc0 (PR 43). The glossary keeps a secondary Featured Offer alias. It is not a primary headline.
 - **Open decision:** None.
 
 **X-26 CURRENT** · Launch
 
 **Status source:** Explicit meeting
 
-- **Current:** Header title: IntoFocus AI Consensus Control. The version label is 23.1.
-- **Desired:** Product title: “IntoFocus AI Consensus Control” plus the documentation version (current label 23.1). The label updates when a pull request merges to main. Removing versioning is LATER.
+- **Current:** Header title: IntoFocus AI Commerce Control. The version label is 23.1.
+- **Desired:** Product title: “IntoFocus AI Commerce Control” plus the documentation version (current label 23.1). The label updates when a pull request merges to main. The version label shows to IntoFocus staff only (decision 183).
 - **User value:** Operators know which agent build they are looking at.
-- **Acceptance:** The header reads IntoFocus AI Consensus Control, and the version label matches the documentation version.
-- **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 78, commits d2cb887 and 43d7b59. Published on main at 2cb2a5a. The version label was 17.5 on commit de85d24, published on main at 27c0109. The version label was 17.9 on commit 29441ce, published on main at d91bffa, then 18.4 on commit 193ca85 and 18.8 on commit de5be2b. The version label is 20.1 on worker 20.1, pull request 105, commits 4ae1cce and a51c107, approved by Brian Magazu on 3 Nov 2026. The version label is 20.9 on worker 20.1, pull request 116, commit 9cb465f, approved with the batch. The version label is 21.8 on worker 21.2, pull request 136, approved with the batch. The version label is 23.1 on worker 23.1, pull request 150, approved with the closeout on 9 Nov 2026.
+- **Acceptance:** The header reads IntoFocus AI Commerce Control; IntoFocus staff see the version label, matching the documentation version; client users and signed-out viewers see no label and no gap.
+- **Evidence:** Approved by Brian Magazu on 29 Oct 2026. Pull request 78, commits d2cb887 and 43d7b59. Published on main at 2cb2a5a. The version label was 17.5 on commit de85d24, published on main at 27c0109. The version label was 17.9 on commit 29441ce, published on main at d91bffa, then 18.4 on commit 193ca85 and 18.8 on commit de5be2b. The version label is 20.1 on worker 20.1, pull request 105, commits 4ae1cce and a51c107, approved by Brian Magazu on 3 Nov 2026. The version label is 20.9 on worker 20.1, pull request 116, commit 9cb465f, approved with the batch. The version label is 21.8 on worker 21.2, pull request 136, approved with the batch. The version label is 23.1 on worker 23.1, pull request 150, approved with the closeout on 9 Nov 2026. Workers 34.5 and 34.7, PR 325 (main 506e2f9), merged 1 Dec 2026: the label shows to IntoFocus staff only; the staff check belongs to the signed-in session and resets on sign-in and sign-out (isolation logins show no label and no Build prompts). Renamed to IntoFocus AI Commerce Control, Brian Magazu, 7 Dec 2026 (decision 211).
 - **Open decision:** None.
 
-**X-29 REFINE** · Launch
+**X-29 CURRENT** · Launch
 
 **Status source:** Explicit meeting
 
-- **Current:** A Security page at /dashboard/security, linked from the user menu, lists what is in place now (no secret keys ship in the browser bundle; IntoFocus internal notes never appear in evidence views), what is planned (separating client data by brand), and what is not decided (single sign-on, audit export, data-processing agreement wording).
+- **Current:** A Security page at /dashboard/security, linked from the user menu, lists what is in place now (no secret keys ship in the browser bundle; IntoFocus internal notes never appear in evidence views), what is planned (separating client data by brand; this line is out of date, because brand separation has been live since 23 Nov 2026, X-16, and the page copy has not been updated yet), and what is not decided (single sign-on, audit export, data-processing agreement wording).
 - **Desired:** Publish a client-data security protocol that lists only real constraints and open controls, and never mentions IntoFocus fees or commercial terms. Ryan and Brian Watson review it before launch.
 - **User value:** Sales and clients can see the baseline.
 - **Acceptance:** Protocol lists only real constraints + open controls.
-- **Evidence:** Approved for now by Brian Magazu on 4 Nov 2026; it needs Ryan and Brian Watson's review before launch. Worker 21.7, pull request 124 (main 617ef7b). Two draft lines were left off because checks showed they were not true: Fender data is in the public browser files, and two set-aside views accepted writes from the public key. Brian Watson applied the grant fix on 4 Nov 2026 (pull request 125).
+- **Evidence:** Approved for now by Brian Magazu on 4 Nov 2026; it needs Ryan and Brian Watson's review before launch. Worker 21.7, pull request 124 (main 617ef7b). Two draft lines were left off because checks showed they were not true: Fender data is in the public browser files, and two set-aside views accepted writes from the public key. Brian Watson applied the grant fix on 4 Nov 2026 (pull request 125). CURRENT 7 Dec 2026 (Brian Magazu approved in DM): Ryan Moore reviewed and reworded the page (PR 363, merged into PR 337); Brian Watson reviewed; PR 337 merged. The page lists only controls in place: access control, data isolation and architecture, verification and testing.
 - **Open decision:** None. Decided 4 Nov 2026: list only real constraints, mark single sign-on, audit export, and agreement wording as not decided, and say nothing about fees.
 
-**X-20 TARGET** · Operating
+**X-20 CURRENT** · Operating
 
 **Status source:** Explicit meeting
 
@@ -430,7 +463,7 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Desired:** Project Manager agents own the current FDD, TDD, and supporting Sheets. They read them before delegating and update affected sections after verified work. They distinguish proposed, approved, implemented, and verified. Each document keeps a change log with date, change, reason, and task/PR/commit. At the beginning of every affected FDD/TDD update, set a plain-text first line: “Documentation version: \<approved PM/Worker version\>” (example: Documentation version 8.7 for work approved by Project Manager 8 from Worker 8.7). Project Manager N's workers are N.1, N.2, N.3 in delegation order. The documentation version is that worker label. PM7 ended at 7.5. The approved documentation line is 16.4, covering workers 16.1 through 16.4. The prior lines are 15.3, covering the Out of Stock tab (R-17) from commit 95ed0de, 15.2, covering worker 15.2, 14.4, covering workers 13.1 through 14.4, 12.8, covering workers 12.1 through 12.8, 11.7, covering workers 11.5 through 11.7, 11.4, covering workers 11.1 through 11.4, and 10.5, covering workers 9.1 through 10.5. Do not continue 7.x after 7.5, and do not continue another Project Manager's sequence. Increment that visible line on every approved update. Google history remains for recovery; restoring a whole file requires approval. Named Google versions are optional, not required. Flag Git only if documentation must follow code branches.
 - **User value:** Documentation stays the source of truth.
 - **Acceptance:** Every affected update changes the first-line documentation version and adds a change-log row. The version matches the approved PM/Worker release label when one exists.
-- **Evidence:** Documentation version 16.4 records workers 16.1 through 16.4, approved by Brian Magazu on 28 Oct 2026 on pull request 76 and published on main at 677f077. Documentation version 15.3 records the Out of Stock tab (R-17) from commit 95ed0de, at Brian Magazu's request on 28 Oct 2026. There is no worker label on that commit. Documentation version 12.8 records workers 12.1 through 12.8, approved by Brian Magazu on 27 Oct 2026. Documentation version 15.2 records worker 15.2, approved by Brian Magazu on 28 Oct 2026 on pull request 72. Documentation version 14.4 records workers 13.1 through 14.4, approved by Brian Magazu on 28 Oct 2026 on pull request 71. Workers 11.5 through 11.7 remain the prior line. Named Google versions remain optional. Confirmed done in Build by Marc Savy on 2026-10-28. From 9 Nov 2026, Project Manager agents follow How to run the work in docs/pm-handoff.md: one planning message, each view built to its final form in one pull request, an Auditor on GPT-5.6 Sol High before Brian Magazu reviews, then the closeout. Brian's decisions for the PM23 build are in docs/pm23-decisions.md (pull request 147, main 026f3be).
+- **Evidence:** Documentation version 16.4 records workers 16.1 through 16.4, approved by Brian Magazu on 28 Oct 2026 on pull request 76 and published on main at 677f077. Documentation version 15.3 records the Out of Stock tab (R-17) from commit 95ed0de, at Brian Magazu's request on 28 Oct 2026. There is no worker label on that commit. Documentation version 12.8 records workers 12.1 through 12.8, approved by Brian Magazu on 27 Oct 2026. Documentation version 15.2 records worker 15.2, approved by Brian Magazu on 28 Oct 2026 on pull request 72. Documentation version 14.4 records workers 13.1 through 14.4, approved by Brian Magazu on 28 Oct 2026 on pull request 71. Workers 11.5 through 11.7 remain the prior line. Named Google versions remain optional. Confirmed done in Build by Marc Savy on 2026-10-28. From 9 Nov 2026, Project Manager agents follow How to run the work in docs/pm-handoff.md: one planning message, each view built to its final form in one pull request, an Auditor on GPT-5.6 Sol High before Brian Magazu reviews, then the closeout. Brian's decisions for the PM23 build are in docs/pm23-decisions.md (pull request 147, main 026f3be). 3 Dec 2026: CURRENT (Brian Magazu, decision 189). The FDD and TDD live in the repo since 10 Nov 2026, with the register script, both change logs and the version line (34.15); a unit test holds the header badge to the FDD and TDD version lines. PR 338 brought the TDD back in line with the register; at Brian Magazu's request ([Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK), item 6) scripts/documentation-version.test.ts now also fails when the TDD's Version or Companion field, or the FDD's Version field, differs from the FDD's first-line version.
 - **Open decision:** None.
 
 **X-06 LATER** · After launch
@@ -446,11 +479,44 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 
 **X-30 LATER** · After launch
 
-**Status source:** Meeting (high priority)
+**Status source:** Meeting (high priority). Split into one row per store by Brian Magazu, 3 Dec 2026 (decision 196).
 
-- **Current:** Amazon-centered commerce sources; Musician’s Friend client-specific.
-- **Desired:** Google and TikTok Shop are intended default commerce sources with Amazon. Large clients may add industry sources.
-- **User value:** Commerce coverage matches the market.
-- **Acceptance:** Not in launch build; tracked as high-priority LATER.
-- **Evidence:** Not live.
-- **Open decision:** None.
+- **Current:** Catalog Health is Amazon-centered: listings, Buy Box, stock, specs, A+ content and missed sales come from Amazon data (Keepa, SmartScout). Other stores appear only as MAP price checks (R-10 retailer rows, such as Walmart and Musician's Friend).
+- **Desired:** Every store a brand sells through is measured the way Amazon is, where the data allows: listed or not, specs filled, rich content (the A+ equivalent), in stock, price against MAP, who sells it, and the sales the brand misses. Each store is its own row: X-37 Shopify (the brand's own store), X-38 Google Shopping, X-39 TikTok Shop. Other stores get a row when the team asks. First approach, to put to the team for feedback: no new map bubble. Catalog Health covers all stores, with a store switch (Amazon, brand store, Google, TikTok) on the tabs where a measure exists, and Not available* where it does not. One new tab, "Where you're sold", lists products against stores: listed, price against MAP, in stock, and who sells it. A new store feeds MAP as one more retailer row (R-10).
+- **User value:** The client sees its whole shelf, not only Amazon, and where sales are lost on each store.
+- **Acceptance:** Set per store row. Every store figure names its source and last check, with N of M. No client name in code (X-35).
+- **Evidence:** Not live. Brian Magazu, 3 Dec 2026: one LATER row per store; Shopify is likely first; the store switch and the "Where you're sold" tab are the first approach. The scope is the store side. Michaelene Cadiz has been asked whether she also means visibility inside each platform's own AI search.
+- **Open decision:** Anything Michaelene Cadiz wants beyond the store side. The order of stores after Shopify.
+
+**X-37 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196); Marc Savy's Shopify connector plan, 3 Dec 2026.
+
+- **Current:** The brand's own site is checked page by page (Findability, Brand-Site Specs). No Shopify data is read. Dollar estimates use a public placeholder for the brand's sales (H-09).
+- **Desired:** With the client's permission, IntoFocus reads the brand's Shopify store through Shopify's API. Marc Savy's plan: a private, unlisted Shopify app. The account expert sends an install link, and the client approves read-only access to orders, products and inventory. Order history loads once, then stays current through Shopify's change notifications and a nightly check. Uninstalling stops the sync and deletes the access token. Uses: the brand store in Catalog Health (X-30: listed, specs, rich content, in stock, price); the brand's real sales in place of the placeholder for dollar estimates (H-09; formulas approved under decision 111); the sales stage of fix results (ST-10); the split of sales on and off Amazon.
+- **User value:** Estimates and results rest on the brand's own sales, and the brand's own store is checked the way Amazon is.
+- **Acceptance:** An install gives read-only access and nothing more. One client's store data is never visible to another client; Brian Watson signs off tenant isolation and token storage. Uninstalling stops the sync and deletes the token. Ledlenser's store is the test store. No client name in code (X-35).
+- **Evidence:** Not built. Marc Savy, 3 Dec 2026: "Shopify Connector: Build Plan and Schema" (https://claude.ai/artifact/LpK5SThXbxgqDHVjC7MQgT). Brian Magazu, 3 Dec 2026: access needs only the client's permission, so Ledlenser's store should be available for testing; Fender's only if Fender becomes a client.
+- **Open decision:** Who builds it (Marc Savy with Claude, or another owner). Whether to start Shopify's app setup and access request now, since Shopify's review time is outside IntoFocus's control. Decided (decision 198): stored orders keep amounts, dates and products only, no customer details.
+
+**X-38 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196).
+
+- **Current:** No Google Shopping data. Google appears only as an AI engine in AI Search.
+- **Desired:** For each listing, what Google Shopping shows: whether the product appears, which sellers offer it, at what price against MAP, whether it is in stock, and its rating. Store-side checks like Amazon's where Google exposes them, and missed sales where Brian approves a formula. Sources to compare first: paid shopping-data services, the search-data services already in Toolbelt, and the client's Google Merchant Center with its permission.
+- **User value:** The client sees its shelf on Google Shopping, which AI assistants draw on.
+- **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample for both clients before any collector is built. Every figure names its source and last check.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy; paid services are acceptable, as Keepa and SmartScout already are.
+- **Open decision:** Which source. Who builds the collector (Brian Watson or Toolbelt).
+
+**X-39 LATER** · After launch
+
+**Status source:** Brian Magazu, 3 Dec 2026 (decision 196).
+
+- **Current:** No TikTok Shop data.
+- **Desired:** For brands that sell on TikTok Shop: listed or not, price against MAP, in stock, who sells it, and store-side checks like Amazon's where TikTok exposes them. Sources to compare first: the brand's TikTok Shop seller account with its permission, and paid third-party services.
+- **User value:** Brands that sell on TikTok Shop see that shelf beside Amazon's.
+- **Acceptance:** Brian approves a source survey with costs (Ryan Moore) and a sample before any collector is built. The row applies only to clients that sell on TikTok Shop.
+- **Evidence:** Not built. Brian Magazu, 3 Dec 2026: start by finding which services to buy. Survey: docs/store-data-services-survey.md (PR 346). Brian's own search, 3 Dec 2026: Fender guitars are on TikTok Shop through retailers (Fender is partner-led and likely does not sell there directly); Ledlenser was not found.
+- **Open decision:** Which source. Third-party retailer listings are what Fender's view would measure.

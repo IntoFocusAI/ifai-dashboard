@@ -22,7 +22,6 @@ import { mapListingSortValue } from "@/lib/fender-canvas/listing-table-sort";
 import {
   listingChannelFacts,
   listingLabel,
-  storedHttpUrl,
   type MapSourceRow,
   type MapTabModel,
 } from "@/lib/fender-canvas/map-channels";
@@ -39,6 +38,8 @@ import {
 } from "@/lib/fender-canvas/map-exposure";
 import { MAP_LISTING_COLUMN_WIDTH } from "@/lib/fender-canvas/retail-column-layout";
 import { RETAIL_FINDING_LABELS } from "@/lib/fender-canvas/portfolio-retail";
+import { AsinLink } from "@/components/v3/live/AsinLink";
+import { amazonProductUrl } from "@/lib/amazon-url";
 
 export const MAP_UNITS_COLUMN_ID = "units";
 export const MAP_EXPOSURE_COLUMN_ID = "exposure";
@@ -53,10 +54,6 @@ function tagged(name: string, tag: string, estimate = false) {
       </span>
     </span>
   );
-}
-
-function amazonHref(asin: string): string | null {
-  return /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
 }
 
 function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
@@ -105,8 +102,8 @@ function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
       sort: "number",
     });
   }
-  if (model.showWalmart) columns.push(money("walmart", "Walmart"));
-  if (model.showMusiciansFriend) columns.push(money("musicians-friend", "Musician's Friend"));
+  // R-10: one column per retailer with a stored price, in the client's retailer order.
+  for (const column of model.columns) if (column.key !== "amazon") columns.push(money(column.key, column.name));
   columns.push({ ...SET_ASIDE_SORT_COLUMN, width: 92, minWidth: 84 });
   return columns;
 }
@@ -184,13 +181,10 @@ export function MapListingsTable({
           </tr>
         ) : (
           sorted.rows.map((row) => {
-            const href = amazonHref(row.asin);
+            const href = amazonProductUrl(row.asin);
             const facts = new Map(
               listingChannelFacts(row).map((fact) => [fact.key, fact]),
             );
-            const walmartUrl = storedHttpUrl(row.wmt_url);
-            // No Musician's Friend page URL is stored, so a shown price keeps its Not available* mark.
-            const musiciansFriendUrl = null;
             return (
               <Fragment key={row.asin}>
               <tr>
@@ -198,27 +192,24 @@ export function MapListingsTable({
                   <ListingName name={listingLabel(row)} />
                 </td>
                 <td className="asin-col">
-                  {href ? (
-                    <a className="listing-link" href={href} target="_blank" rel="noopener noreferrer">
-                      <span className="asin-chip">{row.asin}</span>
-                    </a>
-                  ) : (
-                    <span className="asin-chip">{row.asin}</span>
-                  )}
+                  <AsinLink asin={row.asin} />
                 </td>
                 <td className="money">{row.map_price != null ? formatUsd(row.map_price) : pendingLabel()}</td>
                 {model.showAmazon ? <ChannelPriceCell fact={facts.get("amazon")} /> : null}
                 {lookup ? <ExposureCells exposure={mapExposure(row, lookup)} /> : null}
-                {model.showWalmart ? (
-                  <ChannelPriceCell fact={facts.get("walmart")} href={walmartUrl} requireCheckedPage />
-                ) : null}
-                {model.showMusiciansFriend ? (
-                  <ChannelPriceCell
-                    fact={facts.get("musicians-friend")}
-                    href={musiciansFriendUrl}
-                    requireCheckedPage
-                  />
-                ) : null}
+                {model.columns
+                  .filter((column) => column.key !== "amazon")
+                  .map((column) => {
+                    const fact = facts.get(column.key);
+                    return (
+                      <ChannelPriceCell
+                        key={column.key}
+                        fact={fact}
+                        href={fact?.url ?? null}
+                        requireCheckedPage
+                      />
+                    );
+                  })}
                 <SetAsideCell ctl={setAsides} entityKey={row.asin} canSetAside={Boolean(href)} />
               </tr>
               <SetAsideFormRow

@@ -1,34 +1,46 @@
 "use client";
 
+import { useStaffViewer } from "@/components/staff/useStaffViewer";
+import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
 import { PromptSearchBar, usePromptSearch } from "@/components/v3/prompts/PromptSearch";
+import { QuestionEditPanel } from "@/components/v3/prompts/QuestionEditPanel";
 import "@/components/v3/prompts/prompts-editor.css";
-import type { EditablePrompt, PromptEditorStatus } from "@/lib/ai-search/prompt-editor";
+import { questionCategories, type EditablePrompt } from "@/lib/ai-search/prompt-editor";
+import { activeClientKey } from "@/lib/client/active-client";
 import { loadPromptList, promptDisplayText } from "@/lib/prompts/prompt-list";
-import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { QUESTION_TYPE_HELP, isQuestionType, questionTypeLabel } from "@/lib/prompts/question-types";
+import { Pencil, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Props = { onClose: () => void };
 
 /**
- * The prompts the brand's AI-Search battery asks. Every client sees the same view-only list: search,
- * N of M and Download CSV (decision 99). No client edits questions here; IntoFocus staff build
- * prompts from the staff-only Build prompts page.
+ * The questions the brand's AI-Search battery asks, with each one's type. Every client sees the same
+ * view-only list: search, N of M and Download CSV (decision 99). IntoFocus staff also get an Edit
+ * button on each question to change its wording and type (decision 209); the save functions refuse
+ * anyone else. Same list and same code path for every client (A-08).
  */
 export function PromptsEditor({ onClose }: Props) {
+  const client = activeClientKey();
+  const staff = useStaffViewer();
   const [prompts, setPrompts] = useState<EditablePrompt[]>([]);
-  const [status, setStatus] = useState<PromptEditorStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showRemoved, setShowRemoved] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    const data = await loadPromptList();
+    setPrompts(data.prompts);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     loadPromptList()
       .then((data) => {
-        if (cancelled) return;
-        setPrompts(data.prompts);
-        setStatus(data.status);
+        if (!cancelled) setPrompts(data.prompts);
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
@@ -52,16 +64,31 @@ export function PromptsEditor({ onClose }: Props) {
   const active = useMemo(() => prompts.filter((p) => p.active), [prompts]);
   const removed = useMemo(() => prompts.filter((p) => !p.active), [prompts]);
   const search = usePromptSearch(active, removed);
-  const callsPerPrompt = (status?.repeats ?? 20) * (status?.engines ?? 3);
+  const categories = useMemo(() => questionCategories(prompts), [prompts]);
 
   const item = (p: EditablePrompt, removedItem: boolean) => (
     <li key={p.prompt_key} className={`pe-item${removedItem ? " pe-item-removed" : ""}`}>
       <div className="pe-item-meta">
         <span className="pe-key">{p.prompt_key}</span>
         <span className="pe-chip">{p.category}</span>
+        <span
+          className="pe-chip pe-chip-type"
+          data-question-type={p.question_type ?? ""}
+          {...figureTipAttrs(questionTypeLabel(p.question_type), isQuestionType(p.question_type) ? QUESTION_TYPE_HELP[p.question_type] : null)}
+        >
+          {questionTypeLabel(p.question_type)}
+        </span>
         {p.prompt_kind === "probe" ? <span className="pe-chip pe-chip-probe">Fact check</span> : null}
+        {staff && editing !== p.prompt_key ? (
+          <button type="button" className="pe-edit-btn" onClick={() => setEditing(p.prompt_key)} aria-label={`Edit ${p.prompt_key}`}>
+            <Pencil size={12} aria-hidden /> Edit
+          </button>
+        ) : null}
       </div>
       <p className="pe-text">{promptDisplayText(p.prompt_text)}</p>
+      {staff && editing === p.prompt_key ? (
+        <QuestionEditPanel client={client} prompt={p} categories={categories} onSaved={reload} onClose={() => setEditing(null)} />
+      ) : null}
     </li>
   );
 
@@ -73,14 +100,8 @@ export function PromptsEditor({ onClose }: Props) {
             <h2 id="pe-title">AI-Search prompts</h2>
             <p className="pe-sub">
               The questions asked of ChatGPT, Perplexity and Gemini in every AI-Search run.{" "}
-              {status ? (
-                <>
-                  {status.active_count} active. Each prompt is asked {status.repeats} times per engine ({callsPerPrompt}{" "}
-                  AI calls per run).
-                </>
-              ) : !loading && !error ? (
-                <>{active.length} active.</>
-              ) : null}
+              {!loading && !error ? <>{active.length} active.</> : null}
+              {staff ? <> As IntoFocus staff you can edit a question&apos;s wording and type.</> : null}
             </p>
           </div>
           <button className="pe-icon-btn" onClick={onClose} aria-label="Close">
@@ -96,7 +117,7 @@ export function PromptsEditor({ onClose }: Props) {
         ) : null}
 
         <div className="pe-body">
-          {loading ? <p className="pe-empty">Loading prompts…</p> : null}
+          {loading ? <p className="pe-empty"><LoadingMark label="Loading prompts" /></p> : null}
 
           <PromptSearchBar
             query={search.query}

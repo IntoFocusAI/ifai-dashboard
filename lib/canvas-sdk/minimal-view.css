@@ -127,6 +127,19 @@
   opacity: 0.55;
 }
 
+/* Dark page: 0.55 left "Add metric" at 3.6:1; 0.8 clears 4.5:1. Same :where() trick as the light rule. */
+.ifai-canvas:where(:not(.light-theme)) .minimal-view .canvas-metric-widget.is-empty,
+:where(.ifai-canvas:not(.light-theme)) .large-metric-slot.is-empty {
+  opacity: 0.8;
+}
+
+/* On the light page 0.55 left "Add metric" under 3:1; 0.8 keeps the placeholder look at 4.5:1.
+   :where() keeps these at the specificity of the rule above, so hover and focus still lift to 1. */
+.ifai-canvas:where(.light-theme) .minimal-view .canvas-metric-widget.is-empty,
+:where(.ifai-canvas.light-theme) .large-metric-slot.is-empty {
+  opacity: 0.8;
+}
+
 .ifai-canvas .minimal-view .canvas-metric-widget.is-empty:hover,
 .ifai-canvas .minimal-view .canvas-metric-widget.is-empty:focus-within,
 .ifai-canvas .minimal-view .canvas-metric-widget.is-empty.picker-open,

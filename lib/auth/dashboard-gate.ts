@@ -2,7 +2,7 @@ import { DASHBOARD_PATH } from "@/lib/auth/dashboard-path";
 import {
   allowedClient,
   chooseClient,
-  dashboardSearchFor,
+  redirectSearchFor,
   type ClientAccess,
   type SwitcherClient,
 } from "@/lib/auth/client-access";
@@ -82,7 +82,7 @@ export async function resolveDashboardGate(
   const choice = chooseClient(access, first(params[CLIENT_PARAM]), defaultKey);
   if (!choice || access.kind === "none") return { kind: "no-access", userMenu: baseMenu(session) };
   if (choice.redirect) {
-    return { kind: "redirect", search: dashboardSearchFor(params, choice.clientKey, defaultKey) };
+    return { kind: "redirect", search: redirectSearchFor(params, choice.clientKey, defaultKey) };
   }
 
   return {

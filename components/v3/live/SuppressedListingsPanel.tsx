@@ -2,6 +2,14 @@
 
 import { Fragment } from "react";
 import { BuyBoxCauseCard } from "@/components/v3/live/BuyBoxCauseCard";
+import {
+  BUY_BOX_ESTIMATE_COLUMN,
+  BuyBoxEstimateCard,
+  BuyBoxListingCell,
+  buyBoxListingMid,
+  useBuyBoxPeriodLine,
+} from "@/components/v3/live/estimates/BuyBoxEstimate";
+import { ExplainerCallout } from "@/components/v3/live/ExplainerCallout";
 import { DefinedTerm } from "@/components/v3/live/DefinedTerm";
 import { useWithheldListings } from "@/components/v3/live/useWithheldListings";
 import {
@@ -10,6 +18,7 @@ import {
   RetailStatusMark,
   wrapColumnIdsAfterFirst,
 } from "@/components/v3/live/RetailOverviewFigure";
+import { PriceMatchesSection } from "@/components/v3/live/PriceMatchesSection";
 import { ResizableTable } from "@/components/v3/live/ResizableTable";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import {
@@ -21,6 +30,7 @@ import {
   setAsideSortValue,
   useCheckSetAsides,
 } from "@/components/v3/live/SetAsideTable";
+import { listingRowEstimate } from "@/lib/set-aside/done-estimate";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import {
   SUPPRESSED_LISTINGS_TABLE_COLUMNS,
@@ -44,16 +54,17 @@ import {
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import { buyBoxHero, heroFigureColor, heroFigureTone } from "@/lib/fender-canvas/retail-overview-lead";
 import type { CanvasFreshnessRow } from "@/lib/fender-canvas/types";
+import { HeroBand } from "@/components/v3/live/HeroBand";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
+import { PendingRing } from "@/components/v3/live/PendingFigure";
 
 
-const TABLE_COLUMNS = [...SUPPRESSED_LISTINGS_TABLE_COLUMNS, SET_ASIDE_SORT_COLUMN];
-
-const TOP_ROW_STYLE = {
-  display: "flex",
-  flexWrap: "wrap" as const,
-  alignItems: "flex-start" as const,
-  gap: 12,
-};
+// The outside-price column wraps a little sooner here, so the estimate column fits at 1280 wide.
+const TABLE_COLUMNS = [
+  ...SUPPRESSED_LISTINGS_TABLE_COLUMNS.map((column) => (column.id === "lower" ? { ...column, width: 128, minWidth: 104 } : column)),
+  BUY_BOX_ESTIMATE_COLUMN,
+  SET_ASIDE_SORT_COLUMN,
+];
 
 /** Keep the share card tight around the figure; do not stretch to the panel edge. */
 const HERO_CARD_STYLE = {
@@ -63,16 +74,21 @@ const HERO_CARD_STYLE = {
   alignSelf: "flex-start" as const,
 };
 
-/** Notes column fills the rest of the row; one ceo-callout, not a nested content-box. */
+/** One ceo-callout in the hero band's notes column (X-36), not a nested content-box. */
 const NOTES_BOX_STYLE = {
-  flex: "1 1 280px",
-  minWidth: 0,
   margin: 0,
 };
 
 const TABLE_BLOCK_STYLE = {
   marginTop: 12,
 };
+
+/**
+ * Brian Magazu, 9 Dec 2026 (Draft B): the explainer says the rule in one sentence; this detail moves
+ * into its Buy Box tooltip.
+ */
+const BUY_BOX_DETAIL =
+  "Amazon does not name the store with that lowest price, and a listing can be withheld for other reasons too. A price cause is confirmed only where Amazon published that price.";
 
 const OBSERVED_OFFER_NOTE =
   "The observed offer and Amazon's reference price come from the same Amazon listing read, so the gap compares one moment. A blank gap means this reading has no comparable pair yet.";
@@ -94,7 +110,7 @@ function ReadingNotes({
   read: RetailCanvasRead;
   freshness?: CanvasFreshnessRow[] | null;
 }) {
-  if (read.phase === "loading") return <>Loading the Buy Box reading…</>;
+  if (read.phase === "loading") return <><LoadingMark label="Loading the Buy Box reading" /></>;
   if (read.phase === "error") return <>The retail read could not be loaded.</>;
   const counts = read.snapshot.suppressedListings.detail?.counts;
   if (!counts) {
@@ -122,7 +138,7 @@ function SuppressedListingsLead({ read }: { read: RetailCanvasRead }) {
         data-suppressed-listings-lead=""
         style={HERO_CARD_STYLE}
       >
-        <span className="ai-lead-figure">Loading the Buy Box reading…</span>
+        <span className="ai-lead-figure"><PendingRing label="Loading the Buy Box reading" /></span>
       </div>
     );
   }
@@ -194,23 +210,15 @@ function SuppressedListingsNotes({
   freshness?: CanvasFreshnessRow[] | null;
 }) {
   return (
-    <div
-      className="ceo-callout"
-      data-suppressed-listings-notes=""
+    <ExplainerCallout
+      question="Why can a listing lose the Buy Box?"
+      attrs={{ "data-suppressed-listings-notes": "" }}
       style={NOTES_BOX_STYLE}
     >
-      <div className="ceo-callout-header">
-        <span>Why can a listing lose the Buy Box?</span>
-      </div>
-      <div className="ceo-callout-body">
-        Amazon withholds the <DefinedTerm term="Buy Box" /> when the offer it observed,
-        including shipping, is above Amazon&apos;s reference price: the lowest price it
-        recently found outside Amazon. Amazon does not name that retailer, and a listing can
-        be withheld for other reasons too. A price cause is confirmed only where Amazon
-        published a reference price. <ReadingNotes read={read} freshness={freshness} />{" "}
-        {OBSERVED_OFFER_NOTE}
-      </div>
-    </div>
+      Amazon withholds the <DefinedTerm term="Buy Box" more={BUY_BOX_DETAIL} /> when the offer costs more than the
+      lowest price it found elsewhere. <ReadingNotes read={read} freshness={freshness} />{" "}
+      {OBSERVED_OFFER_NOTE}
+    </ExplainerCallout>
   );
 }
 
@@ -223,23 +231,36 @@ export function SuppressedListingsPanel({
 }) {
   const state = useWithheldListings();
   const rows = typeof state === "object" ? state.rows : null;
-  const setAsides = useCheckSetAsides(SET_ASIDE_CHECKS.buyboxSuppression, "Suppressed Listings");
-  const sorted = useClientTableSort(rows ?? [], TABLE_COLUMNS, (row, columnId) =>
-    columnId === SET_ASIDE_COLUMN_ID
-      ? setAsideSortValue(setAsides, typeof row.asin === "string" ? row.asin : "")
-      : suppressedSortValue(row, columnId),
+  // R-06 and R-07: the one Buy Box dollar, over the date pill's days.
+  const period = useBuyBoxPeriodLine();
+  // Done saves the listing's figure as its cell shows it (Worker 37.8).
+  const setAsides = useCheckSetAsides(SET_ASIDE_CHECKS.buyboxSuppression, "Suppressed Listings", (asin) =>
+    listingRowEstimate(period.line, period.byAsin.get(asin)),
   );
+  const sorted = useClientTableSort(rows ?? [], TABLE_COLUMNS, (row, columnId) => {
+    const asin = typeof row.asin === "string" ? row.asin : "";
+    if (columnId === SET_ASIDE_COLUMN_ID) return setAsideSortValue(setAsides, asin);
+    if (columnId === BUY_BOX_ESTIMATE_COLUMN.id) return buyBoxListingMid(period, asin);
+    return suppressedSortValue(row, columnId);
+  });
 
   return (
     <div className="suppressed-listings retail-surface">
-      <div data-suppressed-listings-top="" style={TOP_ROW_STYLE}>
-        <SuppressedListingsLead read={read} />
-        {rows ? <BuyBoxCauseCard rows={rows} /> : null}
-        <SuppressedListingsNotes read={read} freshness={freshness} />
-      </div>
+      <HeroBand
+        equalHeights
+        bandAttrs={{ "data-suppressed-listings-top": "" }}
+        heroes={
+          <>
+            <SuppressedListingsLead read={read} />
+            <BuyBoxEstimateCard period={period} />
+            {rows ? <BuyBoxCauseCard rows={rows} /> : null}
+          </>
+        }
+        notes={<SuppressedListingsNotes read={read} freshness={freshness} />}
+      />
       <div data-suppressed-listings-table="" style={TABLE_BLOCK_STYLE}>
         {state === "loading" ? (
-          <p className="retail-missing">Loading withheld listings…</p>
+          <p className="retail-missing"><LoadingMark label="Loading withheld listings" /></p>
         ) : null}
         {state === "unavailable" ? (
           <p className="retail-missing">The withheld listings could not be loaded.</p>
@@ -270,7 +291,12 @@ export function SuppressedListingsPanel({
                     <Fragment key={asin}>
                       <FeaturedOfferTableRow
                         row={row}
-                        trailing={<SetAsideCell ctl={setAsides} entityKey={asin} canSetAside={valid} />}
+                        trailing={
+                          <>
+                            <BuyBoxListingCell period={period} asin={asin} />
+                            <SetAsideCell ctl={setAsides} entityKey={asin} canSetAside={valid} />
+                          </>
+                        }
                       />
                       <SetAsideFormRow
                         ctl={setAsides}
@@ -287,6 +313,7 @@ export function SuppressedListingsPanel({
         ) : null}
         <SetAsideHistory ctl={setAsides} />
       </div>
+      {rows ? <PriceMatchesSection rows={rows} /> : null}
     </div>
   );
 }

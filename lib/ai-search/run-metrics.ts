@@ -1,5 +1,6 @@
 import { API_ENGINE_LABELS } from "@/lib/ai-search/engine-group";
 import type { AiCallRow, AiCurrentRun } from "@/lib/ai-search/types";
+import { UNREAD_LABEL, winVerb } from "@/lib/ai-search/answer-readings";
 import { leadBrand } from "@/lib/brand-copy";
 
 const ENGINE_LABELS: Record<string, string> = {
@@ -123,6 +124,7 @@ export type CallOutcome =
   | "unresolved"
   | "error"
   | "probe"
+  | "unread"
   | "unsupported";
 
 export function callOutcome(row: AiCallRow): CallOutcome {
@@ -136,6 +138,8 @@ export function callOutcome(row: AiCallRow): CallOutcome {
       return "competitor_win";
     case "unresolved":
       return "unresolved";
+    case "unread":
+      return "unread";
     default:
       return "unsupported";
   }
@@ -143,17 +147,43 @@ export function callOutcome(row: AiCallRow): CallOutcome {
 
 export const OUTCOME_LABELS: Record<CallOutcome, string> = {
   get fender_win() {
-    return `${leadBrand()} named most`;
+    return `${leadBrand()} ${winVerb()}`;
   },
   get fender_win_disqualified() {
-    return `${leadBrand()} named most, with a confirmed error`;
+    return `${leadBrand()} ${winVerb()}, with a confirmed error`;
   },
-  competitor_win: "Competitor named most",
-  unresolved: "No clear leader",
+  get competitor_win() {
+    return `Competitor ${winVerb()}`;
+  },
+  get unresolved() {
+    return winVerb() === "named most" ? "No clear leader" : "No clear pick";
+  },
   error: "Provider error",
   probe: "Product fact check",
+  unread: UNREAD_LABEL,
   unsupported: "Not in the contract",
 };
+
+/**
+ * One answer's outcome in words. A row read by A-12 says what the answer recommends; a row on the
+ * fallback says which brand it named most.
+ */
+export function rowOutcomeLabel(row: AiCallRow): string {
+  const outcome = callOutcome(row);
+  if (row.reading) {
+    if (outcome === "fender_win") return `${leadBrand()} recommended`;
+    if (outcome === "fender_win_disqualified") return `${leadBrand()} recommended, with a confirmed error`;
+    if (outcome === "competitor_win") return `${row.primary_brand ?? "A rival"} recommended`;
+    if (outcome === "unresolved") return "No clear pick";
+    if (outcome === "error") return "Not an answer";
+  }
+  if (outcome === "unsupported" && row.question_type) return "Not counted toward wins (question type)";
+  if (outcome === "fender_win") return `${leadBrand()} named most`;
+  if (outcome === "fender_win_disqualified") return `${leadBrand()} named most, with a confirmed error`;
+  if (outcome === "competitor_win") return row.primary_brand ? `${row.primary_brand} named most` : "Competitor named most";
+  if (outcome === "unresolved") return "No clear leader";
+  return OUTCOME_LABELS[outcome];
+}
 
 export type OutcomeTally = {
   calls: number;
@@ -165,6 +195,11 @@ export type OutcomeTally = {
   unresolved: number;
   errors: number;
   unsupported: number;
+  /**
+   * FDD A-12 (decision 9 Dec 2026): answered counted answers with no reading yet. They are in
+   * `answered` but in no win, loss or no-clear-pick count, so every rate counts read answers only.
+   */
+  unread: number;
   /** Fender wins with no confirmed hallucination, over resolved. Null when nothing resolved. */
   winPct: number | null;
 };
@@ -180,6 +215,7 @@ export function tallyCommercial(rows: AiCallRow[]): OutcomeTally {
     unresolved: 0,
     errors: 0,
     unsupported: 0,
+    unread: 0,
     winPct: null,
   };
   for (const row of rows) {
@@ -193,6 +229,7 @@ export function tallyCommercial(rows: AiCallRow[]): OutcomeTally {
     if (outcome === "unresolved") tally.unresolved += 1;
     if (outcome === "error") tally.errors += 1;
     if (outcome === "unsupported") tally.unsupported += 1;
+    if (outcome === "unread") tally.unread += 1;
   }
   tally.resolved = tally.fenderWins + tally.disqualified + tally.competitorWins;
   tally.winPct = tally.resolved > 0 ? (100 * tally.fenderWins) / tally.resolved : null;

@@ -1,7 +1,10 @@
 import type { ListingContentSummary } from "@/lib/fender-canvas/listing-content";
+import type { RetailerCell } from "@/lib/fender-canvas/retailer-prices";
 import type { SpecPageSummary } from "@/lib/fender-canvas/machine-readability";
 import type { ClientBasis } from "@/lib/fender-canvas/actuation-records";
 import type { ClientEstimatesRead } from "@/lib/estimates/live-inputs";
+import type { MismatchCounts } from "@/lib/findability/listing-catalog-category";
+import type { RequiredFieldSummary } from "@/lib/findability/required-field-coverage";
 
 export type CanvasMetricsRow = {
   kpi?: Record<string, unknown> | null;
@@ -23,10 +26,6 @@ export type CanvasMetricsRow = {
   active_offer_coverage_pct: number | null;
   amz_below_map: number | null;
   amz_avg_drift: number | null;
-  wmt_checked: number | null;
-  wmt_leaks: number | null;
-  mf_checked: number | null;
-  mf_leaks: number | null;
   offamz_avg_leak: number | null;
   map_violation_skus: number | null;
   bundle_reviews: number | null;
@@ -114,17 +113,16 @@ export type CanvasRetailListingRow = {
   map_price: number | null;
   offer_price: number | null;
   amz_leakage?: number | null;
+  /** Lowest of Amazon's leakage and every MAP-channel gap, computed from the retailer rows (R-10). */
   worst_leakage: number | null;
   reviews_count: number | null;
   channels: string | null;
   buybox_status: string | null;
+  /** Any of Amazon's leakage or a MAP-channel gap below zero, from the retailer rows (R-10). */
   is_map_violation: boolean | null;
   is_bundle: boolean | null;
-  wmt_price: number | null;
-  wmt_leakage: number | null;
-  wmt_url: string | null;
-  mf_price: number | null;
-  mf_leakage: number | null;
+  /** This listing's checked retailers (R-10 rows), attached by loadRetailListings. */
+  retailers?: RetailerCell[];
   product_url?: string | null;
   competitive_price_threshold_cents?: number | null;
   featured_offer_withheld?: boolean | null;
@@ -164,6 +162,8 @@ export type CanvasSpecReadinessRow = {
   fender_found: boolean | null;
   fender_url: string | null;
   amazon_missing_fields: string | null;
+  /** Amazon page values; the D-05 list result is nested under `d05`. */
+  amazon_spec_values?: Record<string, unknown> | null;
 };
 
 /** Model cell. Reads the stored listing title on the spec view. */
@@ -216,6 +216,16 @@ export type CanvasBundle = {
   unavailable?: Partial<Record<CanvasReadKey, CanvasReadFailure>>;
   /** SC-03 Actuation basis (public.actuation_basis). Null when that read failed; absent before it is read. */
   actuation?: ClientBasis | null;
+  /**
+   * D-12 Potentially Miscategorized counts on Amazon Specs, for the plan item. Null when the read
+   * failed or the client has no rule file; absent before it is read.
+   */
+  categoryMismatch?: MismatchCounts | null;
   /** Dollar estimates (lib/estimates/live-inputs). Read after the bundle; absent until it starts. */
   estimates?: ClientEstimatesRead;
+  /**
+   * D-05 required-field judgment of the Amazon-checked listings (lib/fender-canvas/required-field-metrics).
+   * Null when the lists, product types or spec rows did not load; absent on fixtures.
+   */
+  requiredFields?: RequiredFieldSummary | null;
 };

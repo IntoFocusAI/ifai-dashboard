@@ -23,6 +23,7 @@ import {
   sourceMethodLabel,
 } from "@/lib/findability/copy";
 import { presentOfficialAddress, type FindabilityBucket, type FindabilityRow } from "@/lib/findability/outcomes";
+import { mismatchReason } from "@/lib/findability/mismatch-reason";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 
 /** Columns that wrap inside their width instead of setting the table's one-line floor. */
@@ -74,6 +75,10 @@ export function findabilityTableValue(row: FindabilityRow, columnId: string): So
       return confidenceLabel(row.confidence);
     case "bundle":
       return dealerBundleLabel(row.dealer_bundle);
+    case "explanation": {
+      const reason = mismatchReason(row);
+      return reason ? joined(reason.text, reason.detail) : findabilitySortValue(row, columnId);
+    }
     default:
       return findabilitySortValue(row, columnId);
   }

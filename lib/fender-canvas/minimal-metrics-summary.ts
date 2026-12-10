@@ -51,7 +51,7 @@ function scoreEntry(
     label,
     read: (ctx) => {
       const score = consensus(ctx);
-      if (score === "loading") return loadingFigure("The AI Consensus inputs are still loading.");
+      if (score === "loading") return loadingFigure("The AI Consensus inputs are loading.");
       if (!score) return missingFigure(NO_SCORE);
       return scoreFigure(pieId, label, pick(score), noScore);
     },

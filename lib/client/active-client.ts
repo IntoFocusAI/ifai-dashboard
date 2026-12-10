@@ -33,8 +33,6 @@ export type ClientProfile = {
   brandSiteDomains: string[];
   /** Short label for the brand's own website: "fender.com". */
   brandSiteLabel: string;
-  /** Staff can write this client's list from Build prompts. The Prompts screen is view-only for every client (decision 99). */
-  promptsEditable: boolean;
   /** Who is meant to hold the Amazon Buy Box. Partner-led: Amazon and named dealers. Brand-led: the brand's own seller accounts. */
   sellerModel: "Partner-led" | "Brand-led";
   /** Dealers counted as controlled Buy Box until the viewer saves their own list (partner-led only). */
@@ -60,7 +58,6 @@ function profileFrom(settings: ClientSettings): ClientProfile {
     logoSrc: settings.logo_src,
     brandSiteDomains: settings.owned_domains,
     brandSiteLabel: settings.brand_site_label,
-    promptsEditable: settings.prompts_editable,
     sellerModel: settings.seller_type === "partner_led" ? "Partner-led" : "Brand-led",
     defaultBuyBoxPartners: settings.default_authorized_partners,
     roadmapFocusCategory: settings.roadmap_focus_category,
@@ -82,9 +79,18 @@ export function isClientKey(value: unknown): value is ClientKey {
   return typeof value === "string" && clientRegistry().some((c) => c.client_key === value);
 }
 
-/** The client shown with no ?client= parameter. */
+/**
+ * The client shown with no ?client= parameter. In the browser of a viewer who may not open the
+ * default client, their first client.
+ */
 export function defaultClientKey(): ClientKey {
-  return clientRegistry().find((c) => c.is_default)!.client_key;
+  const clients = clientRegistry();
+  return (clients.find((c) => c.is_default) ?? clients[0]).client_key;
+}
+
+/** True for the client whose settings set is_default (the one with no ?client= in its URLs). */
+function isDefaultClient(key: ClientKey): boolean {
+  return clientRegistry().some((c) => c.client_key === key && c.is_default);
 }
 
 /** A known client key, or the default client for anything else (missing, misspelled, unknown). */
@@ -154,13 +160,13 @@ export function brandName(): string {
  */
 export function clientStorageKey(fenderKey: string): string {
   const key = activeClientKey();
-  if (key === defaultClientKey()) return fenderKey;
+  if (isDefaultClient(key)) return fenderKey;
   return fenderKey.includes("fender") ? fenderKey.replace("fender", key) : `${fenderKey}:${key}`;
 }
 
 /** Dashboard URL for another client. Drops open panels, which belong to the old brand. */
 export function clientHref(key: ClientKey, pathname: string): string {
-  if (key === defaultClientKey()) return pathname;
+  if (isDefaultClient(key)) return pathname;
   const params = new URLSearchParams();
   params.set(CLIENT_PARAM, key);
   return `${pathname}?${params.toString()}`;

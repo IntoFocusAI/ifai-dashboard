@@ -56,14 +56,14 @@ test("C1: every settings file in data/clients is registered, valid, and in switc
 test("C1: profiles match the values the code hard-coded before the settings files", () => {
   const f = clientProfile("fender");
   assert.deepEqual(
-    [f.brandName, f.schema, f.setAsideKey, f.logoSrc, f.brandSiteLabel, f.promptsEditable, f.sellerModel, f.roadmapFocusCategory],
-    ["Fender", "public", "fmic", "/image.png", "fender.com", true, "Partner-led", null],
+    [f.brandName, f.schema, f.setAsideKey, f.logoSrc, f.brandSiteLabel, f.sellerModel, f.roadmapFocusCategory],
+    ["Fender", "public", "fmic", "/image.png", "fender.com", "Partner-led", null],
   );
   assert.deepEqual([...f.defaultBuyBoxPartners], ["Austin Bazaar", "GearTree"]);
   const l = clientProfile("ledlenser");
   assert.deepEqual(
-    [l.brandName, l.schema, l.setAsideKey, l.logoSrc, l.brandSiteLabel, l.promptsEditable, l.sellerModel, l.roadmapFocusCategory],
-    ["Ledlenser", "ledlenser", "ledlenser", "/ledlenser-logo-white.png", "ledlenserusa.com", false, "Brand-led", null],
+    [l.brandName, l.schema, l.setAsideKey, l.logoSrc, l.brandSiteLabel, l.sellerModel, l.roadmapFocusCategory],
+    ["Ledlenser", "ledlenser", "ledlenser", "/ledlenser-logo-white.png", "ledlenserusa.com", "Brand-led", null],
   );
   assert.deepEqual(l.brandSiteDomains, ["ledlenser.com", "ledlenserusa.com"]);
   assert.deepEqual([...l.defaultBuyBoxPartners], []);
@@ -75,7 +75,6 @@ test("C1: settings values equal the constants the screens still read (no behavio
   // C2 moved owned domains, brand words and site lists into settings and data/reference/; the
   // competitor sites in settings still name the same brand the vertical reference list does.
   const { referenceBrandSites } = await import("@/lib/ai-search/reference-sites");
-  const { CATALOG_ROTATION_RULE } = await import("@/lib/ai-search/probe-catalog");
   const { TRUSTED_COLLECTOR_VERSION } = await import("@/lib/ai-search/history-eligibility");
   const { catalogBundleLineLabel } = await import("@/lib/fender-canvas/portfolio-retail");
   const f = getClientSettings("fender");
@@ -89,7 +88,7 @@ test("C1: settings values equal the constants the screens still read (no behavio
     [...f.retailers, ...l.retailers].map((r) => `${r.key}:${r.recheck_days}`),
     ["walmart:1", "musiciansfriend:3", "walmart:2"],
   );
-  assert.equal(f.catalog_rotation_rule, CATALOG_ROTATION_RULE);
+  assert.match(f.catalog_rotation_rule ?? "", /^about 90 catalog models per run/);
   assert.equal(f.collector_version_pin, TRUSTED_COLLECTOR_VERSION);
   assert.equal(l.collector_version_pin, null);
   for (const [long, short] of Object.entries(f.category_short_labels)) assert.equal(catalogBundleLineLabel(long), short);
@@ -184,30 +183,30 @@ test("C1: the client list fails on a key that does not match its file, duplicate
   ]);
 });
 
-test("C1: a made-up third client loads from a settings record alone", () => {
-  const rods: ClientSettings = {
+test("C1: a third client (Durvet, test only) loads from a settings record alone", () => {
+  const durvet: ClientSettings = {
     ...(read("data/clients/ledlenser.json") as unknown as ClientSettings),
-    client_key: "northline-rods",
-    set_aside_key: "northline",
-    display_name: "Northline Rods",
-    legal_name: "Northline Rods Inc.",
-    data_schema: "northline",
+    client_key: "durvet",
+    set_aside_key: "durvet",
+    display_name: "Durvet",
+    legal_name: "Durvet, Inc.",
+    data_schema: "durvet",
     logo_src: null,
-    lead_brand_label: "Northline",
-    lead_brand_phrase: "Northline",
-    brand_name_terms: ["northline"],
-    portfolio_brands: ["Northline"],
-    owned_domains: ["northlinerods.com"],
-    brand_site_label: "northlinerods.com",
+    lead_brand_label: "Durvet",
+    lead_brand_phrase: "Durvet",
+    brand_name_terms: ["durvet"],
+    portfolio_brands: ["Durvet"],
+    owned_domains: ["durvet.com"],
+    brand_site_label: "durvet.com",
     brand_seller_ids: [],
-    amazon_brand_names: ["Northline"],
-    product_types: ["FISHING_ROD"],
-    vertical: "fishing",
-    competitors: [{ name: "Ugly Stik", terms: ["ugly stik"], domains: ["uglystik.com"] }],
+    amazon_brand_names: ["Durvet"],
+    product_types: ["ANIMAL_HEALTH"],
+    vertical: "animal_health",
+    competitors: [],
   };
   const clients = buildClientRegistry([
     { source: "data/clients/fender.json", raw: fender() },
-    { source: "data/clients/northline-rods.json", raw: rods },
+    { source: "data/clients/durvet.json", raw: durvet },
   ]);
-  assert.deepEqual(clients.map((c) => c.client_key), ["fender", "northline-rods"]);
+  assert.deepEqual(clients.map((c) => c.client_key), ["fender", "durvet"]);
 });

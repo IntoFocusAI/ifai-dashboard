@@ -109,8 +109,6 @@ export type ClientSettings = {
   data_sources: Record<DataSourceKey, boolean>;
   /** The AI collector the client's history view admits, or null for no pin. */
   collector_version_pin: string | null;
-  /** Staff can write this client's question list from Build prompts. */
-  prompts_editable: boolean;
   /** Roadmap and Action Items focus set by IntoFocus staff; null plans for the whole brand. */
   roadmap_focus_category: string | null;
   /** The brand's annual sales for Enterprise Potential, or null: Enterprise Potential then reads Not available*. */
@@ -122,10 +120,43 @@ export type ClientSettings = {
   /** Optional short client note for the Briefing (decision 105). */
   briefing_note?: string | null;
   /**
+   * The account's IntoFocus expert, a person, by name (ST-07): the story column's expert row.
+   * Omitted or null: the row is left out. Never a name in code.
+   */
+  expert_name?: string | null;
+  /**
    * The Amazon category the client's sales ranks are counted in. Names the stored rank curve used
    * when too few listings are tracked to calibrate one (lib/estimates/benchmarks.ts RANK_CURVES).
    */
   amazon_rank_category?: string | null;
+  /**
+   * The client's AI Search question list as its battery table stores it (decision 89), for
+   * history gaps and question roles. Held here, not in the code, so a browser gets only the lists
+   * of the clients its viewer may open (X-16). Omitted means no list.
+   */
+  prompt_battery?: ClientBatteryPrompt[];
+};
+
+/** Question roles a battery may store (ledlenser.ai_prompts.analytical_intent). */
+export const STORED_QUESTION_ROLES = [
+  "unbranded_discovery",
+  "brand_associated_discovery",
+  "branded_consideration",
+  "shopping_guidance",
+  "product_fact",
+] as const;
+export type StoredQuestionRole = (typeof STORED_QUESTION_ROLES)[number];
+
+/** One question in a client's battery. */
+export type ClientBatteryPrompt = {
+  key: string;
+  text: string;
+  category: string;
+  kind: "commercial" | "probe";
+  /** When the prompt joined the battery. Omitted means wave 1. */
+  wave?: 2;
+  /** The role the battery table stores for this question. Omitted when it stores none. */
+  stored_role?: StoredQuestionRole;
 };
 
 export class ClientSettingsError extends Error {
@@ -165,15 +196,16 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "retailers",
   "data_sources",
   "collector_version_pin",
-  "prompts_editable",
   "roadmap_focus_category",
   "revenue_inputs",
   "catalog_rotation_rule",
   "category_short_labels",
   "briefing_note",
+  "expert_name",
   "amazon_rank_category",
+  "prompt_battery",
 ];
-const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "amazon_rank_category"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "amazon_rank_category", "prompt_battery"]);
 
 type Problems = string[];
 type Obj = Record<string, unknown>;
@@ -263,6 +295,25 @@ function shortLabels(o: Obj, out: Problems): void {
   if (!isObj(v) || !Object.values(v).every(isText)) out.push("category_short_labels must map each label to a non-empty string");
 }
 
+function promptBattery(o: Obj, out: Problems): void {
+  const v = o.prompt_battery;
+  if (!Array.isArray(v)) return void out.push("prompt_battery must be a list");
+  const keys = new Set<string>();
+  v.forEach((p, i) => {
+    if (!isObj(p)) return void out.push(`prompt_battery[${i}] must be an object`);
+    for (const f of ["key", "text", "category"]) {
+      if (!isText(p[f])) out.push(`prompt_battery[${i}].${f} must be a non-empty string`);
+    }
+    if (p.kind !== "commercial" && p.kind !== "probe") out.push(`prompt_battery[${i}].kind must be commercial or probe`);
+    if (p.wave !== undefined && p.wave !== 2) out.push(`prompt_battery[${i}].wave must be 2 or left out`);
+    if (p.stored_role !== undefined && !(STORED_QUESTION_ROLES as readonly string[]).includes(p.stored_role as string)) {
+      out.push(`prompt_battery[${i}].stored_role must be one of ${STORED_QUESTION_ROLES.join(", ")}`);
+    }
+    if (keys.has(p.key as string)) out.push(`prompt_battery key ${String(p.key)} is used more than once`);
+    keys.add(p.key as string);
+  });
+}
+
 /**
  * Checks one settings record and returns it typed. Throws ClientSettingsError naming the file and
  * every problem. `source` names the file in the message ("data/clients/fender.json").
@@ -287,8 +338,9 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   }
   if (isText(raw.logo_src) && !raw.logo_src.startsWith("/")) out.push("logo_src must be a path under public/, starting with /");
   if ("briefing_note" in raw && raw.briefing_note !== undefined) textOrNull(raw, "briefing_note", out);
+  if ("expert_name" in raw && raw.expert_name !== undefined) textOrNull(raw, "expert_name", out);
   if ("amazon_rank_category" in raw && raw.amazon_rank_category !== undefined) textOrNull(raw, "amazon_rank_category", out);
-  for (const f of ["is_default", "regional_site_rule", "prompts_editable"]) bool(raw, f, out);
+  for (const f of ["is_default", "regional_site_rule"]) bool(raw, f, out);
   texts(raw, "brand_name_terms", out, { nonEmpty: true, lower: true });
   texts(raw, "product_line_terms", out, { lower: true });
   texts(raw, "owned_domains", out, { nonEmpty: true, lower: true });
@@ -304,6 +356,7 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   dataSources(raw, out);
   revenueInputs(raw, out);
   shortLabels(raw, out);
+  if ("prompt_battery" in raw && raw.prompt_battery !== undefined) promptBattery(raw, out);
   if (out.length > 0) throw new ClientSettingsError(source, out);
   return raw as unknown as ClientSettings;
 }

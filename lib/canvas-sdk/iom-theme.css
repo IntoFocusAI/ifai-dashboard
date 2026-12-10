@@ -36,7 +36,7 @@
 }
 
 .ifai-canvas.theme-iom .top-header {
-  min-height: var(--canvas-header-height);
+  min-height: var(--canvas-header-min-height, 64px);
   background: none;
   background-color: transparent;
   backdrop-filter: none;
@@ -997,9 +997,18 @@
   border-color: var(--border-color);
 }
 
-.ifai-canvas.theme-iom .metric-card-sm,
-.ifai-canvas.theme-iom .content-box,
-.ifai-canvas.theme-iom .action-card {
+/* The menu's gray captions (app/globals.css) are set for the dark menu. */
+.ifai-canvas.theme-iom.light-theme .user-menu-org,
+.ifai-canvas.theme-iom.light-theme .user-menu-org-picker-label {
+  color: var(--text-subtle);
+}
+
+/* Dark mode only. In light mode the cards keep the light --bg-card from canvas-sdk.css; before this
+   was scoped, every card, table and plan panel without its own light rule stayed navy in light mode.
+   :where() keeps the dark-mode specificity exactly as it was. */
+.ifai-canvas.theme-iom:where(:not(.light-theme)) .metric-card-sm,
+.ifai-canvas.theme-iom:where(:not(.light-theme)) .content-box,
+.ifai-canvas.theme-iom:where(:not(.light-theme)) .action-card {
   background: rgba(11, 18, 32, 0.95);
   border-color: rgba(167, 216, 240, 0.24);
   border-radius: 16px;
@@ -1063,6 +1072,16 @@
 }
 
 .ifai-canvas.theme-iom.light-theme {
+  /* The brand palette tokens are dark-mode values; rules that use them directly (fills, hovers,
+     tooltips, buttons) read navy in light mode unless they have their own light rule. These are the
+     light values, matching the light --bg-*, --text-* and --border-* below. */
+  --brand-page: #fff;
+  --brand-card: #f9fafb;
+  --brand-hover: var(--platinum-band);
+  --brand-headline: #0b1220;
+  --brand-body: #334155;
+  --brand-caption: #475569;
+  --brand-border: #c9d4df;
   --bg-primary: #fff;
   --bg-surface: #f9fafb;
   --bg-surface-hover: var(--platinum-band);
@@ -1202,6 +1221,26 @@
 .ifai-canvas.theme-iom.light-theme .node-circle.status-success,
 .ifai-canvas.theme-iom.light-theme .node-circle.hub-core {
   fill: rgba(255, 255, 255, 0.94);
+}
+
+/* The dark hover fill (--brand-hover) above has no light value. Only the bubbles with a status
+   class had a light rule that outranked it; Action Items and Roadmap carry none, so they turned
+   navy on hover. One light hover rule, whatever the status class, keeps all six alike. */
+.ifai-canvas.theme-iom.light-theme .graph-node:hover .node-circle,
+.ifai-canvas.theme-iom.light-theme .graph-node:focus-visible .node-circle,
+.ifai-canvas.theme-iom.light-theme .spoke-primary:hover .node-circle,
+.ifai-canvas.theme-iom.light-theme .spoke-primary:focus-visible .node-circle {
+  fill: rgba(255, 255, 255, 0.94);
+}
+
+/* The icon tile and its glyph, dark mode inverted: a pale tile with the accent glyph. */
+.ifai-canvas.theme-iom.light-theme .node-icon-plate {
+  fill: var(--platinum-band);
+  stroke: var(--border-dark);
+}
+
+.ifai-canvas.theme-iom.light-theme .spoke-primary .node-glyph-wrap {
+  color: var(--accent);
 }
 
 .ifai-canvas.theme-iom.light-theme .strategy-roadmap-btn {

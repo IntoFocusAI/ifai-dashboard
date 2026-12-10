@@ -34,6 +34,18 @@ propose status changes in the pull request body.
   nothing links to (a server route for CSV is fine).
 - A feature whose data does not exist is BLOCKED, not built. Never deliver
   a screen or column that reads Not available* on every row.
+- One source of truth (Brian Magazu, 9 Dec 2026, decision 242): every
+  figure you show, mock up or report comes from the app's own reads, the
+  same functions the dashboard already uses. Never write new SQL that
+  recomputes a figure the app already shows. Hand back a check that each
+  figure equals the same figure elsewhere on the dashboard.
+- Shared counts (PM38, 9 Dec 2026): a change to a count other screens read
+  (AI wins, listing bases, engine counts, the central ranking) names every
+  screen that reads it, and the hand-back shows each one before and after,
+  the This Week story column included.
+- Production reads (decision 251): use the Supabase connector
+  (mcp__Supabase__execute_sql, project_id qftczrlksczfimnzfiov), SELECT
+  only. Toolbelt (FenderTest MCP) is the backup.
 - Never invent rules, figures, or causes. If the FDD and the decisions do
   not say, ask the PM in your report.
 - Standing rules: every AI figure, the map included, follows the date-pill
@@ -64,6 +76,31 @@ propose status changes in the pull request body.
   `FigureTip`; the table toolbar in `ResizableTable` (search, N of M rows,
   Download CSV); weights at or under 600; Geist Mono only for labels and
   table numbers.
+- A pending figure uses the shared loading ring (`components/v3/live/PendingFigure.tsx`; `HeroLoadingMark` inside a map bubble); never the bare word Loading, and never "still loading". `scripts/pending-figure-rule.test.ts` enforces it.
+
+### Signed-in review
+
+Since the client isolation and login-role changes, data reads need a real
+signed-in user; the `E2E_AUTH_BYPASS` session passes the login gate but reads
+fail ("permission denied for view canvas_metrics"). Every screenshot, top-10
+read, e2e result and preview check you report as evidence must come from a
+session signed in as the read-only review account (Org User on every client,
+not staff). Its credentials are the environment variables `IFAI_REVIEW_EMAIL`
+and `IFAI_REVIEW_PASSWORD`. Never commit, print or log them. If they are not
+set, the helpers stop with "IFAI_REVIEW_EMAIL/IFAI_REVIEW_PASSWORD not set;
+ask the PM"; report that rather than using bypass evidence.
+
+- Screenshot (local dev server started without `E2E_AUTH_BYPASS`, or a
+  preview such as `https://deploy-preview-<PR>--ifai-dashboard.netlify.app`):
+  `node scripts/review-screenshot.mjs <baseUrl> "/dashboard?client=ledlenser" out.png --width 1920 --height 1080`
+  It signs in through the real form, waits for content, prints the visible
+  text length and saves the image. Default size is 1280x720.
+- E2E signed in: with the two variables set, `npx playwright test` signs in
+  once (`e2e/review-login.ts`, state saved to the git-ignored `e2e/.auth/`),
+  starts the dev server without the bypass, and runs against real data.
+  `E2E_BASE_URL=<preview URL> npx playwright test <spec>` does the same
+  against a preview. With the variables unset the suite keeps the bypass
+  session as before.
 
 ### Cost rules
 

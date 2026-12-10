@@ -30,7 +30,15 @@ import {
 import { brandName } from "@/lib/brand-copy";
 import { activeClientSettings } from "@/lib/client/active-client";
 import type { PartialFigure } from "./canvas-reads";
-import { combineStale, RECHECK_DAYS, retailerRecheckDays, rowsStale } from "./row-stale";
+import { combineStale, mergePartial, RECHECK_DAYS, retailerRecheckDays, rowsStale } from "./row-stale";
+import {
+  REQUIRED_FIELD_SPEC_COLUMNS,
+  requiredFieldsPartial,
+  requiredFieldSummary,
+  type RequiredFieldInputs,
+  type RequiredFieldSummary,
+} from "@/lib/findability/required-field-coverage";
+import { mapLeakages, retailerSettingKey, type RetailerCell } from "./retailer-prices";
 
 export type RetailReadingStatus =
   | "available_with_issues"
@@ -66,6 +74,9 @@ function withStale<T>(reading: RetailReading<T>, stale: PartialFigure | null): R
 
 export type RetailFindingId = "suppressed_listings" | "map_leakage" | "unnested_bundles";
 
+/** X-18: the splintered-listings card's one title everywhere (Catalog Health card, map, Briefing, deck). The tab stays Catalog Governance. */
+export const SPLINTERED_LISTINGS_LABEL = "Splintered Listings";
+
 export const RETAIL_FINDING_LABELS = {
   suppressed_listings: "Suppressed Listings",
   map_leakage: "MAP Leakage",
@@ -96,17 +107,21 @@ export function mapPricesNotStored(): string {
 const BUNDLE_UNAVAILABLE = "Catalog bundle parent ASINs have not been stored.";
 const BUNDLE_OFFER_UNAVAILABLE = "Live offer readings have not been stored for bundle listings.";
 const SPEC_UNAVAILABLE = "Amazon spec-field readings have not been stored.";
+const REQUIRED_LISTS_UNAVAILABLE =
+  "The Amazon required field lists or the listings' product types did not load, so no listing can be judged against its list.";
+const REQUIRED_NONE_JUDGED =
+  "No checked listing has been read against the required field list for its Amazon product type yet.";
 
 export const RETAIL_SUPPRESSION_COLUMNS = FEATURED_OFFER_COLUMNS;
 
-export const RETAIL_MAP_LEAKAGE_COLUMNS =
-  "asin,map_price,offer_price,amz_leakage,wmt_leakage,mf_leakage,featured_offer_checked_at,wmt_checked_at,mf_checked_at";
+/** Amazon's side of the MAP read. Every other retailer comes from its price-check rows (R-10). */
+export const RETAIL_MAP_LEAKAGE_COLUMNS = "asin,map_price,offer_price,amz_leakage,featured_offer_checked_at";
 
 export const RETAIL_CATALOG_GOVERNANCE_COLUMNS =
   "asin,model_name,title,bundle_name,parent_asin,product_url,is_bundle,category,buybox_seller_name,buybox_seller_id,buybox_status,featured_offer_state,featured_offer_checked_at,catalog_checked_at";
 
 export const RETAIL_AMAZON_SPEC_COLUMNS =
-  "asin,title,amazon_checked,amazon_missing_fields,checked_at";
+  `asin,title,amazon_missing_fields,checked_at,${REQUIRED_FIELD_SPEC_COLUMNS.replace(/^asin,/, "")}`;
 
 function finite(value: unknown): number | null {
   if (typeof value === "string" && value.trim() === "") return null;
@@ -222,13 +237,10 @@ export type MapLeakageRow = {
   map_price: number | string | null;
   offer_price: number | string | null;
   amz_leakage: number | string | null;
-  wmt_leakage: number | string | null;
-  mf_leakage: number | string | null;
   /** Amazon MAP price check time (the Featured Offer read). Per-row stale rule, X-25. */
   featured_offer_checked_at?: string | null;
-  wmt_checked_at?: string | null;
-  /** Musician's Friend is Fender only; Ledlenser rows never carry it. */
-  mf_checked_at?: string | null;
+  /** This listing's checked retailers (R-10 rows). Only MAP channels count toward a violation. */
+  retailers?: RetailerCell[];
 };
 
 export type MapLeakageDetail = {
@@ -253,9 +265,7 @@ export function mapAsinKey(asin: string | null | undefined): string | null {
 }
 
 function channelLeakages(row: MapLeakageRow): number[] {
-  return [row.amz_leakage, row.wmt_leakage, row.mf_leakage]
-    .map((value) => finite(value))
-    .filter((value): value is number => value != null);
+  return mapLeakages(row.amz_leakage, row.retailers);
 }
 
 function worstStoredLeakage(row: MapLeakageRow): number | null {
@@ -617,6 +627,11 @@ export type AmazonSpecRow = {
   amazon_missing_fields: string | null;
   /** When the spec read last checked this listing. Per-row stale rule, X-25. */
   checked_at?: string | null;
+  /** The D-05 list result the spec check nests in amazon_spec_values (REQUIRED_FIELD_SPEC_COLUMNS). */
+  d05?: unknown;
+  d05_type?: string | null;
+  d05_missing?: unknown;
+  d05_expected?: unknown;
 };
 
 export type AmazonSpecGap = {
@@ -627,8 +642,11 @@ export type AmazonSpecGap = {
 
 export type AmazonSpecGapDetail = {
   gaps: AmazonSpecGap[];
+  /** Checked listings judged against their product type's required field list (D-05). */
   checked: number;
   unchecked: number;
+  /** The D-05 judgment behind `checked` and `gaps`: who was judged, who was left out and why. */
+  required?: RequiredFieldSummary;
 };
 
 /** Stored Amazon spec gaps, split on the semicolon list in the spec-readiness source. */
@@ -640,40 +658,61 @@ export function amazonMissingFields(value: string | null | undefined): string[] 
     .filter((field) => field.length > 0);
 }
 
-function amazonSpecGapsReading(
-  rows: AmazonSpecRow[] | null,
-  options?: { truncated?: boolean },
-): RetailReading<AmazonSpecGapDetail | null> {
-  if (rows == null || rows.length === 0) return unavailable(SPEC_UNAVAILABLE);
+export type StoredAmazonSpecGaps = { gaps: AmazonSpecGap[]; checked: number };
 
+/**
+ * The spec check's own stored gaps (amazon_missing_fields, its fixed field set), for the AI
+ * Foundation score's placeholder component (SC-01, P-29) and its weekly save (SC-05). That
+ * component keeps its own placeholder field sets until D-05 replaces them in the score, so it does
+ * not follow the required lists. Null when no listing was checked.
+ */
+export function storedAmazonSpecGaps(rows: AmazonSpecRow[] | null): StoredAmazonSpecGaps | null {
+  if (rows == null) return null;
   const gaps: AmazonSpecGap[] = [];
   let checked = 0;
-  let unchecked = 0;
   for (const row of rows) {
-    if (row.amazon_checked !== true) {
-      unchecked += 1;
-      continue;
-    }
+    if (row.amazon_checked !== true) continue;
     checked += 1;
     const asin = text(row.asin);
     const missingFields = amazonMissingFields(row.amazon_missing_fields);
-    if (!asin || missingFields.length === 0) continue;
-    gaps.push({
-      asin,
-      modelOrTitle: text(row.title),
-      missingFields,
-    });
+    if (asin && missingFields.length > 0) gaps.push({ asin, modelOrTitle: text(row.title), missingFields });
+  }
+  return checked > 0 ? { gaps, checked } : null;
+}
+
+/**
+ * Specs Complete (D-05, decision 221): each checked listing judged against the required field list
+ * for its Amazon product type (public.amazon_required_fields). A gap is a judged listing missing a
+ * listed field. Listings with no list for their type, or not yet read against it, are left out of
+ * both counts and named in the asterisk.
+ */
+function amazonSpecGapsReading(
+  rows: AmazonSpecRow[] | null,
+  options?: { truncated?: boolean; required?: RequiredFieldInputs | null },
+): RetailReading<AmazonSpecGapDetail | null> {
+  if (rows == null || rows.length === 0) return unavailable(SPEC_UNAVAILABLE);
+  if (!rows.some((row) => row.amazon_checked === true)) return unavailable(SPEC_UNAVAILABLE);
+  const inputs = options?.required;
+  if (!inputs) return unavailable(REQUIRED_LISTS_UNAVAILABLE);
+
+  const summary = requiredFieldSummary(rows, inputs);
+  const unchecked = rows.filter((row) => row.amazon_checked !== true).length;
+  const titles = new Map(rows.map((row) => [text(row.asin) ?? "", text(row.title)]));
+  const gaps: AmazonSpecGap[] = [];
+  for (const [asin, judgment] of summary.byAsin) {
+    if (judgment.kind !== "judged" || judgment.missing.length === 0) continue;
+    gaps.push({ asin, modelOrTitle: titles.get(asin) ?? null, missingFields: judgment.missing.map((field) => field.field) });
   }
   gaps.sort((a, b) => a.asin.localeCompare(b.asin));
-  const detail: AmazonSpecGapDetail = { gaps, checked, unchecked };
+  const detail: AmazonSpecGapDetail = { gaps, checked: summary.judged, unchecked, required: summary };
 
-  if (checked === 0) return unavailable(SPEC_UNAVAILABLE);
+  if (summary.judged === 0) return unavailable(REQUIRED_NONE_JUDGED);
 
   if (options?.truncated || unchecked > 0) {
     return {
       status: "incomplete",
       issueCount: gaps.length,
-      missingMessage: `Amazon spec fields are stored for ${countLabel(checked)} listings in this read. ${countLabel(unchecked)} ${unchecked === 1 ? "listing was" : "listings were"} not checked. Unchecked listings are missing from this count and are not counted as zero.`,
+      missingMessage: `Amazon spec fields are stored for ${countLabel(summary.checked)} listings in this read. ${countLabel(unchecked)} ${unchecked === 1 ? "listing was" : "listings were"} not checked. Unchecked listings are missing from this count and are not counted as zero.`,
       detail,
     };
   }
@@ -710,9 +749,9 @@ export function suppressedListingsFinding(
 }
 
 /**
- * MAP Leakage: Amazon prices carry featured_offer_checked_at (daily), Walmart wmt_checked_at
- * (daily for Fender, every 2 days for Ledlenser), Musician's Friend mf_checked_at (every 3 days).
- * Each channel counts the listings that have a stored comparison on it.
+ * MAP Leakage: Amazon prices carry featured_offer_checked_at (daily); each MAP-channel retailer's
+ * prices carry their own check time from its price-check row (R-10), at the recheck days in the
+ * client's retailers setting. Each channel counts the listings that have a stored comparison on it.
  */
 export function mapLeakageFinding(
   allRows: MapLeakageRow[] | null,
@@ -727,39 +766,38 @@ export function mapLeakageFinding(
         return key == null || !exceptions.has(key);
       })
     : allRows;
-  const channel = (
-    label: string,
-    leakage: (row: MapLeakageRow) => unknown,
-    at: (row: MapLeakageRow) => string | null | undefined,
-    intervalDays: number | null,
-  ) => ({
-    label,
-    // A retailer the client does not check (no recheck days in its settings) reads no stale line.
-    stale:
-      intervalDays == null
-        ? null
-        : rowsStale(
-            rows.filter((row) => finite(leakage(row)) != null),
-            at,
-            { intervalDays, check: `${label} price check`, source: "canvas_retail_listings", figure: "MAP figures" },
-            options?.now,
-          ),
-  });
-  return withStale(
-    reading,
-    combineStale(
-      [
-        channel("Amazon", (row) => row.amz_leakage, (row) => row.featured_offer_checked_at, RECHECK_DAYS.buyBox),
-        channel("Walmart", (row) => row.wmt_leakage, (row) => row.wmt_checked_at, retailerRecheckDays("walmart")),
-        channel(
-          "Musician's Friend",
-          (row) => row.mf_leakage,
-          (row) => row.mf_checked_at,
-          retailerRecheckDays("musiciansfriend"),
-        ),
-      ],
+  const amazon = {
+    label: "Amazon",
+    stale: rowsStale(
+      rows.filter((row) => finite(row.amz_leakage) != null),
+      (row) => row.featured_offer_checked_at,
+      { intervalDays: RECHECK_DAYS.buyBox, check: "Amazon price check", source: "canvas_retail_listings", figure: "MAP figures" },
+      options?.now,
     ),
-  );
+  };
+  // MAP-channel retailers in the order their cells carry (the client's list order).
+  const retailers = new Map<string, string>();
+  for (const row of rows) for (const cell of row.retailers ?? []) if (cell.mapChannel) retailers.set(cell.key, cell.name);
+  const retailerStale = [...retailers].map(([key, label]) => {
+    const intervalDays = retailerRecheckDays(retailerSettingKey(key));
+    const compared = rows
+      .map((row) => row.retailers?.find((cell) => cell.key === key))
+      .filter((cell): cell is RetailerCell => cell != null && cell.gap != null);
+    return {
+      label,
+      // A retailer the client does not check (no recheck days in its settings) reads no stale line.
+      stale:
+        intervalDays == null
+          ? null
+          : rowsStale(
+              compared,
+              (cell) => cell.checkedAt,
+              { intervalDays, check: `${label} price check`, source: "canvas_retail_prices", figure: "MAP figures" },
+              options?.now,
+            ),
+    };
+  });
+  return withStale(reading, combineStale([amazon, ...retailerStale]));
 }
 
 /**
@@ -794,18 +832,19 @@ export function unnestedBundlesFinding(
 /** Amazon specs: each checked listing's own spec_readiness.checked_at, weekly. */
 export function amazonSpecGapsFinding(
   rows: AmazonSpecRow[] | null,
-  options?: { truncated?: boolean; now?: number },
+  options?: { truncated?: boolean; now?: number; required?: RequiredFieldInputs | null },
 ): RetailReading<AmazonSpecGapDetail | null> {
   const reading = amazonSpecGapsReading(rows, options);
-  if (rows == null || rows.length === 0) return reading;
+  if (rows == null || rows.length === 0 || reading.detail == null) return reading;
+  const coverage = reading.detail.required ? requiredFieldsPartial(reading.detail.required) : null;
   return withStale(
     reading,
-    rowsStale(
+    mergePartial(coverage, rowsStale(
       rows.filter((row) => row.amazon_checked === true),
       (row) => row.checked_at,
       { intervalDays: RECHECK_DAYS.weekly, check: "Amazon spec check", source: "canvas_spec_readiness", figure: "spec figures" },
       options?.now,
-    ),
+    )),
   );
 }
 
@@ -898,6 +937,8 @@ export type RetailQuerySource = {
   /** The failure, not null, when the canvas_metrics read itself failed. */
   catalogBundleCount: () => Promise<number | null | CanvasReadFailure>;
   specRows: () => Promise<PagedRows<AmazonSpecRow>>;
+  /** D-05 lists and product types. Null, or absent, when they did not load: Specs Complete is Not available*. */
+  requiredFieldInputs?: () => Promise<RequiredFieldInputs | null>;
 };
 
 export type PortfolioRetailSnapshot = PortfolioRetailFindings & {
@@ -909,17 +950,20 @@ export type PortfolioRetailSnapshot = PortfolioRetailFindings & {
   mapRead?: { rows: MapLeakageRow[]; truncated: boolean } | null;
   /** True when the MAP set-aside read failed, so no approved exception could be left out. */
   mapApprovedExceptionsFailed?: boolean;
+  /** The spec check's stored gaps for the score's placeholder component (storedAmazonSpecGaps). */
+  amazonSpecStored?: StoredAmazonSpecGaps | null;
 };
 
 export async function loadPortfolioRetailSnapshot(
   source: RetailQuerySource,
 ): Promise<PortfolioRetailSnapshot> {
-  const [suppression, mapRows, catalog, catalogBundleCount, spec] = await Promise.all([
+  const [suppression, mapRows, catalog, catalogBundleCount, spec, required] = await Promise.all([
     source.suppressionRows(),
     source.mapRows(),
     source.catalogRows(),
     source.catalogBundleCount(),
     source.specRows(),
+    source.requiredFieldInputs ? source.requiredFieldInputs().catch(() => null) : Promise.resolve(null),
   ]);
 
   const catalogRows = catalog.ok ? catalog.rows : null;
@@ -936,6 +980,7 @@ export async function loadPortfolioRetailSnapshot(
     }),
     amazonSpecGaps: amazonSpecGapsFinding(spec.ok ? spec.rows : null, {
       truncated: spec.ok ? spec.truncated : false,
+      required,
     }),
     controlledBuyBox: controlledBuyBoxFinding(catalogRows),
     buyBoxSellers: buyBoxSellerCensus(catalogRows),
@@ -945,5 +990,6 @@ export async function loadPortfolioRetailSnapshot(
     ...findings,
     headline: selectRetailHeadline(findings),
     mapRead: mapRows.ok ? { rows: mapRows.rows, truncated: mapRows.truncated } : null,
+    amazonSpecStored: storedAmazonSpecGaps(spec.ok ? spec.rows : null),
   };
 }

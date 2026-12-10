@@ -3,6 +3,7 @@
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { ANALYST_ESTIMATE, type DeckFigure, type DeckSlide } from "@/lib/deck/deck-types";
+import { PendingFigure } from "@/components/v3/live/PendingFigure";
 
 /** One figure: value (ice blue only when it is the slide's accent), N of M, status word, source tab. */
 export function DeckFigureCard({ figure, large = false }: { figure: DeckFigure; large?: boolean }) {
@@ -14,7 +15,7 @@ export function DeckFigureCard({ figure, large = false }: { figure: DeckFigure; 
         className={`deck-figure-value${figure.accent ? " is-accent" : ""}${figure.value.length > 9 ? " is-long" : ""}`}
         data-deck-figure-value=""
       >
-        <span {...figureTipAttrs(figure.label, figure.tip)}>{figure.value}</span>
+        <span {...figureTipAttrs(figure.label, figure.tip)}><PendingFigure value={figure.value} /></span>
       </span>
       {figure.ratio ? (
         <span className="deck-figure-ratio" data-deck-figure-ratio="">
@@ -120,7 +121,10 @@ export function FixesBody({ slide }: { slide: DeckSlide }) {
           <li key={fix.rank} className="deck-fix">
             <span className="deck-fix-rank">{fix.rank}</span>
             <span className="deck-fix-action">{fix.action}</span>
-            <span className="deck-fix-ratio">{fix.ratio}</span>
+            <span className="deck-fix-ratio" data-deck-fix-ratio="">
+              {fix.ratio}
+              {fix.figureLabel ? <span className="deck-fix-what">{fix.figureLabel}</span> : null}
+            </span>
             {fix.status ? <StatusMark status={fix.status} word={fix.statusWord} /> : <span />}
           </li>
         ))}

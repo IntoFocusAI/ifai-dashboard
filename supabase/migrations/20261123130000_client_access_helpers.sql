@@ -1,3 +1,5 @@
+-- Applied to production 23 Nov 2026 by Brian Watson (1.6 lockdown; TDD changelog 23 Nov 2026, PR 264).
+--
 -- 1.6 Step 1: who may read which client's data. Helpers for sandbox clients and set-aside keys.
 --
 -- ADDITIVE: new functions private.is_backend_caller, private.can_read_client,

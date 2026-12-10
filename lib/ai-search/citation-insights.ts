@@ -25,6 +25,7 @@ import { isOwnBrandName } from "@/lib/ai-search/brand-words";
 import { matchesDomain, referenceBrandSites } from "@/lib/ai-search/reference-sites";
 import { activeClientSettings } from "@/lib/client/active-client";
 import { formatInt } from "@/lib/fender-canvas/format";
+import { foldPrimaryBrands } from "@/lib/ai-search/brand-fold";
 
 export type OwnedPresence = {
   /** Shopping (or scoped) answers that cited at least one Fender-owned page. */
@@ -269,7 +270,7 @@ export function citationGaps(
     rowsBySim.set(row.simulationId, list);
   }
 
-  const losing = shopping.filter(
+  const losing = foldPrimaryBrands(shopping).filter(
     (call) =>
       callOutcome(call) === "competitor_win" &&
       !ownedIds.has(call.id) &&

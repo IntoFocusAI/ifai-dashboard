@@ -72,10 +72,11 @@ test("the shared helper keeps the Findability sentence and accepts any checked r
 });
 
 test("Amazon Specs reads its rows once and shows the line beside its heroes", () => {
-  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx");
+  // Round 3b: the notes column lives in AmazonSpecsNotes.tsx, beside CatalogReadinessSpec.
+  const catalog = read("components/v3/live/CatalogReadinessSpec.tsx") + read("components/v3/live/AmazonSpecsNotes.tsx");
   assert.equal(catalog.match(/useAmazonSpecRows\(\)/g)?.length, 1);
   assert.match(catalog, /<AiReadinessLead bundle=\{bundle\} specRows=\{specRows\} \/>/);
-  assert.match(catalog, /<FenderSpecPanel catalogReadiness read=\{specRows\} \/>/);
+  assert.match(catalog, /<FenderSpecPanel catalogReadiness read=\{specRows\} required=\{required\} \/>/);
 
   const lead = read("components/v3/live/AiReadinessLead.tsx");
   // X-36: Last checked sits in the hero band's notes, beside the hero.

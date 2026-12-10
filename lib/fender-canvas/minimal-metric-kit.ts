@@ -117,13 +117,13 @@ function blockedFigure(blocked: Blocked): MinimalFigure {
 }
 
 function retailBlocked(ctx: MinimalContext): Blocked | null {
-  if (ctx.retail.phase === "loading") return { loading: true, reason: "The retail read is still loading." };
+  if (ctx.retail.phase === "loading") return { loading: true, reason: "The retail read is loading." };
   if (ctx.retail.phase === "error") return { loading: false, reason: "The retail read could not be loaded." };
   return null;
 }
 
 function aiBlocked(ctx: MinimalContext): Blocked | null {
-  if (ctx.ai.phase === "loading") return { loading: true, reason: "The AI runs in the selected period are still loading." };
+  if (ctx.ai.phase === "loading") return { loading: true, reason: "The AI runs in the selected period are loading." };
   if (ctx.ai.phase === "error") return { loading: false, reason: "The AI runs in the selected period did not load." };
   if (ctx.ai.phase === "no-run" || !runSummary(ctx)) return { loading: false, reason: "No AI run has been published yet." };
   return null;
@@ -243,7 +243,7 @@ export function rateLeadPie(id: string, title: string, wins: number, resolved: n
 }
 
 export function rateTip(wins: number, resolved: number): string {
-  return `${wins} ${leadBrand()} leads. ${resolved - wins} rest of resolved answers. Total ${resolved} resolved answers.`;
+  return `${formatInt(wins)} ${leadBrand()} leads. ${formatInt(resolved - wins)} rest of resolved answers. Total ${formatInt(resolved)} resolved answers.`;
 }
 
 /** A Fender-lead rate. The pie is the one the tab draws, or null when the tab draws none. */

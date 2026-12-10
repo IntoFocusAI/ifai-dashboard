@@ -1,12 +1,14 @@
 "use client";
 
+import { ReadingRows } from "@/components/v3/live/ai-search/ReadingRows";
 import { ModelName } from "@/components/v3/live/ai-search/ModelName";
 import { useState } from "react";
 import { mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { ExternalLink } from "@/components/v3/live/ai-search/ExternalLink";
 import { FactCheckEvidence } from "@/components/v3/live/ai-search/FactCheckEvidence";
-import { answerCopy, useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
+import { AnswerCopy } from "@/components/v3/live/ai-search/AnswerCopy";
+import { useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
 import { SOURCE_CLASS_LABELS, type CitationEvidence } from "@/lib/ai-search/citations";
 import type { ProbeEvidence } from "@/lib/ai-search/drift";
 import { factCheckColumnLabel } from "@/lib/ai-search/explorer-filter";
@@ -17,7 +19,7 @@ import {
   cleanPrompt,
   engineLabel,
   formatRunTime,
-  OUTCOME_LABELS,
+  rowOutcomeLabel,
 } from "@/lib/ai-search/run-metrics";
 import type { AiCallRow } from "@/lib/ai-search/types";
 
@@ -64,8 +66,9 @@ function ShoppingEvidence({ row, citations }: { row: AiCallRow; citations: Citat
           <tr><td>Category</td><td>{categoryLabel(row.category)}</td></tr>
           <tr><td>Engine</td><td>{engineLabel(row.engine)}</td></tr>
           <tr><td>Model</td><td><ModelName model={row.model} /></td></tr>
-          <tr><td>Outcome</td><td>{OUTCOME_LABELS[outcome]}</td></tr>
-          {row.primary_brand && outcome !== "error" ? (
+          <tr><td>Outcome</td><td>{rowOutcomeLabel(row)}</td></tr>
+          <ReadingRows row={row} />
+          {!row.reading && row.primary_brand && outcome !== "error" ? (
             <tr><td>Brand named most</td><td>{row.primary_brand}</td></tr>
           ) : null}
           <tr><td>Fact check</td><td>{factCheckColumnLabel(row)}</td></tr>
@@ -100,7 +103,7 @@ function ShoppingEvidence({ row, citations }: { row: AiCallRow; citations: Citat
           </button>
           {showAnswer ? (
             <p style={{ ...mutedText, whiteSpace: "pre-wrap", marginTop: 6 }} data-ai-answer>
-              {answerCopy(answer, "No answer text was stored for this call.")}
+              <AnswerCopy answer={answer} empty="No answer text was stored for this call." />
             </p>
           ) : null}
         </div>

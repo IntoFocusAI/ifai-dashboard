@@ -1,0 +1,870 @@
+[
+ {
+  "client": "Fender",
+  "asin": "B07T7XK746",
+  "title": "Squier Classic Vibe 50s Telecaster Electric Guitar, with 2-Year Warranty, White Blonde, Maple Fingerboard",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 449.89,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B07N2939RC",
+  "title": "Squier Classic Vibe 60s Mustang Electric Guitar, with 2-Year Warranty, Sonic Blue, Laurel Fingerboard",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - musiciansfriend",
+    "domain": "www.ebay.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B091BKCTK6",
+  "title": "Squier Affinity Series Stratocaster Electric Guitar, with 2-Year Warranty, Black, Maple Fingerboard",
+  "map_usd": 319.99,
+  "sellers": 1,
+  "any_below": true,
+  "newus_below": [],
+  "excluded_below": [
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 189,
+    "class": "used",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B00EOQ96ZG",
+  "title": "Fender American Professional Classic Hotshot Telecaster Electric Guitar - 3-color Sunburst",
+  "map_usd": 1549.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1394.68,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 1394.68,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 1394.68,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1394.68,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - creamcitymusic",
+    "domain": "www.ebay.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0H2YQF33B",
+  "title": "Fender John Osborne Telecaster Electric Guitar",
+  "map_usd": 2199.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 1979.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - geartree",
+    "domain": "www.ebay.com",
+    "price": 1979.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ProAudioStar",
+    "domain": "www.proaudiostar.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Yandas Music",
+    "domain": "www.yandasmusic.com",
+    "price": 1842.5,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "zZounds",
+    "domain": "www.zzounds.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B07T7H7ZD6",
+  "title": "Squier Classic Vibe 50s Stratocaster Electric Guitar, with 2-Year Warranty, White Blonde, Maple Fingerboard",
+  "map_usd": 499.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 449.89,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 449.89,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 449.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0HH9RVM8W",
+  "title": "Fender Squier Paranormal Stratocaster Deluxe Electric Guitar- Vintage White",
+  "map_usd": 479.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 431.9,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 431.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 431.9,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0DB67Y19P",
+  "title": "Fender Susan Tedeschi Telecaster - Aged Caribbean Mist Bundle with Deluxe Black Hard Case, Strap, Cable, and Guitar Cleaning Kit",
+  "map_usd": 1999.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1439.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1439.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 1439.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 1439.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - geartree",
+    "domain": "www.ebay.com",
+    "price": 1803,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ProAudioStar",
+    "domain": "www.proaudiostar.com",
+    "price": 1439.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Third Rock Music Center",
+    "domain": "www.thirdrockmusiccenter.com",
+    "price": 1599.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Firehouse Guitars",
+    "domain": "www.firehouseguitars.com",
+    "price": 1799.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B09BTPLLLX",
+  "title": "Fender Affinity Series Telecaster - 3 Color Sunburst Bundle with Frontman 10G Amplifier, Gig Bag, Tuner, Instrument Cable, Strap, Picks, and Austin Bazaar Instructional DVD",
+  "map_usd": 329.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Walmart - Focus Pro Audio",
+    "domain": "www.walmart.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 296.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0F6NWMT2V",
+  "title": "Fender Tom Morello's \"Arm The Homeless\" Electric Guitar - Blue Ice Metallic",
+  "map_usd": 1799.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "American Musical Supply",
+    "domain": "www.americanmusical.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "ProAudioStar",
+    "domain": "www.proaudiostar.com",
+    "price": 1619.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B0D2LPGRMC",
+  "title": "Fender Player II Stratocaster, Maple Fingerboard, Black",
+  "map_usd": 849.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 764.82,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 829.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - creamcitymusic",
+    "domain": "www.ebay.com",
+    "price": 764.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Fender",
+  "asin": "B001AZMT62",
+  "title": "Fender Stevie Ray Vaughan Stratocaster, Pau Ferro Fretboard - 3-Color Sunburst",
+  "map_usd": 2299.99,
+  "sellers": 1,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Fender",
+  "asin": "B0F6VD4T6Z",
+  "title": "Fender American Professional Classic Stratocaster HSS Electric Guitar - Faded Black",
+  "map_usd": 1549.99,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "Guitar Center",
+    "domain": "www.guitarcenter.com",
+    "price": 1394.68,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fender",
+    "domain": "www.fender.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Musicians Friend",
+    "domain": "www.musiciansfriend.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Sweetwater",
+    "domain": "www.sweetwater.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Reverb",
+    "domain": "reverb.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Empire Music",
+    "domain": "empiremusic.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Fuller's Guitar",
+    "domain": "fullersguitar.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Music & Arts",
+    "domain": "www.musicarts.com",
+    "price": 1394.99,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": true
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0FN6VNQP9",
+  "title": "Ledlenser P3R Torch, Keychain Flashlight, Mini Flashlight, 130m Beam",
+  "map_usd": 44.95,
+  "sellers": 8,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "DK Hardware",
+    "domain": "www.dkhardware.com",
+    "price": 37.22,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Trekkinn.com",
+    "domain": "www.tradeinn.com",
+    "price": 33.99,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0F63LPJSZ",
+  "title": "Ledlenser P6R Rechargeable Torch, 1200lm, 320m Beam, IP68 Waterproof, USB-C",
+  "map_usd": 109.95,
+  "sellers": 2,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "House of 1000 Kolors",
+    "domain": "houseof1000kolors.com",
+    "price": 66.39,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "Trekkinn.com",
+    "domain": "www.tradeinn.com",
+    "price": 83.99,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CG7NZTX5",
+  "title": "Ledlenser HF4R Core Headlamp, LED Headlamp, Head Flashlight, Camping Light",
+  "map_usd": 49.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "eBay",
+    "domain": "www.ebay.com",
+    "price": 34.95,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "BrightGuy",
+    "domain": "brightguy.com",
+    "price": 31.46,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "eBay - sunrise_tackle",
+    "domain": "www.ebay.com",
+    "price": 36.87,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [
+   {
+    "seller": "PADI-Dja",
+    "domain": "padidja.cm",
+    "price": 37.6,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "pescaencastellon.com",
+    "domain": "pescaencastellon.com",
+    "price": 45,
+    "class": "non-US",
+    "below": true
+   },
+   {
+    "seller": "Italiano Fishing Shop",
+    "domain": "www.italianofishingshop.com",
+    "price": 34.67,
+    "class": "non-US",
+    "below": true
+   }
+  ],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0C2FVH6HT",
+  "title": "Ledlenser W6R Work Light, Magnet Mount Foldable Flashlight, Fold Out Head",
+  "map_usd": 69.95,
+  "sellers": 0,
+  "any_below": false,
+  "newus_below": [],
+  "excluded_below": [],
+  "brand_store_below": false
+ },
+ {
+  "client": "Ledlenser",
+  "asin": "B0CG7VFWVN",
+  "title": "Ledlenser HF8R Core Work Headlamp, LED Headlamp, Hard Hat Light, Hands Free",
+  "map_usd": 119.95,
+  "sellers": 10,
+  "any_below": true,
+  "newus_below": [
+   {
+    "seller": "eBay - sunrise_tackle",
+    "domain": "www.ebay.com",
+    "price": 119.2,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "Foggy Forest Outdoors",
+    "domain": "foggyforestoutdoors.myshopify.com",
+    "price": 89.99,
+    "class": "new-US",
+    "below": true
+   },
+   {
+    "seller": "InWild US",
+    "domain": "www.inwild.com",
+    "price": 83.83,
+    "class": "new-US",
+    "below": true
+   }
+  ],
+  "excluded_below": [],
+  "brand_store_below": false
+ }
+]

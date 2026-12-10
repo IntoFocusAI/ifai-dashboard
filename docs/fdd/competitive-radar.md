@@ -44,15 +44,15 @@
 - **Evidence:** Approved 26 Oct 2026, PR 46. Worker 9.1 commit 5a2b030, rewritten by worker 10.2 commit b322800. No invented cause text.
 - **Open decision:** None.
 
-**C-05 LATER** · After launch
+**C-05 TARGET** · Launch
 
-**Status source:** Meeting (was DECISION stay-in-battery)
+**Status source:** Meeting (was DECISION stay-in-battery); Brian Magazu, 8 Dec 2026 (decision 231)
 
-- **Current:** Launch analysis inside question battery.
+- **Current:** A Head to head tab shows, per rival, who AI recommends in the questions that ask it to choose, by engine group and engine, with On track / Tied / Behind, N of M and the deciding sentence. It counts answers with an A-12 reading only; answers left out are counted on an asterisk tooltip. A rule-9 pick (the count rule) still counts but never shows its stored quote: the side reads "No deciding sentence: picked by how often each brand is named (N answers)." A deciding sentence shows under a side only if it names that side (the brand, one of its product lines, or the rival). Run Details opened from "Open the answer" carries a back bar to Head to head. The rival picker shows 8 chips plus a "More rivals" menu, readable in dark and light mode.
 - **Desired:** Launch stays inside the approved question battery. Competitor-specific comparison is LATER, high priority.
 - **User value:** Launch does not promise charts it cannot feed.
 - **Acceptance:** No competitor-specific comparison module in launch.
-- **Evidence:** Battery path CURRENT for rates; comparison LATER.
+- **Evidence:** Battery path CURRENT for rates; comparison LATER. 1 Dec 2026: ST-06 (story-layer.md) is the first slice of this comparison. 3 Dec 2026: direction approved (decision 193): a Head to head tab in Competitive Radar with a rival picker, who AI names first in matchup questions by engine, the reasons the answers give, and N of M; the map is unchanged; more matchup questions later, costed by Ryan Moore. Spec: Worker 35.2. 8 Dec 2026 (Worker 37.9, PR 432): Head to head tab built as the fourth Competitive Radar tab for every client. Wins from A-12 readings, no clear pick shown beside; rival read from the question text and the brands the answers name (decision 201, no settings list; Milwaukee counted); Live web and Model memory heroes (decision 228); deciding sentences from the reader's pick_quote. Tests scripts/head-to-head.test.ts; screenshots docs/screenshots/c05/. Approved by Brian Magazu on 8 Dec 2026 (decision 231): wording, the picker (8 chips plus More rivals), TARGET. 9 Dec 2026 fixes after PM37 review: counts read answers only, with an asterisk for those left out (Fender vs Yamaha reads 1% of 354, not 11% of 414); rule-9 quotes hidden; a quote shows only if it names its side; a back bar on Run Details (lib/canvas-sdk/evidence-return.ts); PR 436 fixes the More rivals menu in dark mode (scripts/head-to-head-menu.test.ts, contrast 15 to 18:1; docs/screenshots/c05-dark-menu/).
 - **Open decision:** None.
 
 **C-06 LATER** · After launch

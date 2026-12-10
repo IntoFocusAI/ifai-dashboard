@@ -69,8 +69,6 @@ function mapRow(overrides: Partial<MapLeakageRow> = {}): MapLeakageRow {
     map_price: 100,
     offer_price: 80,
     amz_leakage: -20,
-    wmt_leakage: null,
-    mf_leakage: null,
     ...overrides,
   };
 }
@@ -171,13 +169,14 @@ test("Suppressed Listings places one callout body beside the share", () => {
   assert.ok(topAt >= 0 && leadAt > topAt && notesAt > leadAt, "notes sit with the lead in one row");
   assert.ok(tableAt > notesAt, "listings table stays under the share-and-notes row");
 
-  assert.match(panel, /className="ceo-callout"/);
-  assert.match(panel, /className="ceo-callout-body"/);
-  assert.equal(
-    (panel.match(/className="ceo-callout-body"/g) ?? []).length,
-    1,
-    "one callout body holds the why text and reading sentences",
-  );
+  // X-36 round 3b: one ExplainerCallout (a ceo-callout) holds the why text and reading sentences,
+  // closed until the reader opens it.
+  assert.equal((panel.match(/<ExplainerCallout/g) ?? []).length, 1, "one callout holds the why text and reading sentences");
+  assert.doesNotMatch(panel, /className="ceo-callout-body"/);
+  const callout = read("components/v3/live/ExplainerCallout.tsx");
+  assert.match(callout, /className="ceo-callout explainer-callout"/);
+  assert.match(callout, /useState\(false\)/);
+  assert.match(callout, /hidden=\{!open\}/);
   assert.match(panel, /<ReadingNotes read=\{read\} freshness=\{freshness\} \/>/);
   assert.doesNotMatch(
     panel,

@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useAiHistory } from "@/components/v3/live/ai-search/AiHistoryContext";
+import { useHasAiSearchProvider } from "@/components/v3/live/ai-search/AiSearchContext";
 import { useEngineGroupRead } from "@/components/v3/live/ai-search/EngineGroupScope";
+import { useSummaryAiRead } from "@/components/v3/live/useSummaryAiRead";
 import { catalogLoadState, useApiRunCatalog, useApiSnapshots } from "@/components/v3/live/ai-search/useApiEngineLoad";
 import { afterSiteTypes } from "@/lib/ai-search/site-types";
 import { loadHistorySnapshot, type HistorySnapshotResult } from "@/lib/ai-search/history-queries";
@@ -11,13 +13,17 @@ import { focusWindowApiRuns, focusWindowsReady, type FocusWindowsRead } from "@/
 import { focusWindowRuns } from "@/lib/fender-canvas/roadmap-window";
 import { getCanvasSupabase } from "@/lib/supabase/canvas-client";
 
-/** Earlier published runs, read once per run and shared by Action Items and the Roadmap. */
+/**
+ * Earlier published runs, read once per run and shared by Action Items and the Roadmap. No answer
+ * text, as the date-pill window reads its runs: no plan figure reads it, an evidence drawer reads
+ * one answer when it opens, and a run then comes back in one request instead of page chains.
+ */
 const runReads = new Map<string, Promise<HistorySnapshotResult>>();
 
 export function readPublishedRun(runId: string): Promise<HistorySnapshotResult> {
   const cached = runReads.get(runId);
   if (cached) return cached;
-  const read = afterSiteTypes(getCanvasSupabase(), () => loadHistorySnapshot(getCanvasSupabase() as never, runId)).then((result) => {
+  const read = afterSiteTypes(getCanvasSupabase(), () => loadHistorySnapshot(getCanvasSupabase() as never, runId, { withAnswers: false })).then((result) => {
     if (result.phase === "error") runReads.delete(runId);
     return result;
   });
@@ -74,6 +80,7 @@ export function useFocusWindows(): FocusWindowsRead {
   const history = useAiHistory();
   const published = history.current.phase === "ready" ? history.current.snapshot : null;
   const end = history.windowEnd;
+  const noRun = history.current.phase === "no-run";
   const runs = useMemo(() => {
     if (history.source !== "live" || history.catalog.phase !== "ready" || !end) return null;
     return focusWindowRuns(history.catalog.runs, end);
@@ -98,7 +105,12 @@ export function useFocusWindows(): FocusWindowsRead {
   const currentApi = useApiSnapshots(apiRuns.current);
   const previousApi = useApiSnapshots(apiRuns.previous);
   const pending = catalogLoadState(catalog);
-  const { read: tabRead } = useEngineGroupRead();
+  // The map builds its plan above the AI provider, where the tab read never arrives: it reads the
+  // date-pill window the Summary reads instead, so its plan settles and matches Action Items.
+  const provided = useHasAiSearchProvider();
+  const { read: engineRead } = useEngineGroupRead();
+  const summaryRead = useSummaryAiRead();
+  const tabRead = provided ? engineRead : summaryRead;
 
   const pooled = useMemo<FocusWindowsRead>(() => {
     if (history.source === "fixture") {
@@ -107,10 +119,15 @@ export function useFocusWindows(): FocusWindowsRead {
       return { phase: "ready", windows: { current: published, previous: null }, summary: { current: empty, previous: empty } };
     }
     if (history.catalog.phase === "error") return { phase: "error", message: history.catalog.message };
+    // X-35: no published run means no windows to pool; settled, not loading.
+    if (noRun) {
+      const empty = { engines: [], questions: [], runs: [] };
+      return { phase: "ready", windows: { current: null, previous: null }, summary: { current: empty, previous: empty } };
+    }
     if (!split || !battery) return { phase: "loading" };
     if (battery.error) return { phase: "error", message: battery.error };
     return focusWindowsReady(split, pending, currentApi, previousApi);
-  }, [battery, currentApi, history.catalog, history.source, pending, previousApi, published, split]);
+  }, [battery, currentApi, history.catalog, history.source, noRun, pending, previousApi, published, split]);
 
   return useMemo<FocusWindowsRead>(() => {
     if (pooled.phase !== "ready" || history.source === "fixture") return pooled;

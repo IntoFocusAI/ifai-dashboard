@@ -25,9 +25,8 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function ManageUsersPage({ searchParams }: { searchParams: SearchParams }) {
   const [session, params] = await Promise.all([getCommandSession().catch(() => null), searchParams]);
   if (!session) redirect(`/dashboard?next=${encodeURIComponent(MANAGE_USERS_PATH)}`);
-  const light = params.theme === "light";
   if (!canManageUsers(session.memberships)) {
-    return <ManageUsersNotice light={light} message="Only Org Leads and IntoFocus staff can manage users." />;
+    return <ManageUsersNotice message="Only Org Leads and IntoFocus staff can manage users." />;
   }
 
   let admin;
@@ -35,10 +34,10 @@ export default async function ManageUsersPage({ searchParams }: { searchParams: 
     admin = createAdminClient();
   } catch (error) {
     if (!(error instanceof AdminNotConfiguredError)) throw error;
-    return <ManageUsersNotice light={light} message="Manage users is not set up on this site yet. Ask IntoFocus to add the server key." />;
+    return <ManageUsersNotice message="Manage users is not set up on this site yet. Ask IntoFocus to add the server key." />;
   }
 
   const org = typeof params.org === "string" ? params.org : undefined;
   const read = await loadManageUsers(admin, session, org);
-  return <ManageUsersView read={read} light={light} />;
+  return <ManageUsersView read={read} />;
 }

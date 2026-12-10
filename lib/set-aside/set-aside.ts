@@ -3,6 +3,13 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { getPublicCanvasSupabase } from "@/lib/supabase/canvas-client";
 import { getSessionSupabase } from "@/lib/supabase/session-client";
+import type { EstimateResult } from "@/lib/estimates/types";
+import {
+  buildDoneEstimateSnapshot,
+  markDoneThenSnapshot,
+  saveDoneEstimateSnapshot,
+  snapshotRpcArgs,
+} from "@/lib/set-aside/done-estimate";
 
 /* Server-side Done and Set aside (worker 18.5).
 
@@ -70,6 +77,11 @@ export type DoneInput = {
   entityLabel?: string | null;
   note?: string | null;
   name: string;
+  /**
+   * The analyst estimate the item showed, a month (Priorities: whyFigure.trail). Saved with the
+   * Done (lib/set-aside/done-estimate.ts); omitted or null stores the gap as no_estimate.
+   */
+  estimate?: EstimateResult | null;
 };
 
 export type SetAsideResult = { ok: true } | { ok: false; error: string };
@@ -301,14 +313,23 @@ export function useSetAsides(clientKey: string | null | undefined, checkKey: str
   const markDone = useCallback(
     async (input: DoneInput): Promise<SetAsideResult> => {
       if (!clientKey || !store) return { ok: false, error: "Done is not available here." };
-      const saved = await callRpc("mark_issue_done", {
-        p_client_key: clientKey,
-        p_check_key: checkKey,
-        p_entity_key: input.entityKey,
-        p_name: input.name.trim(),
-        p_note: input.note?.trim() || null,
-        p_entity_label: input.entityLabel ?? null,
-      });
+      // The estimate snapshot starts only after the Done succeeds, and never fails it.
+      const saved = await markDoneThenSnapshot(
+        () =>
+          callRpc("mark_issue_done", {
+            p_client_key: clientKey,
+            p_check_key: checkKey,
+            p_entity_key: input.entityKey,
+            p_name: input.name.trim(),
+            p_note: input.note?.trim() || null,
+            p_entity_label: input.entityLabel ?? null,
+          }),
+        () =>
+          saveDoneEstimateSnapshot(
+            (fn, args) => getSessionSupabase().rpc(fn, args),
+            snapshotRpcArgs(clientKey, checkKey, input.entityKey, buildDoneEstimateSnapshot(input.estimate)),
+          ),
+      );
       if (!saved.ok) return saved;
       rememberViewerName(input.name);
       await load(clientKey, checkKey);
@@ -399,6 +420,18 @@ export function useSetAsideReasons(checkKey: string): SetAsideReason[] {
     if (!reasonsCache) void loadReasons();
   }, []);
   return useMemo(() => reasonsForCheck(all, checkKey), [all, checkKey]);
+}
+
+/** True until the reasons lookup has answered (it then stays false, even when the lookup failed or is empty). */
+export function useSetAsideReasonsLoading(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      reasonListeners.add(listener);
+      return () => reasonListeners.delete(listener);
+    },
+    () => reasonsCache === null,
+    () => true,
+  );
 }
 
 export function formatSetAsideDate(iso: string | null): string {

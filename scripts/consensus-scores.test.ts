@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   buyBoxSellerCensus,
   COMMERCE_COMPONENT_SPECS,
-  CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP,
+  controlledBuyBoxPlaceholderTooltip,
   commerceScore,
   controlledBuyBoxFinding,
   controlledBuyBoxFromCensus,
@@ -119,7 +119,7 @@ test("partner matching: Amazon 1P, Austin Bazaar, and GearTree count; unknown dr
   assert.equal(shareScore({ numerator: detail!.controlled, denominator: detail!.known }), 75);
   assert.deepEqual(getClientSettings("fender").default_authorized_partners, ["Austin Bazaar", "GearTree"]);
   assert.equal(
-    CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP,
+    controlledBuyBoxPlaceholderTooltip(),
     "Placeholder: Amazon Retail, Austin Bazaar, and GearTree are the set used until the authorized-partner list is confirmed.",
   );
 });
@@ -186,7 +186,7 @@ test("a saved list replaces the placeholder set and Amazon Retail still counts",
   };
   const unsaved = commerceScore(inputs).components.find((row) => row.id === "controlled_buy_box");
   assert.equal(unsaved?.placeholder, true);
-  assert.equal(unsaved?.placeholderTooltip, CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP);
+  assert.equal(unsaved?.placeholderTooltip, controlledBuyBoxPlaceholderTooltip());
 
   const saved = commerceScore(inputs, { authorizedPartners: ["Crazy Dave's Music"] }).components.find(
     (row) => row.id === "controlled_buy_box",
@@ -212,7 +212,7 @@ test("a saved list replaces the placeholder set and Amazon Retail still counts",
   );
   assert.equal(
     COMMERCE_COMPONENT_SPECS.find((spec) => spec.id === "controlled_buy_box")?.placeholderTooltip,
-    CONTROLLED_BUY_BOX_PLACEHOLDER_TOOLTIP,
+    controlledBuyBoxPlaceholderTooltip(),
   );
 });
 

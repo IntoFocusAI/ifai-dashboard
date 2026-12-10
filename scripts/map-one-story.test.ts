@@ -34,10 +34,10 @@ test("channel caveats sit in the figure's tooltip, not in prose", () => {
 
 test("the N of M tooltip says which listings were counted and what the read could not compare", async () => {
   const rows: MapLeakageRow[] = [
-    { asin: "B000000001", map_price: 100, offer_price: 80, amz_leakage: -20, wmt_leakage: null, mf_leakage: null },
-    { asin: "B000000002", map_price: 100, offer_price: 100, amz_leakage: 0, wmt_leakage: null, mf_leakage: null },
-    { asin: "B000000003", map_price: 100, offer_price: 90, amz_leakage: null, wmt_leakage: null, mf_leakage: null },
-    { asin: "B000000004", map_price: null, offer_price: 90, amz_leakage: null, wmt_leakage: null, mf_leakage: null },
+    { asin: "B000000001", map_price: 100, offer_price: 80, amz_leakage: -20 },
+    { asin: "B000000002", map_price: 100, offer_price: 100, amz_leakage: 0 },
+    { asin: "B000000003", map_price: 100, offer_price: 90, amz_leakage: null },
+    { asin: "B000000004", map_price: null, offer_price: 90, amz_leakage: null },
   ];
   const snapshot = await loadPortfolioRetailSnapshot({
     suppressionRows: async () => ({ ok: false }),
@@ -50,6 +50,7 @@ test("the N of M tooltip says which listings were counted and what the read coul
   assert.match(tip, /^1 of 2 listings with a stored MAP price and at least one stored channel price are priced below MAP\./);
   assert.match(tip, /2 other monitored listings have no stored MAP comparison\./);
   assert.match(tip, /0 listings set aside as approved exceptions/);
-  assert.equal(mapHero(snapshot).tip, tip);
+  assert.equal(mapHero(snapshot).tip?.startsWith(tip), true);
+  assert.match(mapHero(snapshot).tip ?? "", /Good at 0; Fair under 5% of 2 listings with a MAP price; Poor at 5% or more\.$/);
   assert.match(panel, /<FigureTip title=\{hero\.label\} desc=\{hero\.tip\} testId="map-ratio">/);
 });

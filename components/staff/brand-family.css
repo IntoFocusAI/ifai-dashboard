@@ -1,0 +1,16 @@
+.brand-family-list { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 8px; }
+.brand-family-row {
+  display: grid; grid-template-columns: minmax(140px, 1fr) auto auto; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--border, rgba(127, 127, 127, 0.25)); border-radius: 8px;
+}
+.brand-family-name { font-weight: 600; }
+.brand-family-meta { font-size: 12px; opacity: 0.7; }
+.brand-family-remove {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; font-size: 12px;
+  background: transparent; color: inherit; border: 1px solid var(--border, rgba(127, 127, 127, 0.35)); border-radius: 6px; cursor: pointer;
+}
+.brand-family-remove:disabled { opacity: 0.4; cursor: default; }
+.brand-family-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.brand-family-add label { font-size: 13px; font-weight: 600; width: 100%; }
+.brand-family-add input { min-width: 260px; }
+.brand-merge-every { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }

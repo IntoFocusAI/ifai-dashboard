@@ -7,7 +7,11 @@ import { DefinedCopy } from "@/components/v3/live/DefinedTerm";
 import { figureTipAttrs, PartialFigureMark } from "@/components/v3/live/FigureTip";
 import { RetailShareDisc, RetailStatusMark } from "@/components/v3/live/RetailOverviewFigure";
 import { CATALOG_GOVERNANCE_EXPLAINER } from "@/lib/fender-canvas/catalog-governance-copy";
-import type { PortfolioRetailSnapshot, RetailReading } from "@/lib/fender-canvas/portfolio-retail";
+import {
+  SPLINTERED_LISTINGS_LABEL,
+  type PortfolioRetailSnapshot,
+  type RetailReading,
+} from "@/lib/fender-canvas/portfolio-retail";
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import {
   catalogHero,
@@ -15,9 +19,11 @@ import {
   heroFigureTone,
   specHero,
 } from "@/lib/fender-canvas/retail-overview-lead";
+import { ExplainerCallout } from "@/components/v3/live/ExplainerCallout";
+import { HeroBand } from "@/components/v3/live/HeroBand";
+import { LoadingMark } from "@/components/v3/live/LoadingMark";
 
 /** One name for the figure everywhere (X-18): splintering may cover more than bundles. */
-const SPLINTERED_LISTINGS_LABEL = "Splintered Listings";
 const SPECS_COMPLETE_LABEL = "Specs Complete";
 const SPLINTERED_TABLE_ID = "catalog-governance-splintered-table";
 const SPECS_TABLE_ID = "catalog-governance-specs-table";
@@ -188,16 +194,11 @@ function CatalogGovernanceNotes({ specs }: { specs: RetailReading<unknown> }) {
     <div
       className="content-box"
       data-catalog-governance-notes=""
-      style={{ flex: "1 1 240px", minWidth: 200, display: "flex", flexDirection: "column", gap: 10 }}
+      style={{ display: "flex", flexDirection: "column", gap: 10 }}
     >
-      <div className="ceo-callout" style={{ margin: 0 }}>
-        <div className="ceo-callout-header">
-          <span>What is catalog governance?</span>
-        </div>
-        <div className="ceo-callout-body">
-          <DefinedCopy text={CATALOG_GOVERNANCE_EXPLAINER} />
-        </div>
-      </div>
+      <ExplainerCallout question="What is catalog governance?">
+        <DefinedCopy text={CATALOG_GOVERNANCE_EXPLAINER} />
+      </ExplainerCallout>
       {showMissing ? <p className="retail-missing">{specs.missingMessage}</p> : null}
     </div>
   );
@@ -211,7 +212,7 @@ export function CatalogGovernancePanel({ read }: { read: RetailCanvasRead }) {
   }
 
   if (read.phase === "loading") {
-    return <p className="retail-missing">Loading the retail reading…</p>;
+    return <p className="retail-missing"><LoadingMark label="Loading the retail reading" /></p>;
   }
   if (read.phase === "error") {
     return <p className="retail-missing">The retail read could not be loaded.</p>;
@@ -223,24 +224,25 @@ export function CatalogGovernancePanel({ read }: { read: RetailCanvasRead }) {
 
   return (
     <div className="catalog-governance retail-surface">
-      <div
-        data-catalog-governance-lead-row=""
-        style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "stretch" }}>
-          <CatalogGovernanceLead
-            snapshot={read.snapshot}
-            open={openTable === "splintered"}
-            onToggle={() => toggleTable("splintered")}
-          />
-          <CatalogSpecHero
-            snapshot={read.snapshot}
-            open={openTable === "specs"}
-            onToggle={() => toggleTable("specs")}
-          />
-        </div>
-        <CatalogGovernanceNotes specs={specs} />
-      </div>
+      <HeroBand
+        equalHeights
+        bandAttrs={{ "data-catalog-governance-lead-row": "" }}
+        heroes={
+          <>
+            <CatalogGovernanceLead
+              snapshot={read.snapshot}
+              open={openTable === "splintered"}
+              onToggle={() => toggleTable("splintered")}
+            />
+            <CatalogSpecHero
+              snapshot={read.snapshot}
+              open={openTable === "specs"}
+              onToggle={() => toggleTable("specs")}
+            />
+          </>
+        }
+        notes={<CatalogGovernanceNotes specs={specs} />}
+      />
 
       {openTable === "splintered" ? (
         <div

@@ -10,7 +10,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Rename to Catalog Health. Overview shows seller type (Fender: Partner-led).
 - **User value:** The name matches the work.
 - **Acceptance:** No client-visible Portfolio Retail or Retail Portfolio string.
-- **Evidence:** Desktop-verified 21 Oct 2026 on local production build commit 1fdbfc0 (PR 43). Published GitHub Pages still serves main cfd45de until that branch deploys. No client-visible Portfolio Retail or Retail Portfolio on that build. How seller models are drawn remains R-02.
+- **Evidence:** Desktop-verified 21 Oct 2026 on local production build commit 1fdbfc0 (PR 43). No client-visible Portfolio Retail or Retail Portfolio on that build. How seller models are drawn remains R-02.
 - **Open decision:** None.
 
 **R-02 CURRENT** · Launch
@@ -32,10 +32,10 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Keep. Use Buy Box language (X-19). Feed SC-02 and R-06.
 - **User value:** Operators see withheld offers today.
 - **Acceptance:** Full-pass freshness and state split remain visible.
-- **Evidence:** Verified Oct 20; Oct 21 API: 62 withheld of 1,076.
+- **Evidence:** Verified Oct 20; Oct 21 API: 62 withheld of 1,076. Worker 32.6/32.12, PR 282 (main 642e580), 23 Nov 2026: the Buy Box Withheld, MAP Leakage and Splintered Listings cards are graded on their own shown share (toneForShare in lib/fender-canvas/retail-overview-lead.ts): 0 Good, under 5% Fair, 5% or more Poor; band tooltip on the card title; the card formerly named Catalog Governance is renamed Splintered Listings (decision 139). Signed-in preview: Fender 65 of 1,198 (5.4%, Poor), Ledlenser 10 of 208 (4.8%, Fair); unit 1,255 pass. R-04 status unchanged.
 - **Open decision:** None.
 
-**R-06 TARGET** · Launch
+**R-06 CURRENT** · Launch
 
 **Status source:** Explicit meeting (was DECISION). Revenue source order decided by Brian Magazu on 2 Nov 2026.
 
@@ -43,18 +43,18 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Monthly opportunity = revenue during the most recent 30 unsuppressed days × 80%. Keep this figure off the Out of Stock tab (R-17). The 80% is an IntoFocus assumption and is labeled as one on screen: it assumes about 80% of a suppressed listing’s recent sales come back once the Buy Box returns. Revenue source, per listing: the brand’s reported Amazon sales for a brand-led client when we have them, otherwise SmartScout. A partner-led brand uses SmartScout, because the brand is not the seller. Keepa is not a revenue source. Each dollar is named by its source, and dollars from different sources are never added together. A listing with neither source stays in a separate awaiting-inputs count and is never treated as \$0.
 - **User value:** Suppression has a commercial number executives can audit.
 - **Acceptance:** 80% labeled as an assumption; each dollar named by its source; sources never summed; awaiting-inputs count visible.
-- **Evidence:** Not live. Build deferred on 2 Nov 2026. The same source order is built into the Out of Stock views (R-17, worker 18.6).
+- **Evidence:** Not live. Build deferred on 2 Nov 2026. The same source order is built into the Out of Stock views (R-17, worker 18.6). Workers 32.10, 32.16, 32.17, PR 286 (main 6c9ac29, d3e6cb9 head), 30 Nov 2026: forward-looking Buy Box dollar for listings withheld today (decisions 134, 142): sales rate x period days x buy_box_lost_share 70 / 80 / 90%. Rate order per listing: SmartScout last 30 days over Keepa Buy Box days (7+), last 12 months over Buy Box days in 365 (30+), the Amazon sales-rank or bought-in-past-month estimate (estimatedSalesPerInStockDay in lib/estimates/sales-coverage.ts), else Not available*. A blank SmartScout revenue is unknown, not $0 (overrides decision 113 for this figure only). Each row names its source; N of M splits by source. Last 30 days: Fender $29.6K* (range $22.5K to $37.6K, 51 of 65), Ledlenser $298* (range $0 to $853, 4 of 10). Unit 1,308 pass; signed-in preview verified for both clients. Proposed CURRENT, awaiting Brian Magazu.
 - **Open decision:** None. The fallback hierarchy was decided on 2 Nov 2026: brand-reported Amazon sales for a brand-led client, then SmartScout, otherwise awaiting inputs.
 
-**R-15 TARGET** · Launch
+**R-15 CURRENT** · Launch
 
 **Status source:** Meeting / ADD-23 confirmed TARGET
 
-- **Current:** No assistant for suppressed listings.
+- **Current:** Suppressed Listings has a Price matches table: each withheld Amazon listing with a benchmark links the outside stores selling the same product at that exact price, labeled price match, with a Next Step by selling model and an Enforce MAP step where a store sells below MAP.
 - **Desired:** Suppressed-listing assistant searches the product at the benchmark price and links likely external pages, labeled as price matches rather than Amazon-confirmed sources.
 - **User value:** Operators get a starting point for the outside price.
 - **Acceptance:** Links labeled price matches, not confirmed causes.
-- **Evidence:** Not live. Plan for review: [r15-price-match-plan.md](../r15-price-match-plan.md) (12 Nov 2026). Live 12 Nov: 49 of 58 withheld Fender listings and 4 of 11 Ledlenser have a benchmark to search.
+- **Evidence:** Watson, PR 283 (main cf437d4, 23 Nov 2026): suppressed-listing price matches built as Brian Magazu approved them on 23 Nov (withheld listings with a benchmark; exact price only; weekly search and on benchmark change; next step by selling model; Ignore through set-aside; each store links as "price match", never "cause"; unsure checks under their own heading). PR 289 (main 0ac2c5a): the seller holding a withheld Amazon offer is stored for every client. PR 290 (main 5862a13): eBay and Reverb offers count only when confirmed new; Guitar Center joins Fender's retailer list. PR 301 (main d8a7029, 30 Nov 2026): Next Step shortened by selling model ("Lower Amazon to $1,399"; "Ask Austin Bazaar to match $1,399"; "Ask 3 sellers to match $1,399"; "Ask the Amazon seller to match $1,399"); an Enforce MAP step when a same-product match is priced below the stored MAP (the stored MAP is treated as current; the brand's own store never gets it; no unauthorized-seller judgement); the set-aside form opens at the table's full width. Brian Magazu reviewed it live and approved CURRENT on 30 Nov 2026. Plan: [r15-price-match-plan.md](../r15-price-match-plan.md). Expect many Enforce MAP steps for Fender until a fresh MAP sheet arrives (23 of 24 in-scope listings have a stored MAP above the benchmark).
 - **Open decision:** None.
 
 **R-05 CURRENT** · Launch
@@ -68,7 +68,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Worker 21.4, pull request 121 (main e715570), approved by Brian Magazu on 4 Nov 2026.
 - **Open decision:** None.
 
-**R-07 TARGET** · Launch
+**R-07 CURRENT** · Launch
 
 **Status source:** Explicit
 
@@ -76,7 +76,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Period toggle after R-06 is live.
 - **User value:** Opportunity can be discussed by month.
 - **Acceptance:** Toggle uses the same 30-day logic.
-- **Evidence:** Blocked on R-06.
+- **Evidence:** Blocked on R-06. Workers 32.10, 32.16, 32.17, PR 286 (main 6c9ac29), 30 Nov 2026: the Buy Box figure counts the days in the shared date pill. On Catalog Health and Action Items the pill offers dates only (Last 30 days, Date range, All time) and the calendar enables any day (anyDay prop on RunHistoryCalendar); AI views keep the run pill and run-day calendar. Fender: 30 days $29.6K, Nov 1 to 10 (10 days) $9.87K. Priorities shows "a month" (decision 142). Proposed CURRENT, awaiting Brian Magazu.
 - **Open decision:** None.
 
 **R-08 CURRENT** · Launch
@@ -101,7 +101,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Evidence:** Worker 24.3, pull request 152 (main ca22e8a), merged 10 Nov 2026: MAP Leakage shows violations as N of M, average gap, SmartScout monthly units, and discounted retail value a month, labeled analyst estimate (Amazon price gap x Amazon unit estimates, Brian, 10 Nov); rows without inputs read Awaiting inputs. Violation duration is BLOCKED on MAP history (Brian Watson).
 - **Open decision:** None. Decided by Brian Magazu on 9 Nov 2026: build MAP exposure now: violations as N of M, price gap, estimated monthly units from SmartScout, and discounted retail value (gap times units), labeled analyst estimate and never lost revenue. Violation duration waits for MAP history from Brian Watson.
 
-**R-10 TARGET** · Launch
+**R-10 REFINE** · Launch
 
 **Status source:** Explicit
 
@@ -109,10 +109,10 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Retailer observation rows; client retailer list.
 - **User value:** New retailers do not require schema forks.
 - **Acceptance:** No new wmt\_\*/mf\_\* prefixes.
-- **Evidence:** Verified hard-coded today. Plan for review: [r10-retailer-rows-plan.md](../r10-retailer-rows-plan.md) (12 Nov 2026), which also gives R-09 its MAP history.
+- **Evidence:** Plan [r10-retailer-rows-plan.md](../r10-retailer-rows-plan.md), approved by Brian Magazu 23 Nov 2026. Step 1 (PR 280, merged; migration `20261123170000`): per-client `retailers` list and append-only `retail_price_observations`, applied to production. Step 2 (PR 281): the Walmart, Musician's Friend and Ledlenser checkers write a row on every check. Step 3 (PR 291): the MAP tab, Catalog Health MAP Leakage, Explore all listings, Suppressed Listings' lower prices elsewhere and their CSV exports read `canvas_retailers` and `canvas_retail_prices`; worst leakage and the violation flag are computed from Amazon's leakage plus each MAP-channel row; a price stays until the second straight miss (first-miss rule); `FENDER_ONLY_COLUMNS` is gone. Parity on production data, Fender and Ledlenser, with `scripts/r10-parity.ts`. PR 291 merged 3 Dec 2026 (c08c9059). The `wmt_*` / `mf_*` columns are still written and dropped in step 4. REFINE from 3 Dec 2026, approved by Brian Magazu on 30 Nov 2026 ("R-10 -> REFINE when 291 merges, CURRENT after step 4"). Remaining: step 4 (PR 315, not before 7 Dec 2026).
 - **Open decision:** None.
 
-**R-11 REFINE** · Launch
+**R-11 CURRENT** · Launch
 
 **Status source:** Explicit
 
@@ -120,7 +120,7 @@ Former name: Portfolio Retail / Retail Portfolio. Approved rename: Catalog Healt
 - **Desired:** Store and publish URL when policy allows; else show why not.
 - **User value:** Operators can open the checked source.
 - **Acceptance:** MF rows either link or explain absence.
-- **Evidence:** The screen explains a missing page (Worker 8.6, PR 45, commit 931cc3f). Storing the URL on the check is still open.
+- **Evidence:** The screen explains a missing page (Worker 8.6, PR 45, commit 931cc3f). The acceptance passes: a row links when a page is stored and explains its absence otherwise. Brian Magazu closed it on 1 Dec 2026 (decision 177) on the condition that every retailer price check saves and links the page it read, tracked as R-21.
 - **Open decision:** None.
 
 **R-12 CURRENT** · Launch
@@ -202,7 +202,7 @@ Every column names Keepa, SmartScout, or Estimate. Totals are shown per sales so
 
 On main at commit 95ed0de (28 Oct 2026), recorded in documentation version 15.3 at Brian Magazu's request. The screen reads public.canvas_listing_sales_loss and public.canvas_listing_stock_episodes. Those views refresh hourly from Keepa daily history and the latest SmartScout snapshot. This closeout read the shipped code. It was not a separate preview.
 
-Worker 18.6, pull request 100 (commit 4f7e346), builds the Desired reading on new views and was merged to main on 3 Nov 2026 (merge 799bc1b). On 2 Nov 2026 data it shows \$1.234M over 12 months from SmartScout, \$198.5K over 90 days, and \$57.7K over 30 days. 243 of 578 affected listings are estimated and 335 are awaiting inputs. 43 of 116 listings with no active offer are now estimated. SmartScout returned none of the other 51 when looked up one by one, so they stay awaiting inputs. Worker 24.3, pull request 152 (main ca22e8a): rechecked with the Catalog Health changes; status stays CURRENT.
+Worker 18.6, pull request 100 (commit 4f7e346), builds the Desired reading on new views and was merged to main on 3 Nov 2026 (merge 799bc1b). On 2 Nov 2026 data it shows \$1.234M over 12 months from SmartScout, \$198.5K over 90 days, and \$57.7K over 30 days. 243 of 578 affected listings are estimated and 335 are awaiting inputs. 43 of 116 listings with no active offer are now estimated. SmartScout returned none of the other 51 when looked up one by one, so they stay awaiting inputs. Worker 24.3, pull request 152 (main ca22e8a): rechecked with the Catalog Health changes; status stays CURRENT. Worker 33.1, PR 300 (main 0653719), 30 Nov 2026, Option A: the 30- and 90-day columns read "Expected missed sales, next 30 / 90 days". A listing out of stock today is priced for the whole period; a listing in stock is priced at its 12-month share of out-of-stock days. The tab now prices the same rows as the yearly line (Fender 557 of 641, was 263; Ledlenser 102 of 174, was 22) by taking each row's sales per in-stock day from the shared estimate read. The drawer shows the arithmetic and keeps the last-30 and last-90 out-of-stock days as measured facts.
 
 **Open decision**
 
@@ -236,9 +236,9 @@ Live. Brian Magazu approved worker 19.4 on 3 Nov 2026. Pull request 99, commits 
 
 None.
 
-**R-19 TARGET** · Launch
+**R-19 LATER** · After launch
 
-**Status source: Explicit**
+**Status source: Explicit** (Brian Magazu, 3 Dec 2026)
 
 **Current**
 
@@ -258,11 +258,11 @@ A stored client list replaces the browser list for Controlled Buy Box. With no s
 
 **Evidence**
 
-Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control.
+Not live. Brian Magazu asked for this on 2 Nov 2026. Worker 19.4 builds only the browser control. 3 Dec 2026: moved to LATER, After launch; it starts when the first Partner-led client signs (Brian Magazu, decision 186; [Slack](https://intofocusai.slack.com/archives/C0BVA02U8PK/p1796316339520949?thread_ts=1796311140.700149&cid=C0BVA02U8PK)).
 
 **Open decision**
 
-None. Decided by Brian Magazu on 9 Nov 2026: wait for the first real Partner-led client, with X-16. Who loads the list and its file format are decided then.
+None. Decided by Brian Magazu on 9 Nov 2026 and confirmed 3 Dec 2026: starts when the first Partner-led client signs, with X-16. Who loads the list and its file format are decided then.
 
 **R-20 LATER** · After launch
 
@@ -274,3 +274,15 @@ None. Decided by Brian Magazu on 9 Nov 2026: wait for the first real Partner-led
 - **Acceptance:** Built only when a client needs it. List prices are collected at onboarding; the formula and wording are approved by Brian before it ships.
 - **Evidence:** Not live. Raised by Brian Magazu on 18 Nov 2026 after Durvet said it has no MAP.
 - **Open decision:** None until a client asks.
+
+**R-21 CURRENT** · Launch
+
+**Status source:** Explicit (Brian Magazu, 1 Dec 2026, decision 177)
+
+- **Current:** Every new retailer price check saves the page it read and the price links to it, for both clients; a check without a page carries its reason (live 7 Dec 2026).
+- **Desired:** Every retailer price check, for every client and every retailer, saves the page it read, and the price on screen links to it.
+- **User value:** Operators can open the exact page behind every price.
+- **Acceptance:** Every new retailer price check stores the page it read; on both clients every price with a check links to its page, and a missing page is the rare exception with its reason. Watson reports the share of checks with no page before and after.
+- **Evidence:** Live on 7 Dec 2026 (Watson). PR #358 (dashboard links a price only to a listing page) merged and deployed at 15:59 UTC; the checkers were then activated: Fender Walmart v18, Musician's Friend v23 (the R-21 code on the 7 Dec connect-retry guard), Ledlenser Walmart v10. Before, checks with no page: 24 hours to 3 Dec 2026 21:45 UTC, Fender Walmart 317 of 404, Fender Musician's Friend 276 of 473, Ledlenser Walmart 141 of 154; 24 hours to 7 Dec 16:00 UTC, Fender Walmart 368 of 447, Musician's Friend 7 of 14, Ledlenser Walmart 120 of 154. Every priced check already stored its page. After, first runs on 7 Dec: Fender Walmart 0 of 42 (two runs), Musician's Friend 0 of 2 (its queue is empty until about 01:50 UTC on 8 Dec), Ledlenser Walmart 15 of 30. Every failed check carries its reason in the title. The 15 Ledlenser checks without a page are listings where no model code was found to search for, mostly accessories (clips, pouches, holsters) and a few lights whose code the matcher does not read (H7R.2, T²). R-15 price search stores its page on every row (0 of 3 without one). Dashboard figures did not move: Walmart below MAP 33 (Fender) and 16 (Ledlenser), Musician's Friend 239; priced listings Fender Walmart 208 to 207 (one listing missed twice within minutes when a manual run overlapped the scheduled one), Musician's Friend 382, Ledlenser 39. Search pages on no_match rows neither link nor count as carried. Still without a link: 7 of 382 Musician's Friend prices, October prices on listings with no catalog price, which the checker's queue skips. Amazon prices link from the ASIN and store no page address. Decisions, Watson, 7 Dec 2026: Amazon's ASIN-built link counts as the saved page; R-21 stays TARGET until the Ledlenser fix is live. Ledlenser fix live 7 Dec 2026 (Ledlenser Walmart v11): a listing with no model code is searched by its Amazon title, with the brand guard kept. First run 0 of 30 checks without a page; a dry run of the 15 earlier no-page listings left 1 without a page (its Amazon title is only "LED-lenser"), with no false matches (none of the 15 matched; Walmart returned no Ledlenser result or none that passed). Same day, the price columns were brought onto the rows' rules for R-10: failed checks no longer stamp the checked date (Fender Walmart v19, Musician's Friend v24, Ledlenser Walmart v11), Musician's Friend drops a stored price on the 2nd miss in a row, and Musician's Friend uses MAP, else the buy-box price, when a listing has no catalog price, so the October prices are re-checked (first run: 2 refreshed). Below MAP did not move: Fender Walmart 33, Musician's Friend 239, Ledlenser 16.
+- **Check, 8 Dec 2026 (PM36):** retailer checks since 01:00 UTC 8 Dec in production: Musician's Friend 0 of 135 without a page (111 priced, 13 no match, 11 failed); Fender Walmart 0 of 245.
+- **Open decision:** None.

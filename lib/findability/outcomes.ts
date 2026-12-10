@@ -46,8 +46,31 @@ export type FindabilityRow = {
    * Null when the listing is absent there. Undefined when that read did not load.
    */
   dealer_bundle?: boolean | null;
+  /** False when the check has never stored an attempt for this listing (view column counts_as_attempted). */
+  counts_as_attempted?: boolean | null;
+  /** The stored error on the latest attempt (view column latest_failure). */
+  latest_failure?: string | null;
+  /** When the listing entered the catalog. Only once the D-09 view column exists. */
+  catalog_added_at?: string | null;
+  /** The collector's latest stored skip for this listing (D-09 migration). Code, free text, time. */
+  latest_skip_reason?: string | null;
+  latest_skip_detail?: string | null;
+  latest_skip_at?: string | null;
+  /** The newest stored attempt across the whole read, attached by the loader. */
+  newest_check_at?: string | null;
   /** Brand-led clients only: the listing is on the brand's product sheet. Undefined for Fender. */
   on_brand_sheet?: boolean | null;
+  /** The page matched on the last successful check, kept when a later check finds none. */
+  last_success_url?: string | null;
+  /** A page matched on an earlier check and the latest check finished without one. */
+  prior_success_latest_completed_not_found?: boolean | null;
+  /**
+   * What the recheck tried (browser_outcome), from canvas_spec_findability_reasons.
+   * Undefined when that view did not load; null when the check stored nothing.
+   */
+  tried_pages?: string | null;
+  /** The closest page the recheck read but did not accept (resolved_url), from the same view. */
+  closest_page_url?: string | null;
 };
 
 export type SheetSplitPart = { confirmed: number; total: number };
@@ -93,9 +116,22 @@ export function emptyOutcomeCounts(): OutcomeCounts {
  * even when counts_as_confirmed is true. counts_as_finished_search covers
  * several outcomes, so it never decides the bucket by itself.
  */
+/** Stored states for a check that did not finish. They count as Unchecked (D-09). */
+const UNFINISHED_STATES = new Set(["blocked", "timeout", "parse_failure", "unsupported_product_type"]);
+
 export function findabilityOutcome(row: FindabilityRow): FindabilityBucket {
   const state = row.latest_state?.trim() || null;
   if (row.counts_as_unchecked === true || state === "not_checked" || state == null) {
+    return "not_checked";
+  }
+  // D-09 (Brian Magazu, 30 Nov 2026): a check that did not finish is Unchecked, so its reason shows.
+  if (
+    row.counts_as_blocked === true ||
+    row.counts_as_timeout === true ||
+    row.counts_as_parse_failure === true ||
+    row.counts_as_unsupported === true ||
+    (state != null && UNFINISHED_STATES.has(state))
+  ) {
     return "not_checked";
   }
   if (state === "exact_official_product") return "exact_official_product";
