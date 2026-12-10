@@ -253,6 +253,17 @@ None. Status words are Poor, Fair, and Good where a figure has no word of its ow
 - **Evidence:** Not started. Watson's #operations request and Marc's approval, 9 Dec 2026.
 - **Open decision:** None.
 
+**X-43 LATER** · After launch
+
+**Status source:** Explicit (Brian Magazu, 10 Dec 2026)
+
+- **Current:** Profile settings (photo upload and display name) are placeholders that answer "Profile settings are not available in this export." The story column's expert row shows a photo from the client setting `expert_photo` (a file shipped with the app), set by a worker, not by the expert.
+- **Desired:** Each signed-in person uploads a photo and sets a display name in Profile settings; the expert row uses the expert's own profile photo.
+- **User value:** People see a real face for their IntoFocus expert, kept current by the expert.
+- **Acceptance:** A photo and name saved in Profile settings appear in the user menu and, for the account's expert, on the expert row for every client, with no file edit.
+- **Evidence:** Not started. Owner when it starts: Watson (file storage and the profile writes).
+- **Open decision:** None.
+
 **X-36 TARGET** · Launch
 
 **Status source:** Explicit (Brian Magazu, 17 Nov 2026, decision 110)
