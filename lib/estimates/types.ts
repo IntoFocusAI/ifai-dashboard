@@ -246,6 +246,15 @@ export type EstimateListingInput = {
 
   /** True when Amazon withholds the listing's Buy Box today (canvas_retail_listings.featured_offer_state = 'withheld'). */
   buyBoxWithheld?: boolean | null;
+  /**
+   * Line 2 only (Brian Magazu, 10 Dec 2026): true when the Buy Box history shows the listing withheld
+   * in every reading of the last 24 hours and in the last reading at least 24 hours old; false when it
+   * was withheld more recently; null when the history could not be read. Absent (not checked) counts.
+   * The Suppressed Listings count does not use it.
+   */
+  buyBoxWithheld24h?: boolean | null;
+  /** When the listing's current withheld stretch began in the Buy Box history, when known. */
+  buyBoxWithheldSince?: string | null;
 
   // MAP. canvas_retail_listings.amz_leakage: Amazon price minus MAP, negative when below MAP.
   amzLeakage?: number | null;

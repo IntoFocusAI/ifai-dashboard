@@ -24,9 +24,8 @@ import { stillOpenDollar } from "../lib/story/dollars.ts";
 import { categoryTrend, stockCard, stockDay, stockTrend, trendStatus } from "../lib/story/cards.ts";
 import { summarizeRun } from "../lib/ai-search/summary.ts";
 import { PENDING_FIGURE_WORD } from "../lib/pending-figure.ts";
-import { closedLines, stillOpen } from "../lib/roadmap/progress.ts";
-import { monthFigure, monthText, stillOpenFigureTip } from "../components/v3/live/progress/progress-copy.ts";
-import { FIX_ROW_LINES } from "../lib/fender-canvas/action-items-fix-list.ts";
+import { stillOpen } from "../lib/roadmap/progress.ts";
+import { monthFigure, stillOpenFigureTip } from "../components/v3/live/progress/progress-copy.ts";
 
 afterEach(() => resetActiveClientForTests(null));
 
@@ -333,16 +332,27 @@ test("headline patterns and their fallbacks", () => {
 
 test("still open is Roadmap · Progress's figure: the same function, rule and words (one source)", () => {
   const parts = [line("out_of_stock", 1200), line("buy_box", 2400), line("missing_specs", 120)];
-  const est = { ...estimates(parts), phase1: { ...line("phase_1", 3720), parts } } as unknown as ClientEstimates;
-  const progress = stillOpen(est.phase1, est.catalog, new Set(), est.dataAsOf);
-  assert.equal(stillOpenDollar(est)?.figure, monthText(progress!.sum));
-  assert.equal(stillOpenDollar(est)?.figure, "$310");
-  assert.equal(stillOpenDollar(est)?.tip, stillOpenFigureTip(progress!.sum, progress!.result));
+  const base = { ...estimates(parts), phase1: { ...line("phase_1", 3720), parts } };
+  // No AI read joined: the measured total is Phase 1 alone, with the asterisk.
+  const est = base as unknown as ClientEstimates;
+  const progress = stillOpen(est);
+  assert.ok(progress && progress !== "loading");
+  assert.equal(stillOpenDollar(est)?.figure, monthFigure(progress.sum, progress.result));
+  assert.equal(stillOpenDollar(est)?.figure, "$310*");
+  assert.equal(stillOpenDollar(est)?.tip, stillOpenFigureTip(progress.sum, progress.result));
   assert.equal(stillOpenDollar(est)?.key, "summary-still-open");
-  const closed = closedLines(FIX_ROW_LINES, (itemId) => itemId === "finding:buy_box");
-  assert.equal(stillOpenDollar(est, closed)?.figure, "$110");
-  assert.equal(stillOpenDollar(est, closed)?.figure, monthText(stillOpen(est.phase1, est.catalog, closed, est.dataAsOf)!.sum));
-  assert.equal(buildStories(input({ estimates: est })).summary.dollar?.figure, "$310");
+  // With lines 8 and 9 ($1,200 + $1,200 a year, retailer share 50%): ($3,720 + $1,200) / 12 = $410.
+  const ai = { phase: "ready", unbranded: line("ai_unbranded", 1200), branded: line("ai_branded", 1200), retailerShare: 0.5, rates: { unbranded: null, branded: null } };
+  const withAi = { ...base, ai } as unknown as ClientEstimates;
+  assert.equal(stillOpenDollar(withAi)?.figure, "$410");
+  // Won back comes off: $410 - $100 = $310.
+  assert.equal(stillOpenDollar(withAi, { low: 100, mid: 100, high: 100 })?.figure, "$310");
+  const again = stillOpen(withAi, { low: 100, mid: 100, high: 100 });
+  assert.ok(again && again !== "loading");
+  assert.equal(stillOpenDollar(withAi, { low: 100, mid: 100, high: 100 })?.figure, monthFigure(again.sum, again.result));
+  assert.equal(buildStories(input({ estimates: withAi })).summary.dollar?.figure, "$410");
+  // While the AI read loads, the figure waits.
+  assert.equal(stillOpenDollar({ ...base, ai: { phase: "loading" } } as unknown as ClientEstimates)?.figure, PENDING_FIGURE_WORD);
 });
 
 test("hover map: only the four data spokes swap the column", () => {

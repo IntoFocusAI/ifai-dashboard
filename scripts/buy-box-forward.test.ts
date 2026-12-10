@@ -120,7 +120,7 @@ test("no backward-looking Buy Box figure remains", () => {
   // The 12-month window is only a sales-rate fallback now: no input counts days without a Buy Box.
   assert.ok(!r.trail.inputs.some((i) => /^no_buy_box_days|without a Buy Box/.test(`${i.key} ${i.label}`)));
   assert.ok(!r.trail.benchmarks.some((b) => b.id === "brand_loss_share"));
-  assert.match(r.trail.formula, /^For each listing Amazon withholds the Buy Box from today/);
+  assert.match(r.trail.formula, /^For each listing Amazon has withheld the Buy Box from for 24 hours/);
   // No source names the old line, its title, or its 12-month formula.
   const files: string[] = [];
   const walk = (dir: string) => {
@@ -223,15 +223,20 @@ test("the 12-month rate is used only when the 30-day rate is not available", () 
   const m = rate("M");
   assert.equal(m.ok === false ? m.reason : null, "no_sales_source");
   assert.equal(buyBoxDays365(FALLBACK[0]!), 100);
-  // Over 30 days: H $365 x 30 = $10,950; I $30 x 30 = $900; J $200 x 30 = $6,000; L $0. Sum $17,850 x 70 / 80 / 90%.
+  // Over 30 days: H $365 x 30 = $10,950; I $30 x 30 = $900; J $200 x 30 = $6,000; L $0, each x 70 / 80 / 90%.
+  // The cap (Brian Magazu, 10 Dec 2026), 80% of 12-month sales scaled to 30 days: H $36,500 -> $2,400,
+  // J $8,000 -> $526.03, I $99,999 -> $6,575 (not reached). I: $630 / $720 / $810.
   const r = estimateBuyBox(FALLBACK, {}, 30);
-  assert.deepEqual(r.range, { low: 12495, mid: 14280, high: 16065 });
+  assert.deepEqual(r.range, { low: 3556, mid: 3646, high: 3736 });
   assert.equal(r.trail.inputs.find((i) => i.key === "listings_rate_30")?.value, 1);
   assert.equal(r.trail.inputs.find((i) => i.key === "listings_rate_12_months")?.value, 3);
   assert.equal(r.trail.inputs.find((i) => i.key === "sales_last_12_months")?.value, 44500);
   assert.equal(r.trail.inputs.find((i) => i.key === "buy_box_days_365")?.value, 170);
   assert.match(r.trail.formula, /fewer than 7 of those days, take its sales in the last 12 months and divide by the days in the last 365/);
-  assert.equal(buyBoxRateSplitText(r), "1 priced on their last 30 days, 3 on their last 12 months, 0 estimated from Amazon sales rank, 2 Not available*.");
+  assert.equal(
+    buyBoxRateSplitText(r),
+    "1 priced on their last 30 days, 3 on their last 12 months, 0 estimated from Amazon sales rank, 2 Not available*. Counted once withheld for 24 hours. 2 capped at 80% of their sales in the last 12 months.",
+  );
 });
 
 test("the 12-month rate needs 30 days with the Buy Box in the last 365", () => {
@@ -258,7 +263,7 @@ test("each listing's tooltip names the window its rate came from, in plain words
   );
   assert.equal(
     buyBoxListingMath(row(r, "H")!),
-    "Rate from the last 12 months. $36,500.00 in the last 12 months over the 100 of the last 365 days it held the Buy Box is $365.00 a day. Times 30 days times 80% is $8.76K; with 70% to 90%, $7.66K to $9.86K.",
+    "Rate from the last 12 months. $36,500.00 in the last 12 months over the 100 of the last 365 days it held the Buy Box is $365.00 a day. Times 30 days times 80% is $8.76K; with 70% to 90%, $7.66K to $9.86K. Capped at 80% of its sales in the last 12 months ($36,500.00), scaled to 30 days: $2.40K.",
   );
   assert.equal(
     buyBoxListingMath(row(r, "L")!),
@@ -392,8 +397,9 @@ test("rate order per listing: last 30 days, then last 12 months, then the Keepa 
   // S: 10 x 1 / 1.5 / 2 units at $50 over 30 days in stock = $16.67 / $25 / $33.33 a day; x 30 = $500 / $750 / $1,000.
   const s = row(r, "S")!.range!;
   assert.deepEqual([s.low, s.mid, s.high].map(Math.round), [350, 600, 900]);
-  // T $720, U $20 a day x 30 = $600 -> 420 / 480 / 540, R $0, P $480, S $600.
-  assert.deepEqual(r.range, { low: 1610, mid: 2280, high: 3060 });
+  // T $720, U $20 a day x 30 = $600 -> 420 / 480 / 540, capped at 80% of $6,000 over 30 days = $394.52,
+  // R $0, P $480, S $600.
+  assert.deepEqual(r.range, { low: 1585, mid: 2195, high: 2915 });
   assert.equal(r.trail.coverage.tooltip, "Based on 5 of 7 listings (3 measured, 2 estimated)");
   assert.equal(r.trail.inputs.find((i) => i.key === "listings_rate_sales_rank")?.value, 1);
   assert.equal(r.trail.inputs.find((i) => i.key === "listings_rate_monthly_sold")?.value, 1);
@@ -403,7 +409,7 @@ test("rate order per listing: last 30 days, then last 12 months, then the Keepa 
   // The headline's N of M tooltip splits the priced listings by source.
   assert.equal(
     buyBoxRateSplitText(r),
-    "2 priced on their last 30 days, 1 on their last 12 months, 1 estimated from Amazon sales rank, 1 estimated from Amazon's bought-in-past-month figure, 2 Not available*.",
+    "2 priced on their last 30 days, 1 on their last 12 months, 1 estimated from Amazon sales rank, 1 estimated from Amazon's bought-in-past-month figure, 2 Not available*. Counted once withheld for 24 hours. 1 capped at 80% of its sales in the last 12 months.",
   );
   // The same function the other lines use: no copy of the rank curve or the multiplier.
   const src = readFileSync(new URL("../lib/estimates/buy-box.ts", import.meta.url), "utf8");

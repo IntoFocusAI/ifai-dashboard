@@ -22,6 +22,14 @@ import { RANK_CURVES } from "./benchmarks";
 import { estimateEnterprise, type BrandRevenueInput } from "./enterprise";
 import { calibrateRankCurve, type RankCurve } from "./rank-curve";
 import { estimateListingLines, type ListingEstimates } from "./rollup";
+import {
+  applyWithheldPersistence,
+  BUY_BOX_HISTORY_LOOKBACK_DAYS,
+  loadBuyBoxHistory,
+  withheldPersistence,
+  type BuyBoxHistoryClient,
+  type WithheldPersistence,
+} from "./buy-box-withheld";
 import { rankCurvePoints, type SalesContext } from "./sales-coverage";
 import type { EstimateLineId, EstimateListingInput, EstimateRange, EstimateResult } from "./types";
 
@@ -303,14 +311,40 @@ export async function loadEstimateViewRows(client: EstimateReadClient): Promise<
 /** Reads and prices one client's listings. The client comes from the read client and the settings passed. */
 export async function loadClientEstimates(
   client: EstimateReadClient,
-  settings: { amazon_rank_category?: string | null; revenue_inputs?: BrandRevenueInput | null },
+  settings: { amazon_rank_category?: string | null; revenue_inputs?: BrandRevenueInput | null; buy_box_history_table?: string | null },
   dataAsOf: string = todayIso(),
+  now: Date = new Date(),
 ): Promise<ClientEstimates> {
   const rankCategory = settings.amazon_rank_category ?? null;
   const [rows, likely] = await Promise.all([loadEstimateViewRows(client), loadLikelyMiscategorized(client)]);
   const listings = joinEstimateListings(rows, rankCategory);
   for (const l of listings) l.miscategorized = likely.has(l.asin);
+  applyWithheldPersistence(listings, await loadWithheldPersistence(client, settings.buy_box_history_table ?? null, listings, now));
   return buildClientEstimates(listings, { rankCategory, dataAsOf, revenue: settings.revenue_inputs ?? null });
+}
+
+/**
+ * Line 2's 24-hour rule (Brian Magazu, 10 Dec 2026) for the listings withheld now, from the client's
+ * Buy Box map history. Null when the history is not set or its read fails: line 2 then cannot confirm
+ * how long any listing has been withheld, and says so.
+ */
+export async function loadWithheldPersistence(
+  client: EstimateReadClient,
+  historyTable: string | null,
+  listings: readonly EstimateListingInput[],
+  now: Date = new Date(),
+): Promise<Map<string, WithheldPersistence> | null> {
+  const withheld = listings.filter((l) => l.buyBoxWithheld === true).map((l) => l.asin);
+  if (withheld.length === 0) return new Map();
+  const history = client as unknown as Partial<BuyBoxHistoryClient>;
+  if (!historyTable || typeof history.schema !== "function") return null;
+  const start = new Date(now.getTime() - BUY_BOX_HISTORY_LOOKBACK_DAYS * 86_400_000);
+  try {
+    const readings = await loadBuyBoxHistory(history as BuyBoxHistoryClient, historyTable, withheld, start);
+    return withheldPersistence(withheld, readings, now, start);
+  } catch {
+    return null;
+  }
 }
 
 /**

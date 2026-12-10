@@ -1,7 +1,7 @@
 import { ALL_BENCHMARKS } from "@/lib/estimates/benchmarks";
-import type { CatalogSalesCoverage } from "@/lib/estimates/sales-coverage";
 import { perMonth } from "@/lib/estimates/monthly";
-import { PHASE_1_LINES, rollupPhase1 } from "@/lib/estimates/rollup";
+import type { ClientEstimates } from "@/lib/estimates/live-inputs";
+import { PHASE_1_LINES, rollupMeasuredTotal } from "@/lib/estimates/rollup";
 import type { Benchmark, BenchmarkSource, EstimateLineId, EstimateResult, SalesSourceSplit } from "@/lib/estimates/types";
 import type { PlanPhase } from "@/lib/fender-canvas/roadmap-plan";
 import { currentSnapshot, type DoneEstimateSnapshotRow, type DoneEstimateTrail } from "@/lib/set-aside/done-estimate";
@@ -12,8 +12,11 @@ import { currentSnapshot, type DoneEstimateSnapshotRow, type DoneEstimateTrail }
 
    Both figures follow the approved overlap rules (docs/dollar-estimates-proposal.md section 4; Brian
    Magazu, 8 Dec 2026, on PR 423), the same rules as Phase 1 and the measured total:
-   - Still open = Phase 1 rebuilt from the listing-fix lines that are not Done or set aside, divided
-     by 12. With nothing done it equals Phase 1 divided by 12 (Action Items' Phase 1 lift).
+   - Still open = the measured total divided by 12, less won back to date (ST-01, decision 228; Brian
+     Magazu, 10 Dec 2026). The measured total is Phase 1 + (line 8 + line 9) x (1 - the retailer
+     share of AI sources), rollupMeasuredTotal. With nothing won back it equals the measured total
+     divided by 12. The story column's Summary ledger and Roadmap · Progress both call stillOpen, so
+     the two always match.
    - Won back to date = the monthly estimates the Done items carried, counting only Phase 1 lines and
      each line once (the newest Done). MAP sits beside the total (rule 2); AI slices, brand-site
      pages, Actuation and Roadmap dollars are shares of the AI lines and are never added (rule 6).
@@ -140,27 +143,79 @@ export function closedLines(lineOfItem: Readonly<Record<string, string>>, isClos
   return new Set(Object.entries(lineOfItem).filter(([itemId]) => isClosed(itemId)).map(([, line]) => line));
 }
 
+/** What still open reads: Phase 1, the AI lines when joined, and the catalog for the trail. */
+export type StillOpenEstimates = Pick<ClientEstimates, "phase1" | "catalog" | "dataAsOf" | "ai">;
+
+const AI_LINE_TITLES = "AI Search: Unbranded Discovery gap and Branded Consideration";
+
 /**
- * Still open under the overlap rules: Phase 1 rebuilt from its lines that are not closed, divided by
- * 12, with its own trail (the same inputs, sources and confidence as Phase 1). Null when Phase 1 has
- * no figure.
+ * The approved measured total (rollupMeasuredTotal): Phase 1 + (line 8 + line 9) x (1 - the retailer
+ * share of AI sources), with lines 8 and 9 and the share exactly as the AI Search Visibility total
+ * reads them. "loading" while the AI read loads. When the AI lines are not available the total is
+ * Phase 1 alone, with the asterisk and a note naming the lines left out.
+ */
+export function measuredTotalOf(est: StillOpenEstimates): EstimateResult | "loading" {
+  const ai = est.ai;
+  if (ai?.phase === "loading") return "loading";
+  const ready = ai?.phase === "ready" ? ai : null;
+  const lineRange = (line: EstimateResult | undefined) => (line && line.status === "estimated" ? line.range : null);
+  const unbranded = lineRange(ready?.unbranded);
+  const branded = lineRange(ready?.branded);
+  const total = rollupMeasuredTotal(est.phase1, { unbranded, branded, retailerShare: ready?.retailerShare ?? 0 }, est.catalog, est.dataAsOf);
+  const missing = !unbranded || !branded;
+  const aiAsterisk = Boolean((unbranded && ready?.unbranded.asterisk) || (branded && ready?.branded.asterisk));
+  if (!missing && !aiAsterisk && !est.phase1.asterisk) return total;
+  return {
+    ...total,
+    asterisk: total.asterisk || missing || aiAsterisk,
+    trail: { ...total.trail, notes: [...total.trail.notes, ...(missing ? [`Not available* and left out: ${AI_LINE_TITLES}.`] : [])] },
+  };
+}
+
+/** Lines with a figure (N) of the lines the measured total adds (M): Phase 1's priced lines plus the two AI lines. */
+function lineCount(total: EstimateResult, est: StillOpenEstimates): { priced: number; total: number } {
+  const phase1 = (est.phase1.parts ?? []).filter((part) => part.range).length;
+  const ai = est.ai?.phase === "ready" ? [est.ai.unbranded, est.ai.branded].filter((line) => line.status === "estimated" && line.range).length : 0;
+  return { priced: phase1 + ai, total: phase1 + 2 };
+}
+
+/**
+ * Still open (ST-01, decision 228; Brian Magazu, 10 Dec 2026): the measured total divided by 12,
+ * less won back to date, each of low, mid and high, never below $0. Pass won back's sum; null (its
+ * read failed) takes nothing off and adds the asterisk. "loading" while the AI read loads; null when
+ * neither Phase 1 nor the AI lines have a figure. The Summary ledger and Roadmap · Progress both read
+ * this function, so the two always match.
  */
 export function stillOpen(
-  phase1: EstimateResult,
-  catalog: CatalogSalesCoverage,
-  closed: ReadonlySet<string>,
-  dataAsOf: string | null = null,
-): { sum: ProgressSum; result: EstimateResult } | null {
-  const parts = (phase1.parts ?? []).filter((part) => part.range);
-  if (!parts.length) return null;
-  const open = parts.filter((part) => !closed.has(part.lineId));
-  const annual = rollupPhase1(open, catalog, dataAsOf);
-  const result = perMonth(annual, {
+  est: StillOpenEstimates,
+  won: Pick<ProgressSum, "low" | "mid" | "high"> | null = { low: 0, mid: 0, high: 0 },
+): { sum: ProgressSum; result: EstimateResult } | "loading" | null {
+  const total = measuredTotalOf(est);
+  if (total === "loading") return "loading";
+  if (total.status !== "estimated" || !total.range) return null;
+  const monthly = perMonth(total, {
     title: "Still open, a month",
-    formulaLead: "Phase 1 from the listing fixes not marked Done or set aside, divided by 12.",
+    formulaLead: "The measured total divided by 12, less won back to date.",
   });
-  const range = result.range ?? { low: 0, mid: 0, high: 0 };
-  return { sum: { ...range, priced: open.length, total: parts.length }, result };
+  const m = monthly.range ?? { low: 0, mid: 0, high: 0 };
+  const off = won ?? { low: 0, mid: 0, high: 0 };
+  const range = { low: Math.max(0, m.low - off.low), mid: Math.max(0, m.mid - off.mid), high: Math.max(0, m.high - off.high) };
+  const result: EstimateResult = {
+    ...monthly,
+    range,
+    asterisk: monthly.asterisk || won == null,
+    trail: {
+      ...monthly.trail,
+      means: "Added sales in a month still to win: the measured total (every listing fix plus the AI Search lines) less what the fixes marked Done have won back.",
+      inputs: [
+        ...monthly.trail.inputs,
+        { key: "measured_total_month", label: "Measured total, a month (mid)", value: Math.round(m.mid), unit: "usd", kind: "derived", source: "measured_total / 12", asOf: est.dataAsOf },
+        { key: "won_back_month", label: "Won back to date, a month (mid)", value: won ? Math.round(won.mid) : null, unit: "usd", kind: "derived", source: "done_estimate_snapshots", asOf: est.dataAsOf },
+      ],
+      notes: [...monthly.trail.notes, ...(won == null ? ["Won back to date could not be read, so nothing is taken off."] : [])],
+    },
+  };
+  return { sum: { ...range, ...lineCount(total, est) }, result };
 }
 
 export const PROGRESS_WINDOWS: readonly ProgressWindow[] = ["days_1_30", "days_31_60", "days_61_90", "other"];

@@ -56,10 +56,10 @@ export function wonBackTip(sum: ProgressSum): string {
 
 export function stillOpenTip(sum: ProgressSum): string {
   const range = ` Range: ${formatMoneySpan(sum.low, sum.high)} a month.`;
-  return `Phase 1 divided by 12, from the listing fixes not marked Done or set aside: ${formatInt(sum.priced)} of ${formatInt(sum.total)} lines. With none marked, it equals the Phase 1 lift divided by 12.${range} Opens its inputs, sources and formula.`;
+  return `The measured total divided by 12, less won back to date. The measured total is every listing fix (Phase 1) plus the AI Search lines, less the retailer share of AI sources: ${formatInt(sum.priced)} of ${formatInt(sum.total)} lines have a figure.${range} Opens its inputs, sources and formula.`;
 }
 
-export const STILL_OPEN_ERROR_TIP = "Phase 1 could not be read, so the figure still open is not shown.";
+export const STILL_OPEN_ERROR_TIP = "The measured total could not be read, so the figure still open is not shown.";
 
 export const NOT_ADDED_TITLE = "Listed, not added";
 export function notAddedTip(line: string | null): string {
