@@ -450,6 +450,30 @@ export const BUY_BOX_LOST_SHARE: Benchmark = {
   sources: [SOURCES.gleason2026, SOURCES.feedvisorBuyBox],
 };
 
+/**
+ * Line 2's cap (Brian Magazu, 10 Dec 2026): no withheld listing's yearly figure is more than this
+ * share of its own sales in the last 12 months (SmartScout), the same 80% as the formula's mid share.
+ * Low, mid and high are each capped. Over a shorter period the cap is scaled to the period's days.
+ */
+export const BUY_BOX_SALES_CAP: Benchmark = {
+  id: "buy_box_sales_cap",
+  label: "Most a withheld listing can add, as a share of its sales in the last 12 months",
+  unit: "share",
+  low: 0.8,
+  mid: 0.8,
+  high: 0.8,
+  basis: "approved_assumption",
+  credibility:
+    "IntoFocus rule, Brian Magazu 10 Dec 2026: the same 80% as the share of sales lost while the Buy Box is withheld, applied to the listing's own 12-month sales so a busy last 30 days cannot carry a year above what the listing sold.",
+  sources: [],
+};
+
+/**
+ * Line 2 counts a listing only once the Buy Box history shows it withheld for this many hours
+ * (Brian Magazu, 10 Dec 2026). The Suppressed Listings count does not use it.
+ */
+export const BUY_BOX_WITHHELD_HOURS = 24;
+
 // ---------------------------------------------------------------------------------------------
 // Line 3: MAP
 // ---------------------------------------------------------------------------------------------
@@ -726,6 +750,7 @@ export const EARNED_MEDIA_CONTEXT_SOURCES: BenchmarkSource[] = [SOURCES.ahrefsBr
 export const ALL_BENCHMARKS: Benchmark[] = [
   BRAND_LOSS_SHARE,
   BUY_BOX_LOST_SHARE,
+  BUY_BOX_SALES_CAP,
   MAP_VOLUME_KEPT,
   SPLINTERED_LIFT,
   ...SPEC_LIFT_BANDS.map((b) => b.benchmark),

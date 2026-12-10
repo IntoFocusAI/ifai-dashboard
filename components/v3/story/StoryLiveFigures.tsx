@@ -7,8 +7,7 @@ import { useCheckSetAsides } from "@/components/v3/live/SetAsideTable";
 import { usePriceMatches } from "@/components/v3/live/usePriceMatches";
 import { useWithheldListings } from "@/components/v3/live/useWithheldListings";
 import { monthText, READ_ERROR_TITLE, readErrorTip, wonBackTip } from "@/components/v3/live/progress/progress-copy";
-import { FIX_ROW_LINES } from "@/lib/fender-canvas/action-items-fix-list";
-import { closedLines, progressEntries, wonBack } from "@/lib/roadmap/progress";
+import { progressEntries, wonBack } from "@/lib/roadmap/progress";
 import { useDoneProgress, type DoneProgressRead } from "@/lib/roadmap/progress-read";
 import { formatInt } from "@/lib/fender-canvas/format";
 import { priceMatchCounts, priceMatchesByListing, priceMatchScope, withoutIgnored } from "@/lib/fender-canvas/price-match";
@@ -17,7 +16,6 @@ import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 import { DollarCard, LedgerCard } from "@/lib/canvas-sdk/story/StoryParts";
 import { SPOKE_TOTAL_LINES } from "@/lib/story/spoke-totals";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
-import { roadmapSetAsideKey } from "@/lib/export/roadmap-csv";
 import { stillOpenDollar } from "@/lib/story/dollars";
 import type { StoryDollar } from "@/lib/story/types";
 
@@ -85,16 +83,15 @@ export function CatalogStrip({ dollar, onOpen }: { dollar: StoryDollar | null; o
 }
 
 /**
- * Summary's ledger (ST-09): won back to date beside still open, from the same read and rules as
- * Roadmap · Progress (lib/roadmap/progress-read.ts, lib/roadmap/progress.ts), so the two screens
- * always match. Still open leaves out the listing fixes whose to-do is Done or set aside.
+ * Summary's ledger (ST-09): won back to date beside still open, from the same read and function as
+ * Roadmap · Progress (lib/roadmap/progress-read.ts, lib/roadmap/progress.ts stillOpen), so the two
+ * screens always match. Still open is the measured total divided by 12, less won back to date.
  */
 export function StoryLedger({ estimates, pending, onOpen }: { estimates: ClientEstimates | null; pending: StoryDollar | null; onOpen: (spokeId: string, subTab?: string) => void }) {
   const read = useDoneProgress();
-  const ctl = useCheckSetAsides(SET_ASIDE_CHECKS.commandCenterQueue, "Action Items");
   const open = useMemo(() => {
-    if (!estimates) return pending;
-    return stillOpenDollar(estimates, closedLines(FIX_ROW_LINES, (itemId) => ctl.active.has(roadmapSetAsideKey({ id: itemId }))));
-  }, [ctl.active, estimates, pending]);
+    if (!estimates || read.phase === "loading") return pending ?? null;
+    return stillOpenDollar(estimates, read.phase === "ready" ? wonBack(progressEntries(read.records, read.snapshots, () => null)) : null);
+  }, [estimates, pending, read]);
   return <LedgerCard open={open} wonBack={<WonBackFigure read={read} />} onOpen={onOpen} />;
 }

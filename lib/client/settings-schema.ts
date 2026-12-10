@@ -132,6 +132,11 @@ export type ClientSettings = {
    */
   amazon_rank_category?: string | null;
   /**
+   * "schema.table" of the client's Buy Box map history (one row per change), for line 2's 24-hour
+   * withheld rule. Missing: line 2 cannot confirm how long a listing has been withheld.
+   */
+  buy_box_history_table?: string | null;
+  /**
    * The client's AI Search question list as its battery table stores it (decision 89), for
    * history gaps and question roles. Held here, not in the code, so a browser gets only the lists
    * of the clients its viewer may open (X-16). Omitted means no list.
@@ -206,9 +211,10 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "expert_name",
   "expert_photo",
   "amazon_rank_category",
+  "buy_box_history_table",
   "prompt_battery",
 ];
-const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "expert_photo", "amazon_rank_category", "prompt_battery"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "expert_photo", "amazon_rank_category", "buy_box_history_table", "prompt_battery"]);
 
 type Problems = string[];
 type Obj = Record<string, unknown>;
@@ -347,6 +353,10 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
     if (isText(raw.expert_photo) && !raw.expert_photo.startsWith("/")) out.push("expert_photo must be a path under public/, starting with /");
   }
   if ("amazon_rank_category" in raw && raw.amazon_rank_category !== undefined) textOrNull(raw, "amazon_rank_category", out);
+  if ("buy_box_history_table" in raw && raw.buy_box_history_table !== undefined) {
+    textOrNull(raw, "buy_box_history_table", out);
+    if (isText(raw.buy_box_history_table) && !/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(raw.buy_box_history_table)) out.push("buy_box_history_table must be schema.table");
+  }
   for (const f of ["is_default", "regional_site_rule"]) bool(raw, f, out);
   texts(raw, "brand_name_terms", out, { nonEmpty: true, lower: true });
   texts(raw, "product_line_terms", out, { lower: true });
