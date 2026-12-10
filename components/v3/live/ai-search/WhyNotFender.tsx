@@ -7,9 +7,13 @@ import { useAnswerText } from "@/components/v3/live/ai-search/useAnswerText";
 import type { CitationEvidence } from "@/lib/ai-search/citations";
 import { answerLookupId, whyNotBrand } from "@/lib/ai-search/why-not-brand";
 import type { AiCallRow } from "@/lib/ai-search/types";
+import type { ReactNode } from "react";
 
-/** One plain sentence about a competitor-led answer, then its cited pages and the stored answer on demand. */
-export function WhyNotFender({ row, pages }: { row: AiCallRow; pages: CitationEvidence[] }) {
+/**
+ * One plain sentence about a competitor-led answer, then its cited pages and the stored answer on demand.
+ * `lead` (the question and where it ran) shares the sentence's line, so a row reads on one line.
+ */
+export function WhyNotFender({ row, pages, lead }: { row: AiCallRow; pages: CitationEvidence[]; lead?: ReactNode }) {
   const lookup = answerLookupId(row.id);
   const stored = lookup === null || row.answer_text !== undefined ? (row.answer_text ?? null) : undefined;
   const answer = useAnswerText(lookup ?? row.id, stored);
@@ -21,8 +25,9 @@ export function WhyNotFender({ row, pages }: { row: AiCallRow; pages: CitationEv
 
   return (
     <div className="ai-why-not" data-ai-why-not={row.id}>
-      <p className="ai-why-not-summary" data-ai-why-summary>
-        {view.summary}
+      <p className="ai-why-not-summary">
+        {lead}
+        <span data-ai-why-summary>{view.summary}</span>
       </p>
       {view.pages.length ? (
         <details>

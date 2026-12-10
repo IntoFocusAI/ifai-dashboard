@@ -7,6 +7,9 @@ import { competitorsSpokeLead } from "../lib/ai-search/canvas-surfaces.ts";
 import {
   competitorLeadPie,
   competitorWinsFigure,
+  WINS_GRAPH_MAX,
+  WINS_GRAPH_TOP,
+  winsGraphMarks,
 } from "../lib/ai-search/competitor-wins-lead.ts";
 import { competitorTallies } from "../lib/ai-search/competitors.ts";
 import { headlineCompetitorWins } from "../lib/ai-search/question-role.ts";
@@ -145,4 +148,30 @@ test("Competitor Wins panel leads with the hero before the table title", () => {
   assert.doesNotMatch(hero, /\u2014/);
   assert.doesNotMatch(hero, /\stitle=/);
   assert.doesNotMatch(read("lib/ai-search/competitor-wins-lead.ts"), /\u2014/);
+});
+
+/* Worker 38.22 (Brian Magazu, 10 Dec 2026): since A-12 the rivals come from every brand the readings
+   name (58 for Fender, 120 for Ledlenser on 10 Dec), so the graph draws the top 10, opens to 20, and
+   never more. The table and its Download CSV keep every rival. */
+test("the graph draws the top 10 rivals, opens to 20, never more", () => {
+  const marks = Array.from({ length: 58 }, (_, i) => ({ brand: `B${i}`, wins: 100 - i }));
+  assert.equal(WINS_GRAPH_TOP, 10);
+  assert.equal(WINS_GRAPH_MAX, 20);
+  assert.deepEqual(winsGraphMarks(marks, false), marks.slice(0, 10));
+  assert.deepEqual(winsGraphMarks(marks, true), marks.slice(0, 20));
+  assert.equal(winsGraphMarks(marks.slice(0, 7), true).length, 7);
+  const hero = read("components/v3/live/ai-search/CompetitorWinsHero.tsx");
+  assert.match(hero, /winsGraphMarks\(all, opened\)/);
+  assert.match(hero, /Top \{formatInt\(marks\.length\)\} of \{formatInt\(all\.length\)\} rivals/);
+  assert.match(hero, /`Show \$\{formatInt\(WINS_GRAPH_TOP\)\}`/);
+});
+
+test("the answers list draws 25 at a time with the shared Show more rule (decision 20.4)", () => {
+  const panel = read("components/v3/live/ai-search/CompetitorWinsPanel.tsx");
+  assert.match(panel, /const \{ shown, footer \} = useRowLimit\(keys\)/);
+  assert.match(panel, /rows\.slice\(0, shown\)\.map/);
+  assert.doesNotMatch(panel, /cited\.filter/, "each row reads its pages from one map");
+  const limit = read("components/v3/live/TableRowLimit.tsx");
+  assert.match(limit, /export function useRowLimit/);
+  assert.match(limit, /const \{ shown, footer \} = useRowLimit\(keys\)/);
 });

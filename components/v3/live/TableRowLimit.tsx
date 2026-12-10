@@ -18,33 +18,19 @@ function isBody(node: ReactNode): node is BodyElement {
 }
 
 /**
- * Draws the first rows of the table body. The caller still sorts and filters every row,
- * so "Show more" reveals the next rows of the same order.
+ * Rows to draw for a list of row keys, and the Show more / Show all footer (decision 20.4).
+ * A new sort, filter, or data set opens on the first rows again.
  */
-export function useTableRowLimit(children: ReactNode): {
-  children: ReactNode;
-  footer: ReactNode;
-  /** React keys of every body row, before the limit. */
-  keys: readonly string[];
-} {
-  const parts = Children.toArray(children);
-  const bodyIndex = parts.findIndex(isBody);
-  const body = bodyIndex >= 0 ? (parts[bodyIndex] as BodyElement) : null;
-  const rows = body ? Children.toArray(body.props.children) : [];
-  const keys = rows.map((row, index) => (isValidElement(row) && row.key != null ? String(row.key) : `#${index}`));
+export function useRowLimit(keys: readonly string[]): { shown: number; footer: ReactNode } {
   const [state, setState] = useState<RowLimitState>(initialRowLimit);
   let limit = state.limit;
   if (!sameRowKeys(state.keys, keys)) {
     limit = nextRowLimit(state, keys);
     setState({ limit, keys });
   }
-  if (!body) return { children, footer: null, keys };
-
-  const total = rows.length;
+  const total = keys.length;
   const shown = rowsShown(limit, total);
-  const limited = [...parts];
-  limited[bodyIndex] = cloneElement(body, undefined, shown < total ? rows.slice(0, shown) : rows);
-  if (shown >= total) return { children: limited, footer: null, keys };
+  if (shown >= total) return { shown, footer: null };
 
   const more = Math.min(TABLE_ROW_STEP, total - shown);
   const footer = (
@@ -76,5 +62,28 @@ export function useTableRowLimit(children: ReactNode): {
       </button>
     </div>
   );
+  return { shown, footer };
+}
+
+/**
+ * Draws the first rows of the table body. The caller still sorts and filters every row,
+ * so "Show more" reveals the next rows of the same order.
+ */
+export function useTableRowLimit(children: ReactNode): {
+  children: ReactNode;
+  footer: ReactNode;
+  /** React keys of every body row, before the limit. */
+  keys: readonly string[];
+} {
+  const parts = Children.toArray(children);
+  const bodyIndex = parts.findIndex(isBody);
+  const body = bodyIndex >= 0 ? (parts[bodyIndex] as BodyElement) : null;
+  const rows = body ? Children.toArray(body.props.children) : [];
+  const keys = rows.map((row, index) => (isValidElement(row) && row.key != null ? String(row.key) : `#${index}`));
+  const { shown, footer } = useRowLimit(keys);
+  if (!body) return { children, footer: null, keys };
+
+  const limited = [...parts];
+  limited[bodyIndex] = cloneElement(body, undefined, shown < rows.length ? rows.slice(0, shown) : rows);
   return { children: limited, footer, keys };
 }

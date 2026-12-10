@@ -5,6 +5,7 @@ import { winVerb } from "@/lib/ai-search/answer-readings";
 import { useMemo, useState } from "react";
 import { HeroBand } from "@/components/v3/live/HeroBand";
 import { clientColumn, ResizableTable } from "@/components/v3/live/ResizableTable";
+import { useRowLimit } from "@/components/v3/live/TableRowLimit";
 import { useClientTableSort } from "@/components/v3/live/useClientTableSort";
 import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryContext";
 import { AiReadGate, EmptyRows, mutedText } from "@/components/v3/live/ai-search/AiReadGate";
@@ -17,7 +18,7 @@ import { WhyNotFender } from "@/components/v3/live/ai-search/WhyNotFender";
 import { useAiExportScope } from "@/components/v3/live/ai-search/useAiExport";
 import { useEvidenceFocus } from "@/components/v3/live/ai-search/useEvidenceFocus";
 import { AI_TABS } from "@/lib/ai-search/canvas-surfaces";
-import { citationEvidence } from "@/lib/ai-search/citations";
+import { citationEvidence, type CitationEvidence } from "@/lib/ai-search/citations";
 import { competitorTallies, isUnbrandedDiscovery, type CompetitorTally } from "@/lib/ai-search/competitors";
 import {
   competitorCategoryLine,
@@ -28,7 +29,7 @@ import { callOutcome, categoryLabel, cleanPrompt, engineLabel, modelLabel } from
 import { summarizeRun } from "@/lib/ai-search/summary";
 import { formatInt } from "@/lib/fender-canvas/format";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
-import type { AiSearchSnapshot } from "@/lib/ai-search/types";
+import type { AiCallRow, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { isWindowHistoryKind } from "@/lib/ai-search/window-display";
 import { leadBrand } from "@/lib/brand-copy";
 import { sameBrand } from "@/lib/ai-search/brand-fold";
@@ -53,6 +54,52 @@ function tallySortValue(row: CompetitorTally, columnId: string): SortInput {
 
 const tallyKey = (row: CompetitorTally) => row.brand;
 
+const NO_PAGES: CitationEvidence[] = [];
+
+/** Each answer's cited pages, read once, so a row does not search every citation. */
+function pagesByAnswer(rows: readonly CitationEvidence[]): Map<string, CitationEvidence[]> {
+  const out = new Map<string, CitationEvidence[]>();
+  for (const row of rows) {
+    const list = out.get(row.simulationId);
+    if (list) list.push(row);
+    else out.set(row.simulationId, [row]);
+  }
+  return out;
+}
+
+/**
+ * Every answer a competitor led, drawn 25 at a time with Show more and Show all (decision 20.4), so
+ * the tab does not draw thousands of answers on load. Each row reads on one line: the question, where
+ * it ran, and the plain sentence; the cited pages and stored answer open below it.
+ */
+function CompetitorAnswers({ rows, pagesBySim }: { rows: AiCallRow[]; pagesBySim: Map<string, CitationEvidence[]> }) {
+  const keys = useMemo(() => rows.map((row) => row.id), [rows]);
+  const { shown, footer } = useRowLimit(keys);
+  return (
+    <>
+      {rows.slice(0, shown).map((row) => (
+        <div key={row.id} className="action-card ai-competitor-answer" data-sim-id={row.sim_id} style={{ marginTop: 6 }}>
+          <WhyNotFender
+            row={row}
+            pages={pagesBySim.get(row.id) ?? NO_PAGES}
+            lead={
+              <>
+                <EvidenceLink focus={{ field: "sim", value: row.id }} tab={AI_TABS.simulations}>
+                  {cleanPrompt(row.prompt)}
+                </EvidenceLink>{" "}
+                <span className="ai-competitor-answer-meta">
+                  {categoryLabel(row.category)} · {engineLabel(row.engine)} · {modelLabel(row.model)}
+                </span>{" "}
+              </>
+            }
+          />
+        </div>
+      ))}
+      {footer}
+    </>
+  );
+}
+
 function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
   const history = useAiHistoryOptional();
   const windowed = isWindowHistoryKind(history?.mode.kind);
@@ -76,8 +123,8 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
         .sort((a, b) => (a.category ?? "").localeCompare(b.category ?? "") || a.sim_id - b.sim_id),
     [snapshot.calls],
   );
-  const cited = useMemo(
-    () => citationEvidence(snapshot.calls, snapshot.citations, "commercial").rows,
+  const pagesBySim = useMemo(
+    () => pagesByAnswer(citationEvidence(snapshot.calls, snapshot.citations, "commercial").rows),
     [snapshot],
   );
   const shown = brand ? losses.filter((row) => sameBrand(row.primary_brand, brand)) : losses;
@@ -141,19 +188,7 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
               <span>{brand ? `Answers where ${brand} led` : "Every answer a competitor led"}</span>
               <span className="tag-badge tag-neutral">{formatInt(shown.length)} answers</span>
             </div>
-            {shown.map((row) => (
-              <div key={row.id} className="action-card" data-sim-id={row.sim_id} style={{ marginTop: 6 }}>
-                <div className="action-head">
-                  <EvidenceLink focus={{ field: "sim", value: row.id }} tab={AI_TABS.simulations}>
-                    {cleanPrompt(row.prompt)}
-                  </EvidenceLink>
-                </div>
-                <div className="action-details" style={{ fontSize: 12 }}>
-                  {categoryLabel(row.category)} · {engineLabel(row.engine)} · {modelLabel(row.model)}
-                </div>
-                <WhyNotFender row={row} pages={cited.filter((citation) => citation.simulationId === row.id)} />
-              </div>
-            ))}
+            <CompetitorAnswers rows={shown} pagesBySim={pagesBySim} />
           </div>
         </>
       )}

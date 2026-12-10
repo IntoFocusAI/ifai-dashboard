@@ -41,3 +41,15 @@ export function competitorLeadPie(competitorWins: number, resolved: number): Pie
     ].filter((slice) => slice.count > 0),
   };
 }
+
+/**
+ * The Competitor Wins graph draws the top 10 rivals and opens to 20, never more (Brian Magazu,
+ * 10 Dec 2026). The table under it and its Download CSV keep every rival.
+ */
+export const WINS_GRAPH_TOP = 10;
+export const WINS_GRAPH_MAX = 20;
+
+/** The rivals the graph draws: the first 10, or the first 20 when opened. Marks arrive most wins first. */
+export function winsGraphMarks<T>(marks: readonly T[], opened: boolean): T[] {
+  return marks.slice(0, opened ? WINS_GRAPH_MAX : WINS_GRAPH_TOP);
+}
