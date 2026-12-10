@@ -79,9 +79,12 @@ export function searchHeadline(topClass: string | null, brand: string, site: str
   return words ? `AI learns about ${brand} mostly from ${words}, not ${site}.` : null;
 }
 
-/** Competitive Radar: the rival AI recommends most often in unbranded answers (A-12 readings). */
+/**
+ * Competitive Radar: the rival AI recommends most often in unbranded answers (A-12 readings).
+ * Shortened to fit three lines at 18 and 19 px (Brian Magazu, 10 Dec 2026; draft wording his).
+ */
 export function radarHeadline(rival: string | null, brand: string, guides: boolean): string {
   if (!rival) return `AI recommends no rival in place of ${brand}.`;
-  const first = `${rival} is the brand AI recommends most in place of ${brand}.`;
-  return guides ? `${first} It wins with guides ${brand} is missing from.` : first;
+  if (guides) return `AI recommends ${rival} most in place of ${brand}, through guides ${brand} is missing from.`;
+  return `${rival} is the brand AI recommends most in place of ${brand}.`;
 }
