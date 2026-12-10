@@ -14,7 +14,7 @@ import { OverviewHero } from "@/components/combo/overview/OverviewHero";
 import { OverviewKpis } from "@/components/combo/overview/OverviewKpis";
 import { OverviewMiniMap } from "@/components/combo/overview/OverviewMiniMap";
 import { SectionHead } from "@/components/combo/overview/OverviewParts";
-import { OverviewSpokeCards } from "@/components/combo/overview/OverviewSpokeCards";
+import { AREA_STORIES, ComboStory } from "@/components/combo/story/ComboStory";
 import { minimalMetrics } from "@/components/combo/overview/overview-data";
 
 export type ComboOverviewProps = {
@@ -43,7 +43,8 @@ export function ComboOverview({ spec, onOpen }: ComboOverviewProps) {
 
       <section className="ov-glance" aria-labelledby="ov-glance-h">
         <SectionHead id="ov-glance-h" title="Where things stand" />
-        <div className="ov-glance-grid">
+        <div className={`ov-glance-grid${spec.story ? " has-story" : ""}`}>
+          {spec.story ? <ComboStory spec={spec} storyId="summary" onOpen={onOpen} className="combo-card ov-story-card" /> : null}
           <div className="combo-card ov-map-card">
             <OverviewMiniMap spec={spec} onOpen={onOpen} />
           </div>
@@ -65,10 +66,14 @@ export function ComboOverview({ spec, onOpen }: ComboOverviewProps) {
         </section>
       ) : null}
 
-      {spec.hubSlots && Object.keys(spec.hubSlots).length ? (
+      {spec.story ? (
         <section className="ov-areas" aria-labelledby="ov-areas-h">
           <SectionHead id="ov-areas-h" title="By area" />
-          <OverviewSpokeCards spec={spec} onOpen={onOpen} />
+          <div className="combo-story-grid">
+            {AREA_STORIES.map((id) => (
+              <ComboStory key={id} spec={spec} storyId={id} onOpen={onOpen} className="combo-card" />
+            ))}
+          </div>
         </section>
       ) : null}
 

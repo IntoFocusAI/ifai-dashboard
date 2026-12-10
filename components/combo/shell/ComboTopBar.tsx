@@ -2,11 +2,9 @@
 
 import { UserMenuDropdown } from "@/components/auth/UserMenuDropdown";
 import type { ComboTheme } from "@/components/combo/combo-theme";
-import { isStaffViewer } from "@/components/staff/staff-check";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 import { Map as MapIcon, MessageSquareText, Moon, Sun, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 type Props = {
   spec: CanvasSpec;
@@ -16,31 +14,17 @@ type Props = {
   onHome: () => void;
   onOpenPrompts: () => void;
   promptsOpen: boolean;
+  /** IntoFocus staff: Build prompts and the build version badge show (decision 99, X-26). */
+  staff: boolean;
 };
-
-/** Build prompts is for IntoFocus staff only (decision 99), as on the map header. The page checks again. */
-function useStaffOnly(enabled: boolean): boolean {
-  const [staff, setStaff] = useState(false);
-  useEffect(() => {
-    if (!enabled) return;
-    let live = true;
-    void isStaffViewer().then((value) => {
-      if (live) setStaff(value);
-    });
-    return () => {
-      live = false;
-    };
-  }, [enabled]);
-  return enabled && staff;
-}
 
 /**
  * The global frame: logo and product name, the client switcher and data date (`headerSlot`),
  * the map header's backed actions (Prompts, Build prompts), Map view, theme, and the account menu.
  */
-export function ComboTopBar({ spec, theme, onThemeChange, mapHref, onHome, onOpenPrompts, promptsOpen }: Props) {
+export function ComboTopBar({ spec, theme, onThemeChange, mapHref, onHome, onOpenPrompts, promptsOpen, staff }: Props) {
   const router = useRouter();
-  const showBuilder = useStaffOnly(Boolean(spec.promptBuilderHref));
+  const showBuilder = Boolean(spec.promptBuilderHref) && staff;
   const light = theme === "light";
   const menu = spec.userMenu;
   const email = menu?.email ?? spec.userEmail;
@@ -55,7 +39,7 @@ export function ComboTopBar({ spec, theme, onThemeChange, mapHref, onHome, onOpe
             <span className="combo-brand-name">{spec.brand.name}</span>
             {spec.brand.subtitle ? <span className="combo-brand-sub">{spec.brand.subtitle}</span> : null}
           </span>
-          {spec.brand.badge ? <span className="combo-brand-badge">{spec.brand.badge}</span> : null}
+          {spec.brand.badge && staff ? <span className="combo-brand-badge">{spec.brand.badge}</span> : null}
         </button>
 
         <div className="combo-topbar-slot">{spec.headerSlot}</div>

@@ -3,13 +3,13 @@
 import "@/lib/canvas-sdk/canvas-sdk.css";
 import "@/lib/canvas-sdk/iom-theme.css";
 import "@/components/combo/spoke/spoke.css";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useComboTheme } from "@/components/combo/combo-theme";
 import { SpokeBody } from "@/components/combo/spoke/SpokeBody";
-import { SpokeStatStrip } from "@/components/combo/spoke/SpokeStatStrip";
+import { ComboStory, storyIdForSpoke } from "@/components/combo/story/ComboStory";
 import { SpokeTabs } from "@/components/combo/spoke/SpokeTabs";
-import { feedForSpoke, panelStorageKey, tabIndexFor } from "@/components/combo/spoke/spoke-slots";
-import type { CanvasSpec, HubSlot } from "@/lib/canvas-sdk/types";
+import { panelStorageKey } from "@/components/combo/spoke/spoke-slots";
+import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 
 export type ComboSpokePageProps = {
   spec: CanvasSpec;
@@ -22,7 +22,7 @@ export type ComboSpokePageProps = {
 const OVERVIEW = "overview";
 
 /**
- * One spoke as a page: header, the spoke's three hub signals, underline tabs, the tab body in a
+ * One spoke as a page: header, the spoke's ST-01 story (as the map's column shows it), underline tabs, the tab body in a
  * card, and a "Next" footer. The body is the canvas panel's own content (`spoke.render(tab)`).
  *
  * Wrapper classes: `ifai-canvas theme-iom` give the panel content its tokens and scoped rules,
@@ -38,14 +38,6 @@ export function ComboSpokePage({ spec, spokeId, tabIdx, onOpen, onTab }: ComboSp
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [spokeId]);
-
-  const onSlot = useCallback(
-    (slot: HubSlot) => {
-      if (spoke && slot.spokeId === spokeId) onTab(tabIndexFor(spoke.tabs, slot.subTab));
-      else onOpen(slot.spokeId, slot.subTab);
-    },
-    [onOpen, onTab, spoke, spokeId],
-  );
 
   const wrapper = `combo-page combo-spoke ifai-canvas theme-iom panel-expanded${theme === "light" ? " light-theme" : ""}`;
 
@@ -64,7 +56,7 @@ export function ComboSpokePage({ spec, spokeId, tabIdx, onOpen, onTab }: ComboSp
 
   const navLabel = spoke.navLabel ?? spoke.title;
   const tabName = spoke.tabs[active] ?? "";
-  const feed = feedForSpoke(spec, spokeId);
+  const storyId = storyIdForSpoke(spec, spokeId);
   const next = spoke.next && spoke.next !== spokeId ? spec.spokes[spoke.next] : null;
   const desc = spoke.descSlot ?? (spoke.desc?.trim() ? spoke.desc : null);
 
@@ -93,7 +85,7 @@ export function ComboSpokePage({ spec, spokeId, tabIdx, onOpen, onTab }: ComboSp
         {spoke.headerAccessory ? <div className="combo-spoke-accessory">{spoke.headerAccessory}</div> : null}
       </header>
 
-      {feed ? <SpokeStatStrip feed={feed} spokeId={spokeId} tabs={spoke.tabs} onSlot={onSlot} /> : null}
+      {storyId ? <ComboStory spec={spec} storyId={storyId} onOpen={onOpen} className="combo-card combo-spoke-story" /> : null}
 
       <SpokeTabs spokeId={spokeId} tabs={spoke.tabs} newTabs={spoke.newTabs} active={active} onTab={onTab} />
 

@@ -12,9 +12,9 @@ const ACTIONS_KEY = "ifai-story-actions";
 /**
  * The three-action setting (spec decision 5): one action by default; three compact rows when the
  * page opens with ?story_actions=3 (remembered per viewer) so Brian Magazu can compare the two.
- * ?story_actions=1 returns to one.
+ * ?story_actions=1 returns to one. The Combo layout reads the same setting.
  */
-function useActionCount(): 1 | 3 {
+export function useActionCount(): 1 | 3 {
   const [count, setCount] = useState<1 | 3>(1);
   useEffect(() => {
     // The address wins over the stored choice, whatever other parameters it carries; storage only remembers it.

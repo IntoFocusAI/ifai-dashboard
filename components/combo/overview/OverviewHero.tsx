@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { StatusGlyph } from "@/components/v3/live/StatusMark";
 import { brandName } from "@/lib/brand-copy";
+import { SHOW_HEADER_TICKERS } from "@/lib/canvas-sdk/canvas-chrome-flags";
 import type { CanvasMinimalMetric } from "@/lib/canvas-sdk/minimal-view-types";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 import { Figure, Term } from "@/components/combo/overview/OverviewParts";
@@ -23,6 +24,8 @@ const TICKER_STATUS = { danger: "bad", warning: "okay", success: "good" } as con
 
 /** The spec's tickers as one compact "what changed" strip; each opens its tab. */
 function Tickers({ spec, headline, onOpen }: { spec: CanvasSpec; headline?: string; onOpen: Open }) {
+  // The map's flag: the ticker row stays hidden (no retail headline, AI win-rate pill or lift pill).
+  if (!SHOW_HEADER_TICKERS) return null;
   const tickers = tickersBesides(spec, headline);
   if (!tickers.length) return null;
   return (
