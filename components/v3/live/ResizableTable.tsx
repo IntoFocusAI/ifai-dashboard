@@ -6,6 +6,7 @@ import { TableToolbar, withSearchEmpty } from "@/components/v3/live/TableToolbar
 import { sourceRowKey, tableControlsFor, type TableControls } from "@/components/v3/live/table-controls";
 import { useTableRowLimit } from "@/components/v3/live/TableRowLimit";
 import { useHeaderFloors } from "@/components/v3/live/useHeaderFloors";
+import { useContentMins } from "@/components/v3/live/useContentMins";
 import {
   columnWidthStorageKey,
   fitResizableColumnWidths,
@@ -14,7 +15,6 @@ import {
   withHeaderFloors,
   type ColumnWidthSpec,
 } from "@/lib/fender-canvas/retail-column-layout";
-import { measureColumnOneLineMins, measureColumnWordMins } from "@/lib/fender-canvas/table-column-measure";
 import {
   ariaSortValue,
   tableScrollClass,
@@ -45,6 +45,7 @@ export function clientColumn(
 }
 
 const KEY_STEP = 16;
+const NO_WRAP: readonly string[] = [];
 
 function ColumnHeaderLabel({ column }: { column: RetailColumn }) {
   const label = column.label;
@@ -229,12 +230,9 @@ export function ResizableTable({
   const tableRef = useRef<HTMLTableElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [contentMins, setContentMins] = useState({ line: {} as Record<string, number>, word: {} as Record<string, number> });
-  // line: one-line floors for short cells. word: floors a too-wide row may wrap down to.
   const [manual, setManual] = useState(false);
   const fillId = pickFillColumnId(columns, fillColumnId);
-  const wrapIds = wrapColumnIds ?? [];
-  const wrapSignature = wrapIds.join("|");
+  const wrapIds = wrapColumnIds ?? NO_WRAP;
 
   useEffect(() => {
     setManual(readStoredRaw(tableId) != null);
@@ -250,27 +248,7 @@ export function ResizableTable({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (manual) return;
-    const table = tableRef.current;
-    if (!table) return;
-    const columnIds = signature.split("|").map((part) => part.split(":")[0]).filter(Boolean);
-    const skipIds = [fillId, ...wrapIds.filter(Boolean)];
-    const run = () => {
-      const next = { line: measureColumnOneLineMins(table, columnIds, skipIds), word: measureColumnWordMins(table, columnIds) };
-      setContentMins((current) => {
-        const same = columnIds.every((id) => (["line", "word"] as const).every((k) => (current[k][id] ?? 0) === (next[k][id] ?? 0)));
-        return same ? current : next;
-      });
-    };
-    run();
-    const body = table.tBodies[0];
-    if (!body) return;
-    const observer = new MutationObserver(run);
-    observer.observe(body, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
-  }, [manual, fillId, signature, wrapSignature, containerWidth]);
-
+  const contentMins = useContentMins(tableRef, { manual, fillId, signature, wrapIds, containerWidth });
   const headerFloors = useHeaderFloors(tableRef, signature, containerWidth);
   const floored = withHeaderFloors(columns, headerFloors);
   const displayWidths = manual
@@ -278,6 +256,7 @@ export function ResizableTable({
     : fitResizableColumnWidths(floored, containerWidth, {
         fillColumnId: fillId,
         contentMins: contentMins.line, wordMins: contentMins.word,
+        wrapColumnIds: wrapIds, lineWants: contentMins.want,
       });
   const displayRef = useRef(displayWidths);
   displayRef.current = displayWidths;

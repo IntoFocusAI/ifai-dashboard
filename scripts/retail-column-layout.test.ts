@@ -11,6 +11,7 @@ import {
   fitResizableColumnWidths,
   mergeColumnWidths,
   pickFillColumnId,
+  shareWrapRoom,
 } from "../lib/fender-canvas/retail-column-layout.ts";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -143,7 +144,9 @@ test("a stored drag wins over the shared fit rule", () => {
 test("ResizableTable applies the shared fit rule without a call-site fillColumnId", () => {
   const table = read("components/v3/live/ResizableTable.tsx");
   assert.match(table, /fitResizableColumnWidths/);
-  assert.match(table, /measureColumnOneLineMins/);
+  assert.match(table, /useContentMins\(tableRef/);
+  assert.match(read("components/v3/live/useContentMins.ts"), /measureColumnOneLineMins/);
+  assert.match(table, /wrapColumnIds: wrapIds, lineWants: contentMins\.want/);
   assert.match(table, /pickFillColumnId/);
   assert.doesNotMatch(table, /fillColumnId && !manual \? filledColumnWidths/);
   assert.doesNotMatch(read("components/v3/live/ai-search/SimulationsExplorer.tsx"), /fillColumnId=/);
@@ -188,4 +191,65 @@ test("a saved width is never shrunk", () => {
   const stored = { prompt: 400, outcome: 400, engine: 400 };
   const widths = fitResizableColumnWidths(runDetailColumns, 600, { stored });
   assert.equal(widths.outcome, 400);
+});
+
+/* Worker 38.22: on Competitor Wins the Categories column took every spare pixel while the Engines
+   list wrapped to five lines in its 240 px. A wrapping column whose cells are longer than its width
+   now shares the fill column's room in proportion to each column's one-line width. */
+const rivals = [
+  { id: "competitor", width: 160, minWidth: 110 },
+  { id: "leads", width: 140, minWidth: 100 },
+  { id: "categories", width: 280, minWidth: 140 },
+  { id: "engines", width: 240, minWidth: 120 },
+];
+
+test("a long wrapping column takes the fill column's room until both wrap to the same lines", () => {
+  const contentMins = { competitor: 111, leads: 146 };
+  const before = fitResizableColumnWidths(rivals, 949, { fillColumnId: "categories", contentMins });
+  assert.deepEqual(before, { competitor: 111, leads: 146, categories: 452, engines: 240 });
+  const widths = fitResizableColumnWidths(rivals, 949, {
+    fillColumnId: "categories",
+    contentMins,
+    wrapColumnIds: ["engines"],
+    lineWants: { categories: 640, engines: 1100 },
+  });
+  assert.equal(Object.values(widths).reduce((a, b) => a + b, 0), 949, "the row still fills the panel");
+  assert.equal(widths.competitor, 111);
+  assert.equal(widths.leads, 146);
+  // About 2.5 lines each (was 2 and 5): the longest lists wrap to the same number of lines.
+  const lines = (id: "categories" | "engines", wantWidth: number) => wantWidth / widths[id];
+  assert.ok(Math.abs(lines("categories", 640) - lines("engines", 1100)) < 0.05, JSON.stringify(widths));
+});
+
+test("wrapping cells that fit, or no measure, leave the widths unchanged", () => {
+  const widths = { competitor: 111, leads: 146, categories: 452, engines: 240 };
+  assert.deepEqual(shareWrapRoom(rivals, widths, "categories", ["engines"], { categories: 600, engines: 200 }), widths);
+  assert.deepEqual(shareWrapRoom(rivals, widths, "categories", ["engines"], undefined), widths);
+  assert.deepEqual(shareWrapRoom(rivals, widths, "categories", ["engines"], { engines: 900 }), widths);
+  assert.deepEqual(shareWrapRoom(rivals, widths, "categories", [], { categories: 600, engines: 900 }), widths);
+});
+
+test("room enough for both: the wrapping column gets one line and the fill keeps the rest", () => {
+  const widths = { competitor: 111, leads: 146, categories: 452, engines: 240 };
+  const next = shareWrapRoom(rivals, widths, "categories", ["engines"], { categories: 200, engines: 300 });
+  assert.deepEqual(next, { competitor: 111, leads: 146, categories: 392, engines: 300 });
+});
+
+/* Run Details: the prompt (fill) already wraps the most, so a longer Checked column takes nothing. */
+test("a fill column that already wraps the most keeps its room", () => {
+  const sims = [
+    { id: "prompt", width: 220, minWidth: 120 },
+    { id: "checked", width: 110, minWidth: 90 },
+  ];
+  const widths = { prompt: 141, checked: 110 };
+  assert.deepEqual(shareWrapRoom(sims, widths, "prompt", ["checked"], { prompt: 700, checked: 200 }), widths);
+});
+
+test("the fill column keeps its floor and a wrapping column never narrows below its width", () => {
+  const widths = { competitor: 111, leads: 146, categories: 300, engines: 240 };
+  const next = shareWrapRoom(rivals, widths, "categories", ["engines"], { categories: 100, engines: 5000 }, { categories: 260 });
+  assert.equal(next.categories, 260);
+  assert.equal(next.engines, 280);
+  const narrow = shareWrapRoom(rivals, widths, "categories", ["engines"], { categories: 5000, engines: 300 });
+  assert.deepEqual(narrow, widths);
 });

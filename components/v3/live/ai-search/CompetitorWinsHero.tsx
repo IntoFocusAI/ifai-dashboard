@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { StatusMark } from "@/components/v3/live/StatusMark";
 import { AiStaleMark } from "@/components/v3/live/ai-search/AiStaleMark";
 import { CitationPieDisc, sliceColor } from "@/components/v3/live/ai-search/CitationPieDisc";
@@ -10,6 +11,9 @@ import {
   competitorLeadPie,
   competitorWinsCount,
   competitorWinsStatus,
+  WINS_GRAPH_MAX,
+  WINS_GRAPH_TOP,
+  winsGraphMarks,
 } from "@/lib/ai-search/competitor-wins-lead";
 import { headlineCompetitorWins } from "@/lib/ai-search/question-role";
 import { pct, STATUS_COLOR, summarizeRun } from "@/lib/ai-search/summary";
@@ -65,14 +69,18 @@ function HeroFigure({ snapshot, mixed }: { snapshot: AiSearchSnapshot; mixed: bo
   );
 }
 
-/** One mark per competitor that led on unbranded losses, largest win count first. */
+/**
+ * The rivals that led unbranded losses, largest win count first: the top 10, opening to 20. The
+ * table below and its Download CSV list every rival.
+ */
 function WinsGraph({ snapshot }: { snapshot: AiSearchSnapshot }) {
+  const [opened, setOpened] = useState(false);
   const brands = headlineCompetitorWins(snapshot.calls);
-  const tallies = competitorTallies(snapshot.calls);
-  const marks =
-    brands.length > 0 ? brands : tallies.map((t) => ({ brand: t.brand, wins: t.wins }));
-  if (marks.length === 0) return null;
+  const all = brands.length > 0 ? brands : competitorTallies(snapshot.calls).map((t) => ({ brand: t.brand, wins: t.wins }));
+  if (all.length === 0) return null;
+  const marks = winsGraphMarks(all, opened);
   const maxWins = Math.max(1, ...marks.map((mark) => mark.wins));
+  const canOpen = all.length > WINS_GRAPH_TOP;
 
   return (
     <div className="content-box ai-competitor-graph" data-ai-competitor-graph="" style={{ marginTop: 0 }}>
@@ -99,6 +107,22 @@ function WinsGraph({ snapshot }: { snapshot: AiSearchSnapshot }) {
           </li>
         ))}
       </ul>
+      {canOpen ? (
+        <div className="ai-competitor-graph-foot" data-ai-competitor-graph-foot="">
+          <span data-ai-competitor-graph-count="">
+            Top {formatInt(marks.length)} of {formatInt(all.length)} rivals
+          </span>
+          <button
+            type="button"
+            className="segmented-btn"
+            aria-expanded={opened}
+            data-ai-competitor-graph-toggle=""
+            onClick={() => setOpened(!opened)}
+          >
+            {opened ? `Show ${formatInt(WINS_GRAPH_TOP)}` : `Show ${formatInt(Math.min(WINS_GRAPH_MAX, all.length))}`}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -113,7 +137,7 @@ export function CompetitorWinsHero() {
   return <HeroFigure snapshot={read.snapshot} mixed={hasMixedScoringMethods(read.snapshot)} />;
 }
 
-/** One bar per competitor that led, when any competitor led. */
+/** One bar per rival that led (the top 10, opening to 20), when any competitor led. */
 export function CompetitorWinsBars({ snapshot }: { snapshot: AiSearchSnapshot }) {
   return summarizeRun(snapshot).competitorWins > 0 ? <WinsGraph snapshot={snapshot} /> : null;
 }
