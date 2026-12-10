@@ -1,5 +1,7 @@
 "use client";
 
+import { ClientSwitcher } from "@/components/v3/live/ClientSwitcher";
+import type { SwitcherClient } from "@/lib/auth/client-access";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -46,7 +48,7 @@ const FIRST = presetFor("general");
  * client's list. One page and one save path for every client (A-08, X-35): the starting points come
  * from the client's own question categories, never from a per-client file.
  */
-export function BatteryBuilder() {
+export function BatteryBuilder({ switcherClients = [] }: { switcherClients?: readonly SwitcherClient[] }) {
   const params = useSearchParams();
   const store = useQuestionStore();
   const { client } = store;
@@ -195,9 +197,13 @@ export function BatteryBuilder() {
             <h1>Build prompts</h1>
             <p className="bb-sub">Describe a shopper and get AI-search questions to add to {client.brandName}&apos;s battery.</p>
           </div>
-          <Link href={backHref} className="bb-back">
-            <ArrowLeft size={14} aria-hidden /> <span>Dashboard</span>
-          </Link>
+          <div className="bb-header-actions">
+            {/* Changing brand reloads this page for that brand, as on the dashboard. */}
+            <ClientSwitcher clients={switcherClients} />
+            <Link href={backHref} className="bb-back">
+              <ArrowLeft size={14} aria-hidden /> <span>Dashboard</span>
+            </Link>
+          </div>
         </header>
 
         {store.loadError ? <div className="bb-banner bb-banner-error" role="alert">{store.loadError}</div> : null}
