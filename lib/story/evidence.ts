@@ -43,14 +43,13 @@ export function categoryRow(key: "summary-lost-named-first" | "summary-won-named
   });
 }
 
-/** AI Search Visibility rows: the citation chain's step 2, the store share of links, the top site. */
+/** AI Search Visibility rows: the store share of links and the top site. The count of answers that showed sources is a drill-down in Citation Ecosystem, not a column line (Brian Magazu, 10 Dec 2026). */
 export function aeoRows(ai: AiSearchRead): { rows: StoryEvidence[]; topClass: string | null } {
   const open = { spokeId: "aeo", subTab: AI_TABS.citations };
   const state = aiState(ai);
   if (state || ai.phase !== "ready") {
     return {
       rows: [
-        row("aeo-answers-with-sources", "Answers that showed sources", state ?? NOT_AVAILABLE, open),
         row("aeo-store-links", "Cited links that go to stores", state ?? NOT_AVAILABLE, open),
         row("aeo-top-site", "Most cited site", state ?? NOT_AVAILABLE, open),
       ],
@@ -76,7 +75,6 @@ export function aeoRows(ai: AiSearchRead): { rows: StoryEvidence[]; topClass: st
     [...byClass.entries()].filter(([cls]) => named.includes(cls)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
   return {
     rows: [
-      row("aeo-answers-with-sources", "Answers that showed sources", read.answered > 0 ? `${nOfM(read.answersWithCitation, read.answered)} shopping answers` : NOT_AVAILABLE, open),
       row("aeo-store-links", "Cited links that go to stores", links > 0 ? `${nOfM(stores, links)} cited links` : NOT_AVAILABLE, open, {
         tip: "Store sites, including Amazon and dealers, as a share of every valid cited link in shopping answers.",
       }),

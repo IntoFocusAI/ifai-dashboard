@@ -38,6 +38,8 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
   const [inspectedBubbleId, setInspectedBubbleId] = useState("hub");
   /** The signal slots show only while a main bubble is hovered or focused. */
   const [spokeStoryShown, setSpokeStoryShown] = useState(false);
+  /** The data spoke whose story the column keeps after the hover ends (Brian Magazu, 10 Dec 2026); null is Summary. */
+  const [storyBubbleId, setStoryBubbleId] = useState<string | null>(null);
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   /** Set when the tour is parked behind an open drilldown rather than ended. */
@@ -94,6 +96,8 @@ export function useCanvasShellState(spec: CanvasSpecWithViews, iom: boolean) {
     setInspectedBubbleId,
     spokeStoryShown,
     setSpokeStoryShown,
+    storyBubbleId,
+    setStoryBubbleId,
     tourActive,
     setTourActive,
     tourStep,

@@ -37,7 +37,9 @@ test.describe("story column", () => {
     await expect(canvas.activeTab).toContainText(tab ?? "Retail Overview");
   });
 
-  test("leaving the spoke returns the column to Summary; Escape does too", async ({ page }) => {
+  // Brian Magazu, 10 Dec 2026: the last-hovered data spoke's story stays after the pointer leaves;
+  // Summary, Roadmap, Action Items or Escape return the column to Summary.
+  test("the hovered spoke's story stays; Summary, Roadmap, Action Items and Escape return to Summary", async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 950 });
     const column = page.locator("[data-story-column]");
     await page.locator("[data-graph-node-id='spoke-retail']").focus();
@@ -49,17 +51,54 @@ test.describe("story column", () => {
     await page.keyboard.press("Escape");
     await expect(column).toHaveAttribute("data-story-column", "summary");
 
-    // The pointer: on the spoke nearest the column, then on the column (the story stays), then off both (Summary).
+    // The pointer: on the spoke, off it into empty map (the story stays), then on the column (it still stays).
     const spoke = (await page.locator("[data-graph-node-id='spoke-aeo'] .node-circle").first().boundingBox())!;
-    await page.mouse.move(spoke.x + spoke.width / 2, spoke.y + spoke.height / 2, { steps: 4 });
+    await page.mouse.move(spoke.x + spoke.width / 2, spoke.y + spoke.height / 2);
     await expect(column).toHaveAttribute("data-story-column", "aeo");
     await page.waitForTimeout(1500); // past the hover slide
+    await page.mouse.move(1580, 930);
+    await page.mouse.move(1585, 935);
+    await page.waitForTimeout(1500); // past the leave grace and the slide back
+    await expect(column).toHaveAttribute("data-story-column", "aeo");
     const head = (await column.locator(".story-head").boundingBox())!;
-    await page.mouse.move(head.x + 20, head.y + 10, { steps: 4 });
+    await page.mouse.move(head.x + 20, head.y + 10);
     await page.waitForTimeout(800);
     await expect(column).toHaveAttribute("data-story-column", "aeo");
-    await page.mouse.move(1580, 930, { steps: 8 });
-    await expect(column).toHaveAttribute("data-story-column", "summary");
+
+    for (const back of ["hub", "spoke-roadmap", "spoke-fixes"]) {
+      await page.locator("[data-graph-node-id='spoke-competitors']").focus();
+      await expect(column).toHaveAttribute("data-story-column", "competitors");
+      await page.locator(`[data-graph-node-id='${back}']`).focus();
+      await expect(column, `${back} returns to Summary`).toHaveAttribute("data-story-column", "summary");
+    }
+  });
+
+  test("every story fits the window: the lowest analysis lines drop first, never the card or action", async ({ page }) => {
+    const column = page.locator("[data-story-column]");
+    for (const viewport of [
+      { width: 1280, height: 720 },
+      { width: 1280, height: 620 },
+      { width: 1920, height: 1080 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const bubble of ["hub", "spoke-retail", "spoke-specs", "spoke-aeo", "spoke-competitors"]) {
+        await page.locator(`[data-graph-node-id='${bubble}']`).focus();
+        await page.waitForTimeout(300);
+        const fit = await column.evaluate((el) => {
+          const lines = [...el.querySelectorAll("[data-story-fit-line]")];
+          const shown = lines.filter((line) => !line.hasAttribute("data-story-dropped")).map((line) => Number(line.getAttribute("data-story-fit-line")));
+          // Only analysis lines (and their emptied container) ever drop.
+          const others = [...el.querySelectorAll("[data-story-dropped]")].filter((node) => !node.matches("[data-story-fit-line], .story-lines")).length;
+          return { bottom: el.getBoundingClientRect().bottom, shown, lines: lines.length, others };
+        });
+        expect(fit.others).toBe(0);
+        // Dropped lines are always the lowest-ranked ones.
+        expect(fit.shown).toEqual(fit.shown.map((_, index) => index + 1));
+        if (fit.shown.length) expect(fit.bottom, `${bubble} at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(viewport.height);
+        await expect(column.locator("[data-story-headline]")).toBeVisible();
+        await expect(column.locator(".story-fold")).toBeVisible();
+      }
+    }
   });
 
   test("the fold pill closes and opens the column, remembered", async ({ page }) => {

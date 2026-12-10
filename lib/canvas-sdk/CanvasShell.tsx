@@ -299,8 +299,10 @@ export function CanvasShell({ spec, children }: Props) {
             spec={spec}
             story={spec.story}
             shown={storyShown}
-            spokeBubbleId={signalsOn ? inspectedBubbleId : null}
+            spokeBubbleId={s.storyBubbleId}
+            hovering={signalsOn}
             onLeaveSpoke={() => s.setSpokeStoryShown(false)}
+            onReset={() => { s.setSpokeStoryShown(false); s.setStoryBubbleId(null); }}
             viewportRef={viewportRef}
             setRestOffset={setRestOffset}
             frameOverview={frameOverview}

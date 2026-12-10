@@ -60,3 +60,41 @@ export function slideTimeShare(share: number): number {
   }
   return 1;
 }
+
+/** Whether any circle box, moved by (dx, dy), comes within `gap` of any of the boxes. */
+export function meetsBoxes(circles: Box[], boxes: Box[], dx = 0, dy = 0, gap = 0): boolean {
+  return circles.some((c) =>
+    boxes.some((b) => c.minX + dx < b.maxX + gap && c.maxX + dx > b.minX - gap && c.minY + dy < b.maxY + gap && c.maxY + dy > b.minY - gap),
+  );
+}
+
+/**
+ * The map controls (the Guided tour pill and the zoom buttons, bottom right) are kept clear of
+ * the hovered group as the story column is (Brian Magazu, 10 Dec 2026). When the slide would
+ * leave a circle on a control, it goes further up or further left, whichever is shorter and
+ * keeps the group in the room (clear of the column, below the header). When neither can, the
+ * slide is unchanged and the caller keeps the satellites hidden.
+ */
+export function clearOfBoxes(slide: { dx: number; dy: number }, circles: Box[], group: Box, room: FrameRoom, boxes: Box[]): { dx: number; dy: number } {
+  const { dx, dy } = slide;
+  if (!boxes.length || !meetsBoxes(circles, boxes, dx, dy, MARGIN)) return slide;
+  const hits = circles.flatMap((c) => boxes.filter((b) => meetsBoxes([c], [b], dx, dy, MARGIN)).map((b) => ({ c, b })));
+  const up = Math.max(...hits.map(({ c, b }) => c.maxY + dy - (b.minY - MARGIN)));
+  const left = Math.max(...hits.map(({ c, b }) => c.maxX + dx - (b.minX - MARGIN)));
+  const options = [
+    { dx, dy: Math.round(dy - up), cost: up, ok: group.minY + dy - up >= room.top + MARGIN },
+    { dx: Math.round(dx - left), dy, cost: left, ok: group.minX + dx - left >= room.left + MARGIN },
+  ].filter((option) => option.ok && option.cost > 0 && !meetsBoxes(circles, boxes, option.dx, option.dy));
+  options.sort((a, b) => a.cost - b.cost);
+  return options[0] ? { dx: options[0].dx, dy: options[0].dy } : slide;
+}
+
+/**
+ * The share of a slide (0 to 1) after which no circle meets the boxes for the rest of it; 0 when
+ * none meets them at the start. Satellites held back from the controls show from then.
+ */
+export function clearShare(circles: Box[], boxes: Box[], dx: number, dy: number): number {
+  let share = 0;
+  for (let i = 0; i <= 100; i += 1) if (meetsBoxes(circles, boxes, (dx * i) / 100, (dy * i) / 100)) share = Math.min(1, (i + 1) / 100);
+  return share;
+}

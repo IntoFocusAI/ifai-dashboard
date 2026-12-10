@@ -22,7 +22,6 @@ export const FIGURE_OWNER: Record<StoryFigureKey, keyof Stories> = {
   "specs-fields-filled": "specs",
   "specs-aplus": "specs",
   "specs-total": "specs",
-  "aeo-answers-with-sources": "aeo",
   "aeo-store-links": "aeo",
   "aeo-guide-links": "aeo",
   "aeo-top-site": "aeo",

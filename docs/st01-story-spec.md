@@ -27,6 +27,8 @@ The column is today's `.hub-slots` box: 268 px wide, 572 px tall at 1280x720 (PR
 
 Spare: 97 px. Build limit: 540 px, keeping 32 px for a label one line longer than planned (the spike had 4 px to spare). A story with 2 evidence rows uses 437 px.
 
+**Always fits (Brian Magazu, 10 Dec 2026).** The one or two muted analysis lines above the card are optional and listed in priority order. In the browser the column is measured, and the lowest-priority lines drop until the whole column, head row through expert row, ends inside the visible window, measured again on every resize. The headline, card, dollar strip, action and expert row never drop.
+
 When the dollar and the action are the same item, slot 4 and slot 5 merge into one card (the action card with its dollar), and the space stays empty. Trend chips (ST-02) sit inline after a figure in slot 3 and take no height. Until ST-02 ships there are no chips.
 
 ---
@@ -105,7 +107,7 @@ The "what AI reads about you" story.
 
 - **Headline pattern:** "AI learns about {brand} mostly from {top site type}, not {brand site}." The site type is Citation Ecosystem's largest (stores, guides and blogs, forums, brand-owned). Fallback, brand-owned on top: "AI learns about {brand} mostly from {brand site}."
 - **Evidence:**
-  1. "Answers that showed sources: {N} of {M} shopping answers" (step 2 of the Citation Ecosystem chain)
+  1. ~~"Answers that showed sources: {N} of {M} shopping answers"~~ removed (Brian Magazu, 10 Dec 2026): a drill-down in Citation Ecosystem, not a highlight
   2. "Cited links that go to stores: {N} of {M} cited links" (the retailer share the estimates already use)
   3. "Most cited site: {site}, in {N} of {M} answers" (top cited sites chart)
 - **Dollar:** AI Search Visibility total, a month (P1, section 4)
@@ -115,7 +117,7 @@ The "what AI reads about you" story.
 | Slot | Fender | Ledlenser |
 |---|---|---|
 | Headline (draft) | "AI learns about Fender mostly from {stores}, not fender.com." | "AI learns about Ledlenser mostly from {stores}, not {brand site}." |
-| Evidence 1 to 3 | As above | As above |
+| Evidence 2 and 3 | As above | As above |
 | Dollar | {AI Search Visibility total}, analyst estimate | Same |
 | Action | #{rank} {first AI Search item} | Same |
 
@@ -181,7 +183,6 @@ The "who takes your place, and how" story.
 | Listings with every required field | AI Readiness |
 | Listings with A+ content | AI Readiness |
 | AI Readiness total, a month | AI Readiness |
-| Answers that showed sources | AI Search Visibility |
 | Cited links that go to stores | AI Search Visibility |
 | Most cited site | AI Search Visibility |
 | AI Search Visibility total, a month | AI Search Visibility |
@@ -240,7 +241,7 @@ Also for Brian: approve or reject **P1** (section 4), and the headline patterns 
 3. Collapse: **start folded below 1366 px**, but the goal is that the hub-and-spoke map and the open story column both fit, with no scroll, on a smaller laptop screen (1280 by 720). The build tries that first and folds only if it cannot fit.
 4. Dollars on Summary: **the ledger now**, with both lines: won back to date (from Done records, decision 194; $0 until real fixes are measured) and still open. The won-back line shows the viewer that acting wins money back.
 5. Actions: **1 action**; the build tests 3 compact rows.
-6. Hover: **returns to Summary when the pointer leaves** the spoke.
+6. Hover: **returns to Summary when the pointer leaves** the spoke. **Changed by Brian Magazu, 10 Dec 2026:** hovering or focusing a data spoke (Catalog Health, AI Readiness, AI Search Visibility, Competitive Radar) shows its story, and the column **keeps** it after the pointer leaves into empty space, so the reader can move to the column and use its asterisks, links and the Ask pill. Hovering another data spoke switches to that spoke's story. The column returns to Summary only when the reader hovers or focuses Summary, Roadmap or Action Items, or presses Escape. Leaving still ends the hover itself: the satellites close and the map slides back to rest, and no satellite ever overlaps the column (PR 478) or the map controls at the bottom right (the Guided tour pill and the zoom buttons). Keyboard focus and a tap do the same as a hover.
 7. Expert: **a slim row on every story**.
 8. **P1 Spoke total approved**, and the five headline patterns approved (wording stays Brian's).
 

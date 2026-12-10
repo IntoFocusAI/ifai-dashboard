@@ -27,6 +27,12 @@
   gap: 2px;
 }
 
+/* Dropped so the whole column fits the window (useStoryFit, Brian Magazu, 10 Dec 2026). */
+.story-lines[data-story-dropped],
+.story-line[data-story-dropped] {
+  display: none;
+}
+
 .story-line {
   display: block;
   width: 100%;

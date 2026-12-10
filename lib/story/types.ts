@@ -40,7 +40,6 @@ export type StoryFigureKey =
   | "specs-fields-filled"
   | "specs-aplus"
   | "specs-total"
-  | "aeo-answers-with-sources"
   | "aeo-store-links"
   | "aeo-guide-links"
   | "aeo-top-site"

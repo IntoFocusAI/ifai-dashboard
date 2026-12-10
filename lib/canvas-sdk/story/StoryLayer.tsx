@@ -39,9 +39,14 @@ type Props = {
   story: CanvasStory;
   /** Balanced, panel hidden, no tour, map layout. */
   shown: boolean;
-  /** A data spoke is hovered or focused: its bubble id, else null (Summary). */
+  /** The data spoke whose story the column shows, kept after the hover ends; null is Summary. */
   spokeBubbleId: string | null;
+  /** A data spoke is hovered or focused now (its satellites show, the map is slid). */
+  hovering: boolean;
+  /** The hover ended: the map slides back; the column keeps the story. */
   onLeaveSpoke: () => void;
+  /** Escape: the column returns to Summary. */
+  onReset: () => void;
   viewportRef: RefObject<HTMLDivElement | null>;
   setRestOffset: (x: number) => void;
   frameOverview: () => void;
@@ -50,12 +55,12 @@ type Props = {
 };
 
 /** ST-01: the story column on Balanced, or its folded pill, and the map's rest pan beside it. */
-export function StoryLayer({ spec, story, shown, spokeBubbleId, onLeaveSpoke, viewportRef, setRestOffset, frameOverview, frameOverviewInstant, onOpen }: Props) {
+export function StoryLayer({ spec, story, shown, spokeBubbleId, hovering, onLeaveSpoke, onReset, viewportRef, setRestOffset, frameOverview, frameOverviewInstant, onOpen }: Props) {
   const [open, toggle] = useStoryOpen();
   const actionCount = useActionCount();
   const id = storyForBubble(spokeBubbleId);
-  useStoryRest({ spec, viewportRef, setRestOffset, open: shown ? open : false, atRest: shown && id === "summary", frameOverview, frameOverviewInstant });
-  useStoryLeave({ active: shown && id !== "summary", onLeave: onLeaveSpoke });
+  useStoryRest({ spec, viewportRef, setRestOffset, open: shown ? open : false, atRest: shown && !hovering, frameOverview, frameOverviewInstant });
+  useStoryLeave({ hovering: shown && hovering, kept: shown && id !== "summary", onLeave: onLeaveSpoke, onReset });
   const fold = useCallback(() => toggle(), [toggle]);
   if (!shown || open === null) return null;
   if (!open) return <StoryPill onOpen={toggle} />;

@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from "react";
-import { hoverSlide, slideTimeShare, type Box } from "@/lib/canvas-sdk/hover-frame";
+import { clearOfBoxes, clearShare, hoverSlide, meetsBoxes, slideTimeShare, type Box } from "@/lib/canvas-sdk/hover-frame";
 import { fittedSatelliteClusters, groupBounds } from "@/lib/canvas-sdk/satellite-fit";
 import { storyColumnRight } from "@/lib/canvas-sdk/story/useStoryRest";
-import type { CanvasSpec } from "@/lib/canvas-sdk/types";
+import type { CanvasNode, CanvasSpec } from "@/lib/canvas-sdk/types";
 
 /** Pointer travel that counts as the reader moving on, not the map sliding under a still cursor. */
 const POINTER_TRAVEL = 6;
@@ -14,6 +14,8 @@ const DWELL_MS = 350;
 const HELD_CLASS = "satellites-held";
 /** A left group closes 2 s after the pointer leaves (CanvasGraph holdGroup) and then fades. */
 const AFTER_LEAVE_MS = 2700;
+/** The map controls the hovered group keeps clear of: the Guided tour pill and the zoom buttons, while on screen. */
+const CONTROLS = ".tour-launcher.map-chrome-onscreen, .canvas-hud-controls.map-chrome-onscreen";
 
 /**
  * Hovering or focusing a main bubble slides the map, only as far as needed, so that bubble and
@@ -25,6 +27,9 @@ const AFTER_LEAVE_MS = 2700;
  * Satellites never cross the column (Brian Magazu, 10 Dec 2026): a group that would reach it
  * stays hidden until the slide has carried it clear, and every satellite hides while the map
  * slides back toward the column.
+ * The map controls at the bottom right are kept clear the same way (Brian Magazu, 10 Dec 2026):
+ * the slide goes further up or left when a circle would sit on them, and a group that would
+ * reach them stays hidden until the slide has carried it clear.
  */
 export function useHoverFraming({
   spec,
@@ -102,20 +107,37 @@ export function useHoverFraming({
     });
     const header = parseFloat(getComputedStyle(viewport).getPropertyValue("--canvas-header-height")) || 64;
     // The folded column leaves the whole width; the open one keeps its right edge plus clear.
-    const columnOpen = Boolean(viewport.closest(".ifai-canvas")?.querySelector("[data-story-column]"));
+    const canvas = viewport.closest(".ifai-canvas");
+    const columnOpen = Boolean(canvas?.querySelector("[data-story-column]"));
     const left = columnOpen ? Math.max(0, storyColumnRight(window.innerWidth) - viewport.offsetLeft) : 0;
-    return { toScreen, room: { left, top: header, right: w, bottom: h } };
+    const origin = viewport.getBoundingClientRect();
+    const controls = [...(canvas?.querySelectorAll(CONTROLS) ?? [])]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0)
+      .map((r): Box => ({ minX: r.left - origin.left, maxX: r.right - origin.left, minY: r.top - origin.top, maxY: r.bottom - origin.top }));
+    return { toScreen, controls, room: { left, top: header, right: w, bottom: h } };
   }, [pan, spec.viewBox, viewportRef]);
 
-  /** The group's circles reach the column, taken as a full-height strip so every story height is covered. */
-  const crossesColumn = useCallback(
+  /** The hovered bubble's circles and its satellites' circles, each its own box. */
+  const circlesOf = useCallback(
+    (node: CanvasNode) =>
+      [node, ...(groups.find((group) => group.parent.id === node.id)?.nodes ?? [])].map((c) => ({ minX: c.x - c.r, maxX: c.x + c.r, minY: c.y - c.r, maxY: c.y + c.r })),
+    [groups],
+  );
+
+  /**
+   * The group's circles reach the column, taken as a full-height strip so every story height is
+   * covered, or sit on a map control.
+   */
+  const isBlocked = useCallback(
     (nodeId: string) => {
       const node = spec.nodes?.find((item) => item.id === nodeId);
       const m = measure();
-      if (!node || !m || m.room.left <= 0) return false;
-      return m.toScreen(groupBounds(groups, node, 0)).minX < m.room.left;
+      if (!node || !m) return false;
+      if (m.room.left > 0 && m.toScreen(groupBounds(groups, node, 0)).minX < m.room.left) return true;
+      return meetsBoxes(circlesOf(node).map(m.toScreen), m.controls);
     },
-    [groups, measure, spec.nodes],
+    [circlesOf, groups, measure, spec.nodes],
   );
 
   /** Hide every satellite now; show them again after `ms`, or only on a later release when null. */
@@ -140,15 +162,18 @@ export function useHoverFraming({
       const node = spec.nodes?.find((item) => item.id === nodeId);
       const m = measure();
       if (!enabledRef.current || !node || !m) return;
-      const { dx, dy } = hoverSlide(m.toScreen(groupBounds(groups, node)), m.toScreen(mains), m.room);
+      const group = m.toScreen(groupBounds(groups, node));
+      const circles = circlesOf(node).map(m.toScreen);
+      const { dx, dy } = clearOfBoxes(hoverSlide(group, m.toScreen(mains), m.room), circles, group, m.room, m.controls);
       const moved = dx !== 0 || dy !== 0;
       const held = viewportRef.current?.classList.contains(HELD_CLASS) ?? false;
       // How far the circles reach into the column before the slide (the camera then carries them clear).
       const reach = m.room.left - m.toScreen(groupBounds(groups, node, 0)).minX;
+      const share = Math.max(reach > 0 && dx > 0 ? reach / dx : 0, clearShare(circles, m.controls, dx, dy));
       if (moved) panBy(dx, dy);
       // The group shows once the camera has carried it clear; a group that cannot clear stays hidden.
-      if (!crossesColumn(nodeId)) {
-        if (moved && held && reach > 0 && dx > 0) holdSatellites(Math.ceil(settleMs * slideTimeShare(reach / dx)) + 50);
+      if (!isBlocked(nodeId)) {
+        if (moved && held && share > 0) holdSatellites(Math.ceil(settleMs * slideTimeShare(share)) + 50);
         else releaseSatellites();
       }
       // Only a slide needs the settle and pointer-travel guard; a still map does not.
@@ -156,7 +181,7 @@ export function useHoverFraming({
         ? { id: nodeId, at: performance.now(), ...pointer.current }
         : { id: nodeId, at: -Infinity, x: Number.NaN, y: Number.NaN };
     },
-    [crossesColumn, groups, holdSatellites, mains, measure, panBy, releaseSatellites, settleMs, spec.nodes, viewportRef],
+    [circlesOf, isBlocked, groups, holdSatellites, mains, measure, panBy, releaseSatellites, settleMs, spec.nodes, viewportRef],
   );
 
   const frameBubble = useCallback(
@@ -164,7 +189,7 @@ export function useHoverFraming({
       window.clearTimeout(dwell.current);
       if (!enabled) return;
       // Decided before the satellites render, so a group that would reach the column never shows there.
-      const held = crossesColumn(nodeId);
+      const held = isBlocked(nodeId);
       if (held) holdSatellites(null);
       else releaseSatellites();
       const last = framed.current;
@@ -180,7 +205,7 @@ export function useHoverFraming({
       }
       dwell.current = window.setTimeout(() => slide(nodeId), wait);
     },
-    [crossesColumn, enabled, holdSatellites, releaseSatellites, settleMs, slide],
+    [isBlocked, enabled, holdSatellites, releaseSatellites, settleMs, slide],
   );
 
   useEffect(() => {
