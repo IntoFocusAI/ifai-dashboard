@@ -36,12 +36,15 @@ function Dollar({ story, slots, onOpen }: { story: Story; slots: Props["slots"];
  * evidence, the dollar figure, the top action, the Why link and the expert. Summary and Catalog
  * Health read as one focal card (Brian Magazu, 9 Dec 2026): one or two muted analysis lines, the
  * card (with the Why link inside), a slim dollar strip, a one-row action, the slim expert row.
+ * AI Readiness, AI Search Visibility and Competitive Radar follow the same layout (10 Dec 2026).
  */
 export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props) {
   const actions = actionCount === 3 ? story.actions.three : story.actions.one;
   const card = story.card ?? null;
   // Three action rows take evidence row 3's place (spec section 5, decision 5's alternative).
-  const evidence = card ? story.evidence.filter((row) => row.key !== card.key).slice(0, 2) : actionCount === 3 ? story.evidence.slice(0, 2) : story.evidence;
+  // A card's own figure, and the rows it carries in its ranks, are not repeated as lines.
+  const shown = (key: Story["evidence"][number]["key"]) => card != null && key !== card.key && !(card.replaces ?? []).includes(key);
+  const evidence = card ? story.evidence.filter((row) => shown(row.key)).slice(0, 2) : actionCount === 3 ? story.evidence.slice(0, 2) : story.evidence;
   const live = (row: Story["evidence"][number]) => (row.live ? slots.liveFigure?.(row.live) : undefined);
   return (
     <section className={`story-column${card ? " is-card" : ""}`} aria-label={`${STORY_LABEL}: ${story.name}`} data-story-column={story.id}>
@@ -75,7 +78,7 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
           ))}
         </div>
       )}
-      {card ? (slots.card?.(story, onOpen) ?? <StoryCardView card={card} trend={null} why={story.why} higherIsWorse={card.kind === "out-of-stock"} onOpen={onOpen} />) : null}
+      {card ? (slots.card?.(story, onOpen) ?? <StoryCardView card={card} trend={null} why={story.why} higherIsWorse={card.kind === "out-of-stock" ? true : card.kind === "ai-category" ? false : null} onOpen={onOpen} />) : null}
       <Dollar story={story} slots={slots} onOpen={onOpen} />
       {story.actionsPending ? (
         <ActionPending count={actionCount} />

@@ -173,6 +173,22 @@
   fill: currentColor;
 }
 
+/* AI Readiness's meter (no history to draw) and the option B bars: the rest in gray. */
+.story-card-meter-rest {
+  fill: currentColor;
+  opacity: 0.16;
+}
+
+.story-card-bar-rest {
+  fill: color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+
+.story-card-bar-tick {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+}
+
 .story-card-spark-label {
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -343,7 +359,11 @@
   font-size: 11px;
 }
 
+/* The slim action's title is never cut off (Brian Magazu, 10 Dec 2026): it wraps to fit. */
 .story-action.is-slim .story-action-title {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;

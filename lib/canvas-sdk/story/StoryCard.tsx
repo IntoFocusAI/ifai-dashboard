@@ -6,7 +6,8 @@ import { PendingFigure } from "@/components/v3/live/PendingFigure";
 import { UnreadMark } from "@/components/v3/live/ai-search/UnreadMark";
 import { dataStatusFromNode } from "@/lib/canvas-sdk/data-status";
 import { Mark, tip } from "@/lib/canvas-sdk/story/StoryParts";
-import type { Story, StoryCard, StoryEvidence, StoryTrend } from "@/lib/story/types";
+import { deltaText, sparkRange, STEADY_BELOW } from "@/lib/story/cards";
+import type { Story, StoryCard, StoryChart, StoryEvidence, StoryTrend } from "@/lib/story/types";
 import "@/lib/canvas-sdk/story/story-card.css";
 
 type Open = (spokeId: string, subTab?: string) => void;
@@ -17,20 +18,12 @@ function termAttrs(className: string, title: string, desc: string | null | undef
   return { ...attrs, className: [className, attrs.className].filter(Boolean).join(" ") };
 }
 
-/** "▼ 1 pt": whole points from 1, one decimal below; its color says better or worse. */
-export function deltaText(delta: number): string {
-  const size = Math.abs(delta);
-  const value = size >= 1 ? String(Math.round(size)) : size.toFixed(1);
-  return `${delta > 0 ? "▲" : delta < 0 ? "▼" : "="} ${value} ${value === "1" ? "pt" : "pts"}`;
-}
-
 const W = 92;
 const H = 36;
 
-/** The trend: a line with a soft fill, its end dot the card's big figure. */
+/** The trend: a line with a soft fill, its end dot the card's big figure. A flat line stays flat (sparkRange). */
 function Sparkline({ points, label }: { points: number[]; label: string }) {
-  const lo = Math.min(...points);
-  const hi = Math.max(...points);
+  const { lo, hi } = sparkRange(points);
   const span = hi - lo || 1;
   const xy = points.map((p, i) => [3 + (i * (W - 6)) / Math.max(1, points.length - 1), 3 + (1 - (p - lo) / span) * (H - 6)] as const);
   const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
@@ -47,13 +40,56 @@ function Sparkline({ points, label }: { points: number[]; label: string }) {
   );
 }
 
-/** Summary and Catalog Health's focal card (mockup by Worker 38.6, approved 9 Dec 2026). */
-export function StoryCardView({ card, trend, why, higherIsWorse, onOpen }: { card: StoryCard; trend: StoryTrend | null; why: Story["why"]; higherIsWorse: boolean; onOpen: Open }) {
+/** A meter for one share with no history, or bars whose last bar is the big figure (option B). */
+function ChartView({ chart }: { chart: StoryChart }) {
+  if (chart.kind === "meter") {
+    const width = Math.max(0, Math.min(1, chart.value / 100)) * (W - 6);
+    return (
+      <span className="story-card-spark" data-story-chart="meter">
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+          <rect x="3" y="15" width={W - 6} height="6" rx="3" className="story-card-meter-rest" />
+          <rect x="3" y="15" width={width} height="6" rx="3" fill="currentColor" />
+          <circle cx={3 + width} cy="18" r="2.8" className="story-card-spark-dot" />
+        </svg>
+        <span className="story-card-spark-label">{chart.label}</span>
+      </span>
+    );
+  }
+  const n = chart.bars.length;
+  const gap = 4;
+  const bw = (W - 6 - gap * (n - 1)) / Math.max(1, n);
+  return (
+    <span className="story-card-spark" data-story-chart="bars">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+        {chart.bars.map((bar, i) => {
+          const h = Math.max(1.5, bar.value * 24);
+          const x = 3 + i * (bw + gap);
+          return (
+            <g key={bar.label}>
+              <rect x={x} y={26 - h} width={bw} height={h} rx="1.5" className={bar.last ? undefined : "story-card-bar-rest"} fill={bar.last ? "currentColor" : undefined} />
+              <text x={x + bw / 2} y="35" textAnchor="middle" className="story-card-bar-tick">
+                {bar.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <span className="story-card-spark-label">{chart.label}</span>
+    </span>
+  );
+}
+
+/**
+ * A story's focal card (mockups by Worker 38.6, approved 9 Dec 2026, and Worker 38.33, approved
+ * 10 Dec 2026). higherIsWorse null: the share has no good-or-bad rule, so its change has no color.
+ */
+export function StoryCardView({ card, trend, why, higherIsWorse, onOpen }: { card: StoryCard; trend: StoryTrend | null; why: Story["why"]; higherIsWorse: boolean | null; onOpen: Open }) {
   const status = card.status ? dataStatusFromNode(card.status.tone) : null;
   const delta = trend?.delta ?? null;
   const better = delta != null && (higherIsWorse ? delta < 0 : delta > 0);
   // A change under 1 point reads Steady: no status color on it (color never alone, StatusMark rules).
-  const deltaStatus = delta == null || Math.abs(delta) < 1 ? null : better ? "good" : "bad";
+  const deltaStatus = delta == null || higherIsWorse == null || Math.abs(delta) < STEADY_BELOW ? null : better ? "good" : "bad";
+  const chart = card.chart ?? null;
   const style = { "--story-card-tone": status ? `var(--status-${status})` : "var(--border-dark)" } as CSSProperties;
   return (
     <div className="story-card" data-story-card={card.kind} data-story-status={status ?? "none"} style={style}>
@@ -65,13 +101,17 @@ export function StoryCardView({ card, trend, why, higherIsWorse, onOpen }: { car
       <div className="story-card-hero">
         {/* With no earlier window, why no change shows lives in this tooltip only (let the data speak). */}
         <span className="story-card-figure">
-          <span data-story-card-big {...termAttrs("story-card-big", card.title, trend?.delta == null ? (trend?.tip ?? null) : null)}>
+          <span data-story-card-big {...termAttrs("story-card-big", card.title, chart ? card.tip : trend?.delta == null ? (trend?.tip ?? null) : null)}>
             <PendingFigure value={card.big} />
           </span>
           {/* A-12: unread answers are left out of the count; the same asterisk and tooltip as AI Search Visibility. */}
           {card.unread ? <UnreadMark tally={card.unread} testId="story-card-unread" /> : null}
         </span>
-        {trend && trend.points.length > 1 ? (
+        {chart ? (
+          <span {...termAttrs("story-card-trend", chart.label, chart.tip)}>
+            <ChartView chart={chart} />
+          </span>
+        ) : trend && trend.points.length > 1 ? (
           <span {...termAttrs("story-card-trend", "Trend", trend.tip)}>
             <Sparkline points={trend.points} label={trend.label} />
           </span>

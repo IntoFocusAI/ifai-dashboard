@@ -7,7 +7,8 @@ import { usePortfolioRetailSnapshot } from "@/components/v3/live/usePortfolioRet
 import { monitoredListingsTotal } from "@/lib/fender-canvas/monitored-listings";
 import { useStoryStock, STOCK_TREND_DAYS } from "@/components/v3/story/useStoryStock";
 import { StoryCardView } from "@/lib/canvas-sdk/story/StoryCard";
-import { categoryTrend, stockCard, stockTrend, trendStatus } from "@/lib/story/cards";
+import { categoryTrend, shareTrend, stockCard, stockTrend, trendStatus, trendWord } from "@/lib/story/cards";
+import { guideShare, rivalShare } from "@/lib/story/spoke-cards";
 import type { Story, StoryCard } from "@/lib/story/types";
 
 type Open = (spokeId: string, subTab?: string) => void;
@@ -19,18 +20,44 @@ const lastDay = (calls: readonly { created_at?: string | null }[]) =>
   }, null);
 
 /**
- * Summary's card with its trend: the window's figure (the story's own read) and the 30 days
- * before, the earlier window Action Items and the Roadmap already read (useFocusWindows).
+ * The date-pill window and the 30 days before, the earlier window Action Items and the Roadmap
+ * already read (useFocusWindows), with the window's last day.
  */
-function SummaryCard({ story, card, onOpen }: { story: Story; card: StoryCard; onOpen: Open }) {
+function useStoryWindows() {
   const windows = useFocusWindows();
   const { windowEnd } = useAiHistory();
+  const current = windows.phase === "ready" ? (windows.windows.current ?? null) : null;
+  const previous = windows.phase === "ready" ? (windows.windows.previous ?? null) : null;
+  const end = current ? (windowEnd ?? lastDay(current.calls)) : null;
+  return { current, previous, end };
+}
+
+/** Summary's card with its trend: the window's figure (the story's own read) and the 30 days before. */
+function SummaryCard({ story, card, onOpen }: { story: Story; card: StoryCard; onOpen: Open }) {
+  const { current, previous, end } = useStoryWindows();
   // The React Compiler memoizes this: it reruns when the windows or the card change.
-  const current = windows.phase === "ready" ? (windows.windows.current?.calls ?? []) : null;
-  const previous = windows.phase === "ready" ? (windows.windows.previous?.calls ?? null) : null;
-  const end = current ? (windowEnd ?? lastDay(current)) : null;
-  const trend = card.category && card.share != null && current && end ? categoryTrend({ category: card.category, latest: card.share, end, current, previous }) : null;
+  const trend = card.category && card.share != null && current && end ? categoryTrend({ category: card.category, latest: card.share, end, current: current.calls, previous: previous?.calls ?? null }) : null;
   return <StoryCardView card={card} trend={trend} why={story.why} higherIsWorse={false} onOpen={onOpen} />;
+}
+
+/**
+ * AI Search Visibility and Competitive Radar: the weekly line, read by the same function as the
+ * big figure (guideShare, rivalShare) on each week's 30 days. The trend word has no status color.
+ */
+function WeeklyCard({ story, card, onOpen }: { story: Story; card: StoryCard; onOpen: Open }) {
+  const { current, previous, end } = useStoryWindows();
+  const trend = useMemo(() => {
+    if (card.share == null || !current || !end) return null;
+    const both = { latest: card.share, end, current: current.calls, previous: previous?.calls ?? null };
+    if (card.kind === "top-rival" && card.rival) {
+      const rival = card.rival;
+      return shareTrend({ ...both, value: (calls) => rivalShare(calls, rival), how: "Each point is the 30 days of unbranded answers ending that week, read the way the big figure is." });
+    }
+    const citations = [...(previous?.citations ?? []), ...current.citations];
+    return shareTrend({ ...both, value: (calls) => guideShare(calls, citations).share, how: "Each point is the 30 days of shopping answers ending that week, read the way the big figure is." });
+  }, [card, current, previous, end]);
+  const shown = trend ? { ...card, status: trendWord(trend.delta) } : card;
+  return <StoryCardView card={shown} trend={trend} why={story.why} higherIsWorse={null} onOpen={onOpen} />;
 }
 
 /**
@@ -62,5 +89,8 @@ export function StoryCardLive({ story, onOpen }: { story: Story; onOpen: Open })
   const card = story.card;
   if (!card) return null;
   if (card.kind === "out-of-stock") return <RetailCard story={story} onOpen={onOpen} />;
-  return <SummaryCard story={story} card={card} onOpen={onOpen} />;
+  if (card.kind === "ai-category") return <SummaryCard story={story} card={card} onOpen={onOpen} />;
+  if (card.kind === "guide-links" || card.kind === "top-rival") return <WeeklyCard story={story} card={card} onOpen={onOpen} />;
+  // AI Readiness (a meter: no history is stored) and the option B cards draw their own chart.
+  return <StoryCardView card={card} trend={null} why={story.why} higherIsWorse={null} onOpen={onOpen} />;
 }
