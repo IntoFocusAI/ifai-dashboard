@@ -14,6 +14,13 @@
   letter-spacing: -0.015em;
 }
 
+/* Below 1440 px the headline is 18px (Brian Magazu, 10 Dec 2026); 19px at 1440 and up. */
+@media (max-width: 1439.98px) {
+  .story-column.is-card .story-headline {
+    font-size: 18px;
+  }
+}
+
 .story-lines {
   display: flex;
   flex-direction: column;

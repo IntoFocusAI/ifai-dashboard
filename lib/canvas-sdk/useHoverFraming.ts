@@ -1,24 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from "react";
-import { hoverSlide, type Box } from "@/lib/canvas-sdk/hover-frame";
+import { hoverSlide, slideTimeShare, type Box } from "@/lib/canvas-sdk/hover-frame";
 import { fittedSatelliteClusters, groupBounds } from "@/lib/canvas-sdk/satellite-fit";
 import { storyColumnRight } from "@/lib/canvas-sdk/story/useStoryRest";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 
-/** The story column (ST-01): its right edge plus 16px clear, one constant with the rest pan. */
 /** Pointer travel that counts as the reader moving on, not the map sliding under a still cursor. */
 const POINTER_TRAVEL = 6;
 /** A hover must rest this long before the map slides, so a quick click lands where it was aimed. */
 const DWELL_MS = 350;
+/** On the viewport while satellites must stay hidden (iom-theme.css). */
+const HELD_CLASS = "satellites-held";
+/** A left group closes 2 s after the pointer leaves (CanvasGraph holdGroup) and then fades. */
+const AFTER_LEAVE_MS = 2700;
 
 /**
- * Hovering or focusing a main bubble slides the map so that bubble and its satellites sit
- * clear of the signal slots and as central as the other bubbles allow (see hoverSlide).
- * Closing the slots slides the map back.
+ * Hovering or focusing a main bubble slides the map, only as far as needed, so that bubble and
+ * its satellites sit clear of the story column (see hoverSlide). Leaving the spoke slides the map
+ * back to rest.
  * The slide waits for a short hover rest and is cancelled by any click. A later slide also
  * waits for the camera to settle and for the pointer to move, so a bubble that lands under
  * a still cursor does not reframe the map again.
+ * Satellites never cross the column (Brian Magazu, 10 Dec 2026): a group that would reach it
+ * stays hidden until the slide has carried it clear, and every satellite hides while the map
+ * slides back toward the column.
  */
 export function useHoverFraming({
   spec,
@@ -56,6 +62,7 @@ export function useHoverFraming({
   const framed = useRef<{ id: string; at: number; x: number; y: number } | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const dwell = useRef(0);
+  const release = useRef(0);
   const enabledRef = useRef(enabled);
 
   useEffect(() => {
@@ -72,63 +79,124 @@ export function useHoverFraming({
     document.addEventListener("pointerdown", onDown, true);
     return () => {
       window.clearTimeout(dwell.current);
+      window.clearTimeout(release.current);
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerdown", onDown, true);
     };
   }, []);
 
+  /** Screen boxes at the camera's target, and the room right of the open column and below the header. */
+  const measure = useCallback(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return null;
+    const viewBox = spec.viewBox ?? { w: 1600, h: 1000 };
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    const fit = Math.min(w / viewBox.w, h / viewBox.h);
+    const { scale, x, y } = pan.current;
+    const toScreen = (box: Box): Box => ({
+      minX: ((w - viewBox.w * fit) / 2 + box.minX * fit) * scale + x,
+      maxX: ((w - viewBox.w * fit) / 2 + box.maxX * fit) * scale + x,
+      minY: ((h - viewBox.h * fit) / 2 + box.minY * fit) * scale + y,
+      maxY: ((h - viewBox.h * fit) / 2 + box.maxY * fit) * scale + y,
+    });
+    const header = parseFloat(getComputedStyle(viewport).getPropertyValue("--canvas-header-height")) || 64;
+    // The folded column leaves the whole width; the open one keeps its right edge plus clear.
+    const columnOpen = Boolean(viewport.closest(".ifai-canvas")?.querySelector("[data-story-column]"));
+    const left = columnOpen ? Math.max(0, storyColumnRight(window.innerWidth) - viewport.offsetLeft) : 0;
+    return { toScreen, room: { left, top: header, right: w, bottom: h } };
+  }, [pan, spec.viewBox, viewportRef]);
+
+  /** The group's circles reach the column, taken as a full-height strip so every story height is covered. */
+  const crossesColumn = useCallback(
+    (nodeId: string) => {
+      const node = spec.nodes?.find((item) => item.id === nodeId);
+      const m = measure();
+      if (!node || !m || m.room.left <= 0) return false;
+      return m.toScreen(groupBounds(groups, node, 0)).minX < m.room.left;
+    },
+    [groups, measure, spec.nodes],
+  );
+
+  /** Hide every satellite now; show them again after `ms`, or only on a later release when null. */
+  const holdSatellites = useCallback(
+    (ms: number | null) => {
+      const viewport = viewportRef.current;
+      window.clearTimeout(release.current);
+      if (!viewport) return;
+      viewport.classList.add(HELD_CLASS);
+      if (ms !== null) release.current = window.setTimeout(() => viewport.classList.remove(HELD_CLASS), ms);
+    },
+    [viewportRef],
+  );
+
+  const releaseSatellites = useCallback(() => {
+    window.clearTimeout(release.current);
+    viewportRef.current?.classList.remove(HELD_CLASS);
+  }, [viewportRef]);
+
   const slide = useCallback(
     (nodeId: string) => {
       const node = spec.nodes?.find((item) => item.id === nodeId);
-      const viewport = viewportRef.current;
-      if (!enabledRef.current || !node || !viewport) return;
-      const viewBox = spec.viewBox ?? { w: 1600, h: 1000 };
-      const w = viewport.clientWidth;
-      const h = viewport.clientHeight;
-      const fit = Math.min(w / viewBox.w, h / viewBox.h);
-      const { scale, x, y } = pan.current;
-      const toScreen = (box: Box): Box => ({
-        minX: ((w - viewBox.w * fit) / 2 + box.minX * fit) * scale + x,
-        maxX: ((w - viewBox.w * fit) / 2 + box.maxX * fit) * scale + x,
-        minY: ((h - viewBox.h * fit) / 2 + box.minY * fit) * scale + y,
-        maxY: ((h - viewBox.h * fit) / 2 + box.maxY * fit) * scale + y,
-      });
-      const header = parseFloat(getComputedStyle(viewport).getPropertyValue("--canvas-header-height")) || 64;
-      const room = { left: Math.max(0, storyColumnRight(window.innerWidth) - viewport.offsetLeft), top: header, right: w, bottom: h };
-      const { dx, dy } = hoverSlide(toScreen(groupBounds(groups, node)), toScreen(mains), room);
+      const m = measure();
+      if (!enabledRef.current || !node || !m) return;
+      const { dx, dy } = hoverSlide(m.toScreen(groupBounds(groups, node)), m.toScreen(mains), m.room);
       const moved = dx !== 0 || dy !== 0;
+      const held = viewportRef.current?.classList.contains(HELD_CLASS) ?? false;
+      // How far the circles reach into the column before the slide (the camera then carries them clear).
+      const reach = m.room.left - m.toScreen(groupBounds(groups, node, 0)).minX;
       if (moved) panBy(dx, dy);
+      // The group shows once the camera has carried it clear; a group that cannot clear stays hidden.
+      if (!crossesColumn(nodeId)) {
+        if (moved && held && reach > 0 && dx > 0) holdSatellites(Math.ceil(settleMs * slideTimeShare(reach / dx)) + 50);
+        else releaseSatellites();
+      }
       // Only a slide needs the settle and pointer-travel guard; a still map does not.
       framed.current = moved
         ? { id: nodeId, at: performance.now(), ...pointer.current }
         : { id: nodeId, at: -Infinity, x: Number.NaN, y: Number.NaN };
     },
-    [groups, mains, pan, panBy, spec.nodes, spec.viewBox, viewportRef],
+    [crossesColumn, groups, holdSatellites, mains, measure, panBy, releaseSatellites, settleMs, spec.nodes, viewportRef],
   );
 
   const frameBubble = useCallback(
     (nodeId: string) => {
       window.clearTimeout(dwell.current);
       if (!enabled) return;
+      // Decided before the satellites render, so a group that would reach the column never shows there.
+      const held = crossesColumn(nodeId);
+      if (held) holdSatellites(null);
+      else releaseSatellites();
       const last = framed.current;
-      if (last?.id === nodeId) return;
+      if (last?.id === nodeId && !held) return;
+      let wait = DWELL_MS;
       if (last) {
-        const settling = performance.now() - last.at < settleMs;
+        const settling = settleMs - (performance.now() - last.at);
         const keyboard = document.activeElement?.matches?.(".graph-node:focus-visible") ?? false;
         const travel = Math.hypot(pointer.current.x - last.x, pointer.current.y - last.y);
-        if (settling || (!keyboard && travel < POINTER_TRAVEL)) return;
+        // A held group still slides, once the camera settles, so its satellites can show.
+        if (!held && (settling > 0 || (!keyboard && travel < POINTER_TRAVEL))) return;
+        wait = Math.max(wait, settling);
       }
-      dwell.current = window.setTimeout(() => slide(nodeId), DWELL_MS);
+      dwell.current = window.setTimeout(() => slide(nodeId), wait);
     },
-    [enabled, settleMs, slide],
+    [crossesColumn, enabled, holdSatellites, releaseSatellites, settleMs, slide],
   );
 
   useEffect(() => {
-    if (!slotsVisible) window.clearTimeout(dwell.current);
-    if (slotsVisible || !framed.current) return;
+    if (slotsVisible) return;
+    window.clearTimeout(dwell.current);
+    if (!framed.current) {
+      // Left before the slide: the held group stays hidden until it has closed where it is.
+      if (viewportRef.current?.classList.contains(HELD_CLASS)) holdSatellites(AFTER_LEAVE_MS);
+      return;
+    }
     framed.current = null;
-    if (enabled) frameOverview();
-  }, [enabled, frameOverview, slotsVisible]);
+    if (!enabled) return releaseSatellites();
+    // Sliding back toward the column: satellites still open hide first, until they have closed.
+    holdSatellites(Math.max(settleMs, AFTER_LEAVE_MS));
+    frameOverview();
+  }, [enabled, frameOverview, holdSatellites, releaseSatellites, settleMs, slotsVisible, viewportRef]);
 
   return frameBubble;
 }

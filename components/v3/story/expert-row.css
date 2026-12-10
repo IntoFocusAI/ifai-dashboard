@@ -71,3 +71,21 @@
   border-radius: 999px;
   object-fit: cover;
 }
+
+/* Below 1440 px the role line drops, so the row reads "Brian Magazu · Ask Brian" beside the photo
+   (Brian Magazu, 10 Dec 2026). */
+@media (max-width: 1439.98px) {
+  .story-expert-role {
+    display: none;
+  }
+
+  .story-expert-who {
+    flex: 0 1 auto;
+  }
+
+  .story-expert-name::after {
+    content: " \00B7";
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+}

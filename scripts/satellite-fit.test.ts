@@ -190,7 +190,7 @@ test("the hover slide clears the slots without pushing other bubbles under them"
   assert.ok(right.dx >= 302 + 16 - 300, "a right-hand group does not slide the left bubbles under the slots");
   assert.ok(right.dx <= 18);
   const hub = hoverSlide({ minX: 520, minY: 250, maxX: 700, maxY: 450 }, mains, room);
-  assert.equal(hub.dx, Math.round((302 + 1175) / 2 - 610));
+  assert.equal(hub.dx, 302 + 16 - 300, "a clear group moves only as far as the other bubbles need, not to the center");
 });
 
 test("a status-colored figure makes room for its mark, and marked satellites still clear each other", () => {

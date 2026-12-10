@@ -10,6 +10,7 @@ import type { ClientEstimates } from "../lib/estimates/live-inputs.ts";
 import { catalogSalesCoverage, emptySalesSplit } from "../lib/estimates/sales-coverage.ts";
 import type { EstimateLineId, EstimateResult } from "../lib/estimates/types.ts";
 import { storyRestPan, STORY_COLUMN_RIGHT } from "../lib/canvas-sdk/story/useStoryRest.ts";
+import { slideTimeShare } from "../lib/canvas-sdk/hover-frame.ts";
 import type { CanvasSpec } from "../lib/canvas-sdk/types.ts";
 import { brandFamilyWords } from "../lib/story/brand-words.ts";
 import type { PlanItem } from "../lib/fender-canvas/roadmap-plan.ts";
@@ -351,12 +352,24 @@ test("hover map: only the four data spokes swap the column", () => {
   assert.equal(storyForBubble(null), "summary");
 });
 
-test("rest pan: pans right only as far as the open column needs, never zooms", () => {
+test("rest pan: centers the main bubbles right of the open column, never zooms", () => {
   const spec = (minX: number) => ({ viewBox: { w: 1600, h: 1000 }, nodes: [{ id: "hub", x: 800, y: 500, r: 100 }, { id: "left", x: minX + 130, y: 500, r: 100 }] }) as unknown as CanvasSpec;
   const size = { w: 1600, h: 1000, left: 0 };
-  assert.equal(storyRestPan(spec(500), size), 0);
-  assert.equal(storyRestPan(spec(100), size), STORY_COLUMN_RIGHT - 100);
+  // Bubbles span 500 to 930 (halo included): centered in 354 to 1600.
+  assert.equal(storyRestPan(spec(500), size), Math.round((STORY_COLUMN_RIGHT + 1600) / 2 - (500 + 930) / 2));
+  // Folded: centered on the full width.
+  assert.equal(storyRestPan(spec(500), size, 0), Math.round(1600 / 2 - (500 + 930) / 2));
+  // Too wide for the free area: the bubbles keep clear of the column instead.
+  const wide = { viewBox: { w: 1600, h: 1000 }, nodes: [{ id: "a", x: 130, y: 500, r: 100 }, { id: "b", x: 1570, y: 500, r: 100 }] } as unknown as CanvasSpec;
+  assert.equal(storyRestPan(wide, size), STORY_COLUMN_RIGHT);
   assert.equal(storyRestPan(spec(100), { w: 0, h: 0, left: 0 }), 0);
+});
+
+test("hover slide timing: satellites show once the eased camera has carried them clear", () => {
+  assert.equal(slideTimeShare(0), 0);
+  assert.equal(slideTimeShare(1), 1);
+  assert.ok(Math.abs(slideTimeShare(0.5) - 0.5) < 0.02, "the ease is symmetric");
+  assert.ok(slideTimeShare(0.2) > 0.2 && slideTimeShare(0.2) < slideTimeShare(0.4), "eases in, and grows with distance");
 });
 
 test("eyebrow brand words come from the lead brand label, never a client name in code", () => {
