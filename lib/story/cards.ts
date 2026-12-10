@@ -104,10 +104,12 @@ const share = (lead: CategoryLead | undefined) => (lead && lead.resolved > 0 ? (
  * A week whose 30 days start before the first stored answer is left out; the last point is the
  * window's own figure. The change compares the 30 days before, when that window was read whole.
  */
-export function categoryTrend(input: { category: string; latest: number; end: string; current: readonly AiCallRow[]; previous: readonly AiCallRow[] | null }): StoryTrend {
-  const { category, latest, end } = input;
-  const seen = new Set<string>();
-  const calls = [...(input.previous ?? []), ...input.current].filter((call) => (seen.has(call.id) ? false : (seen.add(call.id), true)));
+/**
+ * The weekly points of a card's trend: the 30 days ending each of the four weeks before the
+ * window's end, read by `value`, then the window's own figure. A week whose 30 days start before
+ * the first stored answer is left out, so a client with a short history draws only what exists.
+ */
+export function weeklyPoints(calls: readonly AiCallRow[], end: string, latest: number, value: (inWindow: AiCallRow[]) => number | null): { points: number[]; ends: string[]; first: string; covered: (start: string) => boolean } {
   const days = calls.map((call) => dayOf(call.created_at)).filter((d): d is string => Boolean(d)).sort();
   const first = days[0] ?? end;
   const covered = (start: string) => first <= addDays(start, COVER_DAYS);
@@ -121,13 +123,26 @@ export function categoryTrend(input: { category: string; latest: number; end: st
       const d = dayOf(call.created_at);
       return d != null && d > start && d <= stop;
     });
-    const value = share(periodCategoryLeads(inWindow).find((lead) => lead.key === category));
-    if (value == null) continue;
-    points.push(value);
+    const v = value(inWindow);
+    if (v == null) continue;
+    points.push(v);
     ends.push(stop);
   }
   points.push(latest);
   ends.push(end);
+  return { points, ends, first, covered };
+}
+
+/** The windows' calls once each: the 30 days before, then the window. */
+export function windowCalls(current: readonly AiCallRow[], previous: readonly AiCallRow[] | null): AiCallRow[] {
+  const seen = new Set<string>();
+  return [...(previous ?? []), ...current].filter((call) => (seen.has(call.id) ? false : (seen.add(call.id), true)));
+}
+
+export function categoryTrend(input: { category: string; latest: number; end: string; current: readonly AiCallRow[]; previous: readonly AiCallRow[] | null }): StoryTrend {
+  const { category, latest, end } = input;
+  const calls = windowCalls(input.current, input.previous);
+  const { points, ends, first, covered } = weeklyPoints(calls, end, latest, (inWindow) => share(periodCategoryLeads(inWindow).find((lead) => lead.key === category)));
   const previousStart = addDays(end, -2 * WINDOW_DAYS);
   const before = input.previous && input.previous.length && covered(previousStart) ? share(periodCategoryLeads([...input.previous]).find((lead) => lead.key === category)) : null;
   const delta = before == null ? null : latest - before;
@@ -189,6 +204,65 @@ export function trendStatus(delta: number | null, higherIsWorse: boolean): { ton
   if (Math.abs(delta) < 1) return { tone: "neutral", word: "Steady" };
   const worse = higherIsWorse ? delta > 0 : delta < 0;
   return worse ? { tone: "danger", word: higherIsWorse ? "Rising" : "Falling" } : { tone: "success", word: "Improving" };
+}
+
+/** Under 1 point a change reads Steady (Brian Magazu, 10 Dec 2026): never "▼ 0.0 pts". */
+export const STEADY_BELOW = 1;
+
+/** Rising, Falling or Steady with no status color: for a share with no good-or-bad rule (draft words). */
+export function trendWord(delta: number | null): { tone: NodeStatus; word: string } | null {
+  if (delta == null) return null;
+  if (Math.abs(delta) < STEADY_BELOW) return { tone: "neutral", word: "Steady" };
+  return { tone: "neutral", word: delta > 0 ? "Rising" : "Falling" };
+}
+
+/** "▼ 13 pts", "▲ 1 pt"; "Steady" under 1 point. */
+export function deltaText(delta: number): string {
+  const size = Math.abs(delta);
+  if (size < STEADY_BELOW) return "Steady";
+  const value = String(Math.round(size));
+  return `${delta > 0 ? "▲" : "▼"} ${value} ${value === "1" ? "pt" : "pts"}`;
+}
+
+/** The smallest half range a share's trend is drawn on, in points: a flat line stays flat, never a zigzag. */
+export const SPARK_MIN_HALF_RANGE = 5;
+
+/**
+ * The trend's vertical range: the points' own range, widened to at least ±5 points around their
+ * middle and kept inside 0 to 100, so a change of a fraction of a point draws as a flat line.
+ */
+export function sparkRange(points: readonly number[], half = SPARK_MIN_HALF_RANGE): { lo: number; hi: number } {
+  let lo = Math.min(...points);
+  let hi = Math.max(...points);
+  if (hi - lo < 2 * half) {
+    const mid = (lo + hi) / 2;
+    lo = mid - half;
+    hi = mid + half;
+    if (lo < 0) [lo, hi] = [0, hi - lo];
+    if (hi > 100) [lo, hi] = [lo - (hi - 100), 100];
+  }
+  return { lo, hi };
+}
+
+/**
+ * A spoke card's weekly line (AI Search Visibility, Competitive Radar): the 30 days ending each
+ * week, read by the same function as the big figure, the last point the big figure. The change
+ * runs from the first point drawn; with one point there is no change.
+ */
+export function shareTrend(input: { latest: number; end: string; current: readonly AiCallRow[]; previous: readonly AiCallRow[] | null; value: (calls: AiCallRow[]) => number | null; how: string }): StoryTrend {
+  const calls = windowCalls(input.current, input.previous);
+  const { points, ends, first } = weeklyPoints(calls, input.end, input.latest, input.value);
+  const delta = points.length > 1 ? input.latest - points[0] : null;
+  return {
+    points,
+    label: points.length > 1 ? `Weekly, ${dayLabel(ends[0])} to ${dayLabel(input.end)}` : "",
+    delta,
+    since: delta == null ? null : `since ${dayLabel(ends[0])}`,
+    tip:
+      points.length > 1
+        ? `${input.how} The last point is the window's own figure.`
+        : `${input.how} Answers were first stored on ${dayLabel(first)}, so there is no earlier week to draw yet.`,
+  };
 }
 
 /** Today's out-of-stock listings by how many days in a row they have been out (draft labels). */
