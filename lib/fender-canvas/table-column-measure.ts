@@ -144,3 +144,15 @@ export function measureHeaderWordMins(table: HTMLTableElement, columnIds: readon
   });
   return mins;
 }
+
+/**
+ * Per column, the width its body cells need on one line, measured beside the table in the panel's
+ * own cell font. ResizableTable shares the fill column's room with the wrapping columns by these.
+ */
+export function measureColumnLineWants(
+  table: HTMLTableElement,
+  columnIds: readonly string[],
+  skipColumnId?: string | readonly string[],
+): Record<string, number> {
+  return measureBodyColumns(table, columnIds, skipColumnId, measureCellOneLineWidth, { beside: true, bodyOnly: true });
+}

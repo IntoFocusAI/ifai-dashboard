@@ -1549,6 +1549,47 @@
       min-width: 4px;
     }
 
+    /* The graph draws the top 10 rivals and opens to 20; the table below lists every rival. */
+    .ai-competitor-graph-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* One answer a competitor led: prompt, category, engine and model, then the plain sentence, on
+       one line that wraps only when the panel is too narrow. The chevrons below hold the detail. */
+    .ai-competitor-answer {
+      gap: 2px;
+      padding: 8px 14px;
+    }
+
+    .ai-competitor-answer .ai-why-not {
+      margin-top: 0;
+    }
+
+    .ai-competitor-answer .ai-why-not-summary {
+      margin: 0 0 2px;
+    }
+
+    .ai-competitor-answer-meta {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .ai-competitor-answer .ai-why-not details {
+      display: inline-block;
+      margin-right: 16px;
+      vertical-align: top;
+    }
+
+    .ai-competitor-answer .ai-why-not details[open] {
+      display: block;
+    }
+
     .ai-why-not {
       margin-top: 8px;
       font-size: 13px;
