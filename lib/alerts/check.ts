@@ -1,11 +1,13 @@
 /**
  * One pass of the change checks for one client (docs/change-alerts-spec.md section 3): what to open,
  * confirm, reverse and expire. Pure. The daily job runs it after each save; the backfill's replay
- * runs it hour by hour over history to show what would have fired. The hourly database check
- * (canvas_change_alerts_hourly) runs the Buy Box part of it in SQL with the same rules.
+ * runs it hour by hour over history to show what would have fired and what Slack would have heard.
+ * The hourly database check (canvas_change_alerts_hourly) runs the Buy Box part of it in SQL with
+ * the same rules.
  */
 
 import {
+  announce,
   applyFigureCap,
   BUY_BOX_FIGURE,
   buyBoxDayCandidate,
@@ -22,6 +24,7 @@ import {
   STOCK_FIGURE,
   stockCandidates,
   supersede,
+  type Announcement,
   type CollectorHealth,
   type ListingReading,
   type SavedBuyBox,
@@ -54,6 +57,8 @@ export type CheckInput = {
   runDay?: string;
   /** Alerts for the client that may still be open (change_at in the last 14 days). */
   recent: readonly ChangeAlert[];
+  /** Confirmed and grew notes already logged for the client today (UTC), for the cap. Default 0. */
+  postedToday?: number;
 };
 
 export type CheckResult = {
@@ -62,8 +67,10 @@ export type CheckResult = {
   opened: ChangeAlert[];
   confirmed: ChangeAlert[];
   reversed: ChangeAlert[];
-  /** Still confirming with a listing not re-read in 30 hours; flagged once. */
+  /** Still confirming with a listing not re-read in 30 hours; flagged once, for the digest. */
   notReread: ChangeAlert[];
+  /** Slack: the confirmed and grew notes this run posts, and the confirmations past the cap. */
+  posts: Announcement[];
   /** Ended because a larger change replaced them, or 7 days after confirmation. */
   expired: ChangeAlert[];
   collector: CollectorHealth;
@@ -75,7 +82,7 @@ export const alertKey = (a: Pick<ChangeAlert, "clientKey" | "figureKey" | "chang
 /** The Buy Box day rule and the 24-hour confirmation: run every hour, and by the daily job. */
 export function runChecks(input: CheckInput, mode: "hourly" | "daily"): CheckResult {
   const { clientKey, now, shadow } = input;
-  const result: CheckResult = { upserts: [], opened: [], confirmed: [], reversed: [], notReread: [], expired: [], collector: collectorHealth(input.readings, now) };
+  const result: CheckResult = { upserts: [], opened: [], confirmed: [], reversed: [], notReread: [], posts: [], expired: [], collector: collectorHealth(input.readings, now) };
   const byAsin = new Map(input.readings.map((r) => [r.asin, r]));
   const recent = input.recent.map((a) => ({ ...a }));
   const changed = new Map<string, ChangeAlert>();
@@ -104,8 +111,8 @@ export function runChecks(input: CheckInput, mode: "hourly" | "daily"): CheckRes
           const before = Array.isArray(a.notes.left) ? (a.notes.left as unknown[]) : [];
           next = { ...next, listings: [...c.held, ...c.waiting], delta: c.possible, notes: { ...next.notes, left: [...before, ...c.left.map((l) => ({ asin: l.asin, after: l.after }))] } };
         }
-        if (c.notReread && !a.notes.notRereadPosted) {
-          next = { ...next, notes: { ...next.notes, notRereadPosted: now.toISOString(), notReread: c.waiting.map((l) => l.asin) } };
+        if (c.notReread && !a.notes.notRereadAt) {
+          next = { ...next, notes: { ...next.notes, notRereadAt: now.toISOString(), notReread: c.waiting.map((l) => l.asin) } };
           result.notReread.push(next);
         }
         if (next !== a) update(a, next);
@@ -173,12 +180,32 @@ export function runChecks(input: CheckInput, mode: "hourly" | "daily"): CheckRes
     }
   }
 
-  // 4. Expire confirmed alerts 7 days after confirmation.
+  // 4. Slack: each loss that confirmed this run, largest first, posts "confirmed", "grew" or nothing.
+  const opened = [...capped.open];
+  const known = [...recent, ...opened];
+  let postedToday = input.postedToday ?? 0;
+  const newlyConfirmed = [...result.confirmed, ...opened.filter((a) => a.status === "confirmed")].sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+  for (const c of newlyConfirmed) {
+    const current = known.find((k) => alertKey(k) === alertKey(c)) ?? c;
+    const n = announce(current, known, postedToday, now);
+    if (n.alert === current) continue;
+    const i = opened.findIndex((o) => alertKey(o) === alertKey(c));
+    if (i >= 0) opened[i] = n.alert;
+    else update(current, n.alert);
+    known[known.findIndex((k) => alertKey(k) === alertKey(c))] = n.alert;
+    const j = result.confirmed.findIndex((r) => alertKey(r) === alertKey(c));
+    if (j >= 0) result.confirmed[j] = n.alert;
+    if (n.post) result.posts.push(n);
+    if (n.post === "confirmed" || n.post === "grew") postedToday += 1;
+  }
+  result.opened = opened;
+
+  // 5. Expire confirmed alerts 7 days after confirmation.
   for (const e of expireAlerts(recent, now)) {
     update(e, e);
     result.expired.push(e);
   }
 
-  result.upserts = [...changed.values(), ...capped.open];
+  result.upserts = [...changed.values(), ...opened];
   return result;
 }

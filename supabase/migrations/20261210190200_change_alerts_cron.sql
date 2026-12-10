@@ -8,7 +8,8 @@
 --                           It uses the Vault secret a12_reader_github_token that PR 474 stored (a
 --                           fine-grained token for this repository, Actions read and write).
 --   change_alerts_hourly    :07 every hour. Runs public.canvas_change_alerts_hourly(true): the Buy Box
---                           check between daily saves, the 24-hour confirmation and the collector guard.
+--                           check between daily saves, the 24-hour confirmation and the collector guard,
+--                           and at 16:07 UTC the daily #operations digest (no separate job).
 --                           true = shadow, the 7-day trial (decision 254): its alerts never reach a
 --                           client screen. lib/alerts/config.ts says how to turn it off after the trial.
 --
@@ -17,8 +18,8 @@
 --
 -- Needs one new Vault secret, created by Brian Watson in the SQL editor (never in a migration or chat):
 --   select vault.create_secret('<the #operations incoming webhook URL>', 'operations_slack_webhook');
--- Until it exists the hourly check runs and logs its notes in public.canvas_change_alert_posts with
--- sent = false; nothing is posted.
+-- Until it exists the hourly check runs and logs its notes (confirmed, grew, digest) in
+-- public.canvas_change_alert_posts with sent = false; nothing is posted.
 --
 -- Check:
 --   select jobname, schedule, active from cron.job where jobname in ('daily_figures_dispatch', 'change_alerts_hourly');

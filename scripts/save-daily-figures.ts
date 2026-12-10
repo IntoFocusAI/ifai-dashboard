@@ -2,7 +2,8 @@
  * Change alerts, the daily job (docs/change-alerts-spec.md 4.2; decision 254). For every client:
  * read what the dashboard reads, save each watched figure and each listing's dollar lines with the
  * app's own code (lib/alerts/snapshot.ts), then compare with 1 and 7 days before, open, confirm,
- * reverse and expire alerts (lib/alerts/check.ts), and tell #operations (lib/alerts/slack.ts).
+ * reverse and expire alerts (lib/alerts/check.ts), and post confirmed and grew notes to #operations
+ * (lib/alerts/slack.ts; the hourly database check posts the daily digest).
  * Run by .github/workflows/daily-figures.yml, started by pg_cron at 15:17 UTC.
  *
  *   node --experimental-strip-types --import ./scripts/register-alias.mjs \
@@ -28,7 +29,7 @@ import { createClient } from "@supabase/supabase-js";
 import { runChecks, type SavedDay } from "../lib/alerts/check.ts";
 import { CHANGE_ALERTS_CLIENT_VISIBLE } from "../lib/alerts/config.ts";
 import { readBuyBoxHistory, readLatestSavedDayBefore, readListingReadings, readSavedDay, readStockStretches } from "../lib/alerts/reads.ts";
-import { rebuildBuyBoxDay, rebuildStockFigure, replayChecks, timeline, type ReplayEvent } from "../lib/alerts/replay.ts";
+import { rebuildBuyBoxDay, rebuildStockFigure, replayChecks, timeline, type ReplayEvent, type ReplayPost } from "../lib/alerts/replay.ts";
 import { alertFromRow, alertUpsertSql, dailySaveSql, postedTodaySql, postLogSql, recentAlertsSql, type ChangeAlertRow } from "../lib/alerts/rows.ts";
 import { addDays, utcDay, type StockPoint } from "../lib/alerts/rules.ts";
 import { notesFor, postToSlack, saveFailedText } from "../lib/alerts/slack.ts";
@@ -58,7 +59,6 @@ const dryRun = process.argv.includes("--dry-run") || replayDays > 0;
 const rebuildDays = Number(argValue("--days") ?? 60) || 60;
 const dbUrl = process.env.SCORE_SNAPSHOT_DB_URL?.trim() ?? "";
 const webhook = process.env.SLACK_OPERATIONS_WEBHOOK_URL?.trim() ?? "";
-const dashboard = (process.env.DASHBOARD_URL?.trim() || "https://ifai-dashboard.netlify.app").replace(/\/+$/, "");
 const onlyClient = argValue("--client");
 const clientKeys: ClientKey[] = listClientKeys().filter((key) => !onlyClient || key === onlyClient);
 const commit = process.env.GITHUB_SHA ?? null;
@@ -182,10 +182,13 @@ async function daily(): Promise<void> {
       ? (JSON.parse(psql(recentAlertsSql(setAside, new Date(now.getTime() - 14 * 86_400_000).toISOString()), { tuples: true }) || "[]") as ChangeAlertRow[]).map(alertFromRow)
       : [];
     const todaySave: SavedDay = { day: today, lines: reads.lines, buyBox: new Map(reads.lines.filter((l) => l.lineId === "buy_box").map((l) => [l.asin, l])), commitSha: commit };
-    const result = runChecks({ clientKey: setAside, now, shadow, readings: reads.readings, base, today: todaySave, weekAgo, stock: reads.stock, runDay: today, recent }, "daily");
-    for (const a of result.opened) console.log(`  opened: ${describe(a)}`);
+    const postedToday = dbUrl ? Number(psql(postedTodaySql(setAside), { tuples: true }) || 0) : 0;
+    const result = runChecks({ clientKey: setAside, now, shadow, readings: reads.readings, base, today: todaySave, weekAgo, stock: reads.stock, runDay: today, recent, postedToday }, "daily");
+    // Opening, reversing and not re-read post nothing here: the hourly check's daily digest reports them.
+    for (const a of result.opened) console.log(`  opened (no Slack note): ${describe(a)}`);
     for (const a of result.confirmed) console.log(`  confirmed: ${describe(a)}`);
-    for (const a of result.reversed) console.log(`  reversed: ${describe(a)}`);
+    for (const a of result.reversed) console.log(`  reversed (in the next digest): ${describe(a)}`);
+    for (const p of result.posts.filter((n) => n.post === "capped")) console.log(`  past the cap (in the next digest): ${describe(p.alert)}`);
     // The hourly check posts the collector-quiet note (once a day); the daily run only logs it.
     if (result.collector.quiet) console.log(`  collector quiet: ${result.collector.read} of ${result.collector.total} read in 26 hours, so no Buy Box alert opened`);
 
@@ -199,11 +202,9 @@ async function daily(): Promise<void> {
       }
     }
 
-    const postedToday = dbUrl ? Number(psql(postedTodaySql(setAside), { tuples: true }) || 0) : 0;
-    const link = `${dashboard}/dashboard?client=${encodeURIComponent(key)}`;
-    for (const note of notesFor(profile.brandName, link, result, postedToday, now)) {
+    for (const note of notesFor(profile.brandName, result.posts)) {
       const sent = await tellOperations(note.text);
-      if (!dryRun) psql(postLogSql(setAside, note.kind, note.text, sent, note.alert ? { figureKey: note.alert.figureKey, changeAt: note.alert.changeAt } : null));
+      if (!dryRun) psql(postLogSql(setAside, note.kind, note.text, sent, { figureKey: note.alert.figureKey, changeAt: note.alert.changeAt }));
     }
   }
 }
@@ -246,8 +247,9 @@ async function rebuildClient(key: ClientKey): Promise<void> {
     sql.push(dailySaveSql(setAside, day, figures, lines, true));
   }
   if (replayDays > 0) {
-    const replay = replayChecks({ clientKey: setAside, from: addDays(today, -replayDays), to: now, tl, saves, stock: reads.stock, titles: reads.titles });
+    const replay = replayChecks({ clientKey: setAside, from: addDays(today, -replayDays), to: now, tl, saves, stock: reads.stock, titles: reads.titles, brand: profile.brandName });
     printReplay(replay.events);
+    printPosts(replay.events, replay.posts, replay.oldQuietNotes);
     console.log(`  Collector guard: quiet in ${replay.quietHours} of ${replay.hours} hourly checks (under 90% of listings read in 26 hours).`);
     const final = replay.alerts.filter((a) => a.direction === "loss");
     console.log(`  Loss alerts at the end: ${final.map((a) => `${a.figureKey} ${a.window} ${a.changeAt.slice(0, 16)} ${a.status}`).join("; ") || "none"}`);
@@ -265,6 +267,15 @@ function printReplay(events: ReplayEvent[]): void {
   const shown = events.filter((e) => e.kind !== "expired");
   if (!shown.length) console.log("  No alert would have opened.");
   for (const e of shown) console.log(`  ${e.at.slice(0, 16).replace("T", " ")} ${e.kind}${e.alert ? `: ${describe(e.alert)}` : ` (${e.note})`}`);
+}
+
+/** What #operations would have heard: the rule of 10 Dec 2026, against the earlier one (a note per open, confirm, reversal, not re-read). */
+function printPosts(events: ReplayEvent[], posts: ReplayPost[], oldQuietNotes: number): void {
+  for (const p of posts) console.log(`  [Slack ${p.kind}] ${p.at.slice(0, 16).replace("T", " ")} ${p.text}`);
+  const count = (kind: ReplayPost["kind"]) => posts.filter((p) => p.kind === kind).length;
+  const loss = (kind: ReplayEvent["kind"]) => events.filter((e) => e.kind === kind && e.alert?.direction === "loss").length;
+  console.log(`  Slack under the new rule: ${posts.length} posts (${count("confirmed")} confirmed, ${count("grew")} grew, ${count("digest")} digest; the collector has no note of its own).`);
+  console.log(`  Slack under the earlier rule: ${loss("opened") + loss("confirmed") + loss("reversed") + loss("not_reread") + oldQuietNotes} posts (${loss("opened")} opened, ${loss("confirmed")} confirmed, ${loss("reversed")} reversed, ${loss("not_reread")} not re-read, ${oldQuietNotes} collector quiet).`);
 }
 
 if (rebuild || replayDays > 0) {

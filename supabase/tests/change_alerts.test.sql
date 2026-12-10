@@ -1,7 +1,10 @@
 -- Change alerts part 1 (20261210190000, NOT APPLIED; Worker 38.31): grants and row rules; the daily save
 -- replaces a day and a rebuilt save never overwrites a real one; the hourly Buy Box check opens one
--- confirming alert for a $10K-a-month flip (and not twice), confirms it once a reading 24 hours later still
--- shows it, logs its notes (not sent: no Vault here), and opens nothing while the collector is quiet;
+-- confirming alert for a $10K-a-month flip (and not twice) and posts nothing when it opens, confirms it once a
+-- reading 24 hours later still shows it and logs the confirmed note (not sent: no Vault here); a change that
+-- grows posts again only at $5K a month or more above its last note; past 5 notes a day it waits for the
+-- digest; the daily digest says what is still confirming, reversed, not re-read or capped, once a day and
+-- only when there is something to say; and nothing opens while the collector is quiet;
 -- a Fender member sees no shadow or confirming alert, staff see it, a Ledlenser member sees no Fender
 -- figure; anon nothing. Accounts from fixtures/90_test_accounts.sql. Rolled back at the end.
 \set ON_ERROR_STOP 1
@@ -21,7 +24,8 @@ begin
     'public.canvas_daily_save(text,date,jsonb,jsonb,boolean)', 'public.canvas_change_alert_upsert(jsonb)',
     'public.canvas_change_alerts_recent(text,timestamptz)', 'public.canvas_change_alert_posted_today(text)',
     'public.canvas_change_alert_post_log(text,text,text,boolean,text,timestamptz)', 'public.canvas_change_alert_money(numeric)',
-    'public.canvas_change_alert_notify(text,text,text,uuid)', 'public.canvas_change_alerts_hourly(boolean)'] loop
+    'public.canvas_change_alert_notify(text,text,text,uuid)', 'public.canvas_change_alert_announce(uuid,text)',
+    'public.canvas_change_alerts_digest(text,text,boolean)', 'public.canvas_change_alerts_hourly(boolean)'] loop
     if has_function_privilege('anon', f, 'execute') or has_function_privilege('authenticated', f, 'execute') then
       raise exception '% is executable by anon or authenticated', f;
     end if;
@@ -76,8 +80,9 @@ begin
      or a.client_key <> 'fmic' or jsonb_array_length(a.listings) <> 1 then
     raise exception 'unexpected alert %', row_to_json(a);
   end if;
-  if (select count(*) from public.canvas_change_alert_posts where kind = 'opened' and not sent and text like 'Change alert, Fender: 1 listing went to Buy Box withheld%$10.0K a month%Shadow%') <> 1 then
-    raise exception 'expected one logged (unsent) opened note: %', (select array_agg(text) from public.canvas_change_alert_posts);
+  -- Opening posts nothing (the digest runs only in the 16:00 UTC check; Ledlenser has no listings here, so its collector is quiet).
+  if exists (select 1 from public.canvas_change_alert_posts where client_key = 'fmic' and kind not in ('digest', 'collector_quiet')) then
+    raise exception 'a change that opened posted a note: %', (select array_agg(text) from public.canvas_change_alert_posts);
   end if;
 end $$;
 
@@ -111,7 +116,11 @@ update public.canvas_change_alerts set change_at = change_at - interval '25 hour
 do $$ begin
   perform public.canvas_change_alerts_hourly(true);
   if (select status from public.canvas_change_alerts) <> 'confirmed' then raise exception 'not confirmed after 24 hours'; end if;
-  if not exists (select 1 from public.canvas_change_alert_posts where kind = 'confirmed') then raise exception 'no confirmed note'; end if;
+  if (select count(*) from public.canvas_change_alert_posts where kind = 'confirmed' and not sent
+      and text like 'Confirmed, Fender: the change from % held, $10.0K a month (analyst estimate) on 1 listing. Shadow: the client does not see this yet.') <> 1 then
+    raise exception 'expected one confirmed note: %', (select array_agg(text) from public.canvas_change_alert_posts);
+  end if;
+  if (select (notes->>'postedDelta')::numeric from public.canvas_change_alerts) <> 10000 then raise exception 'postedDelta not kept'; end if;
 end $$;
 
 -- Still shadow: the Fender Lead sees nothing; once a non-shadow confirmed row exists, they see it.
@@ -129,7 +138,66 @@ end $$;
 reset role;
 reset session authorization;
 
--- The collector goes quiet: the small listing flips too, but nothing opens; one quiet note.
+-- Growth: a larger change in the same slot confirms. $2K more posts nothing; $6K more than the last note posts "grew".
+create or replace function pg_temp.grown(p_minutes integer, p_monthly numeric) returns void language sql as $f$
+  insert into public.canvas_change_alerts (client_key, figure_key, change_at, change_window, kind, direction, delta, listings, status, shadow, opened_by)
+  values ('fmic', 'line:buy_box', now() - interval '25 hours' + make_interval(mins => p_minutes), '1d', 'dollars', 'loss', p_monthly,
+    jsonb_build_array(jsonb_build_object('asin', 'BCHG000001', 'monthly', p_monthly, 'since', (now() - interval '25 hours')::text)),
+    'confirming', true, 'hourly');
+$f$;
+do $$ begin
+  perform pg_temp.grown(1, 12000);
+  perform public.canvas_change_alerts_hourly(true);
+  if (select count(*) from public.canvas_change_alert_posts where kind in ('confirmed', 'grew')) <> 1 then
+    raise exception 'a $2K growth posted: %', (select array_agg(text) from public.canvas_change_alert_posts);
+  end if;
+  if (select (notes->>'postedDelta')::numeric from public.canvas_change_alerts where status = 'confirmed') <> 10000 then
+    raise exception 'the last-posted delta did not carry forward';
+  end if;
+  perform pg_temp.grown(2, 16000);
+  perform public.canvas_change_alerts_hourly(true);
+  if (select count(*) from public.canvas_change_alert_posts where kind = 'grew'
+      and text like 'Grew, Fender: Buy Box withheld is now $16.0K a month (analyst estimate) on 1 listing, up $6.00K a month since the note on %. Shadow: the client does not see this yet.') <> 1 then
+    raise exception 'expected one grew note: %', (select array_agg(text) from public.canvas_change_alert_posts);
+  end if;
+  if (select count(*) from public.canvas_change_alerts where status = 'confirmed') <> 1 then raise exception 'the larger change does not lead alone'; end if;
+end $$;
+
+-- The cap: 5 confirmed or grew notes a day. The sixth posts nothing now and is marked for the digest.
+do $$ begin
+  perform public.canvas_change_alert_post_log('fmic', 'confirmed', 'filler', false, null, null) from generate_series(1, 3);
+  if public.canvas_change_alert_posted_today('fmic') <> 5 then raise exception 'posted_today should count confirmed and grew'; end if;
+  perform pg_temp.grown(3, 22000);
+  perform public.canvas_change_alerts_hourly(true);
+  if public.canvas_change_alert_posted_today('fmic') <> 5 then raise exception 'a note went past the cap'; end if;
+  if not exists (select 1 from public.canvas_change_alerts where status = 'confirmed' and delta = 22000 and notes ? 'cappedAt') then
+    raise exception 'the capped change is not marked for the digest';
+  end if;
+end $$;
+
+-- The daily digest: one change still confirming, one reversed today, a listing not re-read, the capped change.
+insert into public.canvas_change_alerts (client_key, figure_key, change_at, change_window, kind, direction, delta, listings, status, shadow, opened_by, notes)
+values ('fmic', 'line:buy_box', now() - interval '5 hours', '1d', 'dollars', 'loss', 7000, '[]'::jsonb, 'confirming', true, 'hourly',
+        '{"notReread": ["BCHG000009"]}'::jsonb);
+insert into public.canvas_change_alerts (client_key, figure_key, change_at, change_window, kind, direction, delta, listings, status, ended_at, shadow, opened_by)
+values ('fmic', 'line:buy_box', timestamptz '2026-12-09 06:07+00', '1d', 'dollars', 'loss', 9000, '[]'::jsonb, 'reversed', now() - interval '1 hour', true, 'hourly');
+do $$ begin
+  if not public.canvas_change_alerts_digest('fmic', 'Fender', true) then raise exception 'no digest'; end if;
+  if public.canvas_change_alerts_digest('fmic', 'Fender', true) then raise exception 'a second digest the same day'; end if;
+  if (select text from public.canvas_change_alert_posts where kind = 'digest') <>
+     'Daily digest, Fender: 1 change still confirming, $7.00K a month in all (analyst estimate), the oldest opened 5 hours ago. '
+     || '1 change reversed in the last 24 hours before showing to the client (opened 9 Dec 06:07 UTC). '
+     || '1 listing in a confirming change has not been read again in 30 hours. '
+     || '1 change confirmed past the cap of 5 notes a day, $22.0K a month in all (analyst estimate). See the staff view. '
+     || 'Shadow: the client does not see this yet.' then
+    raise exception 'digest text: %', (select text from public.canvas_change_alert_posts where kind = 'digest');
+  end if;
+  -- Nothing to say: no digest.
+  if public.canvas_change_alerts_digest('zz-none', 'Nobody', true) then raise exception 'an empty digest posted'; end if;
+end $$;
+
+-- The collector goes quiet: the small listing flips too, but nothing opens; the check is logged once an
+-- hour, never posted, and the digest counts it.
 delete from public.canvas_change_alerts;
 insert into core.offer_observation (tenant_id, listing_id, observed_at, offer_status, featured_offer_withheld, offer_price_cents, shipping_cents, detail)
 select tenant_id, id, timestamptz '2026-12-10 17:01+00', 'Lost', true, 10000, 0, jsonb_build_object('featured_offer_state', 'withheld')
@@ -140,8 +208,15 @@ do $$ begin
   perform public.canvas_change_alerts_hourly(true);
   perform public.canvas_change_alerts_hourly(true);
   if exists (select 1 from public.canvas_change_alerts) then raise exception 'an alert opened while the collector was quiet'; end if;
-  if (select count(*) from public.canvas_change_alert_posts where kind = 'collector_quiet' and client_key = 'fmic') <> 1 then
-    raise exception 'expected one collector quiet note';
+  if (select count(*) from public.canvas_change_alert_posts where kind = 'collector_quiet' and client_key = 'fmic' and not sent
+      and text ~ '^0 of [0-9,]+$') <> 1 then
+    raise exception 'expected one logged quiet check: %', (select array_agg(text) from public.canvas_change_alert_posts where kind = 'collector_quiet');
+  end if;
+  delete from public.canvas_change_alert_posts where kind = 'digest';
+  if not public.canvas_change_alerts_digest('fmic', 'Fender', false) then raise exception 'no digest for a quiet collector'; end if;
+  if (select text from public.canvas_change_alert_posts where kind = 'digest') !~
+     '^Daily digest, Fender: The collector was quiet in 1 of the last 24 hourly checks, so no new Buy Box alert could open then \(latest: 0 of [0-9,]+ listings read in 26 hours\)\.$' then
+    raise exception 'quiet digest text: %', (select text from public.canvas_change_alert_posts where kind = 'digest');
   end if;
 end $$;
 

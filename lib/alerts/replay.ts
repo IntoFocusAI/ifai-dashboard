@@ -12,7 +12,8 @@
 import { BUY_BOX_HISTORY_LOOKBACK_DAYS, withheldPersistence } from "@/lib/estimates/buy-box-withheld";
 import { formatMoneyShort } from "@/lib/fender-canvas/format";
 import { alertKey, runChecks, type SavedDay } from "./check";
-import { addDays, BUY_BOX_FIGURE, STOCK_FIGURE, type ListingReading, type SavedBuyBox, type StockPoint } from "./rules";
+import { addDays, BUY_BOX_FIGURE, CHANGE_ALERT_RULES, STOCK_FIGURE, type ListingReading, type SavedBuyBox, type StockPoint } from "./rules";
+import { digestFor, notesFor } from "./slack";
 import { readingState } from "./snapshot";
 import type { ChangeAlert, DailyFigure, DailyListingLine } from "./types";
 
@@ -143,6 +144,9 @@ export function rebuildStockFigure(clientKey: string, point: StockPoint): DailyF
 
 export type ReplayEvent = { at: string; kind: "opened" | "confirmed" | "reversed" | "not_reread" | "expired" | "collector_quiet"; alert: ChangeAlert | null; note?: string };
 
+/** A Slack note the replay would have posted under the rule of 10 Dec 2026 (lib/alerts/slack.ts). */
+export type ReplayPost = { at: string; kind: "confirmed" | "grew" | "digest"; text: string };
+
 /**
  * Runs the checks over [from, to): the daily check at each day's save time and the hourly check at
  * :07 every hour, against saves rebuilt from history. The stock line is today's Keepa stretches.
@@ -155,9 +159,16 @@ export function replayChecks(input: {
   saves: ReadonlyMap<string, SavedDay>;
   stock: readonly StockPoint[] | null;
   titles: ReadonlyMap<string, string | null>;
-}): { events: ReplayEvent[]; alerts: ChangeAlert[]; hours: number; quietHours: number } {
+  brand?: string;
+}): { events: ReplayEvent[]; posts: ReplayPost[]; oldQuietNotes: number; alerts: ChangeAlert[]; hours: number; quietHours: number } {
+  const brand = input.brand ?? "Client";
   const alerts = new Map<string, ChangeAlert>();
   const events: ReplayEvent[] = [];
+  const posts: ReplayPost[] = [];
+  const postedByDay = new Map<string, number>();
+  const quietLog: Array<{ t: number; read: number; total: number }> = [];
+  let lastOldQuietNote = -Infinity;
+  let oldQuietNotes = 0;
   let quiet = false;
   let hours = 0;
   let quietHours = 0;
@@ -175,12 +186,31 @@ export function replayChecks(input: {
     const daily = isSaveHour && input.saves.has(day);
     const result = runChecks(
       daily
-        ? { clientKey: input.clientKey, now, shadow: true, readings, base: yesterday, today: input.saves.get(day)!, weekAgo: input.saves.get(addDays(day, -7)) ?? null, stock: input.stock, runDay: day, recent }
-        : { clientKey: input.clientKey, now, shadow: true, readings, base: latest, recent },
+        ? { clientKey: input.clientKey, now, shadow: true, readings, base: yesterday, today: input.saves.get(day)!, weekAgo: input.saves.get(addDays(day, -7)) ?? null, stock: input.stock, runDay: day, recent, postedToday: postedByDay.get(day) ?? 0 }
+        : { clientKey: input.clientKey, now, shadow: true, readings, base: latest, recent, postedToday: postedByDay.get(day) ?? 0 },
       daily ? "daily" : "hourly",
     );
     for (const a of result.upserts) alerts.set(alertKey(a), a);
     const iso = now.toISOString();
+    for (const note of notesFor(brand, result.posts)) {
+      posts.push({ at: iso, kind: note.kind, text: note.text });
+      postedByDay.set(day, (postedByDay.get(day) ?? 0) + 1);
+    }
+    // A quiet check is logged, never posted; the digest counts the last 24 hours of them.
+    if (result.collector.quiet) {
+      quietLog.push({ t, read: result.collector.read, total: result.collector.total });
+      // The earlier rule's own collector note, at most once in 24 hours: counted for comparison only.
+      if (t - lastOldQuietNote >= DAY_MS) {
+        oldQuietNotes += 1;
+        lastOldQuietNote = t;
+      }
+    }
+    if (now.getUTCHours() === CHANGE_ALERT_RULES.digestHourUtc) {
+      const window = quietLog.filter((q) => q.t > t - DAY_MS);
+      const quietChecks = window.length ? { checks: window.length, latest: window[window.length - 1]! } : null;
+      const digest = digestFor(brand, [...alerts.values()], now, quietChecks, true);
+      if (digest) posts.push({ at: iso, kind: "digest", text: digest });
+    }
     for (const a of result.opened) events.push({ at: iso, kind: "opened", alert: a });
     for (const a of result.confirmed) events.push({ at: iso, kind: "confirmed", alert: a });
     for (const a of result.reversed) events.push({ at: iso, kind: "reversed", alert: a });
@@ -190,5 +220,5 @@ export function replayChecks(input: {
     hours += 1;
     if (quiet) quietHours += 1;
   }
-  return { events, alerts: [...alerts.values()].sort((a, b) => a.changeAt.localeCompare(b.changeAt)), hours, quietHours };
+  return { events, posts, oldQuietNotes, alerts: [...alerts.values()].sort((a, b) => a.changeAt.localeCompare(b.changeAt)), hours, quietHours };
 }

@@ -1,5 +1,6 @@
 // Change alerts, part 1 (docs/change-alerts-spec.md; decision 254): thresholds, the 24-hour
-// confirmation, the collector guard, the caps, the Slack frequency cap, the display read's trial
+// confirmation, the collector guard, the caps, when Slack hears (confirmed, grew, the daily digest;
+// Brian Magazu, 10 Dec 2026), the 5-a-day cap, the display read's trial
 // switch, and the hourly SQL keeping the same numbers. Synthetic readings, hand-checked; the 10 Dec
 // and 27 Nov shapes come from the spec's table 2.1.
 import assert from "node:assert/strict";
@@ -11,6 +12,7 @@ import { CHANGE_ALERTS_CLIENT_VISIBLE } from "../lib/alerts/config.ts";
 import { replayChecks, rebuildBuyBoxDay, timeline, type HistoryRow } from "../lib/alerts/replay.ts";
 import { alertFromRow, alertToJson, dailySaveSql, sqlText, type ChangeAlertRow } from "../lib/alerts/rows.ts";
 import {
+  announce,
   applyFigureCap,
   buyBoxDayCandidate,
   buyBoxWeekCandidate,
@@ -22,14 +24,13 @@ import {
   expireAlerts,
   newlyWithheld,
   rollupCandidate,
-  slackBudget,
   splitPhase1,
   stockCandidates,
   type ListingReading,
   type SavedBuyBox,
   type StockPoint,
 } from "../lib/alerts/rules.ts";
-import { notesFor, openedText, SHADOW_LINE } from "../lib/alerts/slack.ts";
+import { confirmedText, digestFor, grewText, notesFor } from "../lib/alerts/slack.ts";
 import type { ChangeAlert, DailyListingLine } from "../lib/alerts/types.ts";
 
 const H = 3_600_000;
@@ -73,6 +74,10 @@ test("the hourly SQL check uses the same numbers as lib/alerts/rules.ts", () => 
   assert.equal(constant("c_fresh_hours"), CHANGE_ALERT_RULES.collectorFreshHours);
   assert.equal(constant("c_min_share"), CHANGE_ALERT_RULES.collectorMinShare);
   assert.equal(constant("c_max_posts"), CHANGE_ALERT_RULES.slackMaxNewPerClientDay);
+  assert.equal(constant("c_grow_usd"), CHANGE_ALERT_RULES.growthMonthlyUsd);
+  assert.equal(constant("c_digest_hour"), CHANGE_ALERT_RULES.digestHourUtc);
+  // Opening posts nothing: the hourly check has no note of its own for an open, a reversal or a listing not re-read.
+  assert.doesNotMatch(sql, /alert_notify\([^,]+, '(opened|reversed|not_reread)'|Change alert, |Reversed, |Not re-read, /);
   // No client names in the check (X-35): clients come from core.tenant.
   assert.doesNotMatch(sql.slice(sql.indexOf("create or replace function public.canvas_change_alerts_hourly")), /fender|fmic|ledlenser/i);
 });
@@ -212,6 +217,7 @@ test("hourly run on the 10 Dec shape: opens once, then confirms 24 hours later, 
   const pad = Array.from({ length: 30 }, (_, i) => reading(`P${i}`, "present", "2026-12-10T16:00:00Z"));
   const first = runChecks({ clientKey: "fmic", now: at("2026-12-10T16:07:00Z"), shadow: true, readings: [reading("B0F1D641NZ", "withheld", flip), reading("B0DNNBDWZB", "withheld", flip), ...pad], base, recent: [] }, "hourly");
   assert.equal(first.opened.length, 1);
+  assert.equal(first.posts.length, 0, "opening posts nothing");
   const opened = first.opened[0]!;
   const next = runChecks({ clientKey: "fmic", now: at("2026-12-10T17:07:00Z"), shadow: true, readings: [reading("B0F1D641NZ", "withheld", "2026-12-10T17:01:00Z"), reading("B0DNNBDWZB", "withheld", "2026-12-10T17:01:00Z"), ...pad.map((p) => ({ ...p, checkedAt: "2026-12-10T17:00:00Z" }))], base, recent: [opened] }, "hourly");
   assert.equal(next.opened.length, 0, "the same change is not opened twice");
@@ -219,6 +225,9 @@ test("hourly run on the 10 Dec shape: opens once, then confirms 24 hours later, 
   assert.equal(later.confirmed.length, 1);
   assert.equal(later.confirmed[0]!.status, "confirmed");
   assert.equal(later.opened.length, 0);
+  assert.deepEqual(later.posts.map((p) => p.post), ["confirmed"], "confirming posts the confirmed note");
+  assert.equal(later.confirmed[0]!.notes.postedDelta, 44_600, "the last-posted delta is kept on the alert");
+  assert.ok(later.upserts.some((u) => u.notes.postedDelta === 44_600), "and saved with it");
 });
 
 test("stock: 2 points and 5 listings in a day, or 3 points over 7 days, complete days only", () => {
@@ -264,30 +273,94 @@ test("rollups: only state changes alert, and only when no line alert explains th
   assert.equal(rollupCandidate("fmic", reload, "1d", at("2026-12-10T15:17:00Z"), "2026-12-09", { shadow: true, lineAlertActive: false }), null);
 });
 
-test("Slack frequency cap: 5 own notes per client per day, then one digest line; gains never post", () => {
-  assert.deepEqual(slackBudget(0, 3), { own: 3, digest: 0 });
-  assert.deepEqual(slackBudget(4, 3), { own: 1, digest: 2 });
-  assert.deepEqual(slackBudget(5, 2), { own: 0, digest: 2 });
-  const now = at("2026-12-10T16:07:00Z");
-  const loss = (n: number): ChangeAlert => buyBoxDayCandidate(`c`, [{ asin: `A${n}`, title: null, before: "present", after: "withheld", monthly: 6_000 + n, since: now.toISOString() }], now, "2026-12-10", { shadow: true, openedBy: "hourly" })!;
-  const gain: ChangeAlert = { ...loss(99), direction: "gain" };
-  const notes = notesFor("Brand", "https://x/dashboard?client=b", { opened: [loss(1), loss(2), loss(3), gain], confirmed: [], reversed: [], notReread: [] }, 3, now);
-  assert.deepEqual(notes.map((n) => n.kind), ["opened", "opened", "digest"]);
-  assert.ok(notes.every((n) => !/fee|retainer|price of intofocus/i.test(n.text)));
-  assert.ok(notes[0]!.text.includes(SHADOW_LINE), "trial notes say the client does not see them");
+test("Slack hears a confirmed change, then again only once it has grown by $5K a month; 5 a day, the rest wait for the digest", () => {
+  const now = at("2026-12-11T17:07:00Z");
+  const mk = (monthly: number, changeAt: string): ChangeAlert => ({
+    ...buyBoxDayCandidate("fmic", [{ asin: "A", title: null, before: "present", after: "withheld", monthly, since: changeAt }], at(changeAt), "2026-12-09", { shadow: true, openedBy: "hourly" })!,
+    status: "confirmed",
+    confirmedAt: now.toISOString(),
+  });
+  const first = announce(mk(10_000, "2026-12-10T16:07:00Z"), [], 0, now);
+  assert.equal(first.post, "confirmed");
+  assert.equal(first.alert.notes.postedDelta, 10_000);
+  // The same slot within 7 days: $4,999.99 more posts nothing, and the last-posted delta carries forward.
+  const prior = { ...first.alert, status: "expired" as const };
+  const small = announce(mk(14_999.99, "2026-12-10T18:07:00Z"), [prior], 1, now);
+  assert.equal(small.post, null);
+  assert.equal(small.alert.notes.postedDelta, 10_000);
+  // $5K or more above the last note: one "grew" note, measured from the last note, not the last change.
+  const grew = announce(mk(15_000, "2026-12-10T19:07:00Z"), [prior, { ...small.alert, status: "expired" }], 1, now);
+  assert.equal(grew.post, "grew");
+  assert.deepEqual(grew.last, { delta: 10_000, at: now.toISOString() });
+  assert.equal(grew.alert.notes.postedDelta, 15_000);
+  // A note from a change confirmed more than 7 days ago does not count: a new change posts "confirmed".
+  assert.equal(announce(mk(6_000, "2026-12-10T20:07:00Z"), [{ ...prior, confirmedAt: "2026-12-03T17:00:00Z" }], 0, now).post, "confirmed");
+  // A points figure never posts "grew"; a gain never posts.
+  const stock = (delta: number, changeAt: string, notes: Record<string, unknown>): ChangeAlert => ({ ...mk(delta, changeAt), kind: "points", figureKey: "story:retail-out-of-stock-now", notes });
+  assert.equal(announce(stock(9, "2026-12-10T21:07:00Z", {}), [stock(2, "2026-12-09T21:07:00Z", { postedDelta: 2 })], 0, now).post, null);
+  assert.equal(announce({ ...mk(50_000, "2026-12-10T22:07:00Z"), direction: "gain" }, [], 0, now).post, null);
+  // The cap: past 5 confirmed or grew notes today, the note waits for the digest.
+  const capped = announce(mk(8_000, "2026-12-10T23:07:00Z"), [], 5, now);
+  assert.equal(capped.post, "capped");
+  assert.equal(capped.alert.notes.cappedAt, now.toISOString());
+  assert.equal(notesFor("Brand", [capped]).length, 0);
+  // Wording: the same as the SQL check (supabase/tests/change_alerts.test.sql).
+  const notes = notesFor("Fender", [first, grew]);
+  assert.deepEqual(notes.map((n) => n.kind), ["confirmed", "grew"]);
+  assert.equal(notes[0]!.text, "Confirmed, Fender: the change from 10 Dec held, $10.0K a month (analyst estimate) on 1 listing. Shadow: the client does not see this yet.");
+  assert.equal(notes[1]!.text, "Grew, Fender: Buy Box withheld is now $15.0K a month (analyst estimate) on 1 listing, up $5.00K a month since the note on 11 Dec. Shadow: the client does not see this yet.");
+  assert.equal(confirmedText({ ...first.alert, shadow: false }, "Fender"), "Confirmed, Fender: the change from 10 Dec held, $10.0K a month (analyst estimate) on 1 listing.");
+  assert.ok(grewText({ ...grew.alert, shadow: false }, "Fender", { delta: 10_000, at: null }).endsWith("since the last note."));
+  for (const n of notes) assert.doesNotMatch(n.text, /fee|retainer|\u2014|n't/i, "brand voice, nothing about fees");
 });
 
-test("the Slack note reads like the spec's draft", () => {
+test("the daily digest: still confirming, reversed in 24 hours, not re-read, past the cap; nothing to say posts nothing", () => {
   const now = at("2026-12-10T16:07:00Z");
-  const a = buyBoxDayCandidate("fmic", [
-    { asin: "B0F1D641NZ", title: "Squier Strat bundle", before: "present", after: "withheld", monthly: 30_800, since: "2026-12-10T16:01:00Z" },
-    { asin: "B0DNNBDWZB", title: "Squier Strat Daphne", before: "present", after: "withheld", monthly: 13_800, since: "2026-12-10T16:01:00Z" },
-  ], now, "2026-12-10", { shadow: false, openedBy: "hourly" })!;
-  const text = openedText(a, "Fender", "https://ifai-dashboard.netlify.app/dashboard?client=fender", ["B0F1D641NZ withheld on 27 Nov"]);
+  const row = (delta: number, changeAt: string, extra: Partial<ChangeAlert> = {}): ChangeAlert => ({
+    clientKey: "fmic",
+    figureKey: "line:buy_box",
+    changeAt,
+    baseDay: "2026-12-09",
+    window: "1d",
+    kind: "dollars",
+    direction: "loss",
+    before: null,
+    after: null,
+    delta,
+    listings: [],
+    status: "confirming",
+    confirmedAt: null,
+    endedAt: null,
+    slackTs: null,
+    shadow: true,
+    openedBy: "hourly",
+    notes: {},
+    ...extra,
+  });
+  const alerts = [
+    row(7_000, "2026-12-10T11:07:00Z", { notes: { notReread: ["X"] } }),
+    row(9_000, "2026-12-09T06:07:00Z", { status: "reversed", endedAt: "2026-12-10T15:07:00Z" }),
+    row(4_000, "2026-12-08T06:07:00Z", { status: "reversed", endedAt: "2026-12-09T15:07:00Z" }),
+    row(22_000, "2026-12-09T10:07:00Z", { status: "confirmed", confirmedAt: "2026-12-10T10:07:00Z", notes: { cappedAt: "2026-12-10T10:07:00Z" } }),
+    row(50_000, "2026-12-10T12:07:00Z", { direction: "gain" }),
+  ];
   assert.equal(
-    text,
-    "Change alert, Fender: 2 listings went to Buy Box withheld at 16:01 UTC on 10 Dec, $44.6K a month in all (analyst estimate). B0F1D641NZ Squier Strat bundle ($30.8K a month, analyst estimate), B0DNNBDWZB Squier Strat Daphne ($13.8K). Confirming: joins the totals at 16:01 UTC on 11 Dec if it holds. Seen before: B0F1D641NZ withheld on 27 Nov. Open the listings: https://ifai-dashboard.netlify.app/dashboard?client=fender",
+    digestFor("Fender", alerts, now, null, true),
+    "Daily digest, Fender: 1 change still confirming, $7.00K a month in all (analyst estimate), the oldest opened 5 hours ago. " +
+      "1 change reversed in the last 24 hours before showing to the client (opened 9 Dec 06:07 UTC). " +
+      "1 listing in a confirming change has not been read again in 30 hours. " +
+      "1 change confirmed past the cap of 5 notes a day, $22.0K a month in all (analyst estimate). See the staff view. " +
+      "Shadow: the client does not see this yet.",
+    "the same text as the SQL digest test",
   );
+  assert.equal(digestFor("Fender", [alerts[2]!, alerts[4]!], now, null, true), null, "nothing to say: no digest");
+  assert.match(digestFor("Fender", [row(6_000, "2026-12-10T15:57:00Z")], now, null, false)!, /the oldest opened in the last hour\.$/);
+  assert.equal(
+    digestFor("Fender", [], now, { checks: 3, latest: { read: 1_000, total: 1_223 } }, false),
+    "Daily digest, Fender: The collector was quiet in 3 of the last 24 hourly checks, so no new Buy Box alert could open then (latest: 1,000 of 1,223 listings read in 26 hours).",
+    "every quiet check is counted in the digest; the collector has no note of its own",
+  );
+  assert.doesNotMatch(digestFor("Fender", alerts, now, null, true)!, /\u2014|n't/);
 });
 
 test("the display read: nothing for clients during the trial; staff see confirming and confirmed", async () => {
@@ -366,6 +439,14 @@ test("backfill and replay: history rebuilds a day with line 2's 24-hour rule and
   assert.equal(d26.lines.find((l) => l.asin === "STEADY")!.counted, true);
   assert.equal(d26.figures[0]!.rebuilt, true);
   const saves = new Map([["2026-11-25", d25.saved], ["2026-11-26", d26.saved], ["2026-11-27", rebuildBuyBoxDay("fmic", "2026-11-27", tl, prices, titles).saved]]);
-  const { events } = replayChecks({ clientKey: "fmic", from: "2026-11-26", to: at("2026-11-28T00:00:00Z"), tl, saves, stock: null, titles });
+  const { events, posts } = replayChecks({ clientKey: "fmic", from: "2026-11-26", to: at("2026-11-28T00:00:00Z"), tl, saves, stock: null, titles, brand: "Fender" });
   assert.deepEqual(events.filter((e) => e.alert).map((e) => `${e.kind} ${e.at.slice(0, 16)}`), ["opened 2026-11-26T06:07", "reversed 2026-11-26T20:07"], "withheld at 06:00, gone to no active offer at 20:00 (14 hours)");
+  assert.deepEqual(
+    posts.map((p) => `${p.kind} ${p.at.slice(0, 16)}: ${p.text}`),
+    [
+      "digest 2026-11-26T16:07: Daily digest, Fender: 1 change still confirming, $23.3K a month in all (analyst estimate), the oldest opened 10 hours ago. Shadow: the client does not see this yet.",
+      "digest 2026-11-27T16:07: Daily digest, Fender: 1 change reversed in the last 24 hours before showing to the client (opened 26 Nov 06:07 UTC). Shadow: the client does not see this yet.",
+    ],
+    "no note when it opens or reverses: one digest a day says it",
+  );
 });

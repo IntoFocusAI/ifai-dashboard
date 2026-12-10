@@ -2,7 +2,7 @@
 -- answers, 10 Dec 2026 (decision 254).
 --
 -- What it changes
---   ADDITIVE. Adds four tables and eight functions. No existing table, view, column, row or grant
+--   ADDITIVE. Adds four tables and ten functions. No existing table, view, column, row or grant
 --   changes. It does not schedule anything (20261210190200_change_alerts_cron.sql does) and grants
 --   the writer login nothing (20261210190100_change_alerts_writer.sql, Brian Watson).
 --
@@ -22,6 +22,20 @@
 --                                      confirmed, reversed, expired), shadow (the trial), opened_by.
 --                                      unique (client_key, figure_key, change_at).
 --   public.canvas_change_alert_posts   every #operations note: kind, text, whether it was sent. Staff only.
+--                                      Kinds: confirmed, grew, digest, save_failed (posted), and
+--                                      collector_quiet (one row per quiet hourly check, never posted:
+--                                      sent = false, text "<read> of <total>"; the digest counts them).
+--
+--   When #operations hears (Brian Magazu, 10 Dec 2026): only when a change is confirmed (held 24 hours),
+--   again only when a confirmed change has grown by $5K a month or more since its last note ("grew"),
+--   and in one short daily digest per client at 16:07 UTC, the first hourly check after the 15:17 daily
+--   save, so the digest includes what that save confirmed or reversed. The digest posts only when there
+--   is something to say: changes still confirming (count, a month, oldest age), changes reversed in the
+--   last 24 hours, listings not re-read in 30 hours, confirmed changes past the cap of 5 notes a day,
+--   and how many of the last 24 hourly checks found the collector quiet. A change that opens posts
+--   nothing and is not logged as a post (the alert row is the record). The collector has no note of its
+--   own: counting every quiet check means the digest never misses an hour of outage, and in the 14-day
+--   replay a once-a-day note would have been 9 of Fender's 20 posts, for dips of 1 to 3 hours.
 --
 --   Row-level security is on for all four. Signed-in users may SELECT figures and listing lines for
 --   the clients they can read (private.can_read_set_aside_client, the canvas_score_snapshots rule from
@@ -35,16 +49,19 @@
 --     canvas_daily_save(client, day, figures jsonb, lines jsonb, rebuilt boolean)
 --     canvas_change_alert_upsert(alert jsonb)
 --     canvas_change_alerts_recent(client, since)        the writer reads open alerts through this
---     canvas_change_alert_posted_today(client)          the Slack cap
+--     canvas_change_alert_posted_today(client)          the Slack cap (confirmed and grew notes today)
 --     canvas_change_alert_post_log(client, kind, text, sent, figure_key, change_at)
 --   Used by the hourly check only (owner, cron): canvas_change_alert_money, canvas_change_alert_notify
 --   (posts through pg_net with the Vault secret operations_slack_webhook; without the secret it logs
---   the note as not sent), canvas_change_alerts_hourly(shadow boolean).
+--   the note as not sent), canvas_change_alert_announce (the confirmed or grew note, and the cap),
+--   canvas_change_alerts_digest (the daily digest), canvas_change_alerts_hourly(shadow boolean).
 --
 -- How to undo
 --   select cron.unschedule('change_alerts_hourly');            -- if 20261210190200 was applied
 --   select cron.unschedule('daily_figures_dispatch');          -- if 20261210190200 was applied
 --   drop function public.canvas_change_alerts_hourly(boolean);
+--   drop function public.canvas_change_alerts_digest(text, text, boolean);
+--   drop function public.canvas_change_alert_announce(uuid, text);
 --   drop function public.canvas_change_alert_notify(text, text, text, uuid);
 --   drop function public.canvas_change_alert_money(numeric);
 --   drop function public.canvas_change_alert_post_log(text, text, text, boolean, text, timestamptz);
@@ -143,7 +160,7 @@ create table if not exists public.canvas_change_alert_posts (
   id bigint generated always as identity primary key,
   client_key text not null,
   alert_id uuid references public.canvas_change_alerts (id) on delete set null,
-  kind text not null check (kind in ('opened', 'digest', 'confirmed', 'reversed', 'not_reread', 'collector_quiet', 'save_failed')),
+  kind text not null check (kind in ('confirmed', 'grew', 'digest', 'collector_quiet', 'save_failed')),
   text text not null,
   sent boolean not null,
   posted_at timestamptz not null default now()
@@ -284,7 +301,7 @@ as $$
   order by a.change_at;
 $$;
 
--- Own notes for new alerts posted today (UTC), for the cap of 5 per client per day.
+-- Confirmed and grew notes logged today (UTC), sent or not, for the cap of 5 per client per day.
 create or replace function public.canvas_change_alert_posted_today(p_client_key text)
 returns integer
 language sql
@@ -293,7 +310,7 @@ security definer
 set search_path = ''
 as $$
   select count(*)::integer from public.canvas_change_alert_posts p
-  where p.client_key = p_client_key and p.kind = 'opened' and p.posted_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+  where p.client_key = p_client_key and p.kind in ('confirmed', 'grew') and p.posted_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';
 $$;
 
 create or replace function public.canvas_change_alert_post_log(
@@ -365,6 +382,161 @@ begin
 end;
 $$;
 
+-- The note for a loss alert that just confirmed (lib/alerts/check.ts announce does the same):
+--   - no confirmed note in its slot (client, figure, direction) in the last 7 days: "confirmed";
+--   - otherwise this is the same change grown: "grew" only when a dollar change is $5K a month or more
+--     above the delta at the slot's last note; else nothing, and the last-posted delta carries forward;
+--   - past 5 confirmed or grew notes for the client today: nothing now, the daily digest lists it.
+-- Records notes.postedDelta and notes.postedAt (or notes.cappedAt) on the alert. Returns the kind
+-- posted, 'capped', or null.
+create or replace function public.canvas_change_alert_announce(p_alert_id uuid, p_brand text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  -- CHANGE_ALERT_RULES (lib/alerts/rules.ts)
+  c_grow_usd constant numeric := 5000;         -- growthMonthlyUsd
+  c_max_posts constant integer := 5;           -- slackMaxNewPerClientDay
+  c_lineage_days constant integer := 7;        -- activeDays
+  a public.canvas_change_alerts;
+  v_now timestamptz := now();
+  v_last numeric;
+  v_last_at timestamptz;
+  v_kind text;
+  v_count integer;
+  v_text text;
+begin
+  select * into a from public.canvas_change_alerts x where x.id = p_alert_id;
+  if a.id is null or a.direction <> 'loss' or a.status <> 'confirmed' then
+    return null;
+  end if;
+  v_count := jsonb_array_length(a.listings);
+
+  select (x.notes->>'postedDelta')::numeric, (x.notes->>'postedAt')::timestamptz into v_last, v_last_at
+  from public.canvas_change_alerts x
+  where x.client_key = a.client_key and x.figure_key = a.figure_key and x.direction = a.direction and x.id <> a.id
+    and x.status in ('confirmed', 'expired') and x.confirmed_at >= v_now - make_interval(days => c_lineage_days)
+    and x.notes ? 'postedDelta'
+  order by x.confirmed_at desc
+  limit 1;
+
+  if v_last is null then
+    v_kind := 'confirmed';
+  elsif a.kind = 'dollars' and a.delta - v_last >= c_grow_usd then
+    v_kind := 'grew';
+  else
+    update public.canvas_change_alerts x set updated_at = v_now,
+      notes = x.notes || jsonb_build_object('postedDelta', v_last, 'postedAt', v_last_at)
+    where x.id = a.id;
+    return null;
+  end if;
+
+  if public.canvas_change_alert_posted_today(a.client_key) >= c_max_posts then
+    update public.canvas_change_alerts x set updated_at = v_now,
+      notes = x.notes || jsonb_build_object('postedDelta', a.delta, 'postedAt', v_now, 'cappedAt', v_now)
+    where x.id = a.id;
+    return 'capped';
+  end if;
+
+  if v_kind = 'confirmed' then
+    v_text := format('Confirmed, %s: the change from %s held, %s a month (analyst estimate) on %s listing%s.',
+      p_brand, to_char(a.change_at at time zone 'utc', 'FMDD Mon'), public.canvas_change_alert_money(a.delta),
+      v_count, case when v_count = 1 then '' else 's' end);
+  else
+    v_text := format('Grew, %s: Buy Box withheld is now %s a month (analyst estimate) on %s listing%s, up %s a month since %s.',
+      p_brand, public.canvas_change_alert_money(a.delta), v_count, case when v_count = 1 then '' else 's' end,
+      public.canvas_change_alert_money(a.delta - v_last),
+      coalesce('the note on ' || to_char(v_last_at at time zone 'utc', 'FMDD Mon'), 'the last note'));
+  end if;
+  v_text := v_text || case when a.shadow then ' Shadow: the client does not see this yet.' else '' end;
+  perform public.canvas_change_alert_notify(a.client_key, v_kind, v_text, a.id);
+  update public.canvas_change_alerts x set updated_at = v_now,
+    notes = x.notes || jsonb_build_object('postedDelta', a.delta, 'postedAt', v_now)
+  where x.id = a.id;
+  return v_kind;
+end;
+$$;
+
+-- The daily digest for one client (lib/alerts/slack.ts digestFor writes the same text). Posts once per
+-- UTC day and only when there is something to say. Losses only. Returns true when it logged a digest.
+create or replace function public.canvas_change_alerts_digest(p_client_key text, p_brand text, p_shadow boolean)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  c_not_reread_hours constant integer := 30;   -- notRereadHours
+  c_fresh_hours constant integer := 26;        -- collectorFreshHours
+  v_now timestamptz := now();
+  v_parts text[] := array[]::text[];
+  v_n integer;
+  v_sum numeric;
+  v_oldest timestamptz;
+  v_list text;
+begin
+  if exists (select 1 from public.canvas_change_alert_posts p where p.client_key = p_client_key and p.kind = 'digest'
+             and p.posted_at >= date_trunc('day', v_now at time zone 'utc') at time zone 'utc') then
+    return false;
+  end if;
+
+  select count(*), sum(x.delta) filter (where x.kind = 'dollars'), min(x.change_at) into v_n, v_sum, v_oldest
+  from public.canvas_change_alerts x where x.client_key = p_client_key and x.status = 'confirming' and x.direction = 'loss';
+  if v_n > 0 then
+    v_parts := v_parts || format('%s still confirming%s, the oldest opened %s.',
+      case when v_n = 1 then '1 change' else v_n || ' changes' end,
+      case when v_sum is null then '' else ', ' || public.canvas_change_alert_money(v_sum) || ' a month in all (analyst estimate)' end,
+      case round(extract(epoch from (v_now - v_oldest)) / 3600) when 0 then 'in the last hour' when 1 then '1 hour ago'
+           else round(extract(epoch from (v_now - v_oldest)) / 3600) || ' hours ago' end);
+  end if;
+
+  select count(*), string_agg(to_char(x.change_at at time zone 'utc', 'FMDD Mon HH24:MI') || ' UTC', ', ' order by x.change_at)
+    into v_n, v_list
+  from public.canvas_change_alerts x where x.client_key = p_client_key and x.status = 'reversed' and x.direction = 'loss'
+    and x.ended_at > v_now - interval '24 hours';
+  if v_n > 0 then
+    v_parts := v_parts || format('%s reversed in the last 24 hours before showing to the client (opened %s).',
+      case when v_n = 1 then '1 change' else v_n || ' changes' end, v_list);
+  end if;
+
+  select coalesce(sum(jsonb_array_length(x.notes->'notReread')), 0) into v_n
+  from public.canvas_change_alerts x where x.client_key = p_client_key and x.status = 'confirming' and x.direction = 'loss'
+    and jsonb_typeof(x.notes->'notReread') = 'array';
+  if v_n > 0 then
+    v_parts := v_parts || format('%s in a confirming change %s not been read again in %s hours.',
+      case when v_n = 1 then '1 listing' else v_n || ' listings' end, case when v_n = 1 then 'has' else 'have' end, c_not_reread_hours);
+  end if;
+
+  select count(*), sum(x.delta) filter (where x.kind = 'dollars') into v_n, v_sum
+  from public.canvas_change_alerts x where x.client_key = p_client_key and x.direction = 'loss'
+    and (x.notes->>'cappedAt')::timestamptz > v_now - interval '24 hours';
+  if v_n > 0 then
+    v_parts := v_parts || format('%s confirmed past the cap of 5 notes a day%s. See the staff view.',
+      case when v_n = 1 then '1 change' else v_n || ' changes' end,
+      case when v_sum is null then '' else ', ' || public.canvas_change_alert_money(v_sum) || ' a month in all (analyst estimate)' end);
+  end if;
+
+  -- Quiet checks in the last 24 hours, and the latest one's count.
+  select count(*), (array_agg(p.text order by p.posted_at desc))[1] into v_n, v_list
+  from public.canvas_change_alert_posts p where p.client_key = p_client_key and p.kind = 'collector_quiet'
+    and p.posted_at > v_now - interval '24 hours';
+  if v_n > 0 then
+    v_parts := v_parts || format('The collector was quiet in %s of the last 24 hourly checks, so no new Buy Box alert could open then (latest: %s listings read in %s hours).',
+      v_n, v_list, c_fresh_hours);
+  end if;
+
+  if cardinality(v_parts) = 0 then
+    return false;
+  end if;
+  perform public.canvas_change_alert_notify(p_client_key, 'digest',
+    format('Daily digest, %s: %s', p_brand, array_to_string(v_parts, ' '))
+      || case when p_shadow then ' Shadow: the client does not see this yet.' else '' end, null);
+  return true;
+end;
+$$;
+
 create or replace function public.canvas_change_alerts_hourly(p_shadow boolean default true)
 returns jsonb
 language plpgsql
@@ -381,8 +553,7 @@ declare
   c_cooldown_days constant integer := 7;       -- figureCooldownDays
   c_fresh_hours constant integer := 26;        -- collectorFreshHours
   c_min_share constant numeric := 0.9;         -- collectorMinShare
-  c_max_posts constant integer := 5;           -- slackMaxNewPerClientDay
-  c_dashboard constant text := 'https://ifai-dashboard.netlify.app/dashboard';
+  c_digest_hour constant integer := 16;        -- digestHourUtc
 
   t record;
   a record;
@@ -404,14 +575,13 @@ declare
   v_new jsonb;
   v_new_sum numeric;
   v_new_count integer;
-  v_first timestamptz;
-  v_id uuid;
-  v_seen text;
-  v_text text;
+  v_posted text;
   v_summary jsonb := '[]'::jsonb;
   v_opened integer;
   v_confirmed integer;
   v_reversed integer;
+  v_notes integer;
+  v_digest boolean;
 begin
   for t in
     select tn.client_key as data_key, tn.client_config->>'set_aside_key' as set_aside_key, tn.name as brand
@@ -420,7 +590,7 @@ begin
   loop
     v_key := t.set_aside_key;
     v_brand := t.brand;
-    v_opened := 0; v_confirmed := 0; v_reversed := 0;
+    v_opened := 0; v_confirmed := 0; v_reversed := 0; v_notes := 0; v_base := null; v_digest := false;
 
     -- Expire confirmed alerts 7 days after confirmation.
     update public.canvas_change_alerts x set status = 'expired', ended_at = v_now, updated_at = v_now
@@ -438,9 +608,12 @@ begin
     v_quiet := v_total = 0 or v_read::numeric / v_total < c_min_share;
 
     -- 1. Confirm or reverse Buy Box changes still confirming (spec 3.2). A gap leaves them waiting.
+    --    Only a confirmation can post (canvas_change_alert_announce); a reversal and listings not
+    --    re-read are recorded on the alert and reported in the daily digest.
     for a in
       select * from public.canvas_change_alerts x
       where x.client_key = v_key and x.figure_key = 'line:buy_box' and x.status = 'confirming'
+      order by x.delta desc
       for update
     loop
       select
@@ -478,25 +651,14 @@ begin
         where x.client_key = v_key and x.figure_key = a.figure_key and x.direction = a.direction and x.status = 'confirmed'
           and x.id <> a.id and abs(x.delta) < v_held_sum;
         v_confirmed := v_confirmed + 1;
-        if a.direction = 'loss' then
-          v_text := format('Confirmed, %s: the change from %s held, %s a month (analyst estimate) on %s listing%s.',
-            v_brand, to_char(a.change_at at time zone 'utc', 'FMDD Mon'), public.canvas_change_alert_money(v_held_sum),
-            jsonb_array_length(v_held), case when jsonb_array_length(v_held) = 1 then '' else 's' end)
-            || case when a.shadow then ' Shadow: the client does not see this yet.' else '' end;
-          perform public.canvas_change_alert_notify(v_key, 'confirmed', v_text, a.id);
-        end if;
+        v_posted := public.canvas_change_alert_announce(a.id, v_brand);
+        if v_posted in ('confirmed', 'grew') then v_notes := v_notes + 1; end if;
       elsif v_held_sum + v_wait_sum < v_threshold then
         -- Its held and waiting listings can no longer reach the rule: the change undid itself.
         update public.canvas_change_alerts x set status = 'reversed', ended_at = v_now, updated_at = v_now,
           notes = x.notes || jsonb_build_object('left', coalesce(x.notes->'left', '[]'::jsonb) || v_left)
         where x.id = a.id;
         v_reversed := v_reversed + 1;
-        if a.direction = 'loss' then
-          v_text := format('Reversed, %s: the change from %s UTC on %s undid itself after %s hours. Nothing showed to the client.',
-            v_brand, to_char(a.change_at at time zone 'utc', 'HH24:MI'), to_char(a.change_at at time zone 'utc', 'FMDD Mon'),
-            round(extract(epoch from (v_now - a.change_at)) / 3600));
-          perform public.canvas_change_alert_notify(v_key, 'reversed', v_text, a.id);
-        end if;
       else
         -- Still confirming: shrink to the listings still in it, so a stale change never blocks a new one.
         if jsonb_array_length(v_left) > 0 then
@@ -504,117 +666,84 @@ begin
             updated_at = v_now, notes = x.notes || jsonb_build_object('left', coalesce(x.notes->'left', '[]'::jsonb) || v_left)
           where x.id = a.id;
         end if;
-        if v_not_reread and not (a.notes ? 'notRereadPosted') then
-        update public.canvas_change_alerts x set updated_at = v_now,
-          notes = x.notes || jsonb_build_object('notRereadPosted', v_now,
-            'notReread', (select jsonb_agg(w->>'asin') from jsonb_array_elements(v_wait) w))
-        where x.id = a.id;
-        v_text := format('Not re-read, %s: %s listing%s in the change from %s %s not been read again in %s hours, so the change stays confirming.',
-          v_brand, jsonb_array_length(v_wait), case when jsonb_array_length(v_wait) = 1 then '' else 's' end,
-          to_char(a.change_at at time zone 'utc', 'FMDD Mon'),
-          case when jsonb_array_length(v_wait) = 1 then 'has' else 'have' end, c_not_reread_hours);
-        perform public.canvas_change_alert_notify(v_key, 'not_reread', v_text, a.id);
+        -- Not re-read in 30 hours: recorded once for the digest (no note of its own).
+        if v_not_reread and not (a.notes ? 'notRereadAt') then
+          update public.canvas_change_alerts x set updated_at = v_now,
+            notes = x.notes || jsonb_build_object('notRereadAt', v_now,
+              'notReread', (select jsonb_agg(w->>'asin') from jsonb_array_elements(v_wait) w))
+          where x.id = a.id;
         end if;
       end if;
     end loop;
 
-    -- 2. The collector guard (spec section 8): no new alert while readings are missing; one note a day.
+    -- 2. The collector guard (spec section 8): no new alert while readings are missing. Each quiet
+    --    check is logged, not posted (sent = false, text "<read> of <total>"); the daily digest counts
+    --    them, so no quiet hour goes unreported.
     if v_quiet then
       if not exists (select 1 from public.canvas_change_alert_posts p where p.client_key = v_key and p.kind = 'collector_quiet'
-                     and p.posted_at > v_now - interval '24 hours') then
-        perform public.canvas_change_alert_notify(v_key, 'collector_quiet', format(
-          'Collector quiet, %s: %s%% of listings (%s of %s) were read in the last %s hours, so no new Buy Box alert opens until readings resume.',
-          v_brand, case when v_total = 0 then 0 else round(100.0 * v_read / v_total) end, v_read, v_total, c_fresh_hours), null);
+                     and p.posted_at > v_now - interval '50 minutes') then
+        insert into public.canvas_change_alert_posts (client_key, kind, text, sent)
+        values (v_key, 'collector_quiet', to_char(v_read, 'FM999,999,990') || ' of ' || to_char(v_total, 'FM999,999,990'), false);
       end if;
-      v_summary := v_summary || jsonb_build_object('client', v_key, 'quiet', true, 'confirmed', v_confirmed, 'reversed', v_reversed, 'opened', 0);
-      continue;
-    end if;
+    else
+      -- 3. Listings withheld now whose latest save showed them known and not withheld (new listings
+      --    never count). Opening posts nothing and logs no note: the change waits 24 hours to confirm.
+      select max(l.day) into v_base from public.canvas_daily_listing_lines l where l.client_key = v_key and l.line_id = 'buy_box';
+      if v_base is not null then
+        select
+          coalesce(jsonb_agg(jsonb_build_object(
+            'asin', s.asin, 'title', coalesce(rd->>'title', s.title), 'before', s.state, 'after', 'withheld',
+            'monthly', round(s.if_withheld_mid / 12, 2),
+            'since', coalesce((
+              select max(ol->>'since') from public.canvas_change_alerts o, jsonb_array_elements(o.listings) ol
+              where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.status = 'confirming' and ol->>'asin' = s.asin
+            ), to_jsonb(v_now)#>>'{}')
+          ) order by s.if_withheld_mid desc nulls last), '[]'::jsonb),
+          coalesce(sum(s.if_withheld_mid / 12), 0),
+          count(*)
+          into v_new, v_new_sum, v_new_count
+        from public.canvas_daily_listing_lines s
+        cross join lateral (select v_readings->s.asin as rd) q
+        where s.client_key = v_key and s.day = v_base and s.line_id = 'buy_box'
+          and s.state is not null and s.state <> 'withheld' and rd->>'state' = 'withheld';
 
-    -- 3. Listings withheld now whose latest save showed them known and not withheld (new listings never count).
-    select max(l.day) into v_base from public.canvas_daily_listing_lines l where l.client_key = v_key and l.line_id = 'buy_box';
-    if v_base is null then
-      v_summary := v_summary || jsonb_build_object('client', v_key, 'quiet', false, 'base', null, 'confirmed', v_confirmed, 'reversed', v_reversed, 'opened', 0);
-      continue;
-    end if;
-
-    select
-      coalesce(jsonb_agg(jsonb_build_object(
-        'asin', s.asin, 'title', coalesce(rd->>'title', s.title), 'before', s.state, 'after', 'withheld',
-        'monthly', round(s.if_withheld_mid / 12, 2),
-        'since', coalesce((
-          select max(ol->>'since') from public.canvas_change_alerts o, jsonb_array_elements(o.listings) ol
-          where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.status = 'confirming' and ol->>'asin' = s.asin
-        ), to_jsonb(v_now)#>>'{}')
-      ) order by s.if_withheld_mid desc nulls last), '[]'::jsonb),
-      coalesce(sum(s.if_withheld_mid / 12), 0),
-      count(*)
-      into v_new, v_new_sum, v_new_count
-    from public.canvas_daily_listing_lines s
-    cross join lateral (select v_readings->s.asin as rd) q
-    where s.client_key = v_key and s.day = v_base and s.line_id = 'buy_box'
-      and s.state is not null and s.state <> 'withheld' and rd->>'state' = 'withheld';
-
-    if v_new_count > 0 and v_new_sum >= c_day_usd
-       -- One alert per client, figure and direction per 7 days, unless this one is larger.
-       and not exists (
-         select 1 from public.canvas_change_alerts o
-         where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.direction = 'loss'
-           and o.status in ('confirming', 'confirmed') and o.change_at >= v_now - make_interval(days => c_cooldown_days)
-           and abs(o.delta) >= round(v_new_sum, 2))
-       -- A flap counts once: every listing already sat in a change that reversed in the last 7 days.
-       and not exists (
-         select 1 from public.canvas_change_alerts o
-         where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.direction = 'loss' and o.status = 'reversed'
-           and o.change_at >= v_now - make_interval(days => c_cooldown_days)
+        if v_new_count > 0 and v_new_sum >= c_day_usd
+           -- One alert per client, figure and direction per 7 days, unless this one is larger.
            and not exists (
-             select 1 from jsonb_array_elements(v_new) n
-             where not exists (select 1 from jsonb_array_elements(o.listings) ol where ol->>'asin' = n->>'asin')))
-    then
-      -- A larger change replaces a smaller one still confirming; a confirmed one keeps leading until this confirms.
-      update public.canvas_change_alerts o set status = 'expired', ended_at = v_now, updated_at = v_now,
-        notes = o.notes || jsonb_build_object('replacedBy', '1d ' || v_now::text)
-      where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.direction = 'loss'
-        and o.status = 'confirming' and o.change_at >= v_now - make_interval(days => c_cooldown_days);
+             select 1 from public.canvas_change_alerts o
+             where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.direction = 'loss'
+               and o.status in ('confirming', 'confirmed') and o.change_at >= v_now - make_interval(days => c_cooldown_days)
+               and abs(o.delta) >= round(v_new_sum, 2))
+           -- A flap counts once: every listing already sat in a change that reversed in the last 7 days.
+           and not exists (
+             select 1 from public.canvas_change_alerts o
+             where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.direction = 'loss' and o.status = 'reversed'
+               and o.change_at >= v_now - make_interval(days => c_cooldown_days)
+               and not exists (
+                 select 1 from jsonb_array_elements(v_new) n
+                 where not exists (select 1 from jsonb_array_elements(o.listings) ol where ol->>'asin' = n->>'asin')))
+        then
+          -- A larger change replaces a smaller one still confirming; a confirmed one keeps leading until this confirms.
+          update public.canvas_change_alerts o set status = 'expired', ended_at = v_now, updated_at = v_now,
+            notes = o.notes || jsonb_build_object('replacedBy', '1d ' || v_now::text)
+          where o.client_key = v_key and o.figure_key = 'line:buy_box' and o.direction = 'loss'
+            and o.status = 'confirming' and o.change_at >= v_now - make_interval(days => c_cooldown_days);
 
-      insert into public.canvas_change_alerts (client_key, figure_key, change_at, base_day, change_window, kind, direction,
-        delta, listings, status, shadow, opened_by)
-      values (v_key, 'line:buy_box', v_now, v_base, '1d', 'dollars', 'loss', round(v_new_sum, 2), v_new, 'confirming', p_shadow, 'hourly')
-      returning id into v_id;
-      v_opened := 1;
-
-      select min((n->>'since')::timestamptz) into v_first from jsonb_array_elements(v_new) n;
-      select string_agg(x.asin || ' withheld on ' || x.days, '; ') into v_seen
-      from (
-        select l.asin, string_agg(to_char(l.day, 'FMDD Mon'), ', ' order by l.day) as days
-        from public.canvas_daily_listing_lines l
-        where l.client_key = v_key and l.line_id = 'buy_box' and l.state = 'withheld'
-          and l.day between v_base - 30 and v_base - 1
-          and l.asin in (select n->>'asin' from jsonb_array_elements(v_new) n)
-          and not exists (select 1 from public.canvas_daily_listing_lines y where y.client_key = v_key and y.line_id = 'buy_box'
-                          and y.asin = l.asin and y.day = l.day - 1 and y.state = 'withheld')
-        group by l.asin
-      ) x;
-
-      if public.canvas_change_alert_posted_today(v_key) < c_max_posts then
-        v_text := format('Change alert, %s: %s listing%s went to Buy Box withheld at %s UTC on %s, %s a month in all (analyst estimate). %s. Confirming: joins the totals at %s UTC on %s if it holds.%s Open the listings: %s?client=%s',
-          v_brand, v_new_count, case when v_new_count = 1 then '' else 's' end,
-          to_char(v_first at time zone 'utc', 'HH24:MI'), to_char(v_first at time zone 'utc', 'FMDD Mon'),
-          public.canvas_change_alert_money(v_new_sum),
-          (select string_agg(n->>'asin' || coalesce(' ' || (n->>'title'), '') || ' (' || public.canvas_change_alert_money((n->>'monthly')::numeric) || ')', ', ')
-             from (select n from jsonb_array_elements(v_new) n limit 5) z),
-          to_char((v_first + make_interval(hours => c_confirm_hours)) at time zone 'utc', 'HH24:MI'),
-          to_char((v_first + make_interval(hours => c_confirm_hours)) at time zone 'utc', 'FMDD Mon'),
-          coalesce(' Seen before: ' || v_seen || '.', ''), c_dashboard, t.data_key)
-          || case when p_shadow then ' Shadow: the client does not see this yet.' else '' end;
-        perform public.canvas_change_alert_notify(v_key, 'opened', v_text, v_id);
-      else
-        perform public.canvas_change_alert_notify(v_key, 'digest', format('%s: 1 more change today (line:buy_box %s a month). See the staff view.',
-          v_brand, public.canvas_change_alert_money(v_new_sum)), v_id);
+          insert into public.canvas_change_alerts (client_key, figure_key, change_at, base_day, change_window, kind, direction,
+            delta, listings, status, shadow, opened_by)
+          values (v_key, 'line:buy_box', v_now, v_base, '1d', 'dollars', 'loss', round(v_new_sum, 2), v_new, 'confirming', p_shadow, 'hourly');
+          v_opened := 1;
+        end if;
       end if;
     end if;
 
-    v_summary := v_summary || jsonb_build_object('client', v_key, 'quiet', false, 'base', v_base,
-      'confirmed', v_confirmed, 'reversed', v_reversed, 'opened', v_opened);
+    -- 4. The daily digest: once a day, in the first hourly check after the 15:17 daily save.
+    if extract(hour from v_now at time zone 'utc') = c_digest_hour then
+      v_digest := public.canvas_change_alerts_digest(v_key, v_brand, p_shadow);
+    end if;
+
+    v_summary := v_summary || jsonb_build_object('client', v_key, 'quiet', v_quiet, 'base', v_base,
+      'opened', v_opened, 'confirmed', v_confirmed, 'reversed', v_reversed, 'notes', v_notes, 'digest', v_digest);
   end loop;
   return v_summary;
 end;
@@ -627,6 +756,8 @@ revoke all on function public.canvas_change_alert_posted_today(text) from public
 revoke all on function public.canvas_change_alert_post_log(text, text, text, boolean, text, timestamptz) from public, anon, authenticated;
 revoke all on function public.canvas_change_alert_money(numeric) from public, anon, authenticated;
 revoke all on function public.canvas_change_alert_notify(text, text, text, uuid) from public, anon, authenticated;
+revoke all on function public.canvas_change_alert_announce(uuid, text) from public, anon, authenticated;
+revoke all on function public.canvas_change_alerts_digest(text, text, boolean) from public, anon, authenticated;
 revoke all on function public.canvas_change_alerts_hourly(boolean) from public, anon, authenticated;
 
 grant execute on function public.canvas_daily_save(text, date, jsonb, jsonb, boolean) to service_role;

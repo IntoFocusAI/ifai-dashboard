@@ -10,6 +10,11 @@
  *                              and only when no line alert explains it (the "rollup only" headline)
  *
  * Only losses alert. Gains are kept as alert rows for the "New" tag and never go to Slack.
+ *
+ * Slack (Brian Magazu, 10 Dec 2026): #operations hears only when a change is confirmed, again only
+ * when a confirmed change has grown by $5K a month or more since its last note, and in one daily
+ * digest per client (still confirming, reversed, not re-read, past the cap, collector quiet). A change
+ * that opens posts nothing.
  * The hourly database check (supabase/migrations/*_change_alerts.sql, canvas_change_alerts_hourly)
  * applies the Buy Box day rule, the 24-hour confirmation and the collector guard with the same
  * numbers; scripts/change-alerts.test.ts keeps them equal.
@@ -44,8 +49,12 @@ export const CHANGE_ALERT_RULES = {
   collectorFreshHours: 26,
   /** ... must be at least this share of the monitored listings, or no new Buy Box alert opens. */
   collectorMinShare: 0.9,
-  /** Slack: at most this many new alerts per client per UTC day; the rest go in one digest line. */
+  /** Slack: at most this many confirmed or grew notes per client per UTC day; the rest wait for the digest. */
   slackMaxNewPerClientDay: 5,
+  /** Slack: a confirmed change posts again ("grew") only when it is this much larger, a month, than at its last note. */
+  growthMonthlyUsd: 5_000,
+  /** Slack: the daily digest goes out in the hourly check at this UTC hour, the first after the 15:17 daily save. */
+  digestHourUtc: 16,
 } as const;
 
 /** The figures that alert. */
@@ -477,11 +486,37 @@ export function expireAlerts(alerts: readonly ChangeAlert[], now: Date, rules = 
     .map((a) => ({ ...a, status: "expired" as const, endedAt: now.toISOString() }));
 }
 
-/** The Slack cap: how many new loss alerts get their own note today, and how many go in one digest line. */
-export function slackBudget(postedToday: number, newAlerts: number, rules = CHANGE_ALERT_RULES): { own: number; digest: number } {
-  const room = Math.max(0, rules.slackMaxNewPerClientDay - postedToday);
-  const own = Math.min(room, newAlerts);
-  return { own, digest: newAlerts - own };
+export type Announcement = {
+  /** The alert with notes.postedDelta and notes.postedAt (and notes.cappedAt when capped) recorded. */
+  alert: ChangeAlert;
+  /** "confirmed" or "grew" posts; "capped" waits for the digest; null posts nothing. */
+  post: "confirmed" | "grew" | "capped" | null;
+  /** The slot's last note: its delta and time, when there was one. */
+  last: { delta: number; at: string | null } | null;
+};
+
+/**
+ * The note for a loss alert that just confirmed (the SQL canvas_change_alert_announce does the same).
+ * No note in its slot (client, figure, direction) from a change confirmed in the last 7 days:
+ * "confirmed". Otherwise it is the same change grown: "grew" when a dollar change is $5K a month or
+ * more above the last note's delta, else nothing, and the last note's delta carries forward. Past 5
+ * confirmed or grew notes for the client today: "capped", listed in the next digest.
+ */
+export function announce(a: ChangeAlert, recent: readonly ChangeAlert[], postedToday: number, now: Date, rules = CHANGE_ALERT_RULES): Announcement {
+  if (a.direction !== "loss" || a.status !== "confirmed") return { alert: a, post: null, last: null };
+  const since = now.getTime() - rules.activeDays * DAY_MS;
+  const prior = recent
+    .filter((r) => sameSlot(r, a) && r.changeAt !== a.changeAt && (r.status === "confirmed" || r.status === "expired") && r.confirmedAt != null && Date.parse(r.confirmedAt) >= since && typeof r.notes.postedDelta === "number")
+    .sort((x, y) => Date.parse(y.confirmedAt!) - Date.parse(x.confirmedAt!))[0];
+  const last = prior ? { delta: prior.notes.postedDelta as number, at: typeof prior.notes.postedAt === "string" ? prior.notes.postedAt : null } : null;
+  const at = now.toISOString();
+  if (last && !(a.kind === "dollars" && a.delta - last.delta >= rules.growthMonthlyUsd)) {
+    return { alert: { ...a, notes: { ...a.notes, postedDelta: last.delta, postedAt: last.at } }, post: null, last };
+  }
+  if (postedToday >= rules.slackMaxNewPerClientDay) {
+    return { alert: { ...a, notes: { ...a.notes, postedDelta: a.delta, postedAt: at, cappedAt: at } }, post: "capped", last };
+  }
+  return { alert: { ...a, notes: { ...a.notes, postedDelta: a.delta, postedAt: at } }, post: last ? "grew" : "confirmed", last };
 }
 
 /** The headline tooltip's rule, draft wording (spec 5.1). */
