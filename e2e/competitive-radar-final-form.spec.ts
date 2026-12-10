@@ -44,6 +44,21 @@ for (const client of CLIENTS) {
       expect((await caption.innerText()).replace(/\s/g, "")).toContain(bubble);
     });
 
+    test("the competitor-led answers list downloads every answer, one row each", async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.goto(url(client, "spoke=competitors&tab=competitor-wins"));
+      const count = page.locator('[data-table-toolbar="competitor-wins-answers"] [data-table-search-count]');
+      await expect(count).toBeVisible({ timeout: 120_000 });
+      await expect(count).toHaveText(/^[\d,]+ of [\d,]+ answers$/);
+      const total = Number(await count.getAttribute("data-table-search-count"));
+      const lines = await downloadLines(page, "competitor-wins-answers");
+      expect(lines[4]).toBe(
+        "Date,Engine,Model,Category,Question,Competitor that led,Outcome for the brand,Key sentence,Cited pages",
+      );
+      expect(lines[3]).toMatch(/^Population,"?[\d,]+ of [\d,]+ answers a competitor led\.?"?$/);
+      expect(lines.length - 5).toBe(total);
+    });
+
     test("Competitor Wins and both Engine Comparison tables download what they show", async ({ page }) => {
       test.setTimeout(300_000);
       await page.goto(url(client, "spoke=competitors&tab=competitor-wins"));

@@ -11,6 +11,7 @@ import { useAiHistoryOptional } from "@/components/v3/live/ai-search/AiHistoryCo
 import { AiReadGate, EmptyRows, mutedText } from "@/components/v3/live/ai-search/AiReadGate";
 import { EngineGroupScope } from "@/components/v3/live/ai-search/EngineGroupScope";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
+import { CompetitorAnswersToolbar } from "@/components/v3/live/ai-search/CompetitorAnswersToolbar";
 import { CompetitorWinsBars, CompetitorWinsHero } from "@/components/v3/live/ai-search/CompetitorWinsHero";
 import { CompetitorsSpokeDescription } from "@/components/v3/live/ai-search/CompetitorsSpokeDescription";
 import { EvidenceLink } from "@/components/v3/live/ai-search/EvidenceLink";
@@ -27,7 +28,6 @@ import {
 } from "@/lib/ai-search/radar-tables";
 import { callOutcome, categoryLabel, cleanPrompt, engineLabel, modelLabel } from "@/lib/ai-search/run-metrics";
 import { summarizeRun } from "@/lib/ai-search/summary";
-import { formatInt } from "@/lib/fender-canvas/format";
 import type { SortInput } from "@/lib/fender-canvas/table-sort";
 import type { AiCallRow, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { isWindowHistoryKind } from "@/lib/ai-search/window-display";
@@ -186,8 +186,8 @@ function Wins({ snapshot }: { snapshot: AiSearchSnapshot }) {
           <div className="content-box ai-competitor-answers" style={{ marginTop: 12 }}>
             <div className="content-box-title">
               <span>{brand ? `Answers where ${brand} led` : "Every answer a competitor led"}</span>
-              <span className="tag-badge tag-neutral">{formatInt(shown.length)} answers</span>
             </div>
+            <CompetitorAnswersToolbar rows={shown} total={losses.length} brand={brand} pagesBySim={pagesBySim} />
             <CompetitorAnswers rows={shown} pagesBySim={pagesBySim} />
           </div>
         </>
