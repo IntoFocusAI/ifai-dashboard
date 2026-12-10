@@ -127,7 +127,7 @@ export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, p
     if (!desc) return;
     const rect = target.getBoundingClientRect();
     tooltipRef.current?.show(
-      { title, desc, hasMoreInfo: false, anchor: "definition", rows: parseTooltipRows(target.getAttribute(TOOLTIP_ROWS_ATTR)) },
+      { title, desc, hasMoreInfo: false, anchor: "definition", rows: parseTooltipRows(target.getAttribute(TOOLTIP_ROWS_ATTR)), inStory: Boolean(target.closest("[data-story-column]")) },
       rect.left + rect.width / 2,
       rect.top,
       { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },

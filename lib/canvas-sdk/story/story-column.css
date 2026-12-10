@@ -15,6 +15,13 @@
   pointer-events: auto;
 }
 
+/* Laptop windows: the map shrinks with the window, so the column does too (Brian Magazu, 10 Dec 2026). */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .story-column {
+    width: 290px;
+  }
+}
+
 .story-head {
   display: flex;
   align-items: center;
