@@ -40,6 +40,13 @@
   border-bottom: 1px solid var(--profile-border);
 }
 
+.bb-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
 .bb-header h1 {
   margin: 0 0 4px;
   font-size: 18px;
