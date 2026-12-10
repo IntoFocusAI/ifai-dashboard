@@ -87,13 +87,16 @@ test.describe("story column", () => {
         const fit = await column.evaluate((el) => {
           const lines = [...el.querySelectorAll("[data-story-fit-line]")];
           const shown = lines.filter((line) => !line.hasAttribute("data-story-dropped")).map((line) => Number(line.getAttribute("data-story-fit-line")));
-          return { bottom: el.getBoundingClientRect().bottom, shown, lines: lines.length };
+          // Only analysis lines (and their emptied container) ever drop.
+          const others = [...el.querySelectorAll("[data-story-dropped]")].filter((node) => !node.matches("[data-story-fit-line], .story-lines")).length;
+          return { bottom: el.getBoundingClientRect().bottom, shown, lines: lines.length, others };
         });
+        expect(fit.others).toBe(0);
         // Dropped lines are always the lowest-ranked ones.
         expect(fit.shown).toEqual(fit.shown.map((_, index) => index + 1));
         if (fit.shown.length) expect(fit.bottom, `${bubble} at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(viewport.height);
         await expect(column.locator("[data-story-headline]")).toBeVisible();
-        await expect(column.locator(".story-dollar, .story-ledger").first()).toBeVisible();
+        await expect(column.locator(".story-fold")).toBeVisible();
       }
     }
   });
