@@ -67,6 +67,6 @@ export function buildCanvasStory({
     card: (story, onOpen) => <StoryCardLive story={story} onOpen={onOpen} />,
     strip: (story, onOpen) => <CatalogStrip dollar={story.dollar} onOpen={onOpen} />,
     ledger: (onOpen) => <StoryLedger estimates={estimates} pending={stories.summary.dollar} onOpen={onOpen} />,
-    expert: (action) => <ExpertRow name={settings.expert_name} action={action} />,
+    expert: (action) => <ExpertRow name={settings.expert_name} photo={settings.expert_photo} action={action} />,
   };
 }

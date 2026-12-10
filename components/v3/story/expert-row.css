@@ -1,4 +1,4 @@
-/* ST-07 slim expert row in the story column: 40px, initials, name, role, "Ask {name}". */
+/* ST-07 slim expert row in the story column: 40px, photo or initials, name, role, "Ask {name}". */
 .story-expert {
   display: flex;
   align-items: center;
@@ -15,12 +15,12 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent-cyan) 22%, transparent);
   color: var(--text-main);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -35,7 +35,7 @@
 .story-expert-name {
   overflow: hidden;
   color: var(--text-main);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -43,7 +43,7 @@
 
 .story-expert-role {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .story-expert-ask {
@@ -62,4 +62,12 @@
 .story-expert-ask:hover,
 .story-expert-ask:focus-visible {
   background: color-mix(in srgb, var(--accent-cyan) 14%, transparent);
+}
+
+.story-expert-photo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  object-fit: cover;
 }
