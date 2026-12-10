@@ -71,3 +71,7 @@ supabase/migrations/20261209155828_core_ai_gaps.sql
 supabase/migrations/20261209160223_core_read_sales_mv_catalog.sql
 supabase/migrations/20261209160325_core_read_sales_offer_check.sql
 supabase/migrations/20261209162252_core_drop_unused_sales_mv.sql
+# Fender catalog stage 2 (NOT APPLIED; placeholder versions): label tables, exclusions, the 15-row delete, view matching
+supabase/migrations/20261210235901_fender_catalog_stage2_tables.sql
+supabase/migrations/20261210235902_fender_catalog_stage2_changes.sql
+supabase/tests/fixtures/92_catalog_stage2_rows.sql
