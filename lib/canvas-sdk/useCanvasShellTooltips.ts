@@ -28,7 +28,7 @@ type Args = {
  */
 export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, panBy, frameOverview, settleMs }: Args) {
   const { tourActiveRef, tourSuspendedRef, activeSpokeRef, canvasBodyRef, columnLayoutRef, tooltipRef, viewportRef } = s;
-  const { activeSpoke, panelView, panelLayout, tourActive, spokeStoryShown, setSpokeStoryShown, setInspectedBubbleId } = s;
+  const { activeSpoke, panelView, panelLayout, tourActive, spokeStoryShown, setSpokeStoryShown, setStoryBubbleId, setInspectedBubbleId } = s;
 
   const showTooltip = useCallback(
     (evt: ReactMouseEvent, title: string, desc: string, hasMoreInfo = true) => {
@@ -93,17 +93,21 @@ export function useCanvasShellTooltips({ spec, iom, s, graphColumnLayout, pan, p
     flushSync(() => {
       setInspectedBubbleId(nodeId);
       setSpokeStoryShown(hasSlots);
+      // A data spoke's story stays after the hover ends; Summary, Roadmap and Action Items
+      // return the column to Summary (Brian Magazu, 10 Dec 2026).
+      setStoryBubbleId(hasSlots ? nodeId : null);
     });
     if (hasSlots) frameHoveredBubble(nodeId);
-  }, [frameHoveredBubble, setSpokeStoryShown, setInspectedBubbleId, spec]);
+  }, [frameHoveredBubble, setSpokeStoryShown, setStoryBubbleId, setInspectedBubbleId, spec]);
 
   // Opening a spoke panel, or returning from one, leaves no bubble hovered or focused.
   useEffect(() => {
     setSpokeStoryShown(false);
-  }, [activeSpoke, setSpokeStoryShown]);
+    setStoryBubbleId(null);
+  }, [activeSpoke, setSpokeStoryShown, setStoryBubbleId]);
 
-  // A click outside every bubble and the story column returns the column to Summary,
-  // the same way a click outside a menu closes the menu.
+  // A click outside every bubble and the story column ends the hover (the map slides back,
+  // the satellites close); the column keeps the spoke's story (Brian Magazu, 10 Dec 2026).
   useEffect(() => {
     if (!spokeStoryShown) return;
     function onPointerDown(e: PointerEvent) {

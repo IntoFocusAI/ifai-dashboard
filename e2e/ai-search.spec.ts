@@ -54,8 +54,10 @@ test.describe("AI Search Visibility", () => {
 
     await page.locator("[data-graph-node-id='spoke-aeo']").focus();
     const story = page.locator("[data-story-column='aeo']");
-    // ST-01: the AI Search Visibility story counts answers as N of M.
-    await expect(story.locator("[data-story-figure='aeo-answers-with-sources']")).toContainText(/[\d,]+ of [\d,]+ shopping answers/);
+    // ST-01: the AI Search Visibility story counts answers as N of M. The count of answers that
+    // showed sources is a drill-down, not a column line (Brian Magazu, 10 Dec 2026).
+    await expect(story.locator("[data-story-figure='aeo-top-site']")).toContainText(/in [\d,]+ of [\d,]+ answers/);
+    await expect(story.locator("[data-story-figure='aeo-answers-with-sources']")).toHaveCount(0);
     await expect(story).not.toContainText("Overall AI Win Rate");
   });
 

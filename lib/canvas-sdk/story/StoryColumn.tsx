@@ -1,10 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import { ChevronLeft } from "lucide-react";
 import { figureTipAttrs } from "@/components/v3/live/FigureTip";
 import { PendingFigure } from "@/components/v3/live/PendingFigure";
 import { StoryCardView, EvidenceLine } from "@/lib/canvas-sdk/story/StoryCard";
 import { ActionCard, ActionPending, ActionRows, DollarCard, EvidenceRow, LedgerCard } from "@/lib/canvas-sdk/story/StoryParts";
+import { useStoryFit } from "@/lib/canvas-sdk/story/useStoryFit";
 import type { CanvasStory } from "@/lib/canvas-sdk/types";
 import type { Story } from "@/lib/story/types";
 import "@/lib/canvas-sdk/story/story-column.css";
@@ -37,6 +39,8 @@ function Dollar({ story, slots, onOpen }: { story: Story; slots: Props["slots"];
  * Health read as one focal card (Brian Magazu, 9 Dec 2026): one or two muted analysis lines, the
  * card (with the Why link inside), a slim dollar strip, a one-row action, the slim expert row.
  * AI Readiness, AI Search Visibility and Competitive Radar follow the same layout (10 Dec 2026).
+ * The lines come in priority order; the lowest drop first when the column would pass the bottom
+ * of the window (useStoryFit, Brian Magazu, 10 Dec 2026).
  */
 export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props) {
   const actions = actionCount === 3 ? story.actions.three : story.actions.one;
@@ -46,8 +50,10 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
   const shown = (key: Story["evidence"][number]["key"]) => card != null && key !== card.key && !(card.replaces ?? []).includes(key);
   const evidence = card ? story.evidence.filter((row) => shown(row.key)).slice(0, 2) : actionCount === 3 ? story.evidence.slice(0, 2) : story.evidence;
   const live = (row: Story["evidence"][number]) => (row.live ? slots.liveFigure?.(row.live) : undefined);
+  const ref = useRef<HTMLElement>(null);
+  useStoryFit(ref);
   return (
-    <section className={`story-column${card ? " is-card" : ""}`} aria-label={`${STORY_LABEL}: ${story.name}`} data-story-column={story.id}>
+    <section ref={ref} className={`story-column${card ? " is-card" : ""}`} aria-label={`${STORY_LABEL}: ${story.name}`} data-story-column={story.id}>
       <div className="story-head">
         <p className="story-head-name">
           <span className="story-head-week">{STORY_LABEL}</span>
@@ -67,8 +73,8 @@ export function StoryColumn({ story, slots, actionCount, onFold, onOpen }: Props
       </p>
       {card ? (
         <div className="story-lines">
-          {evidence.map((row) => (
-            <EvidenceLine key={row.key} row={row} live={live(row)} onOpen={onOpen} />
+          {evidence.map((row, index) => (
+            <EvidenceLine key={row.key} row={row} live={live(row)} onOpen={onOpen} rank={index + 1} />
           ))}
         </div>
       ) : (
