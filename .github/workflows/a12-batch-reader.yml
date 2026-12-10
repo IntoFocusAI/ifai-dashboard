@@ -11,6 +11,9 @@ name: A-12 answer brand reader (Batch API)
 # a reading that failed its checks (retried up to 3 attempts), or rows that land late. "Run workflow" with
 # backfill on widens the window (up to 90 days) and raises the cap so the whole window goes in one round.
 # The Toolbelt workflow 55d069b6 stays manual as the fallback.
+#
+# GitHub's scheduler skips most of these runs, so Supabase also starts this workflow at :12 and :42 (pg_cron
+# job a12_reader_dispatch, supabase/migrations/*_a12_reader_trigger.sql). The schedule below stays as a backup.
 
 on:
   schedule:
