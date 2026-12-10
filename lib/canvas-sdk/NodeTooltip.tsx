@@ -121,7 +121,7 @@ export function NodeTooltip({ ref }: { ref: Ref<NodeTooltipHandle> }) {
   return (
     <div
       ref={boxRef}
-      className={`node-tooltip${content?.anchor === "column-right" ? " node-tooltip-column" : ""}${content?.anchor === "definition" ? " node-tooltip-definition" : ""}${content?.example ? " node-tooltip-example" : ""}${visible ? " visible" : ""}`}
+      className={`node-tooltip${content?.anchor === "column-right" ? " node-tooltip-column" : ""}${content?.anchor === "definition" ? " node-tooltip-definition" : ""}${content?.example ? " node-tooltip-example" : ""}${content?.inStory ? " node-tooltip-story" : ""}${visible ? " visible" : ""}`}
     >
       {content?.title ? <div style={{ fontWeight: 600, marginBottom: 2 }}>{content.title}</div> : null}
       {content?.rows?.length ? (

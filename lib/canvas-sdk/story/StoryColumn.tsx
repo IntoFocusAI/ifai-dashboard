@@ -8,6 +8,7 @@ import { ActionCard, ActionPending, ActionRows, DollarCard, EvidenceRow, LedgerC
 import type { CanvasStory } from "@/lib/canvas-sdk/types";
 import type { Story } from "@/lib/story/types";
 import "@/lib/canvas-sdk/story/story-column.css";
+import "@/lib/canvas-sdk/story/story-contrast.css";
 
 /** The column's label (Brian Magazu, 8 Dec 2026, answer 1). */
 export const STORY_LABEL = "This week";

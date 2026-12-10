@@ -54,7 +54,7 @@ export function StoryLayer({ spec, story, shown, spokeBubbleId, onLeaveSpoke, vi
   const [open, toggle] = useStoryOpen();
   const actionCount = useActionCount();
   const id = storyForBubble(spokeBubbleId);
-  useStoryRest({ spec, viewportRef, setRestOffset, open: shown && open === true, atRest: shown && id === "summary", frameOverview, frameOverviewInstant });
+  useStoryRest({ spec, viewportRef, setRestOffset, open: shown ? open : false, atRest: shown && id === "summary", frameOverview, frameOverviewInstant });
   useStoryLeave({ active: shown && id !== "summary", onLeave: onLeaveSpoke });
   const fold = useCallback(() => toggle(), [toggle]);
   if (!shown || open === null) return null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { fittedSatelliteClusters } from "@/lib/canvas-sdk/satellite-fit";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 
@@ -14,19 +14,30 @@ export const STORY_FOLD_BELOW = 0;
 /** The column's right edge plus 16px clear: it sits 18px in and is 320px wide (Brian Magazu, 9 Dec 2026). useHoverFraming reads it. */
 export const STORY_COLUMN_RIGHT = 354;
 
+/** On laptop windows (1280 to 1439 px wide) the column content is 290px, so its right edge plus clear is 324 (Brian Magazu, 10 Dec 2026). Keep in step with story-column.css. */
+export const STORY_COLUMN_RIGHT_LAPTOP = 324;
+
+/** The open column's right edge plus clear for a window width: laptop windows get the narrower column. */
+export function storyColumnRight(windowWidth: number): number {
+  return windowWidth >= 1280 && windowWidth < 1440 ? STORY_COLUMN_RIGHT_LAPTOP : STORY_COLUMN_RIGHT;
+}
+
 /** Room kept around every bubble, for its halo and label. */
 const HALO = 30;
 
 const STORAGE_KEY = "ifai-story-column";
 
-type Size = { w: number; h: number; left: number };
+type Size = { w: number; h: number; left: number; win?: number };
 
 /**
- * How far right the overview pans so no main bubble sits under the open column, in screen pixels
- * at the overview zoom. Panning only: the zoom, and so the text size, never changes. Satellites
- * show only while their bubble is hovered, and the hover slide clears them.
+ * How far the overview pans, in screen pixels at the overview zoom, so the main bubbles sit
+ * centered in the free area: from the open column's right edge to the viewport's right edge, or
+ * the whole viewport when the column is folded (pass columnRight 0). When the bubbles are wider
+ * than that area, they keep clear of the column and run toward the right edge instead.
+ * Panning only: the zoom, and so the text size, never changes. Satellites show only while their
+ * bubble is hovered, and the hover framing keeps them clear (useHoverFraming).
  */
-export function storyRestPan(spec: CanvasSpec, size: Size, columnRight = STORY_COLUMN_RIGHT): number {
+export function storyRestPan(spec: CanvasSpec, size: Size, columnRight = size.win ? storyColumnRight(size.win) : STORY_COLUMN_RIGHT): number {
   const nodes = spec.nodes ?? [];
   if (!nodes.length || size.w <= 0 || size.h <= 0) return 0;
   const viewBox = spec.viewBox ?? { w: 1600, h: 1000 };
@@ -34,9 +45,13 @@ export function storyRestPan(spec: CanvasSpec, size: Size, columnRight = STORY_C
   const { groups } = fittedSatelliteClusters(spec);
   const satelliteIds = new Set(groups.flatMap((group) => group.nodes.map((node) => node.id)));
   const circles = nodes.filter((node) => !satelliteIds.has(node.id));
-  const minX = Math.min(...circles.map((c) => c.x - c.r - HALO));
-  const left = (size.w - viewBox.w * fit) / 2 + minX * fit;
-  return Math.max(0, Math.ceil(columnRight - size.left - left));
+  const offset = (size.w - viewBox.w * fit) / 2;
+  const left = offset + Math.min(...circles.map((c) => c.x - c.r - HALO)) * fit;
+  const right = offset + Math.max(...circles.map((c) => c.x + c.r + HALO)) * fit;
+  const freeLeft = Math.max(0, columnRight - size.left);
+  const centered = (freeLeft + size.w) / 2 - (left + right) / 2;
+  const clear = columnRight > 0 ? freeLeft - left : -Infinity;
+  return Math.round(Math.max(centered, clear));
 }
 
 function readStored(): boolean | null {
@@ -86,7 +101,8 @@ export function useStoryRest({
   spec: CanvasSpec;
   viewportRef: RefObject<HTMLDivElement | null>;
   setRestOffset: (x: number) => void;
-  open: boolean;
+  /** Null until the viewer's stored choice is read: nothing is placed before then. */
+  open: boolean | null;
   atRest: boolean;
   frameOverview: () => void;
   frameOverviewInstant: () => void;
@@ -95,20 +111,22 @@ export function useStoryRest({
   const placed = useRef(false);
   const applied = useRef(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const measure = () => setSize({ w: viewport.clientWidth, h: viewport.clientHeight, left: viewport.offsetLeft });
+    const measure = () => setSize({ w: viewport.clientWidth, h: viewport.clientHeight, left: viewport.offsetLeft, win: window.innerWidth });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     return () => observer.disconnect();
   }, [viewportRef]);
 
-  const dx = open ? storyRestPan(spec, size) : 0;
+  // Folded: centered on the full width (the fold slides there).
+  const dx = open === null ? null : storyRestPan(spec, size, open ? undefined : 0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // The first placement happens at load, so it does not slide in; a later one (fold, resize) slides.
+    if (dx === null) return;
     const first = !placed.current;
     if (size.w > 0) placed.current = true;
     if (applied.current === dx) return;

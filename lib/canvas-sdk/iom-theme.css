@@ -575,6 +575,16 @@
   stroke-dasharray: 8 5;
 }
 
+/* Satellites never cross the story column (Brian Magazu, 10 Dec 2026): useHoverFraming holds them
+   back while their group would reach it, and while the map slides back toward it. */
+.ifai-canvas.theme-iom .viewport-container.satellites-held .satellite-group .graph-node,
+.ifai-canvas.theme-iom .viewport-container.satellites-held .satellite-group .conn-line {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  transition-delay: 0s !important; /* over the staggered reveal's inline delay */
+}
+
 .ifai-canvas.theme-iom .conn-line {
   stroke: var(--brand-border);
   stroke-width: 1.6;
