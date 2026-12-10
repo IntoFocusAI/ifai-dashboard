@@ -254,3 +254,4 @@
 | 2026-12-09 | D-06 text corrected: it said no A+ dollar figure, but decision 112 approved line 7 (A+ content). Status unchanged. | Text contradicted decision 112. | PR 448, Worker 38.11 |
 | 2026-12-09 | X-42 added as LATER: explore cheaper alternatives to point-in-time backups for production. | Brian Magazu asked to explore alternatives to the monthly add-on. | PM38 |
 | 2026-12-09 | SC-05 TARGET to CURRENT: weekly score snapshots save every input for both clients; 23 Nov, 30 Nov and 7 Dec re-saved; the scores-over-time chart shows four real points. | Brian Magazu approved; Watson ran the fix (PR 408) and the re-save. | PR 408, Watson; PM38 close-out |
+| 2026-12-10 | X-43 added as LATER: profile photo upload and display name in Profile settings; the expert row then uses the expert's own photo. Watson builds it when it starts. | Brian Magazu: later; the expert photo ships now as a client setting. | PM38 |
