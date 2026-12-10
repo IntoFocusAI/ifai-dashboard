@@ -1,0 +1,7 @@
+{
+  "nodeModulesDir": "none",
+  "compilerOptions": { "lib": ["deno.ns", "deno.window"] },
+  "imports": {
+    "@std/assert": "jsr:@std/assert@1"
+  }
+}

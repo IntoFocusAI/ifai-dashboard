@@ -279,6 +279,15 @@ What the account expert requests from a new client. Added by PM37, 8 Dec 2026, a
 | Shopify store, read-only (X-37) | Brand-store checks; Shopify sales | Installs IntoFocus's private app from a link | Not built; owner not decided |
 | Google Merchant Center access (X-38) | Google price benchmark, best-seller rank, clicks and impressions, item issues | A Merchant Center admin adds an IntoFocus Google account under Settings, People and access, at the lowest level that shows reports | Ledlenser has an account (8 Dec 2026). IntoFocus account: data@intofocus.ai (mail goes to Slack #data); the first add, to info@, was refused because info@ is not a Google account. Brian Magazu sent Ledlenser the new address, 8 Dec 2026. Ledlenser granted access to data@, 9 Dec 2026; automated reads need a service account added as a user (next step). An automated read may need Admin (survey open question) |
 
+### Categories before onboarding (every client, day one)
+
+Added by PM38, 10 Dec 2026, at Brian Magazu's request (decision 256). Every client starts with rational product categories before any client data arrives, so every AI question and every listing has a category, and dollars are priced per category.
+
+1. **Draft the categories from public sources:** the brand's own website navigation and its Amazon listings' product types and subtypes. Keep 3 to 8 categories a shopper would recognize (for Fender: electric guitars, acoustic guitars, basses, amps).
+2. **Map every AI question to one category** when it is built in the query builder; a question with no category is not added.
+3. **Map every monitored listing to one category**; list the uncategorized ones as a gap to close.
+4. **At onboarding, refine with the client's catalog or price list** (for Fender: the dealer catalog in Drive, Operations > Development > Client catalogs > Fender), then ask for sales by channel per category, which replaces the all-channel benchmark in the AI dollar lines.
+
 ### Google access: one request, the same for every client
 
 Added by PM38, 9 Dec 2026, at Brian Magazu's request. The account expert sends this once. Nothing else is needed from the client for Google data.

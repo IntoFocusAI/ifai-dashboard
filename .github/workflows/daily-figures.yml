@@ -1,0 +1,70 @@
+name: Daily figures and change alerts
+
+# Change alerts (docs/change-alerts-spec.md; decision 254). Once a day, save each client's watched
+# figures and per-listing dollar lines with the dashboard's own code, compare with 1 and 7 days before,
+# open, confirm or reverse alerts, and tell #operations (scripts/save-daily-figures.ts).
+#
+# Started by pg_cron at 15:17 UTC (supabase/migrations/20261210190200_change_alerts_cron.sql, job
+# daily_figures_dispatch) through workflow_dispatch, because GitHub's own scheduler skipped most runs
+# (PR 474). The schedule below stays as a backup; the concurrency group keeps one run at a time, and a
+# second save on the same day replaces the first. The hourly Buy Box check runs in the database.
+#
+# Reads sign in as the read-only review-bot (IFAI_REVIEW_EMAIL / IFAI_REVIEW_PASSWORD). Writes go
+# through the score_snapshot_writer login (SCORE_SNAPSHOT_DB_URL) with EXECUTE on the change alert
+# functions (20261210211031, Brian Watson). A client is saved only when every read loads; otherwise
+# nothing is saved for it, the run fails, and #operations is told (SLACK_OPERATIONS_WEBHOOK_URL).
+# Backfill: run the script by hand with --rebuild (dry run first); see the script.
+
+on:
+  schedule:
+    - cron: "47 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-figures
+  cancel-in-progress: false
+
+jobs:
+  save:
+    name: Save today's figures and check for changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCORE_SNAPSHOT_DB_URL: ${{ secrets.SCORE_SNAPSHOT_DB_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      IFAI_REVIEW_EMAIL: ${{ secrets.IFAI_REVIEW_EMAIL }}
+      IFAI_REVIEW_PASSWORD: ${{ secrets.IFAI_REVIEW_PASSWORD }}
+      SLACK_OPERATIONS_WEBHOOK_URL: ${{ secrets.SLACK_OPERATIONS_WEBHOOK_URL }}
+    steps:
+      - name: Check the database secret
+        id: secret
+        run: |
+          if [ -z "$SCORE_SNAPSHOT_DB_URL" ]; then
+            echo "::notice title=Daily figures skipped::SCORE_SNAPSHOT_DB_URL is not set. Nothing was saved."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secret.outputs.ready == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install psql
+        if: steps.secret.outputs.ready == 'true'
+        run: command -v psql >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q postgresql-client)
+      - run: npm ci
+        if: steps.secret.outputs.ready == 'true'
+      - name: Save, compare and alert
+        if: steps.secret.outputs.ready == 'true'
+        run: >-
+          node --experimental-strip-types
+          --import ./scripts/register-alias.mjs
+          --import ./scripts/register-ts-extensions.mjs
+          scripts/save-daily-figures.ts
