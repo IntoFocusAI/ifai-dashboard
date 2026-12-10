@@ -14,19 +14,27 @@ export const STORY_FOLD_BELOW = 0;
 /** The column's right edge plus 16px clear: it sits 18px in and is 320px wide (Brian Magazu, 9 Dec 2026). useHoverFraming reads it. */
 export const STORY_COLUMN_RIGHT = 354;
 
+/** On laptop windows (1280 to 1439 px wide) the column content is 290px, so its right edge plus clear is 324 (Brian Magazu, 10 Dec 2026). Keep in step with story-column.css. */
+export const STORY_COLUMN_RIGHT_LAPTOP = 324;
+
+/** The open column's right edge plus clear for a window width: laptop windows get the narrower column. */
+export function storyColumnRight(windowWidth: number): number {
+  return windowWidth >= 1280 && windowWidth < 1440 ? STORY_COLUMN_RIGHT_LAPTOP : STORY_COLUMN_RIGHT;
+}
+
 /** Room kept around every bubble, for its halo and label. */
 const HALO = 30;
 
 const STORAGE_KEY = "ifai-story-column";
 
-type Size = { w: number; h: number; left: number };
+type Size = { w: number; h: number; left: number; win?: number };
 
 /**
  * How far right the overview pans so no main bubble sits under the open column, in screen pixels
  * at the overview zoom. Panning only: the zoom, and so the text size, never changes. Satellites
  * show only while their bubble is hovered, and the hover slide clears them.
  */
-export function storyRestPan(spec: CanvasSpec, size: Size, columnRight = STORY_COLUMN_RIGHT): number {
+export function storyRestPan(spec: CanvasSpec, size: Size, columnRight = size.win ? storyColumnRight(size.win) : STORY_COLUMN_RIGHT): number {
   const nodes = spec.nodes ?? [];
   if (!nodes.length || size.w <= 0 || size.h <= 0) return 0;
   const viewBox = spec.viewBox ?? { w: 1600, h: 1000 };
@@ -98,7 +106,7 @@ export function useStoryRest({
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const measure = () => setSize({ w: viewport.clientWidth, h: viewport.clientHeight, left: viewport.offsetLeft });
+    const measure = () => setSize({ w: viewport.clientWidth, h: viewport.clientHeight, left: viewport.offsetLeft, win: window.innerWidth });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);

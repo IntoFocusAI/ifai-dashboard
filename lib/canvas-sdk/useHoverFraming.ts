@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from "react";
 import { hoverSlide, type Box } from "@/lib/canvas-sdk/hover-frame";
 import { fittedSatelliteClusters, groupBounds } from "@/lib/canvas-sdk/satellite-fit";
-import { STORY_COLUMN_RIGHT } from "@/lib/canvas-sdk/story/useStoryRest";
+import { storyColumnRight } from "@/lib/canvas-sdk/story/useStoryRest";
 import type { CanvasSpec } from "@/lib/canvas-sdk/types";
 
 /** The story column (ST-01): its right edge plus 16px clear, one constant with the rest pan. */
-const SLOT_COLUMN_RIGHT = STORY_COLUMN_RIGHT;
 /** Pointer travel that counts as the reader moving on, not the map sliding under a still cursor. */
 const POINTER_TRAVEL = 6;
 /** A hover must rest this long before the map slides, so a quick click lands where it was aimed. */
@@ -95,7 +94,7 @@ export function useHoverFraming({
         maxY: ((h - viewBox.h * fit) / 2 + box.maxY * fit) * scale + y,
       });
       const header = parseFloat(getComputedStyle(viewport).getPropertyValue("--canvas-header-height")) || 64;
-      const room = { left: Math.max(0, SLOT_COLUMN_RIGHT - viewport.offsetLeft), top: header, right: w, bottom: h };
+      const room = { left: Math.max(0, storyColumnRight(window.innerWidth) - viewport.offsetLeft), top: header, right: w, bottom: h };
       const { dx, dy } = hoverSlide(toScreen(groupBounds(groups, node)), toScreen(mains), room);
       const moved = dx !== 0 || dy !== 0;
       if (moved) panBy(dx, dy);

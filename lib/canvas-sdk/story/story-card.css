@@ -374,6 +374,7 @@
 }
 
 .story-column.is-card .story-expert-name {
+  flex-shrink: 0; /* the name never clips; the role gives way on the 290px laptop column */
   font-size: 12.5px;
   font-weight: 500;
 }

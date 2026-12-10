@@ -18,6 +18,16 @@
   box-sizing: border-box;
 }
 
+/* Laptop windows (1280 to 1439px): content 290px and 8px padding, so the box is 306px wide and starts 10px in. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .ifai-canvas .story-column {
+    left: 10px;
+    width: 306px;
+    margin-top: -8px;
+    padding: 8px;
+  }
+}
+
 /* Dark page: the light theme's tokens. Panel is a soft off-white (#eef1f5), not pure white, with the
    light theme's #f9fafb cards on it. */
 .ifai-canvas:not(.light-theme) :is(.story-column, .story-pill, .node-tooltip.node-tooltip-story) {
