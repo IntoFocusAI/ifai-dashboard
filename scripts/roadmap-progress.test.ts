@@ -18,7 +18,7 @@ import {
   type ProgressDoneRecord,
 } from "../lib/roadmap/progress.ts";
 import * as copy from "../components/v3/live/progress/progress-copy.ts";
-import { rollupPhase1 } from "../lib/estimates/rollup.ts";
+import { rollupMeasuredTotal, rollupPhase1 } from "../lib/estimates/rollup.ts";
 import { catalogSalesCoverage, emptySalesSplit } from "../lib/estimates/sales-coverage.ts";
 
 function record(patch: Partial<ProgressDoneRecord> = {}): ProgressDoneRecord {
@@ -164,7 +164,7 @@ test("Done items group by their 30-60-90 window in the Roadmap's order; others l
   assert.deepEqual(byWindow([]), []);
 });
 
-test("still open is Phase 1 from the open listing-fix lines, divided by 12", () => {
+test("still open is the measured total divided by 12, less won back to date (ST-01, decision 228)", () => {
   const line = (lineId: string, low: number, mid: number, high: number) => ({ ...base(lineId), range: { low, mid, high } });
   const base = (lineId: string) => ({
     lineId, status: "estimated", label: "analyst estimate", asterisk: false, countsInTotal: true,
@@ -173,18 +173,40 @@ test("still open is Phase 1 from the open listing-fix lines, divided by 12", () 
   const catalog = catalogSalesCoverage([], {});
   const lines = [line("out_of_stock", 1200, 2400, 3600), line("buy_box", 12000, 24000, 36000), line("aplus", 120, 240, 360)] as never[];
   const phase1 = rollupPhase1(lines, catalog);
-  const none = stillOpen(phase1, catalog, new Set());
-  assert.ok(none);
-  assert.equal(Math.round(none.sum.mid), Math.round(phase1.range!.mid / 12));
-  assert.deepEqual([none.sum.priced, none.sum.total], [3, 3]);
+  // Lines 8 and 9: $12,000 / $24,000 / $36,000 together, less a 25% retailer share = $9,000 / $18,000 / $27,000.
+  const ai = { phase: "ready", unbranded: line("ai_unbranded", 6000, 12000, 18000), branded: line("ai_branded", 6000, 12000, 18000), retailerShare: 0.25, rates: { unbranded: null, branded: null } };
+  const est = { phase1, catalog, dataAsOf: "2026-12-10", ai } as never;
+  const measured = rollupMeasuredTotal(phase1, { unbranded: ai.unbranded.range, branded: ai.branded.range, retailerShare: 0.25 }, catalog);
+  const none = stillOpen(est);
+  assert.ok(none && none !== "loading");
+  assert.equal(none.sum.mid, measured.range!.mid / 12);
+  assert.equal(Math.round(none.sum.mid), Math.round((26640 + 18000) / 12));
+  assert.deepEqual([none.sum.priced, none.sum.total], [5, 5]);
   assert.equal(none.result.label, "analyst estimate");
-  const closed = closedLines({ "finding:buy_box": "buy_box", "finding:map_leakage": "map_leakage" }, (id) => id === "finding:buy_box");
-  assert.deepEqual([...closed], ["buy_box"]);
-  const some = stillOpen(phase1, catalog, closed)!;
-  assert.equal(Math.round(some.sum.mid), Math.round((2400 + 240) / 12));
-  assert.deepEqual([some.sum.priced, some.sum.total], [2, 3]);
-  assert.match(some.result.trail.formula, /not marked Done or set aside, divided by 12/);
-  assert.equal(stillOpen({ ...phase1, parts: [] }, catalog, new Set()), null);
+  assert.match(none.result.trail.formula, /^The measured total divided by 12, less won back to date\. /);
+  // Won back comes off each of low, mid and high, never below $0.
+  const some = stillOpen(est, { low: 100, mid: 200, high: 300 });
+  assert.ok(some && some !== "loading");
+  assert.deepEqual([some.sum.low, some.sum.mid, some.sum.high], [none.sum.low - 100, none.sum.mid - 200, none.sum.high - 300]);
+  const all = stillOpen(est, { low: 1e9, mid: 1e9, high: 1e9 });
+  assert.ok(all && all !== "loading");
+  assert.deepEqual([all.sum.low, all.sum.mid, all.sum.high], [0, 0, 0]);
+  // Won back unread: nothing taken off, and the figure carries the asterisk.
+  const unread = stillOpen(est, null);
+  assert.ok(unread && unread !== "loading");
+  assert.equal(unread.sum.mid, none.sum.mid);
+  assert.equal(unread.result.asterisk, true);
+  // The AI read loading: still open waits. The AI read failed: Phase 1 alone, with the asterisk.
+  assert.equal(stillOpen({ phase1, catalog, dataAsOf: null, ai: { phase: "loading" } } as never), "loading");
+  const noAi = stillOpen({ phase1, catalog, dataAsOf: null, ai: { phase: "error", message: "x" } } as never);
+  assert.ok(noAi && noAi !== "loading");
+  assert.equal(noAi.sum.mid, phase1.range!.mid / 12);
+  assert.equal(noAi.result.asterisk, true);
+  assert.deepEqual([noAi.sum.priced, noAi.sum.total], [3, 5]);
+  assert.ok(noAi.result.trail.notes.some((n) => /Not available\* and left out: AI Search/.test(n)));
+  assert.equal(stillOpen({ phase1: { ...phase1, parts: [], range: null, status: "not_available" }, catalog, dataAsOf: null, ai: { phase: "error", message: "x" } } as never), null);
+  // closedLines stays for the plan; still open no longer drops closed lines (won back is taken off instead).
+  assert.deepEqual([...closedLines({ "finding:buy_box": "buy_box" }, () => true)], ["buy_box"]);
 });
 
 test("the series starts at $0 on the tracking day and ends today, empty or not", () => {

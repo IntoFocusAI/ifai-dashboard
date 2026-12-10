@@ -2,7 +2,8 @@
  * ST-01 dollar cards: one figure per story, the monthly middle of an analyst estimate, its range
  * in the tooltip, opening its inputs, sources and formula (decisions 111, 170, 171, 192).
  * Spokes take P1 (lib/story/spoke-totals.ts); where a line is missing the spoke's largest single
- * line stands in. Summary's still-open figure is the measured total; Radar's is the outreach slice.
+ * line stands in. Summary's still-open figure is the measured total divided by 12, less won back to
+ * date (lib/roadmap/progress.ts stillOpen, the same function Roadmap · Progress reads).
  */
 
 import { formatLastCheckDay } from "@/lib/fender-canvas/canvas-reads";
@@ -13,7 +14,7 @@ import { PENDING_FIGURE_WORD } from "@/lib/pending-figure";
 import type { StoryInput } from "@/lib/story/build-stories";
 import { NOT_AVAILABLE } from "@/lib/story/evidence";
 import { aiSearchTotal, listingSpokeTotal, monthlyOf, SPOKE_TOTAL_LINES, type SpokeTotal, type SpokeTotalId } from "@/lib/story/spoke-totals";
-import { stillOpen } from "@/lib/roadmap/progress";
+import { stillOpen, type ProgressSum } from "@/lib/roadmap/progress";
 import { monthFigure, stillOpenFigureTip } from "@/components/v3/live/progress/progress-copy";
 import type { ClientEstimates } from "@/lib/estimates/live-inputs";
 import type { StoryDollar, StoryFigureKey } from "@/lib/story/types";
@@ -97,12 +98,17 @@ export function spokeDollar(input: StoryInput, id: SpokeTotalId, totalOnly = fal
 }
 
 /**
- * Summary's still-open figure: Roadmap · Progress's own rule and words (lib/roadmap/progress.ts,
- * PR 423), so the two screens always match. Phase 1 rebuilt from the listing-fix lines not Done or
- * set aside, a month; the page passes the closed lines, and with none it equals Phase 1 divided by 12.
+ * Summary's still-open figure: Roadmap · Progress's own function and words (lib/roadmap/progress.ts
+ * stillOpen), so the two screens always match. The measured total divided by 12, less won back to
+ * date (ST-01, decision 228; Brian Magazu, 10 Dec 2026). The page passes won back's sum; with none
+ * it equals the measured total divided by 12. Pending while the AI lines read.
  */
-export function stillOpenDollar(est: Pick<ClientEstimates, "phase1" | "catalog" | "dataAsOf">, closed: ReadonlySet<string> = new Set()): StoryDollar | null {
-  const open = stillOpen(est.phase1, est.catalog, closed, est.dataAsOf);
+export function stillOpenDollar(
+  est: Pick<ClientEstimates, "phase1" | "catalog" | "dataAsOf" | "ai">,
+  won: Pick<ProgressSum, "low" | "mid" | "high"> | null = { low: 0, mid: 0, high: 0 },
+): StoryDollar | null {
+  const open = stillOpen(est, won);
+  if (open === "loading") return pending("summary-still-open", "Still open");
   if (!open) return null;
   return {
     key: "summary-still-open",

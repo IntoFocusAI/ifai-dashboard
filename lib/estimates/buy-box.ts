@@ -6,6 +6,10 @@
 //                           its sales in the last 12 months / the days in the last 365 it held the Buy Box
 //   figure                = sales per Buy Box day x the days in the period x the share of sales lost
 //                           while the Buy Box is withheld (70% low, 80% mid, 90% high)
+// Two rules from Brian Magazu, 10 Dec 2026: a listing counts only once it has been withheld for 24
+// hours (lib/estimates/buy-box-withheld.ts; the Suppressed Listings count does not use it), and no
+// listing adds more than 80% of its own SmartScout sales in the last 12 months (low, mid and high
+// each capped; scaled to the period's days).
 // The period is the shared date pill's (R-07, lib/estimates/period.ts). Phase 1 and the other
 // yearly figures count a year, 365 days. This replaces the backward-looking line 2 (days without a
 // Buy Box in the last 12 months x a share), so the dashboard has one Buy Box dollar figure.
@@ -23,7 +27,7 @@
 // gives the day counts. Nothing here names a client.
 
 import { formatInt, formatMoneyShort, formatMoneySpan, formatUsd } from "@/lib/fender-canvas/format";
-import { BUY_BOX_LOST_SHARE, KEEPA_MONTHLY_SOLD_MULTIPLIER, RANK_CURVE_METHOD_SOURCES } from "./benchmarks";
+import { BUY_BOX_LOST_SHARE, BUY_BOX_SALES_CAP, BUY_BOX_WITHHELD_HOURS, KEEPA_MONTHLY_SOLD_MULTIPLIER, RANK_CURVE_METHOD_SOURCES } from "./benchmarks";
 import { assembleLine, times, type LinePiece } from "./line";
 import type { ClientEstimates } from "./live-inputs";
 import { estimatedSalesPerInStockDay, MIN_IN_STOCK_DAYS_30, type EstimatedSales, type SalesContext } from "./sales-coverage";
@@ -65,6 +69,35 @@ export const BUY_BOX_RATE_LEAD: Readonly<Record<BuyBoxMeasuredWindow | BuyBoxEst
 };
 
 export type BuyBoxRateMissing = "no_keepa_days" | "no_sales_source" | "blank_revenue" | "too_few_buy_box_days";
+/** Why a withheld listing is not counted yet (the 24-hour rule, Brian Magazu, 10 Dec 2026). */
+export type BuyBoxNotCounted = "withheld_under_24h" | "history_unread";
+
+/** The trail's words for the 24-hour rule (Brian Magazu, 10 Dec 2026). */
+export const BUY_BOX_24H_RULE = `Counted once withheld for ${BUY_BOX_WITHHELD_HOURS} hours.`;
+
+/** A withheld listing's tooltip when the 24-hour rule leaves it out of the figure. */
+export function buyBoxNotCountedText(reason: BuyBoxNotCounted): string {
+  return reason === "withheld_under_24h"
+    ? `${BUY_BOX_24H_RULE} Amazon has withheld its Buy Box for less than ${BUY_BOX_WITHHELD_HOURS} hours, so it is not in the figure yet.`
+    : `${BUY_BOX_24H_RULE} The Buy Box history could not be read, so how long it has been withheld is not known and it is left out.`;
+}
+
+/** Whether line 2 counts a withheld listing now, or why not. A listing never checked against the history counts. */
+export function buyBoxCountState(l: Pick<EstimateListingInput, "buyBoxWithheld24h">): BuyBoxNotCounted | null {
+  if (l.buyBoxWithheld24h === false) return "withheld_under_24h";
+  if (l.buyBoxWithheld24h === null) return "history_unread";
+  return null;
+}
+
+/**
+ * The cap on one listing over `periodDays` (Brian Magazu, 10 Dec 2026): 80% of its SmartScout sales
+ * in the last 12 months, scaled to the period. Null when it has no 12-month sales figure above $0.
+ */
+export function buyBoxSalesCap(l: Pick<EstimateListingInput, "smartscoutTtmRevenue">, periodDays: number): number | null {
+  const ttm = l.smartscoutTtmRevenue;
+  if (!num(ttm) || ttm <= 0) return null;
+  return ttm * BUY_BOX_SALES_CAP.mid * (periodDays / YEAR_DAYS);
+}
 
 export type BuyBoxRate =
   | { ok: true; window: BuyBoxMeasuredWindow; sales: number; buyBoxDays: number; perDay: number; reportedNoSales: boolean }
@@ -167,10 +200,29 @@ export function buyBoxListingMath(row: Pick<EstimateListingRow, "detail" | "rang
   if (sales === 0 || !row.range) return `${used} SmartScout reports no sales for this listing in the ${window}, so it adds $0. It held the Buy Box on ${days} ${of} days.`;
   const b = BUY_BOX_LOST_SHARE;
   const r = row.range;
+  const before = cappedFrom(d);
   return (
     `${used} ${formatUsd(sales)} in the ${window} over the ${days} ${of} days it held the Buy Box is ${formatUsd(rate)} a day. ` +
-    `Times ${formatInt(period)} days times ${pct(b.mid)} is ${formatMoneyShort(r.mid)}; with ${pct(b.low)} to ${pct(b.high)}, ${formatMoneySpan(r.low, r.high)}.`
+    `Times ${formatInt(period)} days times ${pct(b.mid)} is ${formatMoneyShort(before?.mid ?? r.mid)}; with ${pct(b.low)} to ${pct(b.high)}, ${formatMoneySpan(before?.low ?? r.low, before?.high ?? r.high)}.` +
+    capText(d, r)
   );
+}
+
+/** The figure before the cap, when the cap applied. */
+function cappedFrom(d: EstimateListingRow["detail"]): EstimateRange | null {
+  if (d.capped !== true) return null;
+  const n = (x: unknown) => (typeof x === "number" ? x : 0);
+  return { low: n(d.uncappedLow), mid: n(d.uncappedMid), high: n(d.uncappedHigh) };
+}
+
+/** " Capped at 80% of its sales in the last 12 months ($X): $Y." or "" when the cap did not apply. */
+function capText(d: EstimateListingRow["detail"], r: EstimateRange): string {
+  if (d.capped !== true) return "";
+  const ttm = typeof d.ttmSales === "number" ? d.ttmSales : 0;
+  const year = d.periodDays === YEAR_DAYS;
+  const scaled = year ? "" : `, scaled to ${formatInt(typeof d.periodDays === "number" ? d.periodDays : 0)} days`;
+  const span = Math.round(r.low) === Math.round(r.high) ? "" : `, ${formatMoneySpan(r.low, r.high)}`;
+  return ` Capped at ${pct(BUY_BOX_SALES_CAP.mid)} of its sales in the last 12 months (${formatUsd(ttm)})${scaled}: ${formatMoneyShort(r.mid)}${span}.`;
 }
 
 const units = (x: number) => (x >= 10 ? formatInt(Math.round(x)) : String(Math.round(x * 10) / 10));
@@ -190,7 +242,8 @@ function buyBoxEstimateMath(row: Pick<EstimateListingRow, "detail" | "range">): 
   if (!r) return `${lead} ${sold}`;
   return (
     `${lead} ${sold} At ${formatUsd(price)} that is ${formatUsd(n(d.salesPerDayLow))} to ${formatUsd(n(d.salesPerDayHigh))} a day, ${formatUsd(n(d.salesPerBuyBoxDay))} mid. ` +
-    `Times ${formatInt(n(d.periodDays))} days times ${pct(b.mid)} is ${formatMoneyShort(r.mid)}; the low uses the estimate's low and ${pct(b.low)}, the high its high and ${pct(b.high)}: ${formatMoneySpan(r.low, r.high)}.`
+    `Times ${formatInt(n(d.periodDays))} days times ${pct(b.mid)} is ${formatMoneyShort(cappedFrom(d)?.mid ?? r.mid)}; the low uses the estimate's low and ${pct(b.low)}, the high its high and ${pct(b.high)}: ${formatMoneySpan(cappedFrom(d)?.low ?? r.low, cappedFrom(d)?.high ?? r.high)}.` +
+    capText(d, r)
   );
 }
 
@@ -202,10 +255,16 @@ export function buyBoxRateSplitText(line: EstimateResult): string {
   const on12 = count((row) => row.detail.rateWindow === "last_12_months");
   const onRank = count((row) => row.detail.estimateSource === "sales_rank_curve");
   const onSold = count((row) => row.detail.estimateSource === "keepa_monthly_sold");
-  const missing = line.trail.listings.length - rows.length;
+  const waiting = line.trail.listings.filter((row) => !row.range && row.detail.notAvailableReason === "withheld_under_24h").length;
+  const unread = line.trail.listings.filter((row) => !row.range && row.detail.notAvailableReason === "history_unread").length;
+  const missing = line.trail.listings.length - rows.length - waiting - unread;
   const parts = [`${on30} priced on their last 30 days`, `${on12} on their last 12 months`, `${onRank} estimated from Amazon sales rank`];
   if (onSold > 0) parts.push(`${onSold} estimated from Amazon's bought-in-past-month figure`);
-  return `${parts.join(", ")}, ${missing} Not available*.`;
+  if (waiting > 0) parts.push(`${waiting} withheld for less than ${BUY_BOX_WITHHELD_HOURS} hours and not counted yet`);
+  if (unread > 0) parts.push(`${unread} left out because the Buy Box history could not be read`);
+  const capped = rows.filter((row) => row.detail.capped === true).length;
+  const capNote = capped > 0 ? ` ${capped} capped at ${pct(BUY_BOX_SALES_CAP.mid)} of ${capped === 1 ? "its" : "their"} sales in the last 12 months.` : "";
+  return `${parts.join(", ")}, ${missing} Not available*. ${BUY_BOX_24H_RULE}${capNote}`;
 }
 
 /** "a year" for Phase 1, else "the next 30 days". */
@@ -218,17 +277,21 @@ export function buyBoxFormula(periodDays: number): string {
   const b = BUY_BOX_LOST_SHARE;
   const period = periodDays === YEAR_DAYS ? "365 days (a year)" : `${periodDays} ${periodDays === 1 ? "day" : "days"}, the period in the date pill`;
   return (
-    "For each listing Amazon withholds the Buy Box from today: take its sales in the last 30 days and divide by the days in those 30 it held the Buy Box. " +
+    `For each listing Amazon has withheld the Buy Box from for ${BUY_BOX_WITHHELD_HOURS} hours: take its sales in the last 30 days and divide by the days in those 30 it held the Buy Box. ` +
     `When it held the Buy Box on fewer than ${MIN_BUY_BOX_DAYS_30} of those days, take its sales in the last 12 months and divide by the days in the last 365 it held the Buy Box instead. ` +
     "When SmartScout gives neither rate, estimate what it sells on a day in stock from its Amazon sales rank or bought-in-past-month figure, as the other estimates do. " +
     `That is what it sells on a normal day. Multiply by ${period}, then by the share of sales a listing loses while its Buy Box is withheld ` +
-    `(${pct(b.low)} low, ${pct(b.mid)} mid, ${pct(b.high)} high). Then add the listings.`
+    `(${pct(b.low)} low, ${pct(b.mid)} mid, ${pct(b.high)} high). ` +
+    `No listing adds more than ${pct(BUY_BOX_SALES_CAP.mid)} of its own sales in the last 12 months${periodDays === YEAR_DAYS ? "" : ", scaled to the period"}. Then add the listings. ` +
+    BUY_BOX_24H_RULE
   );
 }
 
 /**
  * Line 2 for the listings withheld today, over `periodDays` (default a year, for Phase 1). Listings
- * whose Buy Box is not withheld today are not in it, whatever their earlier days.
+ * whose Buy Box is not withheld today are not in it, whatever their earlier days. A listing withheld
+ * for less than 24 hours is listed with its reason and left out of the dollars; each listing's figure
+ * is capped at 80% of its 12-month sales (Brian Magazu, 10 Dec 2026).
  */
 export function estimateBuyBox(listings: EstimateListingInput[], ctx: SalesContext = {}, periodDays: number = YEAR_DAYS): EstimateResult {
   const days = Math.max(1, Math.round(periodDays));
@@ -238,9 +301,26 @@ export function estimateBuyBox(listings: EstimateListingInput[], ctx: SalesConte
     last_12_months: { listings: 0, sales: 0, buyBoxDays: 0 },
   };
   const estimated = { sales_rank_curve: 0, keepa_monthly_sold: 0, perDay: 0 };
+  const capped = { listings: 0, removed: 0 };
+  const notCounted = { withheld_under_24h: 0, history_unread: 0 };
   let perDay = 0;
   for (const l of listings) {
     if (l.buyBoxWithheld !== true) continue;
+    // The 24-hour rule: a listing withheld for less than a day stays in the table, out of the figure.
+    const waiting = buyBoxCountState(l);
+    if (waiting) {
+      notCounted[waiting] += 1;
+      pieces.push({
+        listing: l,
+        quantity: null,
+        annual: num(l.smartscoutTtmRevenue) && l.smartscoutTtmRevenue > 0 ? { source: "smartscout", range: exact(l.smartscoutTtmRevenue) } : null,
+        reportedNoSales: false,
+        touched: null,
+        range: null,
+        detail: { periodDays: days, withheldSince: l.buyBoxWithheldSince ?? null, notAvailableReason: waiting, notAvailable: buyBoxNotCountedText(waiting) },
+      });
+      continue;
+    }
     const rate = buyBoxRate(l, ctx);
     const est = rate.ok && rate.window === "amazon_estimate" ? rate.estimate : null;
     // An estimate carries its own low and high: low x 70%, mid x 80%, high x 90%.
@@ -257,14 +337,27 @@ export function estimateBuyBox(listings: EstimateListingInput[], ctx: SalesConte
       }
     }
     const measured = rate.ok && rate.window !== "amazon_estimate" ? rate : null;
+    // The cap (Brian Magazu, 10 Dec 2026): low, mid and high each at most 80% of the listing's own
+    // 12-month sales, scaled to the period.
+    const uncapped = touched ? times(touched, BUY_BOX_LOST_SHARE) : null;
+    const cap = uncapped ? buyBoxSalesCap(l, days) : null;
+    const range = uncapped && cap != null ? { low: Math.min(uncapped.low, cap), mid: Math.min(uncapped.mid, cap), high: Math.min(uncapped.high, cap) } : uncapped;
+    const wasCapped = Boolean(uncapped && range && cap != null && uncapped.high > cap);
+    if (wasCapped && uncapped && range) {
+      capped.listings += 1;
+      capped.removed += uncapped.mid - range.mid;
+    }
     pieces.push({
       listing: l,
       quantity: !rate.ok ? null : est ? { source: est.source, range: est.perInStockDay } : { source: "smartscout", range: exact(rate.perDay) },
       annual: num(l.smartscoutTtmRevenue) && l.smartscoutTtmRevenue > 0 ? { source: "smartscout", range: exact(l.smartscoutTtmRevenue) } : null,
       reportedNoSales: measured?.reportedNoSales ?? false,
       touched,
-      range: touched ? times(touched, BUY_BOX_LOST_SHARE) : null,
+      range,
       detail: {
+        ...(wasCapped && uncapped && cap != null
+          ? { capped: true, capUsd: Math.round(cap * 100) / 100, uncappedLow: uncapped.low, uncappedMid: uncapped.mid, uncappedHigh: uncapped.high, ttmSales: l.smartscoutTtmRevenue ?? null }
+          : {}),
         rateWindow: rate.ok ? rate.window : null,
         rateUsed: rate.ok ? BUY_BOX_RATE_WORDS[rate.window] : null,
         sales: measured ? measured.sales : null,
@@ -297,6 +390,8 @@ export function estimateBuyBox(listings: EstimateListingInput[], ctx: SalesConte
     "An estimated listing carries the estimate's own low and high: its low uses the estimate's low and 70%, its high the estimate's high and 90%. Sales rank and Amazon's bought-in-past-month figure show how a listing sells now, while the Buy Box is withheld, so an estimate can run low.",
     "A listing with no rate and no estimate reads Not available* and is left out, never counted as $0.",
     "Only listings withheld today count. Listings that lost the Buy Box on earlier days and have it back today are not in this figure.",
+    `${BUY_BOX_24H_RULE} A listing counts only when every Buy Box reading in the last ${BUY_BOX_WITHHELD_HOURS} hours shows it withheld, and so does the last reading at least ${BUY_BOX_WITHHELD_HOURS} hours old. Listings withheld more recently are listed in the table and left out of the figure.`,
+    `No listing adds more than ${pct(BUY_BOX_SALES_CAP.mid)} of its own sales in the last 12 months (SmartScout), the same ${pct(BUY_BOX_SALES_CAP.mid)} as the share of sales lost${days === YEAR_DAYS ? "" : ", scaled to the days in the period"}. Low, mid and high are each capped. A listing with no 12-month sales figure is not capped.`,
     "Sales in a window can include a few sales made without the Buy Box, so the daily rate can run a little high. A 12-month rate also runs high for a listing Keepa has followed for less than a year.",
   ];
   if (days === YEAR_DAYS) notes.push("Phase 1 and the other yearly figures count a year, 365 days. Suppressed Listings and Action Items count the days in the date pill.");
@@ -304,7 +399,7 @@ export function estimateBuyBox(listings: EstimateListingInput[], ctx: SalesConte
     {
       lineId: "buy_box",
       title: "Buy Box withheld",
-      means: `Sales the brand can win back ${periodPhrase(days)} by getting the Buy Box back on every listing Amazon withholds it from today.`,
+      means: `Sales the brand can win back ${periodPhrase(days)} by getting the Buy Box back on every listing Amazon has withheld it from for ${BUY_BOX_WITHHELD_HOURS} hours.`,
       formula: buyBoxFormula(days),
       inputs: [
         { key: "listings_rate_30", label: "Listings priced on their last 30 days", value: sum.last_30_days.listings, unit: "count", kind: "derived", source: `at least ${MIN_BUY_BOX_DAYS_30} days with the Buy Box in the last 30` },
@@ -320,8 +415,14 @@ export function estimateBuyBox(listings: EstimateListingInput[], ctx: SalesConte
         { key: "estimated_sales_per_day", label: "Their estimated sales per day in stock, added (mid)", value: Math.round(estimated.perDay * 100) / 100, unit: "usd_per_day", kind: "derived", source: "the estimate the other lines use (sales-coverage)" },
         { key: "sales_per_buy_box_day", label: "Sales per day, listings added (mid)", value: Math.round(perDay * 100) / 100, unit: "usd_per_day", kind: "derived", source: "each listing's sales / its days with the Buy Box in the window it used, or its estimate" },
         { key: "period_days", label: "Days in the period", value: days, unit: "days", kind: "derived", source: days === YEAR_DAYS ? "a year, for Phase 1" : "the shared date pill" },
+        { key: "listings_capped", label: `Listings capped at ${pct(BUY_BOX_SALES_CAP.mid)} of their sales in the last 12 months`, value: capped.listings, unit: "count", kind: "derived", source: "each listing's figure against its SmartScout 12-month sales" },
+        { key: "capped_off", label: "Taken off by the cap (mid)", value: Math.round(capped.removed), unit: "usd", kind: "derived", source: "the listings' figures before the cap, less after" },
+        { key: "listings_withheld_under_24h", label: `Withheld listings not counted yet (withheld less than ${BUY_BOX_WITHHELD_HOURS} hours)`, value: notCounted.withheld_under_24h, unit: "count", kind: "derived", source: "the client's Buy Box map history" },
+        ...(notCounted.history_unread > 0
+          ? [{ key: "listings_history_unread", label: "Withheld listings left out because the Buy Box history could not be read", value: notCounted.history_unread, unit: "count" as const, kind: "derived" as const, source: "the client's Buy Box map history" }]
+          : []),
       ],
-      benchmarks: estimated.keepa_monthly_sold > 0 ? [BUY_BOX_LOST_SHARE, KEEPA_MONTHLY_SOLD_MULTIPLIER] : [BUY_BOX_LOST_SHARE],
+      benchmarks: [BUY_BOX_LOST_SHARE, ...(estimated.keepa_monthly_sold > 0 ? [KEEPA_MONTHLY_SOLD_MULTIPLIER] : []), BUY_BOX_SALES_CAP],
       confidence: "medium",
       confidenceReason:
         "Sales and Buy Box days are measured for each listing SmartScout prices; the rest are estimated from Amazon sales rank. The share of sales lost while the Buy Box is withheld is an IntoFocus assumption with a peer-reviewed study behind its direction.",
@@ -352,10 +453,10 @@ export function buyBoxHasSales(line: EstimateResult): boolean {
 export function buyBoxUnknownText(line: EstimateResult): string {
   const rows = line.trail.listings;
   const priced = rows.filter((row) => row.range).length;
-  const reasons = { no_sales_source: 0, blank_revenue: 0, too_few_buy_box_days: 0, no_keepa_days: 0 };
+  const reasons = { no_sales_source: 0, blank_revenue: 0, too_few_buy_box_days: 0, no_keepa_days: 0, withheld_under_24h: 0, history_unread: 0 };
   for (const row of rows) {
     const reason = row.range ? null : row.detail.notAvailableReason;
-    if (reason === "no_sales_source" || reason === "blank_revenue" || reason === "too_few_buy_box_days" || reason === "no_keepa_days") reasons[reason] += 1;
+    if (typeof reason === "string" && reason in reasons) reasons[reason as keyof typeof reasons] += 1;
   }
   const anyEstimated = rows.some((row) => row.range && row.detail.rateWindow === "amazon_estimate");
   const who = anyEstimated ? "its sales data show" : "SmartScout reports";
@@ -368,6 +469,8 @@ export function buyBoxUnknownText(line: EstimateResult): string {
     reasons.blank_revenue ? `${plural(reasons.blank_revenue, "has", "have")} no SmartScout revenue figure and no sales rank estimate` : null,
     reasons.too_few_buy_box_days ? `${plural(reasons.too_few_buy_box_days, "held", "held")} the Buy Box on too few days (${MIN_BUY_BOX_DAYS_30} of the last 30 or ${MIN_BUY_BOX_DAYS_365} of the last 365 are needed)` : null,
     reasons.no_keepa_days ? `${plural(reasons.no_keepa_days, "has", "have")} no Keepa day history` : null,
+    reasons.withheld_under_24h ? `${plural(reasons.withheld_under_24h, "has", "have")} been withheld for less than ${BUY_BOX_WITHHELD_HOURS} hours (${BUY_BOX_24H_RULE.toLowerCase().slice(0, -1)})` : null,
+    reasons.history_unread ? `${plural(reasons.history_unread, "is", "are")} left out because the Buy Box history could not be read` : null,
   ].filter((part): part is string => part != null);
   if (rest.length === 0) return lead;
   return priced === 0 ? `${lead.slice(0, -1)}: ${rest.join("; ")}.` : `${lead} Of the rest, ${rest.join("; ")}.`;
