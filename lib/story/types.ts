@@ -37,10 +37,12 @@ export type StoryFigureKey =
   | "retail-price-match"
   | "retail-total"
   | "specs-required-fields"
+  | "specs-fields-filled"
   | "specs-aplus"
   | "specs-total"
   | "aeo-answers-with-sources"
   | "aeo-store-links"
+  | "aeo-guide-links"
   | "aeo-top-site"
   | "aeo-total"
   | "competitors-top-rival"
@@ -99,8 +101,12 @@ export type StoryRank = {
  */
 export type StoryCard = {
   key: StoryFigureKey;
-  /** Which live read draws the trend: the category's AI answers, or Amazon stock by day. */
-  kind: "ai-category" | "out-of-stock";
+  /**
+   * Which live read draws the trend: the category's AI answers, Amazon stock by day, the guides
+   * and blogs share of cited links, or the top rival's share. The AI Readiness card has no history,
+   * so it draws a meter (chart); the option B cards draw bars (chart) and no trend.
+   */
+  kind: "ai-category" | "out-of-stock" | "fields-filled" | "every-field" | "guide-links" | "guide-links-by-engine" | "top-rival" | "head-to-head";
   title: string;
   subtitle: string;
   /** The status word in its status color (StatusMark rules); null until it is known. */
@@ -124,7 +130,28 @@ export type StoryCard = {
    */
   unread?: { answered: number; unread: number };
   open: StoryOpen;
+  /** Evidence rows the card already carries (a rank's tooltip holds the N of M): not shown again as lines. */
+  replaces?: StoryFigureKey[];
+  /** A chart drawn in place of the trend line: a meter for one figure with no history, or bars. */
+  chart?: StoryChart | null;
+  /** The brand the card follows week by week (top-rival only): the trend reads its share in each window. */
+  rival?: string;
 };
+
+/** A meter (one share with no history), or a few bars whose last bar is the big figure (option B cards). */
+export type StoryChart =
+  | { kind: "meter"; value: number; label: string; tip: string | null }
+  | { kind: "bars"; bars: Array<{ label: string; value: number; last: boolean }>; label: string; tip: string | null };
+
+/**
+ * One story's candidate cards, option A first (Brian Magazu, 10 Dec 2026). Today the story shows
+ * A; a later rule can pick the candidate with the most news. A confirmed change alert takes over
+ * (change alerts part 2 plugs in through ConfirmedChange; nothing builds one yet).
+ */
+export type StoryCardCandidate = { id: "a" | "b"; card: StoryCard };
+
+/** The hook for change alerts part 2: a confirmed change brings the card that tells it. */
+export type ConfirmedChange = { story: StoryId; confirmed: true; card: StoryCard };
 
 /** A card's trend: points oldest first, each a share 0 to 100; the last is the big figure. */
 export type StoryTrend = {
@@ -162,6 +189,8 @@ export type Story = {
   evidence: StoryEvidence[];
   /** Summary and Catalog Health: the focal card; the evidence row it shows is not repeated as a line. */
   card?: StoryCard | null;
+  /** The candidates a spoke story's card is picked from; option A first. */
+  candidates?: StoryCardCandidate[];
   dollar: StoryDollar | null;
   /** Summary only: won back to date sits beside the still-open figure. */
   ledger: boolean;

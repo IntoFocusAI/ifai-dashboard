@@ -158,7 +158,7 @@ test("AI Search and Radar evidence read the window's answers and citations", () 
   assert.equal(stories.aeo.headline, "AI learns about Fender mostly from stores, not fender.com.");
   assert.deepEqual(stories.aeo.evidence.map((e) => e.figure), ["20 of 38 shopping answers", "20 of 26 cited links", "in 20 of 38 answers"]);
   assert.equal(stories.aeo.evidence[2].label, "Most cited site: sweetwater.com");
-  assert.equal(stories.competitors.headline, "Taylor is the brand AI recommends most in place of Fender. It wins with guides Fender is missing from.");
+  assert.equal(stories.competitors.headline, "AI recommends Taylor most in place of Fender, through guides Fender is missing from.");
   assert.deepEqual(stories.competitors.evidence.map((e) => [e.label, e.figure]), [
     ["AI recommends Taylor", "in 14 of 38 unbranded answers"],
     ["guitarworld.com cited", "in 6 of 18 answers a rival led"],

@@ -23,9 +23,10 @@ import { storyActionSets } from "@/lib/story/actions";
 import { spokeDollar, summaryDollar } from "@/lib/story/dollars";
 import { aeoRows, aiState, categoryRow, NOT_AVAILABLE, nOfM, radarRows, row } from "@/lib/story/evidence";
 import { aiCategoryCard, stockCard } from "@/lib/story/cards";
+import { pickCard, radarCandidates, readinessCandidates, searchCandidates } from "@/lib/story/spoke-cards";
 import { catalogHeadline, radarHeadline, readinessHeadline, searchHeadline, summaryHeadline, summaryPick } from "@/lib/story/headline";
 import { repeatsHero } from "@/lib/story/no-repeat";
-import { STORY_BUBBLE, type Stories, type Story, type StoryAction, type StoryEvidence, type StoryId } from "@/lib/story/types";
+import { STORY_BUBBLE, type ConfirmedChange, type Stories, type Story, type StoryAction, type StoryCardCandidate, type StoryEvidence, type StoryId } from "@/lib/story/types";
 
 export type StoryInput = {
   /** brandName(): "Fender", "Ledlenser". */
@@ -53,7 +54,17 @@ export type StoryInput = {
    * (visible on that spoke's hover), so an action's context line never repeats one.
    */
   heroes?: { main: string[]; satellites: Partial<Record<string, string[]>> };
+  /**
+   * Change alerts part 2 (not built yet): a confirmed change takes over its story's card. With
+   * none, each spoke story shows its option A card (Brian Magazu, 10 Dec 2026).
+   */
+  changes?: Partial<Record<StoryId, ConfirmedChange>>;
 };
+
+/** A spoke story's candidates and the card it shows. */
+function cardOf(input: StoryInput, id: StoryId, candidates: StoryCardCandidate[]) {
+  return { candidates, card: pickCard(candidates, input.changes?.[id] ?? null) };
+}
 
 const HEADLINE_TIP =
   "Categories are the brand's product categories from its own questions. A category is compared once it has 10 or more resolved answers to shopping questions that name no brand, in the date pill's window. Rivals come only from what the answers recommend.";
@@ -157,6 +168,7 @@ function specs(input: StoryInput, eyebrow: string): Story {
         { spokeId: "specs", subTab: "A+ Matrix" },
       ),
     ],
+    ...cardOf(input, "specs", readinessCandidates(req)),
     dollar,
     ledger: false,
     actions: storyActionSets(input.commandItems, "specs"),
@@ -175,6 +187,7 @@ function aeo(input: StoryInput, eyebrow: string): Story {
     headline: state === PENDING_FIGURE_WORD ? state : (searchHeadline(topClass, input.brand, input.site) ?? `AI learns about ${input.brand} from many kinds of sites.`),
     headlineTip: "The site type with the most cited links in shopping answers, in the date pill's window.",
     evidence: rows,
+    ...cardOf(input, "aeo", searchCandidates(input.ai)),
     dollar,
     ledger: false,
     actions: storyActionSets(input.commandItems, "aeo"),
@@ -187,6 +200,9 @@ function competitors(input: StoryInput, eyebrow: string): Story {
   const bubbleLead = ai.phase === "ready" ? radarBubbleLead(ai.snapshot.calls) : null;
   const { rows, rival, guides } = radarRows(ai, ai.phase === "ready" && !bubbleLead);
   const state = aiState(ai);
+  // Option B leaves out the categories the Summary story owns.
+  const pick = summaryPick(ai.phase === "ready" ? periodCategoryLeads(ai.snapshot.calls) : []);
+  const owned = [pick.lost?.key, pick.won?.key].filter((key): key is string => Boolean(key));
   return {
     id: "competitors",
     name: "Competitive Radar",
@@ -194,6 +210,7 @@ function competitors(input: StoryInput, eyebrow: string): Story {
     headline: state === PENDING_FIGURE_WORD ? state : radarHeadline(rival, input.brand, guides),
     headlineTip: "The rival AI recommends most often in answers to shopping questions that name no brand, in the date pill's window.",
     evidence: rows,
+    ...cardOf(input, "competitors", radarCandidates(ai, input.brand, owned)),
     // Brian Magazu, 8 Dec 2026: no dollar card on the Radar story for now; the outreach slice's range is
     // too wide to show. Its trail and range stay on Roadmap and the AI Search tabs.
     dollar: null,

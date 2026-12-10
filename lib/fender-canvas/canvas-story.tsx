@@ -2,6 +2,7 @@ import { ExpertRow } from "@/components/v3/story/ExpertRow";
 import { StoryCardLive } from "@/components/v3/story/StoryCardLive";
 import { CatalogStrip, PriceMatchFigure, StoryLedger } from "@/components/v3/story/StoryLiveFigures";
 import type { AiSearchRead } from "@/lib/ai-search/types";
+import { DollarCard } from "@/lib/canvas-sdk/story/StoryParts";
 import { brandName, brandSite } from "@/lib/brand-copy";
 import { satelliteClusters } from "@/lib/canvas-sdk/satellite-clusters";
 import type { CanvasEdge, CanvasNode, CanvasSpec, CanvasStory, PriorityItem } from "@/lib/canvas-sdk/types";
@@ -65,7 +66,9 @@ export function buildCanvasStory({
     stories,
     liveFigure: () => <PriceMatchFigure />,
     card: (story, onOpen) => <StoryCardLive story={story} onOpen={onOpen} />,
-    strip: (story, onOpen) => <CatalogStrip dollar={story.dollar} onOpen={onOpen} />,
+    // Catalog Health's strip adds won back once a fix is measured; the other card stories show their P1 total.
+    strip: (story, onOpen) =>
+      story.id === "retail" ? <CatalogStrip dollar={story.dollar} onOpen={onOpen} /> : story.dollar ? <DollarCard dollar={story.dollar} onOpen={onOpen} /> : null,
     ledger: (onOpen) => <StoryLedger estimates={estimates} pending={stories.summary.dollar} onOpen={onOpen} />,
     expert: (action) => <ExpertRow name={settings.expert_name} photo={settings.expert_photo} action={action} />,
   };
