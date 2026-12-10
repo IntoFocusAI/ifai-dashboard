@@ -71,3 +71,5 @@ supabase/migrations/20261209155828_core_ai_gaps.sql
 supabase/migrations/20261209160223_core_read_sales_mv_catalog.sql
 supabase/migrations/20261209160325_core_read_sales_offer_check.sql
 supabase/migrations/20261209162252_core_drop_unused_sales_mv.sql
+# Change alerts part 1 (Worker 38.31): tables, writer functions and the hourly check (the cron file is not loaded: no pg_cron here)
+supabase/migrations/20261210211011_change_alerts.sql
