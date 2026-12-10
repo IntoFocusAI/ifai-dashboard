@@ -28,7 +28,8 @@ test("Competitor Wins reads 1,064 of 1,788, and the hero still splits the count 
   const radar = flat("lib/ai-search/radar-tables.ts");
   assert.match(radar, /return `\$\{ofResolved\(row\.wins, row\.resolved\)\} resolved`;/);
   assert.doesNotMatch(radar, /\$\{c\.wins\} of \$\{c\.resolved\}|\$\{e\.wins\} of \$\{e\.resolved\}/);
-  assert.match(panel, /\{formatInt\(shown\.length\)\} answers/);
+  const answers = flat("components/v3/live/ai-search/CompetitorAnswersToolbar.tsx");
+  assert.match(answers, /\{formatInt\(rows\.length\)\} of \{formatInt\(total\)\} answers/);
   assert.doesNotMatch(panel, /\$\{c\.wins\} of \$\{c\.resolved\}|\$\{e\.wins\} of \$\{e\.resolved\}|\{t\.wins\} of \{t\.resolved\}/);
 });
 
