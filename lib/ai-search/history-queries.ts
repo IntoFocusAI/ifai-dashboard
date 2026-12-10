@@ -7,7 +7,7 @@ import {
   PROBE_COVERAGE_COLUMNS,
   PROBE_COVERAGE_VIEW,
 } from "@/lib/ai-search/probe-catalog";
-import { historyReadLimit, type ReadLimit } from "@/lib/ai-search/read-limit";
+import { aheadOf, historyReadLimit, type ReadLimit } from "@/lib/ai-search/read-limit";
 import { isReviewHistoryRun } from "@/lib/ai-search/review-runs";
 import type {
   AiCallRow,
@@ -136,15 +136,24 @@ async function readPages<T>(client: HistoryReadClient, view: string, columns: st
   return rows;
 }
 
+/** The run list as stored, before engine errors are moved out of each run's answered count. Rejects when the read fails. */
+export function readHistoryRunList(client: HistoryReadClient, limit: ReadLimit = historyReadLimit): Promise<HistoryRunSummary[]> {
+  return limit(() => readPages<HistoryRunSummary>(client, "canvas_ai_run_history", CATALOG_COLUMNS, "completed_at"));
+}
+
+/**
+ * The run list every figure reads: the stored rows with each run's engine errors counted as errors.
+ * `stored` is the same list already being read (readHistoryRunList), so a caller can start reading
+ * the window's runs from it while the engine-error list is still on its way.
+ */
 export async function loadHistoryCatalog(
   client: HistoryReadClient,
   limit: ReadLimit = historyReadLimit,
+  stored?: Promise<HistoryRunSummary[]>,
 ): Promise<{ phase: "ready"; runs: HistoryRunSummary[] } | { phase: "error"; message: string }> {
   try {
-    const [rows, engineErrors] = await Promise.all([
-      limit(() => readPages<HistoryRunSummary>(client, "canvas_ai_run_history", CATALOG_COLUMNS, "completed_at")),
-      loadEngineErrorMarks(client, limit),
-    ]);
+    // Every run waits for the engine-error list, so its pages go ahead of the run reads queued meanwhile.
+    const [rows, engineErrors] = await Promise.all([stored ?? readHistoryRunList(client, limit), loadEngineErrorMarks(client, aheadOf(limit))]);
     // FDD A-13: a run's engine errors stored as answers count as errors.
     return { phase: "ready", runs: rows.map((run) => withEngineErrorCounts(run, engineErrors)) };
   } catch (error) {
@@ -320,7 +329,7 @@ export async function loadHistorySnapshot(
     if ("failed" in read) return read.failed;
     const [snapshot, engineErrors] = await Promise.all([
       snapshotFromRows(client, runId, read.rows, options),
-      loadEngineErrorMarks(client, options.limit ?? historyReadLimit),
+      loadEngineErrorMarks(client, aheadOf(options.limit ?? historyReadLimit)),
     ]);
     // FDD A-13: an engine error stored as an answer counts as an error call.
     // FDD A-12: wins and rivals from what each read answer recommends; unread answers are left out.

@@ -2,6 +2,7 @@ import { aliasName, brandAliasBook, type AliasBook, type AliasRule } from "@/lib
 import { brandFoldKey } from "@/lib/ai-search/brand-fold";
 import { activeClientKey } from "@/lib/client/active-client";
 import { getPublicCanvasSupabase } from "@/lib/supabase/canvas-client";
+import { browserWindowReadings, outcomeRowOf, type ReadingSpan, type WindowReadings } from "@/lib/ai-search/readings-window";
 import type { AiCallRow, AiSearchSnapshot, CallReading, RunReadingState } from "@/lib/ai-search/types";
 
 /**
@@ -134,17 +135,20 @@ export function applyAnswerReadings(
 
 // Reads ---------------------------------------------------------------------------------------------
 
-type RpcResult = PromiseLike<{ data: unknown; error: { message: string } | null }>;
+type RpcResult = PromiseLike<{ data: unknown; error: { message: string } | null; count?: number | null }>;
 
 /** The slice of the public Supabase client these reads use, so tests can pass a fake. */
 export type ReadingsClient = {
-  rpc: (fn: string, args: Record<string, unknown>) => RpcResult & { range?: (from: number, to: number) => RpcResult };
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>,
+    /** `count: "exact"` asks for the total row count beside the first page. */
+    options?: { count?: "exact" },
+  ) => RpcResult & { range?: (from: number, to: number) => RpcResult };
 };
 
 const PAGE = 1000;
 const MAX_PAGES = 40;
-const OUTCOME_FIELDS = ["call_id", "prompt_key", "question_type", "status", "recommended_brand", "pick_rule", "certainty", "outcome"];
-
 async function readOutcomes(client: ReadingsClient, clientKey: string, from: string, to: string): Promise<Map<string, OutcomeRow>> {
   const out = new Map<string, OutcomeRow>();
   for (let page = 0; page < MAX_PAGES; page += 1) {
@@ -152,9 +156,8 @@ async function readOutcomes(client: ReadingsClient, clientKey: string, from: str
     const { data, error } = await (call.range ? call.range(page * PAGE, page * PAGE + PAGE - 1) : call);
     if (error || !Array.isArray(data)) throw new Error(error?.message ?? "readings read failed");
     for (const raw of data as Array<Record<string, unknown>>) {
-      if (typeof raw?.call_id !== "string" || typeof raw.status !== "string") continue;
-      const row = Object.fromEntries(OUTCOME_FIELDS.map((k) => [k, raw[k] ?? null])) as OutcomeRow;
-      out.set(row.call_id, row);
+      const row = outcomeRowOf(raw);
+      if (row) out.set(row.call_id, row);
     }
     if (data.length < PAGE || !call.range) break;
   }
@@ -230,7 +233,48 @@ export function callSpan(calls: readonly AiCallRow[]): { from: string; to: strin
   return { from: new Date(min).toISOString(), to: new Date(max + 1).toISOString() };
 }
 
-export type AnswerReadingDeps = { client?: ReadingsClient | null; clientKey?: string };
+export type AnswerReadingDeps = {
+  client?: ReadingsClient | null;
+  clientKey?: string;
+  /** The window reads to take the run's readings from. Defaults to the browser's; null reads the run's own span. */
+  windows?: WindowReadings | null;
+};
+
+/**
+ * The run's readings: out of the window read that covers its span when there is one (the same rows,
+ * read once for the whole window), else its own read. A failed window read falls back to the run's own.
+ */
+async function runOutcomes(
+  client: ReadingsClient,
+  clientKey: string,
+  span: ReadingSpan,
+  windows: WindowReadings | null,
+): Promise<Map<string, OutcomeRow>> {
+  const shared = windows?.outcomesFor(clientKey, span) ?? null;
+  if (shared) {
+    try {
+      return await shared;
+    } catch {
+      // Fall through to the run's own read.
+    }
+  }
+  return readOutcomes(client, clientKey, span.from, span.to);
+}
+
+/**
+ * Starts one read of the readings for a whole window, so the runs loaded next take theirs from it
+ * instead of each asking for its own overlapping span. Browser only; a no-op on a server. Never throws.
+ */
+export function preloadAnswerReadings(span: ReadingSpan | null, deps: AnswerReadingDeps = {}): void {
+  try {
+    const windows = deps.windows === undefined ? browserWindowReadings : deps.windows;
+    const client = deps.client === undefined ? defaultClient() : deps.client;
+    if (!span || !windows || !client) return;
+    windows.preload(client, deps.clientKey ?? activeClientKey(), span);
+  } catch {
+    // The runs read their own spans.
+  }
+}
 
 function defaultClient(): ReadingsClient | null {
   try {
@@ -250,7 +294,7 @@ export async function withAnswerReadings(snapshot: AiSearchSnapshot, deps: Answe
     if (!client || !span) return note(clientKey, snapshot.run.audit_run_id, fallback);
     const [types, readings, rivals] = await Promise.all([
       questionTypes(client, clientKey),
-      readOutcomes(client, clientKey, span.from, span.to),
+      runOutcomes(client, clientKey, span, deps.windows === undefined ? browserWindowReadings : deps.windows),
       rivalAliases(client, clientKey),
     ]);
     return note(clientKey, snapshot.run.audit_run_id, applyAnswerReadings(snapshot, readings, types, rivals));

@@ -228,8 +228,12 @@ test("the migration is add-only, reads only the four history views as the caller
 
 test("the window and the API runs are read without answers; a drawer reads its one answer when it opens", () => {
   const context = read("components/v3/live/ai-search/AiHistoryContext.tsx");
-  assert.match(context, /loadHistorySnapshot\(getCanvasSupabase\(\) as never, run\.audit_run_id, \{ signal: stop\.signal, withAnswers: false \}\)/);
-  assert.match(read("components/v3/live/ai-search/useApiEngineLoad.ts"), /loadApiRunSnapshot\(getCanvasSupabase\(\) as never, run, \{ withAnswers: false \}\)/);
+  // The window reads its runs through the page's run store, which reads every run without answers.
+  assert.match(context, /readWindowRuns\(trusted, /);
+  assert.match(read("lib/ai-search/run-store.ts"), /loadHistorySnapshot\(getCanvasSupabase\(\) as never, runId, \{ withAnswers: false, /);
+  const api = read("components/v3/live/ai-search/useApiEngineLoad.ts");
+  assert.match(api, /readApiRunRows\(getCanvasSupabase\(\) as never, runId, \{ withAnswers: false, /);
+  assert.match(api, /loadApiRunSnapshot\(getCanvasSupabase\(\) as never, run, \{ withAnswers: false \}, readRows\(/);
   const answers = read("lib/ai-search/answer-text.ts");
   assert.match(answers, /\["canvas_ai_simulations", "canvas_ai_history_calls", "canvas_ai_api_calls"\]/);
   assert.match(read("components/v3/live/ai-search/useAnswerText.ts"), /from "@\/lib\/ai-search\/answer-text"/);

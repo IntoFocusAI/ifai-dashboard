@@ -9,7 +9,11 @@ import {
   batteryQuestions,
   loadApiRunCatalog,
   loadApiRunSnapshot,
+  readApiRunList,
+  readApiRunRows,
+  storedApiRuns,
   type ApiCatalogResult,
+  type ApiRunRows,
   type ApiRunSummary,
   type ApiSnapshotResult,
 } from "@/lib/ai-search/api-runs";
@@ -17,29 +21,57 @@ import { useEngineGroupChoice } from "@/components/v3/live/ai-search/engine-grou
 import { engineGroupRead, type ApiEngineLoad } from "@/lib/ai-search/engine-group-read";
 import { runDay } from "@/lib/ai-search/default-window";
 import type { HistoryMode } from "@/lib/ai-search/history-mode";
+import { apiReadLimit } from "@/lib/ai-search/read-limit";
 import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
 
 import { getCanvasSupabase } from "@/lib/supabase/canvas-client";
 
 /** Every tab shares one catalog read and one read per API run. A failed read is tried again next time. */
 let catalogRead: Promise<ApiCatalogResult> | null = null;
+/** The run list as stored, on its way before the engine-error list that the catalog waits for. */
+let storedList: ReturnType<typeof readApiRunList> | null = null;
+const rowReads = new Map<string, Promise<ApiRunRows>>();
 const runReads = new Map<string, Promise<ApiSnapshotResult>>();
 
 function readCatalog(): Promise<ApiCatalogResult> {
   if (!catalogRead) {
-    catalogRead = loadApiRunCatalog(getCanvasSupabase() as never).then((result) => {
-      if (result.phase === "error") catalogRead = null;
+    const stored = readApiRunList(getCanvasSupabase() as never);
+    storedList = stored;
+    catalogRead = loadApiRunCatalog(getCanvasSupabase() as never, stored).then((result) => {
+      if (result.phase === "error") {
+        catalogRead = null;
+        storedList = null;
+      }
       return result;
     });
   }
   return catalogRead;
 }
 
-function readRun(run: ApiRunSummary): Promise<ApiSnapshotResult> {
-  const cached = runReads.get(run.audit_run_id);
+/**
+ * One API run's rows, read once. They do not depend on the run list, so a run in scope starts
+ * reading as soon as the stored list names it, before the engine-error list has arrived.
+ * `later` queues the read behind the open window's: the previous 30 days wait.
+ */
+function readRows(runId: string, later: boolean): Promise<ApiRunRows> {
+  const cached = rowReads.get(runId);
   if (cached) return cached;
   // No answer text: the map and every tab read many API runs, and a drawer reads its answer on demand.
-  const read = loadApiRunSnapshot(getCanvasSupabase() as never, run, { withAnswers: false }).then((result) => {
+  const read = readApiRunRows(getCanvasSupabase() as never, runId, { withAnswers: false, limit: later ? apiReadLimit.later : apiReadLimit });
+  rowReads.set(runId, read);
+  read.then(
+    (rows) => {
+      if (rows.calls.error || rows.probes.error || rows.citations.error) rowReads.delete(runId);
+    },
+    () => rowReads.delete(runId),
+  );
+  return read;
+}
+
+function readRun(run: ApiRunSummary, later = false): Promise<ApiSnapshotResult> {
+  const cached = runReads.get(run.audit_run_id);
+  if (cached) return cached;
+  const read = loadApiRunSnapshot(getCanvasSupabase() as never, run, { withAnswers: false }, readRows(run.audit_run_id, later)).then((result) => {
     if (result.phase === "error") runReads.delete(run.audit_run_id);
     return result;
   });
@@ -105,14 +137,15 @@ function batteryInScope(
 }
 
 /** The given API runs' snapshots, read once each and shared by every tab and the map. */
-export function useApiSnapshots(runs: readonly ApiRunSummary[]): ApiEngineLoad {
+export function useApiSnapshots(runs: readonly ApiRunSummary[], options: { later?: boolean } = {}): ApiEngineLoad {
+  const later = options.later === true;
   const key = runs.map((run) => run.audit_run_id).join(",");
   const [loaded, setLoaded] = useState<{ key: string; load: ApiEngineLoad }>({ key: "", load: { phase: "loading" } });
 
   useEffect(() => {
     if (runs.length === 0) return;
     let cancelled = false;
-    void Promise.all(runs.map(readRun)).then((results) => {
+    void Promise.all(runs.map((run) => readRun(run, later))).then((results) => {
       if (cancelled) return;
       const failed = results.find((result) => result.phase === "error");
       const load: ApiEngineLoad = results.some((result) => result.phase === "missing")
@@ -125,7 +158,7 @@ export function useApiSnapshots(runs: readonly ApiRunSummary[]): ApiEngineLoad {
     return () => {
       cancelled = true;
     };
-  }, [key, runs]);
+  }, [key, later, runs]);
 
   if (runs.length === 0) return NO_API_RUNS;
   return loaded.key === key ? loaded.load : LOADING;
@@ -164,6 +197,22 @@ export function useApiEngineLoad(): ApiEngineLoad {
     return apiRunsInScope(eligible, mode, windowEnd, selectedDay);
   }, [battery, catalog, mode, windowEnd, selectedDay]);
   const load = useApiSnapshots(inScope);
+
+  // The run list waits for the engine-error list; start reading the rows of the runs the stored list
+  // puts in scope meanwhile. Each run's snapshot is still built from the counted list.
+  const listing = catalog.phase === "loading";
+  useEffect(() => {
+    if (!listing) return;
+    let cancelled = false;
+    void readCatalog();
+    void storedList?.then((list) => {
+      if (cancelled) return;
+      for (const run of apiRunsInScope(storedApiRuns(list), mode, windowEnd, selectedDay)) void readRows(run.audit_run_id, false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [listing, mode, windowEnd, selectedDay]);
 
   // The shopping-question floor waits on the battery runs; start reading the candidates meanwhile.
   useEffect(() => {
