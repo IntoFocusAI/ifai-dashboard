@@ -209,36 +209,12 @@ code may branch on a client name (X-35, decision 105).
 
 Replace this whole section on handoff. Keep it under 40 lines. The FDD wins.
 
-- PM37 handoff (9 Dec 2026). Badge 37.11. Decisions 224-235 in docs/pm23-decisions.md (230-235 cover 8-9 Dec).
-- **Merged 8-9 Dec:** 400, 415, 419, 421, 423, 424, 426 (X-36 r3/3b), 427 (ST-01 story column), 430-433, 432 + 436
-  (C-05 Head to head), 434 (AI demand gap proposal, formula NOT approved), 435, 437 (close-out), 438 (X-22 code removed;
-  Radar tab bar one row at 1280; Close panel icon-only below 1366), 351 (Google Shopping test). PR 416 closed.
-- **Open, mine:** PR 440 guided-tour button above the zoom buttons (right edges aligned, same height). Preview built,
-  tests pass; waits on Brian's look, then merge. Worker 37.6 (session_014cLKpF2kbYCKHGcaY3yos6) built it.
-- **PM38 first jobs (Brian, 9 Dec):**
-  1. Demand gap revision 3 (docs/ai-demand-gap-proposal.md): research with a high-reasoning model (Brian asked for Fable)
-     on (a) Amazon's own AI shopping assistant usage and its effect on Amazon sales, where listing fixes apply, and
-     (b) value at risk in categories the brand leads (Fender leads electrics, basses, amps; ~$162K a month at the mid,
-     rough). Rev 2 today: Fender mid $4.9K a month, Ledlenser $889; 12-month projection beside, never added.
-  2. Dollar framework: every insight and action should carry an upside or risk-of-downside dollar figure, labeled
-     analyst estimate, starting from research and recalibrated with real client outcomes over time (ST-10). Brian's
-     standing goal; propose how to show it before building.
-  3. Ledlenser Merchant Center: access granted to data@intofocus.ai (9 Dec). Confirm the access level; recommended path
-     is a Google service account added as a Merchant Center user, read via the Merchant API (needs a Google Cloud project:
-     ask Marc; PM37 asked Brian whether to DM him). Gives exact product matches, benchmark price, best sellers, issues.
-  4. Google Shopping (X-38): barcodes are a dead end (3 of 22 at best). The automatic matcher accepted 27 of 50, 25 right
-     (93%, tuned on the same 50: ceiling). Test it on unseen products; recompute below-MAP on new-condition US sellers.
-     No one-time expert match job; prospects get automatic partial matches as N of M (decision 233).
-- **A-12 coverage gap (big):** Fender ~280 older and Ledlenser 336 counted answers have no reading; a run with any unread
-  answer counts by "named most" on every wins tab except Head to head. Watson DM'd 8 Dec (D0BTDQQDVJB ts
-  1796773738.897999), no reply yet. Fallback: count read answers only everywhere (needs Brian). Rule 9 on head-to-head
-  questions: Brian's call later (A-14). Fender vs Yamaha questions are both beginner acoustics; propose 2-3 electric
-  matchups (Brian's call).
-- **A-14** is ours: start from Watson's draft branch once pushed (tables in migration 20261208211332). Opus.
-- **DataForSEO:** IntoFocus account, network secret on org environment ifai-dash (proxy injects; send no auth header).
-  Balance about $48.8; all spend ours.
-- **Ledger:** still open Fender $137K*, Ledlenser $5.69K* a month; won back $0 until measured fixes land.
-- Open, not ours: Watson 410, 359, 357, 356, 318, 315, 294, 277, 271; Marc 253; old 42. Mine: 339 (ST-04).
-- Ops: opening a PR auto-subscribes; unsubscribe at once and again when the notice arrives. Preview links only after Netlify
-  built. `gh pr create` blocked; use REST. Browser-heavy workers in cloud sessions. Toolbelt = FenderTest MCP (prod SELECT).
-  update-branch can fail silently on a conflict: merge main locally.
+- PM38 handoff (10 Dec 2026). Badge still 37.11: no close-out bumped it; PM39's first close-out sets it. Decisions 236-254 in docs/pm23-decisions.md.
+- **Merged 9-10 Dec:** 447-462 (A-12 read-only counts 450; bubble fix 452; X-38 tests 453/461; line 6 455; This Week cards 456/464/476; MAP At risk for partner-led 460), 463/466/469 (DB access rules, AGENTS.md, SC-05 CURRENT), 475 (X-43), 477/479 (Competitor Wins speed, caps, answers CSV), 480 (change-alerts spec), 481 (Buy Box 80% cap, 24 h withheld, Still open = measured total), 478 (contrast column, laptop width, centered map).
+- **Close-out owed (Brian approved the builds):** ST-01 Current/Evidence (Summary and Catalog Health cards, contrast, wording still draft), A-12 Evidence (PR 450), R-17/line 2 rules (PR 481), D-12/line 6 (PR 455), A-14 text "about 20" -> 30, ST-01 spec says Still open = measured total (decision 254 replaces 229).
+- **In flight:** Worker 38.31 change alerts part 1 (data table, daily job, Slack; branch worker/38.31-change-alerts-data). Review its migration, apply it yourself (decision 252), then send Watson one request: the writer grant and the Slack secret it names. 7-day Slack-only trial before clients see anything (decision 254). Part 2 (display: change card, chart marker, New tag) follows. Spec: docs/change-alerts-spec.md.
+- **In flight:** Worker 38.33 mockup for the 3 remaining This Week stories (AI Readiness, AI Search Visibility, Competitive Radar) on branch worker/38.33-three-stories-mockup (no PR); Brian picks charts, then one Opus build. Brian wants this before re-recording Looms.
+- **With Watson:** dashboard speed with a Fable agent (Radar fetch ~25 s; we stay out of lib/ai-search reads until he says so); Ledlenser Merchant Center (service account verified; Lara adding "Performance and insights") and GA read as data@ (service account refused by GA); reader now on Supabase cron (PR 474); check B0F1D641NZ / B0DNNBDWZB (withheld 14 h then no offer).
+- **Next, in order Brian set:** change alerts part 2; A-14 from Watson's draft PR 467 (after his reads settle); X-38 Google Shopping build (matcher approved, variant rule PR 461; table ours under decision 252); Guided Tour refresh (names, This Week step, positions); ranking around dollars (decision 250: show old vs new top 10 first); X-42 backup alternatives (~1 week; 14-day PITR on now); browser tests failing on main (map-interaction "map is flat"/"moving", headline-drilldowns .cc-open-btn); Phase 1 label rename when Google/Shopify join (decision 253).
+- **Dollars now (Fender, hourly-moving):** Phase 1 ~$1.53M a year; Still open ~$163K a month (measured total). Docs: docs/dollar-framework-proposal.md, docs/ai-demand-gap-proposal.md rev 4 (AI-forward 20% in 24 months), docs/certainty-meter-proposal.md (not built).
+- **Ops:** production reads via the Supabase connector (project qftczrlksczfimnzfiov), SELECT only; additive migrations PM-applied (AGENTS.md). Toolbelt is backup (Pipedream outage since 4 Dec). Opening a PR auto-subscribes: unsubscribe at once and again on the notice. `gh pr create` blocked; use REST; GitHub returned 500s on 10 Dec, retry. Signed-in e2e needs `env -u E2E_AUTH_BYPASS`. Brian's merge rule: approved work with no open question merges once unit tests pass; say so after. Slack: send to Watson when Brian asks (DM D0BTDQQDVJB).
