@@ -1,0 +1,107 @@
+/* This week column in the OPPOSITE theme of the page (Marc Savy via Brian Magazu, 10 Dec 2026): a
+   dark page gets a light panel, a light page gets a dark panel. Every color in the column, its tooltips
+   and its folded pill is a theme token, so the flip is the two token sets below, scoped to the column
+   (and to the shared tooltip while it describes a column figure). No other component is restyled.
+   Page theme = `.light-theme` on `.ifai-canvas`. */
+
+/* Panel (`.ifai-canvas` in front so it wins over story-column.css whatever the load order): the column sits on a soft surface so the contrast reads as one piece. The box grows 12px on
+   every side and the column moves 12px up and left, so the content keeps its 18px inset and 320px width. */
+.ifai-canvas .story-column {
+  left: 6px;
+  width: 344px;
+  margin-top: -12px;
+  padding: 12px;
+  border: 1px solid var(--border-dark);
+  border-radius: 18px;
+  background: var(--story-panel-bg);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+/* Dark page: the light theme's tokens. Panel is a soft off-white (#eef1f5), not pure white, with the
+   light theme's #f9fafb cards on it. */
+.ifai-canvas:not(.light-theme) :is(.story-column, .story-pill, .node-tooltip.node-tooltip-story) {
+  color-scheme: light;
+  --story-panel-bg: #eef1f5;
+  --brand-card: #f9fafb;
+  --brand-hover: var(--platinum-band);
+  --brand-headline: #0b1220;
+  --brand-body: #334155;
+  --brand-caption: #475569;
+  --brand-border: #c9d4df;
+  --bg-surface: #f9fafb;
+  --bg-card: #f9fafb;
+  --bg-glass: #f9fafb;
+  --text-main: #0b1220;
+  --text-muted: #334155;
+  --text-subtle: #475569;
+  --border-color: #dfe5eb;
+  --border-dark: #c9d4df;
+  --status-bad: var(--status-bad-ink);
+  --status-okay: var(--status-okay-ink);
+  --status-good: var(--status-good-ink);
+  --status-bad-tint: #f9f1f2;
+  --status-okay-tint: #f8f5ec;
+  --status-good-tint: #eef6f2;
+  --danger-red: var(--status-bad-ink);
+  --danger-text: var(--status-bad-ink);
+  --success-green: var(--status-good-ink);
+  --success-text: var(--status-good-ink);
+  --warning-amber: var(--status-okay-ink);
+  --warning-text: var(--status-okay-ink);
+  --chart-rest: var(--platinum);
+  --accent: var(--ice-800);
+  --accent-ink: #fff;
+  --accent-cyan: var(--ice-800);
+  --accent-purple: var(--ice-800);
+}
+
+/* Light page: the dark theme's tokens. Panel is the brand page navy; cards are the brand card navy. */
+.ifai-canvas.light-theme :is(.story-column, .story-pill, .node-tooltip.node-tooltip-story) {
+  color-scheme: dark;
+  --story-panel-bg: #070b14;
+  --brand-card: #0b1220;
+  --brand-hover: #141e33;
+  --brand-headline: #f8fafc;
+  --brand-body: #aeb8c7;
+  --brand-caption: #8b95a7;
+  --brand-border: #64748b;
+  --bg-surface: #0b1220;
+  --bg-card: #0b1220;
+  --bg-glass: #0b1220;
+  --text-main: #f8fafc;
+  --text-muted: #aeb8c7;
+  --text-subtle: #8b95a7;
+  --border-color: rgba(100, 116, 139, 0.38);
+  --border-dark: #64748b;
+  --status-bad: var(--status-bad-main);
+  --status-okay: var(--status-okay-main);
+  --status-good: var(--status-good-main);
+  --status-bad-tint: var(--status-bad-night);
+  --status-okay-tint: var(--status-okay-night);
+  --status-good-tint: var(--status-good-night);
+  --danger-red: var(--status-bad-main);
+  --danger-text: var(--status-bad-main);
+  --success-green: var(--status-good-main);
+  --success-text: var(--status-good-main);
+  --warning-amber: var(--status-okay-main);
+  --warning-text: var(--status-okay-main);
+  --chart-rest: #334155;
+  --accent: var(--ice-300);
+  --accent-ink: #070b14;
+  --accent-cyan: var(--ice-300);
+  --accent-purple: var(--ice-300);
+}
+
+/* The shared tooltip box takes the flipped surface while it describes a column figure. */
+.ifai-canvas:not(.light-theme) .node-tooltip.node-tooltip-story.node-tooltip-definition {
+  background: rgba(249, 250, 251, 0.97);
+  border-color: #c9d4df;
+  color: #0b1220;
+}
+
+.ifai-canvas.light-theme .node-tooltip.node-tooltip-story.node-tooltip-definition {
+  background: #0b1220;
+  border-color: #64748b;
+  color: #f8fafc;
+}

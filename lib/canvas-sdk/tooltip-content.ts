@@ -9,6 +9,8 @@ export type TooltipContent = {
   hasMoreInfo: boolean;
   anchor: TooltipAnchor;
   example?: boolean;
+  /** True when the mark is inside the This week column, whose tooltips take the column's flipped theme. */
+  inStory?: boolean;
   /** Lines shown in place of `desc`, one per row. `desc` stays the plain-text reading. */
   rows?: TooltipRow[];
 };
@@ -47,6 +49,7 @@ export function sameTooltipContent(a: TooltipContent | null, b: TooltipContent |
     a.hasMoreInfo === b.hasMoreInfo &&
     a.anchor === b.anchor &&
     Boolean(a.example) === Boolean(b.example) &&
+    Boolean(a.inStory) === Boolean(b.inStory) &&
     sameRows(a.rows, b.rows)
   );
 }
