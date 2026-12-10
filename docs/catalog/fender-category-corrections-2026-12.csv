@@ -1,0 +1,21 @@
+asin,brand,type,subtype,confidence,decided_by,reason
+B0CVS9VNP9,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0CVWC65C7,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0D92SLDZL,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0D92X1Z11,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0DB2PD2V8,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0DB6LZGB1,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0DBT1DJ6M,Gretsch,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Gretsch in title; other FMIC brand labelled Fender; dropped from monitoring
+B0DBSSHFLY,Jackson,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Jackson in title; other FMIC brand labelled Fender; dropped from monitoring
+B0B1PHLB8C,Charvel,guitars,electric,review,Brian Magazu PM review 10 Dec 2026,Charvel in title; drop pending Brian Magazu
+B0CJ3F51NB,Fender,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Vintera II is a Fender series (Squier series rule misfired)
+B0F6VRBK64,Fender,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Vintera II is a Fender series (Squier series rule misfired)
+B0DY2BCVF8,Squier,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Sonic Esquire is an electric guitar
+B0DY2W2L7K,Squier,guitars,electric,matched,Brian Magazu PM review 10 Dec 2026,Sonic Esquire is an electric guitar
+B003AYLVVU,Fender,other,,matched,Brian Magazu PM review 10 Dec 2026,capacitor (accessory with Electric Guitar in the title)
+B003BG5OVK,Fender,other,,matched,Brian Magazu PM review 10 Dec 2026,Smart Capo (accessory)
+B0D8G67GMD,Squier,basses,electric,matched,Brian Magazu 10 Dec 2026,Bass VI counts as a bass; dealer catalog also says Bass Guitars
+B07N28P3W9,Squier,basses,electric,inferred,Brian Magazu 10 Dec 2026,Bass VI counts as a bass (dealer catalog says Electric Guitars)
+B0C2ZRX2YW,Squier,guitars,electric,matched,Worker check 10 Dec 2026,model 0377045529: every 0377 model in the dealer catalog is Squier (15 of 15); Paranormal is a Squier series
+B0HLXTZNTP,Squier,guitars,electric,matched,Worker check 10 Dec 2026,model FEN0374019583K5 holds 0374019583: every 0374 model in the dealer catalog is Squier (68 of 68); Classic Vibe is a Squier series
+B005N26O2I,Fender,guitars,electric,matched,Worker check 10 Dec 2026,model 0144620532 (Standard Stratocaster): 0144 models in the dealer catalog are Fender (2 of 2); not in the current dealer catalog
