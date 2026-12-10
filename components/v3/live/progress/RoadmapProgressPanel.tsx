@@ -29,13 +29,12 @@ import {
 } from "@/components/v3/live/progress/progress-copy";
 import { roadmapSetAsideKey } from "@/lib/export/roadmap-csv";
 import type { EstimateResult } from "@/lib/estimates/types";
-import { FIX_ROW_LINES } from "@/lib/fender-canvas/action-items-fix-list";
 import { BRIEFING_LOADING } from "@/lib/fender-canvas/briefing-retail-lead";
 import { READ_NOT_AVAILABLE } from "@/lib/fender-canvas/canvas-reads";
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import type { PlanPhase } from "@/lib/fender-canvas/roadmap-plan";
 import type { CanvasBundle } from "@/lib/fender-canvas/types";
-import { closedLines, cumulativeSeries, progressEntries, stillOpen, wonBack, type ProgressSum } from "@/lib/roadmap/progress";
+import { cumulativeSeries, progressEntries, stillOpen, wonBack, type ProgressSum } from "@/lib/roadmap/progress";
 import { useDoneProgress } from "@/lib/roadmap/progress-read";
 import { SET_ASIDE_CHECKS } from "@/lib/set-aside/keys";
 
@@ -102,15 +101,12 @@ export function RoadmapProgressPanel({ read, bundle }: { read: RetailCanvasRead;
     [done, phaseByKey],
   );
   const estimates = bundle?.estimates;
-  const closed = useMemo(
-    () => closedLines(FIX_ROW_LINES, (itemId) => ctl.active.has(roadmapSetAsideKey({ id: itemId }))),
-    [ctl.active],
-  );
-  const open = useMemo(
-    () => (estimates?.phase === "ready" ? stillOpen(estimates.estimates.phase1, estimates.estimates.catalog, closed, estimates.estimates.dataAsOf) : null),
-    [closed, estimates],
-  );
   const won = useMemo(() => wonBack(entries), [entries]);
+  // The same function as the story column's Summary ledger (lib/story/dollars.ts), so the two match.
+  const open = useMemo(
+    () => (estimates?.phase === "ready" && done.phase !== "loading" ? stillOpen(estimates.estimates, done.phase === "ready" ? won : null) : "loading"),
+    [done.phase, estimates, won],
+  );
 
   const wonFigure: Figure =
     done.phase === "loading" || (done.phase === "ready" && planPending)
@@ -119,7 +115,7 @@ export function RoadmapProgressPanel({ read, bundle }: { read: RetailCanvasRead;
         ? done
         : { phase: "ready", sum: won, tip: wonBackTip(won) };
   const still: Figure =
-    planPending || !estimates || estimates.phase === "loading"
+    planPending || !estimates || estimates.phase === "loading" || open === "loading"
       ? { phase: "loading" }
       : estimates.phase === "error" || !open
         ? { phase: "error", message: estimates.phase === "error" ? estimates.message : "no Phase 1 figure", tip: STILL_OPEN_ERROR_TIP }

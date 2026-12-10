@@ -60,6 +60,7 @@
   },
   "catalog_rotation_rule": null,
   "amazon_rank_category": "Tools & Home Improvement and Sports & Outdoors",
+  "buy_box_history_table": "ledlenser.retail_buybox_map_history",
   "category_short_labels": {},
   "prompt_battery": [
     { "key": "l01", "text": "Best rechargeable headlamp for backpacking and hiking", "category": "headlamps", "kind": "commercial", "stored_role": "unbranded_discovery" },
