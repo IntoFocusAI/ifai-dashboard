@@ -142,7 +142,11 @@ test("Build prompts is for IntoFocus staff only: the header asks the staff check
   const route = readFileSync("app/(canvas)/dashboard/battery-builder/page.tsx", "utf8");
   assert.match(route, /if \(!session\?\.isIntoFocusAdmin\) \{/);
   assert.match(route, /<StaffOnlyNotice client=\{client\} title="Build prompts" \/>/);
-  assert.ok(route.indexOf("StaffOnlyNotice client") < route.indexOf("<BatteryBuilder />"), "the builder renders only after the check");
+  assert.ok(route.indexOf("StaffOnlyNotice client") < route.indexOf("<BatteryBuilder "), "the builder renders only after the check");
+  // The Client switcher's brand list is read only after the staff check, as the dashboard gate builds it.
+  assert.ok(route.indexOf("StaffOnlyNotice client") < route.indexOf("loadClientAccess(session)"), "the brand list is read only after the check");
+  assert.match(route, /<BatteryBuilder switcherClients=\{switcherClients\} \/>/);
+  assert.match(readFileSync("components/v3/battery-builder/BatteryBuilder.tsx", "utf8"), /<ClientSwitcher clients=\{switcherClients\} \/>/);
   assert.doesNotMatch(route, /PRESETS/);
   assert.match(readFileSync("components/staff/StaffOnlyNotice.tsx", "utf8"), /This page is for IntoFocus staff\./);
 });
