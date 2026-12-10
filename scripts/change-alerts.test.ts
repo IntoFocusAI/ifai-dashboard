@@ -30,7 +30,7 @@ import {
   type SavedBuyBox,
   type StockPoint,
 } from "../lib/alerts/rules.ts";
-import { confirmedText, digestFor, grewText, notesFor } from "../lib/alerts/slack.ts";
+import { confirmedText, digestFor, grewText, longestQuietRun, notesFor } from "../lib/alerts/slack.ts";
 import type { ChangeAlert, DailyListingLine } from "../lib/alerts/types.ts";
 
 const H = 3_600_000;
@@ -76,6 +76,8 @@ test("the hourly SQL check uses the same numbers as lib/alerts/rules.ts", () => 
   assert.equal(constant("c_max_posts"), CHANGE_ALERT_RULES.slackMaxNewPerClientDay);
   assert.equal(constant("c_grow_usd"), CHANGE_ALERT_RULES.growthMonthlyUsd);
   assert.equal(constant("c_digest_hour"), CHANGE_ALERT_RULES.digestHourUtc);
+  assert.equal(constant("c_quiet_run"), CHANGE_ALERT_RULES.collectorQuietRunChecks);
+  assert.equal(constant("c_run_gap_minutes"), CHANGE_ALERT_RULES.collectorRunGapMinutes);
   // Opening posts nothing: the hourly check has no note of its own for an open, a reversal or a listing not re-read.
   assert.doesNotMatch(sql, /alert_notify\([^,]+, '(opened|reversed|not_reread)'|Change alert, |Reversed, |Not re-read, /);
   // No client names in the check (X-35): clients come from core.tenant.
@@ -355,11 +357,19 @@ test("the daily digest: still confirming, reversed in 24 hours, not re-read, pas
   );
   assert.equal(digestFor("Fender", [alerts[2]!, alerts[4]!], now, null, true), null, "nothing to say: no digest");
   assert.match(digestFor("Fender", [row(6_000, "2026-12-10T15:57:00Z")], now, null, false)!, /the oldest opened in the last hour\.$/);
+  assert.equal(CHANGE_ALERT_RULES.collectorQuietRunChecks, 3);
   assert.equal(
-    digestFor("Fender", [], now, { checks: 3, latest: { read: 1_000, total: 1_223 } }, false),
-    "Daily digest, Fender: The collector was quiet in 3 of the last 24 hourly checks, so no new Buy Box alert could open then (latest: 1,000 of 1,223 listings read in 26 hours).",
-    "every quiet check is counted in the digest; the collector has no note of its own",
+    digestFor("Fender", [], now, { longestRun: 3, latest: { read: 1_000, total: 1_223 } }, false),
+    "Daily digest, Fender: The collector was quiet for 3 hours in a row in the last 24 hours, so no new Buy Box alert could open then (latest: 1,000 of 1,223 listings read in 26 hours).",
+    "a run of 3 quiet checks shows, with its length in hours",
   );
+  assert.equal(digestFor("Fender", [], now, { longestRun: 2, latest: { read: 1_000, total: 1_223 } }, false), null, "a dip of 1 to 2 hours stays silent and posts nothing");
+  assert.match(digestFor("Fender", [row(6_000, "2026-12-10T15:57:00Z")], now, { longestRun: 2, latest: { read: 1, total: 2 } }, false)!, /^Daily digest, Fender: 1 change still confirming[^]*\.$/);
+  assert.doesNotMatch(digestFor("Fender", [row(6_000, "2026-12-10T15:57:00Z")], now, { longestRun: 2, latest: { read: 1, total: 2 } }, false)!, /collector/, "a short dip adds no collector line");
+  const h = (n: number) => Date.parse("2026-12-10T00:07:00Z") + n * 3_600_000;
+  assert.equal(longestQuietRun([]), 0);
+  assert.equal(longestQuietRun([h(1), h(2), h(4), h(5)]), 2, "an hour with no quiet check breaks the run");
+  assert.equal(longestQuietRun([h(1), h(2), h(3), h(7), h(8)]), 3);
   assert.doesNotMatch(digestFor("Fender", alerts, now, null, true)!, /\u2014|n't/);
 });
 

@@ -13,7 +13,7 @@ import { BUY_BOX_HISTORY_LOOKBACK_DAYS, withheldPersistence } from "@/lib/estima
 import { formatMoneyShort } from "@/lib/fender-canvas/format";
 import { alertKey, runChecks, type SavedDay } from "./check";
 import { addDays, BUY_BOX_FIGURE, CHANGE_ALERT_RULES, STOCK_FIGURE, type ListingReading, type SavedBuyBox, type StockPoint } from "./rules";
-import { digestFor, notesFor } from "./slack";
+import { digestFor, longestQuietRun, notesFor } from "./slack";
 import { readingState } from "./snapshot";
 import type { ChangeAlert, DailyFigure, DailyListingLine } from "./types";
 
@@ -207,7 +207,7 @@ export function replayChecks(input: {
     }
     if (now.getUTCHours() === CHANGE_ALERT_RULES.digestHourUtc) {
       const window = quietLog.filter((q) => q.t > t - DAY_MS);
-      const quietChecks = window.length ? { checks: window.length, latest: window[window.length - 1]! } : null;
+      const quietChecks = window.length ? { longestRun: longestQuietRun(window.map((q) => q.t)), latest: window[window.length - 1]! } : null;
       const digest = digestFor(brand, [...alerts.values()], now, quietChecks, true);
       if (digest) posts.push({ at: iso, kind: "digest", text: digest });
     }

@@ -8,7 +8,7 @@
  *   - "Grew" when a confirmed change is $5K a month or more above its last note;
  *   - one "Daily digest" per client at 16:07 UTC, only when there is something to say: changes still
  *     confirming, reversed in the last 24 hours, listings not re-read, changes past the cap, and how
- *     many hourly checks found the collector quiet (no note of its own).
+ *     the longest collector outage, only when 3 or more hourly checks in a row were quiet (no note of its own).
  * A change that opens posts nothing. The daily job posts confirmed and grew notes through
  * SLACK_OPERATIONS_WEBHOOK_URL; the hourly database check posts all three kinds through the Vault
  * secret operations_slack_webhook, with the same wording (supabase/tests/change_alerts.test.sql).
@@ -60,8 +60,20 @@ const dollarsInAll = (alerts: readonly ChangeAlert[]) => {
   return dollars.length ? `, ${money(dollars.reduce((s, a) => s + a.delta, 0))} a month in all (analyst estimate)` : "";
 };
 
-/** Quiet collector checks in the last 24 hours, and the latest one's count. */
-export type QuietChecks = { checks: number; latest: Pick<CollectorHealth, "read" | "total"> };
+/** Quiet collector checks in the last 24 hours: the longest run in a row, and the latest check's count. */
+export type QuietChecks = { longestRun: number; latest: Pick<CollectorHealth, "read" | "total"> };
+
+/** The longest run of quiet hourly checks in a row (check times in ms; two are in a row when at most collectorRunGapMinutes apart). */
+export function longestQuietRun(times: readonly number[]): number {
+  const sorted = [...times].sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  sorted.forEach((t, i) => {
+    run = i > 0 && t - sorted[i - 1]! <= CHANGE_ALERT_RULES.collectorRunGapMinutes * 60_000 ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+  return best;
+}
 
 /**
  * The daily digest for one client (the SQL canvas_change_alerts_digest writes the same text). Losses
@@ -89,9 +101,9 @@ export function digestFor(brand: string, alerts: readonly ChangeAlert[], now: Da
   if (capped.length) {
     parts.push(`${changes(capped.length)} confirmed past the cap of ${CHANGE_ALERT_RULES.slackMaxNewPerClientDay} notes a day${dollarsInAll(capped)}. See the staff view.`);
   }
-  if (quiet && quiet.checks > 0) {
+  if (quiet && quiet.longestRun >= CHANGE_ALERT_RULES.collectorQuietRunChecks) {
     parts.push(
-      `The collector was quiet in ${formatInt(quiet.checks)} of the last 24 hourly checks, so no new Buy Box alert could open then (latest: ${formatInt(quiet.latest.read)} of ${formatInt(quiet.latest.total)} listings read in ${CHANGE_ALERT_RULES.collectorFreshHours} hours).`,
+      `The collector was quiet for ${plural(quiet.longestRun, "hour", "hours")} in a row in the last 24 hours, so no new Buy Box alert could open then (latest: ${formatInt(quiet.latest.read)} of ${formatInt(quiet.latest.total)} listings read in ${CHANGE_ALERT_RULES.collectorFreshHours} hours).`,
     );
   }
   return parts.length ? withShadow(shadow, `Daily digest, ${brand}: ${parts.join(" ")}`) : null;

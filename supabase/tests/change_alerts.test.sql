@@ -197,7 +197,7 @@ do $$ begin
 end $$;
 
 -- The collector goes quiet: the small listing flips too, but nothing opens; the check is logged once an
--- hour, never posted, and the digest counts it.
+-- hour, never posted, and the digest shows it only as a run of 3 or more.
 delete from public.canvas_change_alerts;
 insert into core.offer_observation (tenant_id, listing_id, observed_at, offer_status, featured_offer_withheld, offer_price_cents, shipping_cents, detail)
 select tenant_id, id, timestamptz '2026-12-10 17:01+00', 'Lost', true, 10000, 0, jsonb_build_object('featured_offer_state', 'withheld')
@@ -212,12 +212,25 @@ do $$ begin
       and text ~ '^0 of [0-9,]+$') <> 1 then
     raise exception 'expected one logged quiet check: %', (select array_agg(text) from public.canvas_change_alert_posts where kind = 'collector_quiet');
   end if;
+  -- One or two quiet checks are a short dip: no collector line, so no digest at all.
   delete from public.canvas_change_alert_posts where kind = 'digest';
-  if not public.canvas_change_alerts_digest('fmic', 'Fender', false) then raise exception 'no digest for a quiet collector'; end if;
+  if public.canvas_change_alerts_digest('fmic', 'Fender', false) then raise exception 'a digest posted for a short dip'; end if;
+  insert into public.canvas_change_alert_posts (client_key, kind, text, sent, posted_at)
+  values ('fmic', 'collector_quiet', '0 of 1,223', false, now() - interval '61 minutes');
+  if public.canvas_change_alerts_digest('fmic', 'Fender', false) then raise exception 'a digest posted for a 2-hour dip'; end if;
+  -- Three quiet checks in a row (an outage of about 3 hours) show, with the length in hours.
+  insert into public.canvas_change_alert_posts (client_key, kind, text, sent, posted_at)
+  values ('fmic', 'collector_quiet', '0 of 1,223', false, now() - interval '121 minutes');
+  if not public.canvas_change_alerts_digest('fmic', 'Fender', false) then raise exception 'no digest for a 3-hour outage'; end if;
   if (select text from public.canvas_change_alert_posts where kind = 'digest') !~
-     '^Daily digest, Fender: The collector was quiet in 1 of the last 24 hourly checks, so no new Buy Box alert could open then \(latest: 0 of [0-9,]+ listings read in 26 hours\)\.$' then
+     '^Daily digest, Fender: The collector was quiet for 3 hours in a row in the last 24 hours, so no new Buy Box alert could open then \(latest: 0 of [0-9,]+ listings read in 26 hours\)\.$' then
     raise exception 'quiet digest text: %', (select text from public.canvas_change_alert_posts where kind = 'digest');
   end if;
+  -- Runs apart do not add up: a 2-hour dip and another 2-hour dip are not 4 hours.
+  delete from public.canvas_change_alert_posts where kind in ('digest', 'collector_quiet');
+  insert into public.canvas_change_alert_posts (client_key, kind, text, sent, posted_at)
+  select 'fmic', 'collector_quiet', '0 of 1,223', false, now() - m * interval '1 minute' from unnest(array[1, 61, 301, 361]) m;
+  if public.canvas_change_alerts_digest('fmic', 'Fender', false) then raise exception 'two short dips posted a digest'; end if;
 end $$;
 
 do $$ begin

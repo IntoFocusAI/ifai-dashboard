@@ -55,6 +55,10 @@ export const CHANGE_ALERT_RULES = {
   growthMonthlyUsd: 5_000,
   /** Slack: the daily digest goes out in the hourly check at this UTC hour, the first after the 15:17 daily save. */
   digestHourUtc: 16,
+  /** Slack digest: the collector line appears only after this many quiet hourly checks in a row (an outage of about this many hours). */
+  collectorQuietRunChecks: 3,
+  /** Two quiet checks count as in a row when no more than this many minutes apart (the hourly check runs about 60 apart). */
+  collectorRunGapMinutes: 90,
 } as const;
 
 /** The figures that alert. */

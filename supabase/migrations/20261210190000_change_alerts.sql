@@ -32,10 +32,11 @@
 --   save, so the digest includes what that save confirmed or reversed. The digest posts only when there
 --   is something to say: changes still confirming (count, a month, oldest age), changes reversed in the
 --   last 24 hours, listings not re-read in 30 hours, confirmed changes past the cap of 5 notes a day,
---   and how many of the last 24 hourly checks found the collector quiet. A change that opens posts
+--   and the longest collector outage in the last 24 hours, only when 3 or more hourly checks in a row
+--   were quiet (an outage of about 3 hours or more; Brian Magazu, 10 Dec 2026). A change that opens posts
 --   nothing and is not logged as a post (the alert row is the record). The collector has no note of its
---   own: counting every quiet check means the digest never misses an hour of outage, and in the 14-day
---   replay a once-a-day note would have been 9 of Fender's 20 posts, for dips of 1 to 3 hours.
+--   own, and the digest posts only if it has at least one line left: shorter dips stay silent (in the
+--   14-day replay they made 14 of Fender's 17 posts).
 --
 --   Row-level security is on for all four. Signed-in users may SELECT figures and listing lines for
 --   the clients they can read (private.can_read_set_aside_client, the canvas_score_snapshots rule from
@@ -470,6 +471,8 @@ as $$
 declare
   c_not_reread_hours constant integer := 30;   -- notRereadHours
   c_fresh_hours constant integer := 26;        -- collectorFreshHours
+  c_quiet_run constant integer := 3;           -- collectorQuietRunChecks
+  c_run_gap_minutes constant integer := 90;    -- collectorRunGapMinutes
   v_now timestamptz := now();
   v_parts text[] := array[]::text[];
   v_n integer;
@@ -518,13 +521,25 @@ begin
       case when v_sum is null then '' else ', ' || public.canvas_change_alert_money(v_sum) || ' a month in all (analyst estimate)' end);
   end if;
 
-  -- Quiet checks in the last 24 hours, and the latest one's count.
-  select count(*), (array_agg(p.text order by p.posted_at desc))[1] into v_n, v_list
-  from public.canvas_change_alert_posts p where p.client_key = p_client_key and p.kind = 'collector_quiet'
-    and p.posted_at > v_now - interval '24 hours';
-  if v_n > 0 then
-    v_parts := v_parts || format('The collector was quiet in %s of the last 24 hourly checks, so no new Buy Box alert could open then (latest: %s listings read in %s hours).',
-      v_n, v_list, c_fresh_hours);
+  -- The longest run of quiet hourly checks in a row in the last 24 hours (two are in a row when at most
+  -- c_run_gap_minutes apart), and the latest quiet check's count. Shown only for a run of c_quiet_run or more.
+  select max(n) into v_n from (
+    select count(*) as n from (
+      select q.posted_at, count(*) filter (where q.new_run) over (order by q.posted_at) as run_no
+      from (
+        select p.posted_at,
+               coalesce(p.posted_at - lag(p.posted_at) over (order by p.posted_at) > make_interval(mins => c_run_gap_minutes), true) as new_run
+        from public.canvas_change_alert_posts p
+        where p.client_key = p_client_key and p.kind = 'collector_quiet' and p.posted_at > v_now - interval '24 hours'
+      ) q
+    ) r group by run_no
+  ) runs;
+  if coalesce(v_n, 0) >= c_quiet_run then
+    select p.text into v_list from public.canvas_change_alert_posts p
+    where p.client_key = p_client_key and p.kind = 'collector_quiet' and p.posted_at > v_now - interval '24 hours'
+    order by p.posted_at desc limit 1;
+    v_parts := v_parts || format('The collector was quiet for %s in a row in the last 24 hours, so no new Buy Box alert could open then (latest: %s listings read in %s hours).',
+      v_n || ' hours', v_list, c_fresh_hours);
   end if;
 
   if cardinality(v_parts) = 0 then
