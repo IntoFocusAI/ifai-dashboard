@@ -1,4 +1,4 @@
--- Fender catalog stage 2 (20261210235901 tables, 20261210235902 changes; both NOT APPLIED yet).
+-- Fender catalog stage 2 (20261210220813 tables, 20261210222224 changes; both applied 10 Dec 2026).
 -- Part 1: the seed matches the reviewed CSVs' counts; the labels are readable (through two functions) by the
 -- client's own members and staff only; exclusions and removals are backend only; anon gets nothing.
 -- Part 2: with made-up rows, the 23 Gretsch/Jackson listings are copied, excluded and deleted (other
@@ -155,7 +155,7 @@ select asin, 'Test ' || asin, 100, 0, 'Amazon 1P', now(), now(), null, null from
 create table pg_temp.before_map as select m.asin, to_jsonb(m) j from command.fmic_retail_buybox_map m join pg_temp.drop23 using (asin);
 create table pg_temp.before_cat as select c.asin, to_jsonb(c) j from command.fmic_electric_catalog c join pg_temp.drop23 using (asin);
 
-\ir ../migrations/20261210235902_fender_catalog_stage2_changes.sql
+\ir ../migrations/20261210222224_fender_catalog_stage2_changes.sql
 
 do $$ begin
   if exists (select 1 from command.fmic_retail_buybox_map join pg_temp.drop23 using (asin)) then raise exception 'map rows not deleted'; end if;
@@ -184,7 +184,7 @@ begin
 end $$;
 
 -- A second run changes nothing.
-\ir ../migrations/20261210235902_fender_catalog_stage2_changes.sql
+\ir ../migrations/20261210222224_fender_catalog_stage2_changes.sql
 do $$ begin
   if (select count(*) from command.catalog_listing_removals where reason = 'stage2: Gretsch/Jackson') <> 46 then raise exception 'second run added removal copies'; end if;
   if (select count(*) from command.fmic_retail_buybox_map join pg_temp.keep using (asin)) <> 6 then raise exception 'second run deleted rows'; end if;

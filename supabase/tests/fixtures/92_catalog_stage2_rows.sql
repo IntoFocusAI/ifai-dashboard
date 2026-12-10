@@ -1,4 +1,4 @@
--- Rows for the Fender catalog stage 2 tables (20261210235901), so client_isolation.test.sql has data
+-- Rows for the Fender catalog stage 2 tables (20261210220813), so client_isolation.test.sql has data
 -- for both clients: a Ledlenser label, question map row and exclusion, and one removal copy each.
 insert into command.listing_catalog_category (client_key, asin, brand, product_type, match_method, confidence, source, approved_by)
 values ('ledlenser', 'B0LEDTEST1', 'Ledlenser', 'other', 'fixture', 'matched', 'fixture', 'fixture');

@@ -1,7 +1,7 @@
--- NOT APPLIED. Placeholder version 20261210235901: the applier renames this file to the version it records.
+-- APPLIED to production 10 Dec 2026 22:08 UTC by an agent for Brian Watson (Toolbelt migration tool, version 20261210220813; content byte-identical, md5 2748431550f442cabc008bb325b17f20 before this header line changed).
 --
 -- Fender catalog stage 2 (Brian Magazu set the scope; Brian Watson approved the changes to existing
--- things, 10 Dec 2026). Part 1 of 2: the new tables. Part 2 (20261210235902_fender_catalog_stage2_changes.sql)
+-- things, 10 Dec 2026). Part 1 of 2: the new tables. Part 2 (20261210222224_fender_catalog_stage2_changes.sql)
 -- changes existing things and needs Brian Watson's approval before it is applied.
 --
 -- ADDITIVE ONLY. Four new tables, their seed rows and two new read functions. No existing table, view, function, grant or row

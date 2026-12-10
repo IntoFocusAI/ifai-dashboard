@@ -1,8 +1,8 @@
--- NOT APPLIED. Placeholder version 20261210235902: the applier renames this file to the version it records.
--- Needs Brian Watson's approval before it is applied (it deletes rows and alters a view; AGENTS.md).
+-- APPLIED to production 10 Dec 2026 22:22 UTC by an agent for Brian Watson, who approved it (Toolbelt migration tool, version 20261210222224; md5 b866f3a66d98164e21b2ad0ef531e839 before this header line changed).
+-- Approved by Brian Watson 10 Dec 2026 (deletes rows and alters a view; AGENTS.md).
 --
 -- Fender catalog stage 2, part 2 of 2: changes to existing things. Apply after part 1
--- (20261210235901_fender_catalog_stage2_tables.sql) AND after the catalog harvester v21 and the
+-- (20261210220813_fender_catalog_stage2_tables.sql) AND after the catalog harvester v21 and the
 -- omnichannel sync v19 are live; with older wrench versions the 23 listings come back within hours.
 --
 -- ALTERING. Two changes:

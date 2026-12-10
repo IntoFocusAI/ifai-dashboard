@@ -12,9 +12,9 @@ import {
 const CSV = readFileSync(CSV_PATH, "utf8");
 const FIXES = readFileSync(CORRECTIONS_PATH, "utf8");
 const MIGRATION = readFileSync(
-  new URL("../supabase/migrations/20261210235901_fender_catalog_stage2_tables.sql", import.meta.url), "utf8");
+  new URL("../supabase/migrations/20261210220813_fender_catalog_stage2_tables.sql", import.meta.url), "utf8");
 const CHANGES = readFileSync(
-  new URL("../supabase/migrations/20261210235902_fender_catalog_stage2_changes.sql", import.meta.url), "utf8");
+  new URL("../supabase/migrations/20261210222224_fender_catalog_stage2_changes.sql", import.meta.url), "utf8");
 
 test("the migration's seed rows equal the CSV with the corrections applied", () => {
   const begin = MIGRATION.indexOf("-- seed:begin\n");
