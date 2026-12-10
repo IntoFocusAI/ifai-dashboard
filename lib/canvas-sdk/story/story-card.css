@@ -1,5 +1,5 @@
 /* ST-01 focal-card layout for Summary and Catalog Health (Brian Magazu, 9 Dec 2026; Worker 38.6's
-   mockup, second row): a 17px headline and the card's 40px figure are the only large type; the
+   mockup, second row): a 19px italic headline and the card's 40px figure are the only large type; the
    rest is 10 to 13px and muted. Dark and light themes read the shared tokens. */
 
 .story-column.is-card {
@@ -8,7 +8,8 @@
 
 .story-column.is-card .story-headline {
   margin-top: 1px;
-  font-size: 17px;
+  font-size: 19px;
+  font-style: italic;
   line-height: 1.25;
   letter-spacing: -0.015em;
 }
@@ -351,16 +352,17 @@
 
 /* The slim expert row: no box, initials, name and role on one line, "Ask {name}" as a link. */
 .story-column.is-card .story-expert {
-  height: 26px;
+  height: 30px;
   padding: 0;
   border: 0;
   background: none;
 }
 
-.story-column.is-card .story-expert-initials {
-  width: 22px;
-  height: 22px;
-  font-size: 10px;
+.story-column.is-card .story-expert-initials,
+.story-column.is-card .story-expert-photo {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
 }
 
 .story-column.is-card .story-expert-who {
@@ -372,20 +374,20 @@
 }
 
 .story-column.is-card .story-expert-name {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
 .story-column.is-card .story-expert-role {
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
 }
 
 .story-column.is-card .story-expert-ask {
   padding: 0;
   border: 0;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;

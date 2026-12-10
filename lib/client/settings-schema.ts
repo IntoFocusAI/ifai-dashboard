@@ -124,6 +124,8 @@ export type ClientSettings = {
    * Omitted or null: the row is left out. Never a name in code.
    */
   expert_name?: string | null;
+  /** The expert's photo, a path under public/ starting with / (for example /experts/brian-magazu.webp). Omitted or null: initials. */
+  expert_photo?: string | null;
   /**
    * The Amazon category the client's sales ranks are counted in. Names the stored rank curve used
    * when too few listings are tracked to calibrate one (lib/estimates/benchmarks.ts RANK_CURVES).
@@ -202,10 +204,11 @@ const FIELDS: readonly (keyof ClientSettings)[] = [
   "category_short_labels",
   "briefing_note",
   "expert_name",
+  "expert_photo",
   "amazon_rank_category",
   "prompt_battery",
 ];
-const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "amazon_rank_category", "prompt_battery"]);
+const OPTIONAL: ReadonlySet<string> = new Set(["briefing_note", "expert_name", "expert_photo", "amazon_rank_category", "prompt_battery"]);
 
 type Problems = string[];
 type Obj = Record<string, unknown>;
@@ -339,6 +342,10 @@ export function validateClientSettings(raw: unknown, source: string): ClientSett
   if (isText(raw.logo_src) && !raw.logo_src.startsWith("/")) out.push("logo_src must be a path under public/, starting with /");
   if ("briefing_note" in raw && raw.briefing_note !== undefined) textOrNull(raw, "briefing_note", out);
   if ("expert_name" in raw && raw.expert_name !== undefined) textOrNull(raw, "expert_name", out);
+  if ("expert_photo" in raw && raw.expert_photo !== undefined) {
+    textOrNull(raw, "expert_photo", out);
+    if (isText(raw.expert_photo) && !raw.expert_photo.startsWith("/")) out.push("expert_photo must be a path under public/, starting with /");
+  }
   if ("amazon_rank_category" in raw && raw.amazon_rank_category !== undefined) textOrNull(raw, "amazon_rank_category", out);
   for (const f of ["is_default", "regional_site_rule"]) bool(raw, f, out);
   texts(raw, "brand_name_terms", out, { nonEmpty: true, lower: true });
