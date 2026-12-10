@@ -168,11 +168,11 @@ export function StoryCardView({ card, trend, why, higherIsWorse, onOpen }: { car
   );
 }
 
-/** One short muted analysis line: the label, then its N of M in bold. Opens the figure's tab. */
-export function EvidenceLine({ row, live, onOpen }: { row: StoryEvidence; live?: ReactNode; onOpen: Open }) {
+/** One short muted analysis line: the label, then its N of M in bold. Opens the figure's tab. `rank` (1 highest) lets the column drop it to fit. */
+export function EvidenceLine({ row, live, onOpen, rank }: { row: StoryEvidence; live?: ReactNode; onOpen: Open; rank?: number }) {
   const m = /^((?:in )?[\d,]+\*? of [\d,]+)(.*)$/.exec(row.figure);
   return (
-    <button type="button" {...tip(row.label, row.tip, "story-line")} data-story-figure={row.key} data-story-tab={row.open.subTab ?? ""} onClick={() => onOpen(row.open.spokeId, row.open.subTab)}>
+    <button type="button" {...tip(row.label, row.tip, "story-line")} data-story-fit-line={rank} data-story-figure={row.key} data-story-tab={row.open.subTab ?? ""} onClick={() => onOpen(row.open.spokeId, row.open.subTab)}>
       {row.label}:{" "}
       {live ? (
         <b data-story-figure-text>{live}</b>

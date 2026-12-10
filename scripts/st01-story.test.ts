@@ -156,8 +156,10 @@ test("spoke evidence: out of stock on the common base, required fields with the 
 test("AI Search and Radar evidence read the window's answers and citations", () => {
   const stories = buildStories(input());
   assert.equal(stories.aeo.headline, "AI learns about Fender mostly from stores, not fender.com.");
-  assert.deepEqual(stories.aeo.evidence.map((e) => e.figure), ["20 of 38 shopping answers", "20 of 26 cited links", "in 20 of 38 answers"]);
-  assert.equal(stories.aeo.evidence[2].label, "Most cited site: sweetwater.com");
+  // The count of answers that showed sources is a drill-down, not a column line (Brian Magazu, 10 Dec 2026).
+  assert.deepEqual(stories.aeo.evidence.map((e) => e.figure), ["20 of 26 cited links", "in 20 of 38 answers"]);
+  assert.ok(!stories.aeo.evidence.some((e) => e.label === "Answers that showed sources"));
+  assert.equal(stories.aeo.evidence[1].label, "Most cited site: sweetwater.com");
   assert.equal(stories.competitors.headline, "AI recommends Taylor most in place of Fender, through guides Fender is missing from.");
   assert.deepEqual(stories.competitors.evidence.map((e) => [e.label, e.figure]), [
     ["AI recommends Taylor", "in 14 of 38 unbranded answers"],

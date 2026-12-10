@@ -18,11 +18,13 @@ test("every story link opens its evidence tab", async ({ page }) => {
 
   for (const id of BUBBLES) {
     await page.locator(`[data-graph-node-id='${id}']`).focus();
-    const count = await page.locator("[data-story-column] [data-story-tab]:not([data-story-tab=''])").count();
+    // A line dropped so the column fits the window is not on screen (useStoryFit).
+    const links = "[data-story-column] [data-story-tab]:not([data-story-tab='']):not([data-story-dropped])";
+    const count = await page.locator(links).count();
     expect(count, `${id}: the story has links`).toBeGreaterThan(1);
     for (let index = 0; index < count; index += 1) {
       await page.locator(`[data-graph-node-id='${id}']`).focus();
-      const slot = page.locator("[data-story-column] [data-story-tab]:not([data-story-tab=''])").nth(index);
+      const slot = page.locator(links).nth(index);
       const tab = await slot.getAttribute("data-story-tab");
       expect(tab).toBeTruthy();
       await slot.click();
