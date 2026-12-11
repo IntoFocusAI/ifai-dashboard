@@ -116,47 +116,124 @@ export type EngineErrorReadClient = {
 
 const PAGE = 1000;
 const MAX_PAGES = 50;
-const reads = new WeakMap<object, Promise<EngineErrorIndex>>();
+
+/** Shown in the tooltip of every figure left out because the engine-error list did not load. */
+export const ENGINE_ERROR_LIST_FAILED = "The engine-error list did not load, so this figure is not shown. Reload the page to try again.";
+
+/** The list failed twice. Every read that counts engine errors fails with it, so no figure is drawn from a partial list. */
+export class EngineErrorListFailed extends Error {
+  constructor() {
+    super(ENGINE_ERROR_LIST_FAILED);
+    this.name = "EngineErrorListFailed";
+  }
+}
+
+/** True for the message a failed engine-error list leaves on a read. */
+export function isEngineErrorListFailure(message: string | null | undefined): boolean {
+  return typeof message === "string" && message.includes(ENGINE_ERROR_LIST_FAILED);
+}
+
+/** A failed page is asked for once more after this pause. */
+export const ENGINE_ERROR_RETRY_PAUSE_MS = 1500;
+
+type ListRead = { marks: Promise<EngineErrorIndex>; firstPage: Promise<void> };
+const reads = new WeakMap<object, ListRead>();
 
 /** Runs one read, for example inside the shared limit on reads open at once. */
 export type MarkReadLimit = <T>(task: () => PromiseLike<T>) => Promise<T>;
+export type MarkReadOptions = { retryPauseMs?: number };
 
 const unlimited: MarkReadLimit = (task) => Promise.resolve(task());
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function readMarks(client: EngineErrorReadClient, limit: MarkReadLimit): Promise<EngineErrorIndex> {
+/** A client schema without the view has no marks; that is not a failed read. */
+function viewMissing(error: { message: string; code?: string }): boolean {
+  const message = String(error.message ?? "").toLowerCase();
+  return (
+    error.code === "42P01" || error.code === "PGRST205" || message.includes("does not exist") || message.includes("schema cache")
+  );
+}
+
+type Page = { rows: unknown[] } | "missing" | "failed";
+
+async function readPage(client: EngineErrorReadClient, limit: MarkReadLimit, from: number): Promise<Page> {
+  try {
+    const { data, error } = await limit(() =>
+      client
+        .from(ENGINE_ERROR_VIEW)
+        .select("id,audit_run_id,sim_id,pattern_key,label")
+        .order("id", { ascending: true })
+        .range(from, from + PAGE - 1),
+    );
+    if (error) return viewMissing(error) ? "missing" : "failed";
+    return Array.isArray(data) ? { rows: data } : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+async function readMarks(
+  client: EngineErrorReadClient,
+  limit: MarkReadLimit,
+  retryPauseMs: number,
+  firstPageBack: () => void,
+): Promise<EngineErrorIndex> {
   try {
     const rows: unknown[] = [];
     for (let page = 0; page < MAX_PAGES; page += 1) {
-      const from = page * PAGE;
-      const { data, error } = await limit(() =>
-        client
-          .from(ENGINE_ERROR_VIEW)
-          .select("id,audit_run_id,sim_id,pattern_key,label")
-          .order("id", { ascending: true })
-          .range(from, from + PAGE - 1),
-      );
-      // No view yet, or a failed read: the loaded answer texts are still checked against the patterns.
-      if (error || !Array.isArray(data)) return indexEngineErrorMarks(rows);
-      rows.push(...data);
-      if (data.length < PAGE) break;
+      let read = await readPage(client, limit, page * PAGE);
+      if (read === "failed") {
+        await pause(retryPauseMs);
+        read = await readPage(client, limit, page * PAGE);
+      }
+      // A partial list would count some engine errors as answers, so a page that failed twice fails the list.
+      if (read === "failed") throw new EngineErrorListFailed();
+      // No view in this client schema: the loaded answer texts are still checked against the patterns.
+      if (read === "missing") return NO_ENGINE_ERRORS;
+      if (page === 0) firstPageBack();
+      rows.push(...read.rows);
+      if (read.rows.length < PAGE) break;
     }
     return indexEngineErrorMarks(rows);
-  } catch {
-    return NO_ENGINE_ERRORS;
+  } finally {
+    firstPageBack();
   }
 }
 
 /**
  * The client schema's marked calls, read once per client per page load (pages go through `limit`,
- * the caller's limit on reads open at once). Never throws.
+ * the caller's limit on reads open at once). A failed page is retried once; a list that still fails
+ * rejects with EngineErrorListFailed and is not kept, so the next ask reads again.
  */
-export function loadEngineErrorMarks(client: unknown, limit: MarkReadLimit = unlimited): Promise<EngineErrorIndex> {
+export function loadEngineErrorMarks(
+  client: unknown,
+  limit: MarkReadLimit = unlimited,
+  options: MarkReadOptions = {},
+): Promise<EngineErrorIndex> {
   if (!client || typeof client !== "object") return Promise.resolve(NO_ENGINE_ERRORS);
   const known = reads.get(client);
-  if (known) return known;
-  const read = readMarks(client as EngineErrorReadClient, limit);
-  reads.set(client, read);
-  return read;
+  if (known) return known.marks;
+  let firstPageBack = () => {};
+  const firstPage = new Promise<void>((resolve) => {
+    firstPageBack = resolve;
+  });
+  const marks = readMarks(client as EngineErrorReadClient, limit, options.retryPauseMs ?? ENGINE_ERROR_RETRY_PAUSE_MS, firstPageBack);
+  const entry: ListRead = { marks, firstPage };
+  reads.set(client, entry);
+  marks.catch(() => {
+    if (reads.get(client) === entry) reads.delete(client);
+  });
+  return marks;
+}
+
+/**
+ * Settles when the first page of the list being read is back (or the list failed). Reads that load
+ * the database heavily wait on it, so they do not push the list read into the statement time limit.
+ * Settles at once when no list read is under way. Never rejects.
+ */
+export function engineErrorFirstPage(client: unknown): Promise<void> {
+  const known = client && typeof client === "object" ? reads.get(client) : undefined;
+  return known ? known.firstPage : Promise.resolve();
 }
 
 function errorLabel(mark: EngineErrorMark | null, pattern: EngineErrorPattern | null): string {

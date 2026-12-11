@@ -6,9 +6,11 @@ import { AiStatusTag } from "@/components/v3/live/ai-search/AiStatusTag";
 import { AiTerm } from "@/components/v3/live/ai-search/AiTerm";
 import { useAiSearch } from "@/components/v3/live/ai-search/AiSearchContext";
 import { CopyTip } from "@/components/v3/live/ai-search/CopyTip";
+import { EngineErrorListNotAvailable } from "@/components/v3/live/ai-search/EngineErrorListNotAvailable";
 import { NoWindowRunNotice } from "@/components/v3/live/ai-search/NoWindowRunNotice";
 import { selectionLine, selectionSubject } from "@/lib/ai-search/displayed-read";
 import { LAST_30_DAYS_LABEL } from "@/lib/ai-search/default-window";
+import { isEngineErrorListFailure } from "@/lib/ai-search/engine-errors";
 import { errorLine, runStateLabel, summarizeRun } from "@/lib/ai-search/summary";
 import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { isWindowHistoryKind } from "@/lib/ai-search/window-display";
@@ -155,6 +157,14 @@ function GateBody({
     return (
       <Notice heading={<LoadingMark label="Loading the published AI run" />} tone="loading">
         Reading the published AI run. Figures appear when it loads.
+      </Notice>
+    );
+  }
+  if (read.phase === "error" && isEngineErrorListFailure(read.message)) {
+    // FDD A-13: without the list, engine errors would count as answers, so no AI figure is drawn.
+    return (
+      <Notice heading="AI Search figures" tone="error">
+        <EngineErrorListNotAvailable />
       </Notice>
     );
   }
