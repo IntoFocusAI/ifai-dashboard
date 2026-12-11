@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { ENGINE_ERROR_VIEW } from "../lib/ai-search/engine-errors.ts";
 import { canonicalUrl, citationEvidence, isValidCitationUrl } from "../lib/ai-search/citations.ts";
 import { TRUSTED_COLLECTOR_VERSION, type HistoryRunSummary } from "../lib/ai-search/history-eligibility.ts";
 import {
@@ -87,6 +88,7 @@ function fakeClient(tables: Record<string, Row[]>, fn: "present" | "missing" | "
     or: (filter: string) => builder(view, columns, [...filters, { or: filter }], order),
     order: (column: string) => builder(view, columns, filters, [...order, column]),
     limit: (count: number) => page(view, columns, filters, order, count),
+    range: (from: number, to: number) => page(view, columns, filters, order, to - from + 1),
     then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
       page(view, columns, filters, order, null).then(resolve, reject),
   });
@@ -156,7 +158,8 @@ test("one request per run gives the same snapshot and the same figures as the pa
     assert.deepEqual(atOnce, byPages, `run ${id}: same rows, same order`);
     assert.ok(byPages.calls.length > 0 && byPages.calls.every((call) => call.answer_text === undefined), "no answers in the window");
     assert.deepEqual(summarizeRun(atOnce), summarizeRun(byPages), `run ${id}: same figures`);
-    assert.deepEqual(once.calls, [`rpc:${RUN_ROWS_FUNCTION}`], "the run is one request");
+    // The engine-error list is its own read, shared by every run on the page.
+    assert.deepEqual(once.calls.filter((view) => view !== ENGINE_ERROR_VIEW), [`rpc:${RUN_ROWS_FUNCTION}`], "the run is one request");
     assert.ok(pages.calls.length >= 4, "the page reads take a request per view at least");
   }
 });

@@ -1,4 +1,5 @@
 import { preloadAnswerReadings } from "@/lib/ai-search/answer-readings";
+import { engineErrorFirstPage, loadEngineErrorMarks } from "@/lib/ai-search/engine-errors";
 import type { HistoryRunSummary } from "@/lib/ai-search/history-eligibility";
 import { loadHistorySnapshot, type HistorySnapshotResult } from "@/lib/ai-search/history-queries";
 import { historyReadLimit } from "@/lib/ai-search/read-limit";
@@ -106,6 +107,17 @@ export function windowReadingSpan(
 }
 
 /**
+ * Runs `start` once the first page of the engine-error list is back. The readings read is a dozen
+ * pages at once; run alongside the list read it slowed that read to within reach of the database's
+ * statement time limit. No run needs its readings before the whole list is in, so nothing waits longer.
+ */
+export function holdForEngineErrors(start: () => void, client: unknown = getCanvasSupabase()): void {
+  // Makes sure the list read is under way (it is shared), so there is a first page to wait for.
+  loadEngineErrorMarks(client, historyReadLimit.ahead).catch(() => {});
+  void engineErrorFirstPage(client).then(start);
+}
+
+/**
  * Starts a window's reads: one readings read for its span, then each run through the store.
  * A window whose runs are all loaded or on their way starts nothing. Returns the runs' results in
  * the order given.
@@ -116,7 +128,7 @@ export function readWindowRuns(
 ): Promise<HistorySnapshotResult[]> {
   const store = pageStore();
   if (store && runs.some((run) => !store.has(run.audit_run_id))) {
-    preloadAnswerReadings(windowReadingSpan(runs, options.bounds ?? null));
+    holdForEngineErrors(() => preloadAnswerReadings(windowReadingSpan(runs, options.bounds ?? null)));
   }
   return Promise.all(runs.map((run) => readStoredRun(run.audit_run_id, { later: options.later })));
 }

@@ -34,9 +34,12 @@ export function DataFreshnessBar({
         timeStyle: "short",
       })
     : "Not available*";
-  const lines = sources.map(dataSourceLine);
-  const rows = sources.map((source, index) => (source.outOfDate ? { text: lines[index], bad: true } : { text: lines[index] }));
-  const anyOutOfDate = sources.some((source) => source.outOfDate);
+  // The API run list did not load: its last check is not known, so no older date stands in for it.
+  const unknown = (id: string) => id === "ai_api" && apiCatalog.phase === "error";
+  const lines = sources.map((source) => (unknown(source.id) ? `${source.label}: Not available*` : dataSourceLine(source)));
+  const late = sources.map((source) => source.outOfDate && !unknown(source.id));
+  const rows = lines.map((text, index) => (late[index] ? { text, bad: true } : { text }));
+  const anyOutOfDate = late.some(Boolean);
   const desc = lines.length ? lines.join("\n") : "No data source has reported a check yet.";
   const rowsAttr = rows.length ? { [TOOLTIP_ROWS_ATTR]: JSON.stringify(rows) } : {};
 

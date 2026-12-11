@@ -3,11 +3,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { loadApiRunCatalog, loadApiRunSnapshot } from "../lib/ai-search/api-runs.ts";
+import { loadHistoryCatalog, loadHistorySnapshot } from "../lib/ai-search/history-queries.ts";
 import {
+  ENGINE_ERROR_LIST_FAILED,
   ENGINE_ERROR_PATTERNS,
   ENGINE_ERROR_VIEW,
+  EngineErrorListFailed,
+  engineErrorFirstPage,
   engineErrorOf,
   indexEngineErrorMarks,
+  isEngineErrorListFailure,
+  loadEngineErrorMarks,
   withoutEngineErrors,
 } from "../lib/ai-search/engine-errors.ts";
 import { loadAiSearchRead, type AiReadClient } from "../lib/ai-search/queries.ts";
@@ -184,7 +190,7 @@ test("without the marks view, a loaded error text still counts as an error call"
   assert.equal(out.run.answered_calls, 4);
 });
 
-test("a read without answer text leaves unmarked calls alone, and a failed marks read changes nothing", async () => {
+test("a read without answer text leaves unmarked calls alone when the client has no marks", async () => {
   const { client } = fakeClient({
     canvas_ai_current_run: [RUN_ROW],
     canvas_ai_simulations: CALLS as unknown as Row[],
@@ -218,4 +224,116 @@ test("an API run of engine errors alone is not counted, and its calls are error 
   assert.deepEqual(snapshot.snapshot.calls.map((row) => row.call_status), ["error", "error"]);
   // Counts were moved once, by the run list.
   assert.deepEqual([snapshot.snapshot.run.answered_calls, snapshot.snapshot.run.error_calls], [0, 2]);
+});
+
+/** A client whose engine-error list answers each page from `answers`, in the order asked. Other views are empty. */
+function listClient(answers: Array<{ data: unknown; error: { message: string; code?: string } | null } | "throw">) {
+  const asked: number[] = [];
+  const self: Record<string, unknown> = {};
+  const empty = () => Promise.resolve({ data: [], error: null });
+  Object.assign(self, { eq: () => self, gte: () => self, gt: () => self, or: () => self, order: () => self, limit: empty, range: empty, then: (a: never, b: never) => empty().then(a, b) });
+  const client = {
+    from: (view: string) => ({
+      select: () =>
+        view !== ENGINE_ERROR_VIEW
+          ? self
+          : {
+              order: () => ({
+                range: (from: number) => {
+                  asked.push(from);
+                  const answer = answers.shift() ?? { data: [], error: null };
+                  if (answer === "throw") throw new TypeError("Failed to fetch");
+                  return Promise.resolve(answer);
+                },
+              }),
+            },
+    }),
+  };
+  return { client, asked };
+}
+
+const TIMEOUT = { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } };
+const FAST = { retryPauseMs: 1 };
+const fullPage = (start: number) => Array.from({ length: 1000 }, (_, i) => ({ id: `c${start + i}`, audit_run_id: RUN, sim_id: start + i, pattern_key: "chat_ui_error", label: null }));
+
+test("a failed page of the engine-error list is asked for once more, and the list is whole", async () => {
+  const { client, asked } = listClient([TIMEOUT, { data: fullPage(0), error: null }, "throw", { data: MARKS, error: null }]);
+  const index = await loadEngineErrorMarks(client, undefined, FAST);
+  assert.deepEqual(asked, [0, 0, 1000, 1000]);
+  assert.equal(index.ids.size, 1002);
+});
+
+test("a page that fails twice fails the list: no partial list, on the first page or a later one", async () => {
+  const first = listClient([TIMEOUT, TIMEOUT]);
+  await assert.rejects(loadEngineErrorMarks(first.client, undefined, FAST), EngineErrorListFailed);
+  assert.deepEqual(first.asked, [0, 0]);
+  const second = listClient([{ data: fullPage(0), error: null }, TIMEOUT, TIMEOUT]);
+  await assert.rejects(loadEngineErrorMarks(second.client, undefined, FAST), (error: Error) => isEngineErrorListFailure(error.message));
+  assert.deepEqual(second.asked, [0, 1000, 1000]);
+  const malformed = listClient([{ data: null, error: null }, { data: "x", error: null }]);
+  await assert.rejects(loadEngineErrorMarks(malformed.client, undefined, FAST), EngineErrorListFailed);
+});
+
+test("a failed list is not kept: the next ask reads again, and a loaded list is read once", async () => {
+  const { client, asked } = listClient([TIMEOUT, TIMEOUT, { data: MARKS, error: null }]);
+  const [a, b] = await Promise.allSettled([loadEngineErrorMarks(client, undefined, FAST), loadEngineErrorMarks(client, undefined, FAST)]);
+  assert.deepEqual([a.status, b.status], ["rejected", "rejected"]);
+  assert.deepEqual(asked, [0, 0], "asks made together share one read");
+  const index = await loadEngineErrorMarks(client, undefined, FAST);
+  assert.equal(index.ids.size, 2);
+  await loadEngineErrorMarks(client, undefined, FAST);
+  assert.deepEqual(asked, [0, 0, 0]);
+});
+
+test("a client schema without the view has no marks, and that is not a failure", async () => {
+  const { client, asked } = listClient([{ data: null, error: { code: "PGRST205", message: "Could not find the table in the schema cache" } }]);
+  const index = await loadEngineErrorMarks(client, undefined, FAST);
+  assert.equal(index.ids.size, 0);
+  assert.deepEqual(asked, [0]);
+});
+
+test("the first-page signal settles when page one is back, before the list ends, and after a failed list", async () => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const order: string[] = [];
+  const client = {
+    from: () => ({
+      select: () => ({
+        order: () => ({
+          range: (from: number) =>
+            from === 0 ? Promise.resolve({ data: fullPage(0), error: null }) : held.then(() => ({ data: MARKS, error: null })),
+        }),
+      }),
+    }),
+  };
+  const marks = loadEngineErrorMarks(client, undefined, FAST).then(() => order.push("list"));
+  await engineErrorFirstPage(client).then(() => order.push("first page"));
+  release();
+  await marks;
+  assert.deepEqual(order, ["first page", "list"]);
+  const failing = listClient([TIMEOUT, TIMEOUT]);
+  const failed = loadEngineErrorMarks(failing.client, undefined, FAST).catch(() => order.push("failed"));
+  await engineErrorFirstPage(failing.client);
+  await failed;
+  await engineErrorFirstPage(failing.client);
+  await engineErrorFirstPage({});
+});
+
+test("every read that counts engine errors fails with the list, so no figure is drawn without it", async () => {
+  // The default pause applies inside the loaders; each client fails both tries.
+  const run = { ...RUN_ROW, audit_run_id: RUN };
+  const catalog = await loadHistoryCatalog(listClient([TIMEOUT, TIMEOUT]).client as never);
+  assert.deepEqual(catalog, { phase: "error", message: ENGINE_ERROR_LIST_FAILED });
+  const api = await loadApiRunCatalog(listClient([TIMEOUT, TIMEOUT]).client as never);
+  assert.deepEqual(api, { phase: "error", message: ENGINE_ERROR_LIST_FAILED });
+  const apiRun = await loadApiRunSnapshot(listClient([TIMEOUT, TIMEOUT]).client as never, run as never);
+  assert.deepEqual(apiRun, { phase: "error", message: ENGINE_ERROR_LIST_FAILED });
+  const failing = fakeClient({ canvas_ai_current_run: [RUN_ROW], canvas_ai_simulations: CALLS as unknown as Row[], canvas_ai_probes: [], canvas_ai_citations: [] });
+  const from = failing.client.from;
+  failing.client.from = (view: string) =>
+    view === ENGINE_ERROR_VIEW ? ({ select: () => ({ order: () => ({ range: () => Promise.resolve(TIMEOUT) }) }) } as never) : from(view);
+  const current = await loadAiSearchRead(failing.client as unknown as AiReadClient);
+  assert.equal(current.phase, "error");
+  assert.ok(current.phase === "error" && isEngineErrorListFailure(current.message));
+  void loadHistorySnapshot;
 });
