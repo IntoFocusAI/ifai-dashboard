@@ -13,8 +13,9 @@ import {
   type HistoryMode,
 } from "@/lib/ai-search/history-mode";
 import { afterSiteTypes } from "@/lib/ai-search/site-types";
-import { loadHistoryCatalog,loadHistorySnapshot, type HistorySnapshotResult } from "@/lib/ai-search/history-queries";
+import { loadHistoryCatalog, loadHistorySnapshot, readHistoryRunList, type HistorySnapshotResult } from "@/lib/ai-search/history-queries";
 import { loadPublishedRunRow } from "@/lib/ai-search/queries";
+import { readWindowRuns } from "@/lib/ai-search/run-store";
 import { runsInSelection } from "@/lib/ai-search/selection";
 import type { AiSearchRead, AiSearchSnapshot } from "@/lib/ai-search/types";
 import { readsWindowRemotely } from "@/lib/ai-search/window-read";
@@ -106,16 +107,35 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     };
   }, [source]);
 
+  // The run list as stored arrives seconds before the engine-error list the catalog waits for.
+  const [storedRuns, setStoredRuns] = useState<HistoryRunSummary[] | null>(null);
+
   useEffect(() => {
     if (source === "fixture") return;
     let cancelled = false;
-    void loadHistoryCatalog(getCanvasSupabase() as never).then((result) => {
+    const client = getCanvasSupabase() as never;
+    const stored = readHistoryRunList(client);
+    stored.then(
+      (runs) => {
+        if (!cancelled) setStoredRuns(runs);
+      },
+      () => {},
+    );
+    void loadHistoryCatalog(client, undefined, stored).then((result) => {
       if (!cancelled) setLiveCatalog(result);
     });
     return () => {
       cancelled = true;
     };
   }, [source]);
+
+  // Start the window's run reads from the stored list. No figure reads these early results: the
+  // window below asks the same store again once the catalog has the engine errors counted, and a
+  // run the counted catalog leaves out is simply not asked for.
+  useEffect(() => {
+    if (source === "fixture" || !storedRuns || liveCatalog.phase !== "loading" || !isWindowMode(mode)) return;
+    void readWindowRuns(runsInSelection(storedRuns, mode, windowEnd), { bounds: windowBounds(mode, windowEnd) });
+  }, [liveCatalog.phase, mode, source, storedRuns, windowEnd]);
 
   const viewMonth = useCallback(() => {
     setMode({ kind: "month" });
@@ -193,28 +213,16 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     if (!isWindowMode(mode)) return;
     const key = trendKey;
     const trusted = [...windowRuns].sort(compareRuns);
-    const stop = new AbortController();
     let cancelled = false;
     void (async () => {
-      // The first run that fails names the failure; the runs still queued behind it stop.
-      const first: { failed: Exclude<HistorySnapshotResult, { phase: "ready" }> | null } = { failed: null };
-      const loaded = await Promise.all(
-        trusted.map((run) =>
-          // No answer text: a window holds thousands of calls, and an evidence drawer reads its answer on demand.
-          afterSiteTypes(getCanvasSupabase(), () =>
-            loadHistorySnapshot(getCanvasSupabase() as never, run.audit_run_id, { signal: stop.signal, withAnswers: false }),
-          ).then((result) => {
-            if (result.phase !== "ready" && !first.failed && !stop.signal.aborted) {
-              first.failed = result;
-              stop.abort();
-            }
-            return result;
-          }),
-        ),
-      );
+      // Each run comes from the page's run store: read once, whoever asked first (this window, the
+      // Roadmap and Action Items windows, or the early start above).
+      const loaded = await readWindowRuns(trusted, { bounds: windowBounds(mode, windowEnd) });
       if (cancelled) return;
-      if (first.failed) {
-        setRemoteTrend({ key, trend: first.failed });
+      // The first run in the window that failed names the failure.
+      const failed = loaded.find((result): result is Exclude<HistorySnapshotResult, { phase: "ready" }> => result.phase !== "ready");
+      if (failed) {
+        setRemoteTrend({ key, trend: failed });
         return;
       }
       const snapshots = loaded.flatMap((result) => (result.phase === "ready" ? [result.snapshot] : []));
@@ -222,9 +230,8 @@ export function AiHistoryProvider({ current, children }: { current: AiSearchRead
     })();
     return () => {
       cancelled = true;
-      stop.abort();
     };
-  }, [catalog.phase, localTrend, mode, source, trendKey, windowRuns]);
+  }, [catalog.phase, localTrend, mode, source, trendKey, windowEnd, windowRuns]);
 
   const selectedDay = useMemo(() => {
     if (catalog.phase !== "ready") return null;

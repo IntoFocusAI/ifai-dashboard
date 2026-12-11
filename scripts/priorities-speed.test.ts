@@ -96,5 +96,7 @@ test("the page reads the counts once from the route, and the plan's earlier runs
   assert.match(hook, /loadCanvas\(undefined, undefined, \{ categoryMismatch: pageMismatchCounts\(\) \}\)/);
   assert.match(hook, /readMismatchCounts\(/);
   const runs = readFileSync("components/v3/live/useFocusWindows.ts", "utf8");
-  assert.match(runs, /loadHistorySnapshot\(getCanvasSupabase\(\) as never, runId, \{ withAnswers: false \}\)/);
+  assert.match(runs, /readStoredRun\(runId\)/);
+  const store = readFileSync("lib/ai-search/run-store.ts", "utf8");
+  assert.match(store, /loadHistorySnapshot\(getCanvasSupabase\(\) as never, runId, \{ withAnswers: false, /);
 });

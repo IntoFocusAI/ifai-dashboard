@@ -12,7 +12,7 @@ import {
   type HistoryReadOptions,
 } from "@/lib/ai-search/history-queries";
 import { PROBE_CATALOG_COLUMNS } from "@/lib/ai-search/probe-catalog";
-import { apiReadLimit } from "@/lib/ai-search/read-limit";
+import { aheadOf, apiReadLimit } from "@/lib/ai-search/read-limit";
 import type { AiCallRow, AiCitationRow, AiProbeRow, AiSearchSnapshot } from "@/lib/ai-search/types";
 
 /**
@@ -203,14 +203,24 @@ function messageOf(error: unknown): string {
   return error && typeof error === "object" && "message" in error ? String(error.message) : String(error);
 }
 
-export async function loadApiRunCatalog(client: HistoryReadClient): Promise<ApiCatalogResult> {
+type ListRead = { data: unknown; error: { message: string; code?: string } | null };
+
+/** The API run list as stored, before engine errors are moved out of each run's answered count. */
+export function readApiRunList(client: HistoryReadClient): Promise<ListRead> {
+  return apiReadLimit<ListRead>(() =>
+    client.from(API_RUN_VIEW).select(API_RUN_COLUMNS).order("completed_at", { ascending: true }).limit(1000),
+  );
+}
+
+/** The rows of a stored list read; empty when it failed. For starting run reads before the list is counted. */
+export function storedApiRuns(list: ListRead): ApiRunSummary[] {
+  return list.error ? [] : ((list.data ?? []) as ApiRunSummary[]);
+}
+
+/** `stored` is the same list already being read (readApiRunList), so its runs' rows can be read meanwhile. */
+export async function loadApiRunCatalog(client: HistoryReadClient, stored?: Promise<ListRead>): Promise<ApiCatalogResult> {
   try {
-    const [result, engineErrors] = await Promise.all([
-      apiReadLimit(() =>
-        client.from(API_RUN_VIEW).select(API_RUN_COLUMNS).order("completed_at", { ascending: true }).limit(1000),
-      ),
-      loadEngineErrorMarks(client, apiReadLimit),
-    ]);
+    const [result, engineErrors] = await Promise.all([stored ?? readApiRunList(client), loadEngineErrorMarks(client, apiReadLimit.ahead)]);
     if (result.error) {
       return historyViewMissing(result.error) ? { phase: "missing" } : { phase: "error", message: result.error.message };
     }
@@ -227,26 +237,47 @@ export type ApiSnapshotResult =
   | { phase: "missing" }
   | { phase: "error"; message: string };
 
+type PagedRows<T> = { rows: T[]; error: { message: string; code?: string } | null };
+
+/** One API run's rows as read, before they are joined into a snapshot. They do not depend on the run list. */
+export type ApiRunRows = {
+  calls: PagedRows<AiCallRow>;
+  probes: PagedRows<AiProbeRow>;
+  citations: PagedRows<AiCitationRow>;
+};
+
 /**
- * One counted API run's calls, fact checks, and citations, paged the same way as a history run,
- * capped at repeats 1 to 3 of each question per engine so every reader counts the same calls.
+ * One API run's calls, fact checks, and citations, paged the same way as a history run, capped at
+ * repeats 1 to 3 of each question per engine so every reader counts the same calls.
+ */
+export async function readApiRunRows(client: HistoryReadClient, runId: string, options: HistoryReadOptions = {}): Promise<ApiRunRows> {
+  const read = { ...options, limit: options.limit ?? apiReadLimit };
+  const answers = options.withAnswers !== false;
+  const callColumns = answers ? API_CALL_COLUMNS : withoutAnswerText(API_CALL_COLUMNS);
+  const probeColumns = answers ? API_PROBE_COLUMNS : withoutAnswerText(API_PROBE_COLUMNS);
+  const [calls, probes, citations] = await Promise.all([
+    readRunPages<AiCallRow>(client, API_CALL_VIEW, callColumns, runId, ["sim_id", "id"], read, API_REPEAT_FILTER),
+    readRunPages<AiProbeRow>(client, API_PROBE_VIEW, probeColumns, runId, ["sim_id"], read),
+    readRunPages<AiCitationRow>(client, API_CITATION_VIEW, API_CITATION_COLUMNS, runId, ["sim_id", "position"], read),
+  ]);
+  return { calls, probes, citations };
+}
+
+/**
+ * One counted API run as a snapshot: its rows (readApiRunRows) joined with its row in the run list.
+ * `rows` is a read of the same run already started with the same options, so the rows are not read twice.
  */
 export async function loadApiRunSnapshot(
   client: HistoryReadClient,
   run: ApiRunSummary,
   options: HistoryReadOptions = {},
+  rows?: Promise<ApiRunRows>,
 ): Promise<ApiSnapshotResult> {
   const runId = run.audit_run_id;
-  const read = { ...options, limit: options.limit ?? apiReadLimit };
-  const answers = options.withAnswers !== false;
-  const callColumns = answers ? API_CALL_COLUMNS : withoutAnswerText(API_CALL_COLUMNS);
-  const probeColumns = answers ? API_PROBE_COLUMNS : withoutAnswerText(API_PROBE_COLUMNS);
   try {
-    const [calls, probes, citations, engineErrors] = await Promise.all([
-      readRunPages<AiCallRow>(client, API_CALL_VIEW, callColumns, runId, ["sim_id", "id"], read, API_REPEAT_FILTER),
-      readRunPages<AiProbeRow>(client, API_PROBE_VIEW, probeColumns, runId, ["sim_id"], read),
-      readRunPages<AiCitationRow>(client, API_CITATION_VIEW, API_CITATION_COLUMNS, runId, ["sim_id", "position"], read),
-      loadEngineErrorMarks(client, read.limit),
+    const [{ calls, probes, citations }, engineErrors] = await Promise.all([
+      rows ?? readApiRunRows(client, runId, options),
+      loadEngineErrorMarks(client, aheadOf(options.limit ?? apiReadLimit)),
     ]);
     for (const result of [calls, probes, citations]) {
       if (!result.error) continue;
