@@ -1,0 +1,191 @@
+/* Combo frame: top bar, sticky page tabs, footer, and the shared tooltip/menu chrome. */
+.combo-root {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+.combo-root *, .combo-root *::before, .combo-root *::after { box-sizing: border-box; }
+.combo-main { flex: 1; min-width: 0; }
+
+/* ---- Top bar ---- */
+.combo-topbar {
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-hairline);
+}
+.combo-topbar-inner {
+  max-width: var(--c-page-max);
+  margin: 0 auto;
+  padding: 10px 24px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.combo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--c-radius-sm);
+}
+.combo-brand-logo { width: 28px; height: 28px; flex: none; border-radius: 6px; }
+.combo-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.combo-brand-name {
+  font: 600 14px/1.25 var(--c-font-sans);
+  color: var(--c-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.combo-brand-sub { font-size: 12px; color: var(--c-caption); }
+.combo-brand-badge {
+  font: 500 11px/1 var(--c-font-mono);
+  letter-spacing: 0.04em;
+  color: var(--c-caption);
+  border: 1px solid var(--c-hairline);
+  border-radius: 999px;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+.combo-topbar-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--c-caption);
+}
+/* The client switcher styles itself inline with fallbacks meant for the dark map. */
+.combo-topbar-slot select {
+  font-size: 12px !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+  border-color: var(--c-border) !important;
+  background: var(--c-surface) !important;
+  color: var(--c-ink) !important;
+}
+.combo-topbar-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+
+/* The account menu reuses the map's dropdown; dress its trigger as a Combo button. */
+.combo-account .user-menu-trigger.hdr-btn {
+  font: 500 13px/1 var(--c-font-sans);
+  min-height: 34px;
+  padding: 8px 12px;
+  border-radius: var(--c-radius-sm);
+  border: 1px solid var(--c-hairline);
+  background: transparent;
+  color: var(--c-ink);
+}
+.combo-account .user-menu-trigger.hdr-btn:hover { background: var(--c-surface-hover); }
+.combo-account .user-menu-panel { background: var(--c-surface); border-color: var(--c-hairline); box-shadow: var(--c-shadow); z-index: 60; }
+
+/* ---- Page tabs ---- */
+.combo-subnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--c-hairline);
+}
+.combo-subnav-inner {
+  position: relative;
+  max-width: var(--c-page-max);
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.combo-subnav-inner::-webkit-scrollbar { display: none; }
+.combo-subnav-tab {
+  position: relative;
+  flex: none;
+  font: 500 13px/1 var(--c-font-sans);
+  color: var(--c-caption);
+  background: none;
+  border: 0;
+  padding: 15px 10px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.combo-subnav-tab:hover { color: var(--c-ink); }
+.combo-subnav-tab.is-on { color: var(--c-ink); }
+.combo-subnav-tab.is-on::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+.combo-subnav-tab:focus-visible { outline-offset: -4px; border-radius: 6px; }
+
+/* ---- Footer ---- */
+.combo-footer { border-top: 1px solid var(--c-hairline); }
+.combo-footer-inner {
+  max-width: var(--c-page-max);
+  margin: 0 auto;
+  padding: 20px 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--c-caption);
+}
+.combo-footer-badge { margin-left: 8px; font-family: var(--c-font-mono); }
+
+/* ---- Shared definition tooltip (NodeTooltip) in Combo chrome ---- */
+.combo-root .node-tooltip {
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: 400 12px/1.5 var(--c-font-sans);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.combo-root[data-combo-theme="light"] .node-tooltip {
+  border-color: var(--c-hairline);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+.combo-root .node-tooltip .node-tooltip-desc { color: var(--c-body) !important; font-size: 12px !important; }
+.combo-root .ifai-term {
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+  text-decoration: none;
+}
+
+/* ---- Phones ---- */
+@media (max-width: 760px) {
+  .combo-topbar-inner { flex-wrap: wrap; padding: 10px 16px; gap: 8px 10px; }
+  .combo-brand { flex: 1; }
+  .combo-brand-badge { display: none; }
+  .combo-topbar-slot { order: 3; flex-basis: 100%; justify-content: flex-start; }
+  .combo-topbar-actions .combo-btn-quiet span { display: none; }
+  .combo-topbar-actions .combo-btn-quiet { padding: 8px; }
+  .combo-account .user-menu-trigger-label { display: none; }
+  .combo-subnav-inner { padding: 0 8px; }
+  .combo-footer-inner { padding: 18px 16px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combo-root * { transition: none !important; }
+}

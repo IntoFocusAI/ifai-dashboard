@@ -1,0 +1,41 @@
+/* ST-01 stories in the Combo page flow: the map's column, unpinned and full width of its card. */
+.combo-story .story-column {
+  position: static;
+  width: auto;
+  max-width: none;
+  z-index: auto;
+}
+
+.combo-story .story-fold {
+  display: none;
+}
+
+.combo-story {
+  min-width: 0;
+}
+
+/* Overview "By area": four stories side by side, two on narrower screens. */
+.combo-story-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1280px) {
+  .combo-story-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .combo-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Spoke page: the story sits under the header, at the column's own reading width. */
+.combo-spoke-story {
+  max-width: 420px;
+  margin: 4px 0 20px;
+}

@@ -34,7 +34,7 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 /** Where Log in returns to: an explicit `next`, else this same dashboard URL. */
-function loginNext(params: Params): string {
+function loginNext(params: Params, basePath: string): string {
   const explicit = first(params.next);
   if (explicit) return safeNextPath(explicit);
   const search = new URLSearchParams();
@@ -43,7 +43,7 @@ function loginNext(params: Params): string {
     for (const v of Array.isArray(value) ? value : [value]) search.append(key, v);
   }
   const text = search.toString();
-  return `${DASHBOARD_PATH}${text ? `?${text}` : ""}`;
+  return `${basePath}${text ? `?${text}` : ""}`;
 }
 
 function baseMenu(session: CommandSession): CanvasUserMenu {
@@ -69,9 +69,13 @@ function menuFor(session: CommandSession, access: ClientAccess, clientKey: strin
   };
 }
 
-export async function resolveDashboardGate(params: Params): Promise<DashboardGate> {
+/** `basePath` is where Log in returns to: the canvas by default, or the Combo layout. */
+export async function resolveDashboardGate(
+  params: Params,
+  basePath: string = DASHBOARD_PATH,
+): Promise<DashboardGate> {
   const session = await getCommandSession().catch(() => null);
-  if (!session) return { kind: "login", next: loginNext(params) };
+  if (!session) return { kind: "login", next: loginNext(params, basePath) };
 
   const access = await loadClientAccess(session);
   const defaultKey = defaultClientKey();
