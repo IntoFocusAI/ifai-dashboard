@@ -36,6 +36,14 @@ import {
   type MapExposure,
   type MapUnitsLookup,
 } from "@/lib/fender-canvas/map-exposure";
+import {
+  MAP_DURATION_LABEL,
+  durationSortValue,
+  durationText,
+  durationTip,
+  listingDuration,
+  type MapDurationLookup,
+} from "@/lib/fender-canvas/map-duration";
 import { MAP_LISTING_COLUMN_WIDTH } from "@/lib/fender-canvas/retail-column-layout";
 import { RETAIL_FINDING_LABELS } from "@/lib/fender-canvas/portfolio-retail";
 import { AsinLink } from "@/components/v3/live/AsinLink";
@@ -43,6 +51,13 @@ import { amazonProductUrl } from "@/lib/amazon-url";
 
 export const MAP_UNITS_COLUMN_ID = "units";
 export const MAP_EXPOSURE_COLUMN_ID = "exposure";
+export const MAP_DURATION_COLUMN_ID = "duration";
+
+/** Display name for a duration channel: Amazon, or the retailer's name from the table's columns. */
+function channelNamer(model: MapTabModel): (channel: string) => string {
+  const names = new Map(model.columns.map((column) => [column.key, column.name]));
+  return (channel) => names.get(channel) ?? (channel === "amazon" ? "Amazon" : channel);
+}
 
 /** A column name with its source or estimate tag, as on the Out of Stock table. */
 function tagged(name: string, tag: string, estimate = false) {
@@ -56,7 +71,7 @@ function tagged(name: string, tag: string, estimate = false) {
   );
 }
 
-function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
+function mapColumns(model: MapTabModel, withExposure: boolean, withDuration: boolean): RetailColumn[] {
   // Widths fit all nine columns in the panel at 1280 wide. A price stacks over its gap.
   const money = (id: string, name: string, width = 108): RetailColumn => ({
     id,
@@ -104,6 +119,18 @@ function mapColumns(model: MapTabModel, withExposure: boolean): RetailColumn[] {
   }
   // R-10: one column per retailer with a stored price, in the client's retailer order.
   for (const column of model.columns) if (column.key !== "amazon") columns.push(money(column.key, column.name));
+  // R-09: days below MAP in the last 30 ("15 of 30 days"); the current streak is in the tooltip.
+  if (withDuration) {
+    columns.push({
+      id: MAP_DURATION_COLUMN_ID,
+      name: MAP_DURATION_LABEL,
+      label: MAP_DURATION_LABEL,
+      width: 96,
+      minWidth: 88,
+      className: "money",
+      sort: "number",
+    });
+  }
   columns.push({ ...SET_ASIDE_SORT_COLUMN, width: 92, minWidth: 84 });
   return columns;
 }
@@ -128,25 +155,45 @@ function ExposureCells({ exposure }: { exposure: MapExposure }) {
   );
 }
 
+function DurationCell({ duration }: { duration: ReturnType<typeof listingDuration> }) {
+  return (
+    <td className="money" data-map-duration={duration ? Math.round(duration.belowDays30) : ""}>
+      {duration ? (
+        <span {...figureTipAttrs(MAP_DURATION_LABEL, durationTip(duration), "map-duration-row")}>
+          {durationText(duration)}
+        </span>
+      ) : null}
+    </td>
+  );
+}
+
 export function MapListingsTable({
   rows,
   model,
   pricesNotStored,
   units,
+  durations,
 }: {
   rows: MapSourceRow[];
   model: MapTabModel;
   pricesNotStored: boolean;
   /** SmartScout unit estimates by ASIN. Undefined while loading, null when the read failed. */
   units?: MapUnitsLookup | null;
+  /** Current runs below MAP by ASIN (R-09), with the time they were read. Null leaves the column out. */
+  durations?: { lookup: MapDurationLookup; now: number } | null;
 }) {
   // The two exposure columns appear once the unit read answers. A failed read adds no column.
   const lookup = !pricesNotStored && units ? units : null;
-  const columns = mapColumns(model, lookup != null);
+  const runs = !pricesNotStored && durations ? durations : null;
+  const nameChannel = channelNamer(model);
+  const durationOf = (asin: string) =>
+    runs ? listingDuration(asin, runs.lookup, nameChannel, runs.now) : null;
+  const columns = mapColumns(model, lookup != null, runs != null);
   // R-12: approved MAP promotions are recorded here as "Approved exception".
   const setAsides = useCheckSetAsides(SET_ASIDE_CHECKS.mapPricing, RETAIL_FINDING_LABELS.map_leakage);
   const sorted = useClientTableSort(rows, columns, (row, columnId) => {
     if (columnId === SET_ASIDE_COLUMN_ID) return setAsideSortValue(setAsides, row.asin);
+    if (columnId === MAP_DURATION_COLUMN_ID) return durationSortValue(durationOf(row.asin));
     if (lookup && (columnId === MAP_UNITS_COLUMN_ID || columnId === MAP_EXPOSURE_COLUMN_ID)) {
       const exposure = mapExposure(row, lookup);
       if (columnId === MAP_UNITS_COLUMN_ID) return exposure.units;
@@ -210,6 +257,7 @@ export function MapListingsTable({
                       />
                     );
                   })}
+                {runs ? <DurationCell duration={durationOf(row.asin)} /> : null}
                 <SetAsideCell ctl={setAsides} entityKey={row.asin} canSetAside={Boolean(href)} />
               </tr>
               <SetAsideFormRow

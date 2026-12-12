@@ -31,6 +31,7 @@ import {
   mapUnitsLookup,
   type MapUnitsLookup,
 } from "@/lib/fender-canvas/map-exposure";
+import { loadMapDurations, mapDurationLookup, type MapDurationLookup } from "@/lib/fender-canvas/map-duration";
 import { mapPricesNotStored } from "@/lib/fender-canvas/portfolio-retail";
 import type { RetailCanvasRead } from "@/lib/fender-canvas/portfolio-retail-display";
 import { averageGapTip, heroFigureColor, heroFigureTone, mapHero } from "@/lib/fender-canvas/retail-overview-lead";
@@ -235,6 +236,8 @@ export function MapChannelPanel({
   const [failed, setFailed] = useState(false);
   /** Undefined while loading, null when the unit read failed. */
   const [units, setUnits] = useState<MapUnitsLookup | null | undefined>(undefined);
+  /** R-09 duration: null until it loads, and when the read fails (the column is left out). */
+  const [durations, setDurations] = useState<{ lookup: MapDurationLookup; now: number } | null>(null);
 
   const pricesNotStored = mapPricesMissing(read);
   const mapSetAsides = useSetAsides(activeSetAsideClientKey(), SET_ASIDE_CHECKS.mapPricing);
@@ -252,8 +255,12 @@ export function MapChannelPanel({
         setCarry(nextCarry);
         if (pricesNotStored) return;
         // R-09: the unit estimates behind discounted retail value, for the listings below MAP only.
-        void loadMapUnits(nextRows.rows.map((row) => row.asin)).then((unitRows) => {
+        const asins = nextRows.rows.map((row) => row.asin);
+        void loadMapUnits(asins).then((unitRows) => {
           if (!cancelled) setUnits(unitRows ? mapUnitsLookup(unitRows) : null);
+        });
+        void loadMapDurations(asins).then((runRows) => {
+          if (!cancelled) setDurations(runRows ? { lookup: mapDurationLookup(runRows), now: Date.now() } : null);
         });
       })
       .catch(() => {
@@ -315,6 +322,7 @@ export function MapChannelPanel({
             model={model}
             pricesNotStored={pricesNotStored}
             units={units}
+            durations={durations}
           />
         ) : null}
       </div>
